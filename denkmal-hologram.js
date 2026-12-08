@@ -32,6 +32,15 @@ export function denkmalProjectionAt(elapsedMs, profileCount, reducedMotion = fal
   return {index, strength: reducedMotion ? 1 : fade * fade * (3 - 2 * fade)};
 }
 
+export function denkmalScanAt(elapsedMs, reducedMotion = false) {
+  if (reducedMotion) return {yaw: 0, sweep: -1};
+  const phase = elapsedMs % DISPLAY_MS;
+  return {
+    yaw: .36 * Math.sin((phase / DISPLAY_MS - .5) * Math.PI),
+    sweep: (phase % 2600) / 2600
+  };
+}
+
 function makeTexture(T, width, height) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -118,9 +127,59 @@ function makeProjection(T) {
   return mesh;
 }
 
+function makeBustMaterial(T) {
+  return new T.ShaderMaterial({
+    vertexColors: true,
+    uniforms: {reveal: {value: 1}, sweep: {value: -1}},
+    vertexShader: `
+      #include <color_pars_vertex>
+      varying vec3 vSurfaceNormal;
+      varying vec3 vTowardCamera;
+      varying float vHeight;
+      void main() {
+        #include <color_vertex>
+        vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+        vSurfaceNormal = normalMatrix * normal;
+        vTowardCamera = -viewPosition.xyz;
+        vHeight = position.y / 6.0;
+        gl_Position = projectionMatrix * viewPosition;
+      }
+    `,
+    fragmentShader: `
+      #include <color_pars_fragment>
+      uniform float reveal;
+      uniform float sweep;
+      varying vec3 vSurfaceNormal;
+      varying vec3 vTowardCamera;
+      varying float vHeight;
+      void main() {
+        float boundary = mix(-0.15, 1.18, reveal);
+        float coverage = smoothstep(-0.10, 0.02, boundary - vHeight);
+        float scan = 1.0 - smoothstep(0.005, 0.063, abs(vHeight - sweep));
+        float bands = 0.87 + 0.13 * cos(vHeight * 314.16 - max(sweep, 0.0) * 9.0);
+        float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        if (dither >= coverage * (0.90 + 0.10 * bands)) discard;
+
+        vec3 surface = normalize(vSurfaceNormal);
+        float diffuse = max(dot(surface, normalize(vec3(-0.47, 0.66, 0.58))), 0.0);
+        float rim = pow(1.0 - max(dot(surface, normalize(vTowardCamera)), 0.0), 2.6);
+        float signal = dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * (0.40 + 0.60 * diffuse);
+        float revealGlow = (1.0 - smoothstep(0.005, 0.055, abs(boundary - vHeight))) * 0.32;
+        vec3 lit = mix(vec3(0.012, 0.052, 0.064), vec3(0.40, 0.94, 0.88), signal);
+        lit = lit * bands + vec3(0.11, 0.36, 0.33) * (rim + scan * 0.45 + revealGlow);
+        gl_FragColor = vec4(lit, 1.0);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+}
+
 export function createDenkmalHologram(T, parent, profiles) {
   const projection = makeProjection(T);
   const {uniforms} = projection.material;
+  const bustMaterial = makeBustMaterial(T);
+  const sculpture = new T.Group();
+  sculpture.position.set(0, 4.3, -0.22);
   const plaque = makeTexture(T, 1024, 512);
   const plate = new T.Mesh(new T.PlaneGeometry(3.1, 1.43), new T.MeshBasicMaterial({map: plaque.texture}));
   plate.position.set(0, 2.33, 1.395);
@@ -130,16 +189,19 @@ export function createDenkmalHologram(T, parent, profiles) {
   );
   emitter.rotation.x = -Math.PI / 2;
   emitter.position.set(0, 4.308, -0.22);
-  parent.add(projection, plate, emitter);
+  parent.add(projection, sculpture, plate, emitter);
 
   const portraits = new Map();
+  const busts = new Map();
   let activeIndex = -1;
+  let activeBust;
   let startedAt;
 
   function update(now, reducedMotion) {
     startedAt ??= now;
     const elapsed = now - startedAt;
     const {index, strength} = denkmalProjectionAt(elapsed, profiles.length, reducedMotion);
+    const {yaw, sweep} = denkmalScanAt(elapsed, reducedMotion);
     const profile = profiles[index];
     if (activeIndex !== index) {
       activeIndex = index;
@@ -151,19 +213,46 @@ export function createDenkmalHologram(T, parent, profiles) {
     uniforms.portrait.value = portraits.get(profile.id) ?? null;
     uniforms.strength.value = strength;
     uniforms.scanPhase.value = reducedMotion ? 0 : (elapsed % 1800) / 1800 * 2 * Math.PI;
-    projection.visible = Boolean(uniforms.portrait.value);
+    const currentBust = busts.get(profile.id);
+    if (activeBust !== currentBust) {
+      if (activeBust) activeBust.visible = false;
+      activeBust = currentBust;
+      if (activeBust) activeBust.visible = true;
+    }
+    sculpture.rotation.y = yaw;
+    bustMaterial.uniforms.reveal.value = strength;
+    bustMaterial.uniforms.sweep.value = sweep;
+    projection.visible = !activeBust && Boolean(uniforms.portrait.value);
   }
 
   return {
     update,
+    setBust(id, source) {
+      const bust = source.clone(true);
+      const bounds = new T.Box3().setFromObject(bust);
+      const size = bounds.getSize(new T.Vector3());
+      const surfaces = [];
+      bust.traverse(node => { if (node.isMesh) surfaces.push(node); });
+      if (Math.abs(bounds.min.y) > .04 || Math.abs(size.y - PORTRAIT_HEIGHT) > .04 ||
+          size.x > 6.5 || size.z < 1 || !surfaces.length ||
+          surfaces.some(node => !node.geometry.getAttribute("color"))) return false;
+      for (const surface of surfaces) surface.material = bustMaterial;
+      bust.visible = false;
+      sculpture.add(bust);
+      busts.set(id, bust);
+      return true;
+    },
     setPortrait(id, image) { portraits.set(id, portraitTexture(T, id, image)); },
     get index() { return Math.max(0, activeIndex); },
     inspect() {
       return {
         id: profiles[Math.max(0, activeIndex)].id,
-        ready: [...portraits.keys()],
-        visible: projection.visible,
-        strength: uniforms.strength.value
+        ready: [...busts.keys(), ...portraits.keys()],
+        visible: Boolean(activeBust) || projection.visible,
+        mode: activeBust ? "bust" : projection.visible ? "photo" : "pending",
+        strength: uniforms.strength.value,
+        yaw: sculpture.rotation.y,
+        sweep: bustMaterial.uniforms.sweep.value
       };
     }
   };

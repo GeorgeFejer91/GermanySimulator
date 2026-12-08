@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {denkmalProjectionAt} from '../denkmal-hologram.js';
+import {denkmalProjectionAt, denkmalScanAt} from '../denkmal-hologram.js';
 
 test('the Denkmal projects every portrait in sequence and wraps to the first', () => {
   const elapsedTimes = [0, 8_000, 16_000, 24_000, 32_000, 40_000, 48_000];
@@ -16,6 +16,18 @@ test('the outgoing and incoming projections fade around a single identity switch
   assert.ok(denkmalProjectionAt(8_150, 5).strength < 0.7);
   assert.deepEqual(denkmalProjectionAt(8_500, 5), {index: 1, strength: 1});
   assert.deepEqual(denkmalProjectionAt(8_000, 5, true), {index: 1, strength: 1});
+});
+
+test('the bust scans upward and turns gently around its front view', () => {
+  const start = denkmalScanAt(0);
+  const middle = denkmalScanAt(4_000);
+  const end = denkmalScanAt(7_999);
+  assert.ok(start.yaw < 0 && Math.abs(start.yaw) < Math.PI / 6);
+  assert.equal(middle.yaw, 0);
+  assert.ok(end.yaw > 0 && end.yaw < Math.PI / 6);
+  assert.ok(denkmalScanAt(700).sweep > denkmalScanAt(300).sweep);
+  assert.deepEqual(denkmalScanAt(8_000), start);
+  assert.deepEqual(denkmalScanAt(4_000, true), {yaw: 0, sweep: -1});
 });
 
 test('opening the plaque starts at the active person and keeps each translation with its text', () => {

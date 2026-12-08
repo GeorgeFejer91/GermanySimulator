@@ -1,5 +1,5 @@
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261105-police-stature';
-import {createDenkmalHologram} from './denkmal-hologram.js';
+import {createDenkmalHologram} from './denkmal-hologram.js?v=20261208-sculpted-busts';
 import {createStreetPortraitDisplay} from './street-character-portrait.js';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
@@ -986,6 +986,11 @@ function showRendererFailure(error){
     box(3.22,1.55,.08,shadow,0,2.33,1.34,g);
     for(const profile of bridge.denkmalProfiles){
       queueCityAsset(()=>({x:X(site.x),z:Z(site.y)}),4,async({signal}={})=>{
+        if(modelLoader){
+          const gltf=await loadLocalModel("./assets/models/denkmal/"+profile.id+".glb",signal);
+          if(signal?.aborted)return false;
+          if(gltf&&hologram.setBust(profile.id,gltf.scene))return true;
+        }
         const image=await loadTextureImage("./assets/memorial-portraits/"+profile.id+".jpg",signal);
         if(signal?.aborted)return false;
         hologram.setPortrait(profile.id,image);

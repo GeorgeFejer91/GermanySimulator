@@ -1,6 +1,6 @@
 # Denkmal portrait photographs
 
-The local JPEGs supply the five portraits in the Denkmal. The game crops and masks the photographs, maps them onto a curved surface, and renders them as tinted holograms. The photo adaptations retain the corresponding licenses below.
+The local JPEGs supply the Denkmal’s fallback holograms. When a sculpt cannot load, the game crops and masks the matching photograph and projects it onto a curved surface. Some photographs also supply shape and shading references for the [Blender busts](../models/denkmal/PROVENANCE.md). The photo adaptations retain the corresponding licenses below.
 
 | File | Attribution and archive reference | License |
 | --- | --- | --- |
