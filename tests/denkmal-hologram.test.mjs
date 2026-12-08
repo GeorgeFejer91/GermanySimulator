@@ -1,5 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {denkmalProjectionAt} from '../denkmal-hologram.js';
 
 test('the Denkmal projects every portrait in sequence and wraps to the first', () => {
@@ -14,4 +16,25 @@ test('the outgoing and incoming projections fade around a single identity switch
   assert.ok(denkmalProjectionAt(8_150, 5).strength < 0.7);
   assert.deepEqual(denkmalProjectionAt(8_500, 5), {index: 1, strength: 1});
   assert.deepEqual(denkmalProjectionAt(8_000, 5, true), {index: 1, strength: 1});
+});
+
+test('opening the plaque starts at the active person and keeps each translation with its text', () => {
+  const game = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  const library = readFileSync(new URL('../For-AI/AUDIO-TEXT-LIBRARY.js', import.meta.url), 'utf8');
+  const profiles = game.slice(game.indexOf('const DENKMAL_PROFILES='), game.indexOf('const districtLots='));
+  const interaction = game.slice(game.indexOf('function openDenkmalPlaque()'), game.indexOf('function interact(){'));
+  const window = {Germany3D: {denkmalProfileIndex: 0}};
+  runInNewContext(library, {window});
+  const subtitleEnglish = new Map(Object.entries(window.GermanySimulatorAudioText.lines));
+  const names = ['Kurt Georg Kiesinger', 'Alfons Goppel', 'Franz-Josef Röder', 'Helmut Lemke', 'Walter Bartram'];
+  for (const [index, name] of names.entries()) {
+    window.Germany3D.denkmalProfileIndex = index;
+    let dialogue;
+    const openDialogue = (_title, lines, _portrait, _done, _voice, subtitles) => { dialogue = {lines, subtitles}; };
+    runInNewContext(profiles + interaction + 'openDenkmalPlaque();', {window, openDialogue, subtitleEnglish});
+    assert.ok(dialogue.lines[0].startsWith(name));
+    assert.ok(dialogue.subtitles[0].startsWith(name));
+    assert.equal(dialogue.lines.length, 8);
+    assert.equal(dialogue.subtitles.filter(Boolean).length, 8);
+  }
 });

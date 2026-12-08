@@ -152,15 +152,23 @@ const DENKMAL_PROFILES=Object.freeze([
  ]},
  {id:"goppel",name:"Alfons Goppel",party:"CSU",office:"Ministerpräsident von Bayern",years:"1962–1978",lines:[
    "Alfons Goppel (CSU) – Ministerpräsident von Bayern (1962–1978). Trat 1933 der SA und 1937 der NSDAP bei."
+ ],subtitles:[
+   "Alfons Goppel (CSU) – Minister-President of Bavaria (1962–1978). He joined the SA in 1933 and the Nazi Party in 1937."
  ]},
  {id:"roeder",name:"Franz-Josef Röder",party:"CDU",office:"Ministerpräsident des Saarlandes",years:"1959–1979",lines:[
    "Franz-Josef Röder (CDU) – Ministerpräsident des Saarlandes (1959–1979). Wurde im August 1933 Mitglied der NSDAP im Saargebiet und gehörte später unter anderem dem NS-Lehrerbund an."
+ ],subtitles:[
+   "Franz-Josef Röder (CDU) – Minister-President of Saarland (1959–1979). He joined the Nazi Party in the Saar Territory in August 1933 and later belonged to the National Socialist Teachers League."
  ]},
  {id:"lemke",name:"Helmut Lemke",party:"CDU",office:"Ministerpräsident von Schleswig-Holstein",years:"1963–1971",lines:[
    "Helmut Lemke (CDU) – Ministerpräsident von Schleswig-Holstein (1963–1971). Trat 1932 in die NSDAP ein. Ab 1933 leitete er das NSDAP-Kreisgericht und war Bürgermeister von Eckernförde, ab 1937 von Schleswig."
+ ],subtitles:[
+   "Helmut Lemke (CDU) – Minister-President of Schleswig-Holstein (1963–1971). He joined the Nazi Party in 1932. From 1933 he headed its district court and served as mayor of Eckernförde, then of Schleswig from 1937."
  ]},
  {id:"bartram",name:"Walter Bartram",party:"CDU",office:"Ministerpräsident von Schleswig-Holstein",years:"1950–1951",lines:[
    "Walter Bartram (CDU) – Ministerpräsident von Schleswig-Holstein (1950–1951). Laut dem Historiker Andreas Grau trat er 1937 in die NSDAP ein und blieb passives Parteimitglied."
+ ],subtitles:[
+   "Walter Bartram (CDU) – Minister-President of Schleswig-Holstein (1950–1951). According to historian Andreas Grau, he joined the Nazi Party in 1937 and remained a passive party member."
  ]}
 ]);
 const districtLots=[
@@ -3897,7 +3905,9 @@ function cityInteractionTarget(){
 function openDenkmalPlaque(){
  const index=window.Germany3D?.denkmalProfileIndex??0;
  const profiles=[...DENKMAL_PROFILES.slice(index),...DENKMAL_PROFILES.slice(0,index)];
- openDialogue("DENKMAL · ERINNERUNGSTAFEL",profiles.flatMap(profile=>profile.lines),"DEK");
+ const lines=profiles.flatMap(profile=>profile.lines);
+ const subtitles=profiles.flatMap(profile=>profile.subtitles??profile.lines.map(line=>subtitleEnglish.get(line)));
+ openDialogue("DENKMAL · ERINNERUNGSTAFEL",lines,"DEK",undefined,"",subtitles);
 }
 function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue();return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="npc"){const n=target.object;
  if(n.jwdRole){talkJwdNeighbor(n);return}
