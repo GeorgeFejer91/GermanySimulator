@@ -1,4 +1,5 @@
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261105-police-stature';
+import {createDenkmalHologram} from './denkmal-hologram.js';
 import {createStreetPortraitDisplay} from './street-character-portrait.js';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
@@ -520,11 +521,10 @@ function showRendererFailure(error){
     if(missionPointer.userData.screen.fit==='file')missionPointer.visible=false;
     Object.assign(missionHudCamera,{left:-innerWidth/2,right:innerWidth/2,top:innerHeight/2,bottom:-innerHeight/2});missionHudCamera.updateProjectionMatrix();
   }
-  function updateMissionPointer(){
+  function updateMissionPointer(nearDenkmal){
     const target=bridge.getMissionWaypoint?.();
-    // A nearby guide and the follow hint already give the destination. Keep
-    // the screen-space pointer from covering their face and gestures.
-    showMissionPointer(!!target&&Math.hypot(target.x-bridge.player.x,target.y-bridge.player.y)>(target.guide?185:36));
+    // Keep the screen-space pointer clear of nearby guides and the hologram.
+    showMissionPointer(!nearDenkmal&&!!target&&Math.hypot(target.x-bridge.player.x,target.y-bridge.player.y)>(target.guide?185:36));
     missionPointer.userData.target=target?.id||null;
     if(!target)return;
     const dx=target.x-bridge.player.x,dz=target.y-bridge.player.y;
@@ -959,7 +959,7 @@ function showRendererFailure(error){
   }
   function makeKiesingerMemorial(site){
     if(!site)return;
-    const g=new T.Group(),granite=mat(0x77736b,.96),stone=mat(0xb5ada0,.93),shadow=mat(0x4b4a45,.98),marble=new T.MeshStandardMaterial({color:0xc9c5bb,metalness:0,roughness:.69}),face=new T.MeshStandardMaterial({color:0xd0cdc5,metalness:0,roughness:.62}),hair=mat(0xbdbab1,.72),gold=new T.MeshStandardMaterial({color:0xb3965b,metalness:.45,roughness:.59});
+    const g=new T.Group(),granite=mat(0x77736b,.96),stone=mat(0xb5ada0,.93),shadow=mat(0x4b4a45,.98),gold=new T.MeshStandardMaterial({color:0xb3965b,metalness:.45,roughness:.59});
     // The entire apron fits inside the reserved 350 × 300 world-unit parcel.
     box(6.9,.16,5.85,shadow,X(site.x),.08,Z(site.y));
     box(6.48,.28,5.4,granite,0,.3,0,g);
@@ -982,61 +982,25 @@ function showRendererFailure(error){
     box(6.3,.36,.55,stone,0,7.15,-1.94,g);
     box(6.42,.09,.64,gold,0,7.39,-1.94,g);
 
-    const figure=new T.Group();figure.name="KiesingerFigureFallback";figure.position.set(0,4.3,-.22);g.add(figure);
-    const shape=(points,material,z)=>{const outline=new T.Shape();outline.moveTo(...points[0]);for(const point of points.slice(1))outline.lineTo(...point);outline.closePath();const mesh=new T.Mesh(new T.ShapeGeometry(outline),material);mesh.position.z=z;figure.add(mesh);return mesh};
-    for(const x of [-.43,.43]){
-      box(.63,.27,.96,marble,x,.14,.24,figure);
-      const leg=new T.Mesh(new T.CylinderGeometry(.31,.26,1.85,8),marble);leg.position.set(x,1.17,0);figure.add(leg);
-      box(.73,.18,.68,marble,x,2.08,0,figure);
-    }
-    box(1.5,.46,.72,marble,0,2.27,-.02,figure);
-    const coat=new T.Shape();coat.moveTo(-.68,0);coat.lineTo(.68,0);coat.lineTo(.82,.3);coat.lineTo(.98,1.72);coat.lineTo(.68,2.13);coat.lineTo(-.68,2.13);coat.lineTo(-.98,1.72);coat.lineTo(-.82,.3);coat.closePath();
-    const jacket=new T.Mesh(new T.ExtrudeGeometry(coat,{depth:.7,bevelEnabled:true,bevelThickness:.055,bevelSize:.07,bevelSegments:1}),marble);jacket.position.set(0,2.27,-.36);figure.add(jacket);
-    shape([[-.38,4.4],[.38,4.4],[.23,3.61],[0,3.24],[-.23,3.61]],face,.43);
-    shape([[-.55,4.36],[-.14,4.23],[0,3.21],[-.4,3.67]],hair,.47);
-    shape([[.55,4.36],[.14,4.23],[0,3.21],[.4,3.67]],hair,.47);
-    shape([[-.1,4.12],[.1,4.12],[.07,3.55],[0,3.41],[-.07,3.55]],face,.49);
-    for(const x of [-1.03,1.03]){
-      const arm=new T.Mesh(new T.CylinderGeometry(.23,.28,1.85,8),marble);arm.position.set(x,3.36,-.02);arm.rotation.z=x>0?-.12:.12;figure.add(arm);
-      const hand=new T.Mesh(new T.SphereGeometry(.24,9,7),face);hand.scale.set(.78,1.13,.75);hand.position.set(x*1.11,2.42,.01);figure.add(hand);
-    }
-    for(const y of [2.69,2.98,3.27]){const button=new T.Mesh(new T.SphereGeometry(.045,7,5),face);button.position.set(0,y,.51);figure.add(button)}
-    const neck=new T.Mesh(new T.CylinderGeometry(.23,.25,.35,9),face);neck.position.set(0,4.48,0);figure.add(neck);
-    const head=new T.Mesh(new T.SphereGeometry(.57,14,10),face);head.scale.set(.97,1.15,.83);head.position.set(0,5.06,.03);figure.add(head);
-    for(const x of [-.54,.54]){const ear=new T.Mesh(new T.SphereGeometry(.13,8,6),face);ear.scale.set(.68,1.2,.65);ear.position.set(x,5.02,.02);figure.add(ear)}
-    const nose=new T.Mesh(new T.ConeGeometry(.105,.29,5),face);nose.rotation.x=Math.PI/2;nose.position.set(0,4.99,.55);figure.add(nose);
-    for(const x of [-.22,.22]){
-      box(.19,.055,.055,hair,x,5.23,.46,figure);
-      const eye=new T.Mesh(new T.SphereGeometry(.035,7,5),hair);eye.position.set(x,5.15,.48);figure.add(eye);
-    }
-    box(.22,.025,.025,hair,0,4.78,.49,figure);
-    const hairCap=new T.Mesh(new T.SphereGeometry(.595,14,9,0,Math.PI*2,0,Math.PI*.49),hair);hairCap.position.set(-.025,5.4,-.025);figure.add(hairCap);
-    for(let i=0;i<3;i++){const sweep=box(.32,.09,.16,hair,-.32+i*.25,5.52+i*.045,.36,figure);sweep.rotation.z=-.2}
-    queueCityModel(()=>({x:g.position.x,z:g.position.z}),3.8,async({signal}={})=>{try{
-      const gltf=await loadLocalModel("./assets/models/kiesinger/kiesinger-statue.glb?v=20261011-published-features",signal);if(signal?.aborted||!gltf)return false;const model=gltf.scene.clone(true);
-      const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3());
-      if(![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>0)||Math.abs(size.y-6)>.05||Math.abs(bounds.min.y)>.05)throw new Error("Kiesinger figure must be 6 units tall with shoes at y=0");
-      model.name="KiesingerSculpture";model.position.copy(figure.position);g.add(model);figure.visible=false;matchKiesingerHeight();return true;
-    }catch(error){console.warn("Keeping procedural Kiesinger figure",error);return false}});
-
-    const plaque=document.createElement("canvas");plaque.width=1024;plaque.height=512;const p=plaque.getContext("2d");
-    p.fillStyle="#181c1b";p.fillRect(0,0,1024,512);p.strokeStyle="#b3965b";p.lineWidth=22;p.strokeRect(16,16,992,480);p.lineWidth=5;p.strokeRect(37,37,950,438);
-    p.fillStyle="#e8dcc1";p.textAlign="center";p.font="bold 65px Georgia, serif";p.fillText("KURT GEORG KIESINGER",512,121,920);
-    p.fillStyle="#c5ad7d";p.font="bold 41px Georgia, serif";p.fillText("NSDAP 1933–1945 · NS-PROPAGANDA",512,211,920);
-    p.fillText("CDU · BUNDESKANZLER 1966–1969",512,277,920);
-    p.fillStyle="#e8dcc1";p.font="bold 33px Arial, sans-serif";p.fillText("VERGANGENHEITSBEWÄLTIGUNG",512,376,920);
-    p.font="28px Arial, sans-serif";p.fillText("E · GESCHICHTE LESEN UND HÖREN",512,430,920);
-    const texture=new T.CanvasTexture(plaque);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    const hologram=createDenkmalHologram(T,g,bridge.denkmalProfiles);
     box(3.22,1.55,.08,shadow,0,2.33,1.34,g);
-    const plate=new T.Mesh(new T.PlaneGeometry(3.1,1.43),new T.MeshBasicMaterial({map:texture}));plate.position.set(0,2.33,1.395);g.add(plate);
+    for(const profile of bridge.denkmalProfiles){
+      queueCityAsset(()=>({x:X(site.x),z:Z(site.y)}),4,async({signal}={})=>{
+        const image=await loadTextureImage("./assets/memorial-portraits/"+profile.id+".jpg",signal);
+        if(signal?.aborted)return false;
+        hologram.setPortrait(profile.id,image);
+        return true;
+      });
+    }
     for(const x of [-2.85,2.85]){
       box(.045,3.95,.045,gold,x,.9+3.95/2,1.55,g);box(1.52,.055,.055,gold,x,4.62,1.55,g);
       landmarkBanner("cdu-history",g,1.42,2.5,x,3.34,1.61);
     }
     box(2.58,.055,.055,gold,0,4.88,1.68,g);landmarkBanner("reich-1933-1945",g,2.5,1.67,0,4.01,1.74);
     g.position.set(X(site.x),0,Z(site.y));world.add(g);kiesingerMonument=g;matchKiesingerHeight();
+    return hologram;
   }
-  makeKiesingerMemorial(bridge.kiesingerMemorial);
+  const denkmal=makeKiesingerMemorial(bridge.kiesingerMemorial);
 
   function makeGoerlitzerPark(site){
     if(!site)return;
@@ -2459,10 +2423,10 @@ function showRendererFailure(error){
       const kind=n.special||n.spriteKind,pose=q.userData[kind+"Sprite"]?n:{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip};
       syncAtlasSprite(q,pose,1.21);
     }
-    updateGroupVisibility();updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());updateWirtschaftswunder(now);updateMissionPointer();renderer.render(scene,camera);
+    updateGroupVisibility();updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
     if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     syncQuizPortrait(now);
-  },layoutMissionPointer,inspectAssets,setAmtQr,get amtLipSplat(){return amtMouthSplat?.inspect()||null},get amtGaussian(){return amtGaussian.inspect()},get amtCinematicReady(){const status=amtOmenSplat?.inspect();return amtOmenSkipped||!!status?.ready||!!status?.failure},get amtOmenSplat(){return {visit:amtOmenVisit,loading:!!amtOmenRequest,skipped:amtOmenSkipped,failure:amtOmenFailure,...(amtOmenSplat?.inspect()||{ready:false,visible:false})}},get amtOmenStaging(){return {isolation:amtIsolation.value,environmentVisible:amtEnvironment.visible}},get amtOffice(){return officeDetail?.inspect()||null},get amtCharacters(){return [...amtCharacters.map(actor=>({name:actor.name,id:actor.animationId??actor.id,...amtSnapshot(actor),frame:actor.frame,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value})),...amtMoving.map(actor=>({name:actor.id,...amtSnapshot(actor),frame:actor.cell,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail||actor.mesh.material.map===actor.walkDetail||actor.mesh.material.map===actor.turnDetail,turnPrepared:!!actor.turnDetail,turnReady:!!actor.turnDetail?.image,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value,tint:actor.mesh.material.color.getHexString(),position:[actor.mesh.position.x,actor.mesh.position.z]}))]}};
+  },layoutMissionPointer,inspectAssets,setAmtQr,get denkmalProfileIndex(){return denkmal?.index??0},get denkmal(){return denkmal?.inspect()??null},get amtLipSplat(){return amtMouthSplat?.inspect()||null},get amtGaussian(){return amtGaussian.inspect()},get amtCinematicReady(){const status=amtOmenSplat?.inspect();return amtOmenSkipped||!!status?.ready||!!status?.failure},get amtOmenSplat(){return {visit:amtOmenVisit,loading:!!amtOmenRequest,skipped:amtOmenSkipped,failure:amtOmenFailure,...(amtOmenSplat?.inspect()||{ready:false,visible:false})}},get amtOmenStaging(){return {isolation:amtIsolation.value,environmentVisible:amtEnvironment.visible}},get amtOffice(){return officeDetail?.inspect()||null},get amtCharacters(){return [...amtCharacters.map(actor=>({name:actor.name,id:actor.animationId??actor.id,...amtSnapshot(actor),frame:actor.frame,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value})),...amtMoving.map(actor=>({name:actor.id,...amtSnapshot(actor),frame:actor.cell,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail||actor.mesh.material.map===actor.walkDetail||actor.mesh.material.map===actor.turnDetail,turnPrepared:!!actor.turnDetail,turnReady:!!actor.turnDetail?.image,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value,tint:actor.mesh.material.color.getHexString(),position:[actor.mesh.position.x,actor.mesh.position.z]}))]}};
   app.classList.add("three-ready");
 })().catch(showRendererFailure);
 

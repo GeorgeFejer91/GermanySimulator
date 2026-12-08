@@ -24,7 +24,7 @@ test('mission compass follows every office entrance and nearest unfinished Stadt
 });
 
 test('HUD sausage stays at the upper edge and points along the camera-projected bearing',()=>{
- const extract=name=>{const a=render.indexOf('  function '+name+'(){'),b=render.indexOf('\n  }',a);return render.slice(a,b+4)};
+ const extract=name=>{const a=render.indexOf('  function '+name+'('),b=render.indexOf('\n  }',a);return render.slice(a,b+4)};
  let target=null;const player={x:560,y:560,facing:2.5},position={set(x,y,z){Object.assign(this,{x,y,z})}},pointer={rotation:{set(x,y,z,order){Object.assign(this,{x,y,z,order})}},position,scale:{setScalar(x){this.value=x}},userData:{}};
  const direction={set(x,y,z){Object.assign(this,{x,y,z});return this},transformDirection(){const length=Math.hypot(this.x,this.z);this.y=-this.z*.6/length;this.z=this.z*.8/length;this.x/=length;return this}};
  let rect={left:576,right:704,top:60,width:128,height:128};
@@ -44,6 +44,8 @@ test('HUD sausage stays at the upper edge and points along the camera-projected 
  // their performance; a player who falls behind still gets navigation.
  for(const distance of [60,185,186]){target={id:'jwd-child',x:player.x,y:player.y+distance,guide:true};scope.updateMissionPointer();assert.equal(pointer.visible,distance>185)}
  target={id:'entrance',x:player.x+60,y:player.y};scope.updateMissionPointer();assert.equal(pointer.visible,true);
+ scope.updateMissionPointer(true);assert.equal(pointer.visible,false,'the pointer clears the Denkmal reading view');
+ scope.updateMissionPointer(false);assert.equal(pointer.visible,true,'leaving the Denkmal restores the pointer');
  target=null;scope.updateMissionPointer();assert.equal(pointer.visible,false);assert.equal(pointer.userData.target,null);
  pointer.visible=true;scope.missionGuide.dataset.pointerFit='file';scope.layoutMissionPointer();assert.equal(pointer.visible,false);assert.equal(pointer.userData.screen.fit,'file');
 });
