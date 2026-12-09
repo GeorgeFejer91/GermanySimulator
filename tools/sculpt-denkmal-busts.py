@@ -18,16 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "assets/models/denkmal"
 KIESINGER = ROOT / "assets/models/kiesinger"
 OUTPUT = ROOT / "output/denkmal-busts"
+FALLBACKS = ROOT / "assets/memorial-portraits"
+RENDERED_FALLBACKS = {"reinert", "filbinger", "carstens"}
 COLOR = "Portrait tone"
 CHIN = .94
 HEIGHT = 6.0
-TRIANGLE_BUDGET = 16_000
+TRIANGLE_BUDGET = 10_400
 PEOPLE = {
     "kiesinger": "Kurt Georg Kiesinger",
     "goppel": "Alfons Goppel",
     "roeder": "Franz-Josef Röder",
     "lemke": "Helmut Lemke",
     "bartram": "Walter Bartram",
+    "reinert": "Hans Egon Reinert",
+    "filbinger": "Hans Filbinger",
+    "carstens": "Karl Carstens",
 }
 # Hairline recession, side part, crown volume, hair tone and shoulder breadth.
 SCULPT = {
@@ -35,6 +40,9 @@ SCULPT = {
     "roeder": (.066, .118, .046, .54, .77),
     "lemke": (.105, -.145, .038, .47, .71),
     "bartram": (.078, .094, .066, .59, .77),
+    "reinert": (.031, .128, .087, .29, .75),
+    "filbinger": (.094, -.121, .034, .33, .71),
+    "carstens": (.128, .148, .048, .53, .70),
 }
 OVAL = [132, 93, 234, 127, 162, 21, 54, 103, 67, 109, 10, 338, 297, 332,
         284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377,
@@ -412,12 +420,41 @@ def export_bust(group, identity):
     bpy.data.collections.remove(temp)
 
 
+def render_fallback(group, identity):
+    source_scene = bpy.context.window.scene
+    scene = bpy.data.scenes.new("Portrait fallback")
+    try:
+        scene.collection.children.link(group)
+        camera = bpy.data.objects.new("Fallback camera", bpy.data.cameras.new("Fallback camera"))
+        scene.collection.objects.link(camera)
+        scene.camera = camera
+        camera.data.type = "ORTHO"
+        camera.data.ortho_scale = 6.35
+        camera.location = (0, -18, 3.8)
+        camera.rotation_euler = (Vector((0, 0, 3.0)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.engine = "BLENDER_WORKBENCH"
+        scene.display.shading.light = "STUDIO"
+        scene.display.shading.studio_light = "paint.sl"
+        scene.display.shading.color_type = "VERTEX"
+        scene.render.film_transparent = True
+        scene.render.image_settings.color_mode = "RGBA"
+        scene.render.resolution_x = scene.render.resolution_y = 320
+        scene.render.resolution_percentage = 100
+        scene.render.filepath = str(FALLBACKS / f"{identity}.png")
+        bpy.context.window.scene = scene
+        bpy.ops.render.render(write_still=True)
+    finally:
+        bpy.context.window.scene = source_scene
+        bpy.data.scenes.remove(scene)
+        bpy.data.objects.remove(camera, do_unlink=True)
+
+
 def prepare_studio(groups):
     scene = bpy.context.scene
-    scene.name = "Denkmal · five editable portrait busts"
+    scene.name = "Denkmal · editable portrait busts"
     presentation = collection("Studio · cameras and labels")
     for index, (identity, group) in enumerate(groups.items()):
-        x = (index - 2) * 6.45
+        x = (index - (len(groups) - 1) / 2) * 6.45
         for obj in group.objects:
             obj.location.x = x
         label = bpy.data.curves.new(PEOPLE[identity], type="FONT")
@@ -432,11 +469,11 @@ def prepare_studio(groups):
     presentation.objects.link(camera)
     scene.camera = camera
     camera.data.type = "ORTHO"
-    camera.data.ortho_scale = 34.0
+    camera.data.ortho_scale = len(groups) * 6.75
     camera.location = (0, -30, 7.2)
     camera.rotation_euler = (Vector((0, 0, 2.55)) - camera.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.engine = "BLENDER_WORKBENCH"
-    scene.render.resolution_x = 2000
+    scene.render.resolution_x = len(groups) * 380
     scene.render.resolution_y = 500
     scene.render.resolution_percentage = 100
     shading = scene.display.shading
@@ -517,7 +554,7 @@ def prepare_hologram_preview(groups):
     preview = bpy.data.scenes.new("Denkmal · hologram playback")
     preview.render.engine = "BLENDER_EEVEE_NEXT"
     preview.render.fps = 24
-    preview.frame_end = 960
+    preview.frame_end = len(groups) * 192
     preview.world = bpy.data.worlds.new("Hologram studio")
     preview.world.use_nodes = True
     preview.world.node_tree.nodes["Background"].inputs[0].default_value = (.008, .016, .023, 1)
@@ -580,6 +617,8 @@ def main():
             add_tailoring(group, shoulder)
         normalize(group)
         export_bust(group, identity)
+        if identity in RENDERED_FALLBACKS:
+            render_fallback(group, identity)
 
     scene = prepare_studio(groups)
     preview = prepare_hologram_preview(groups)

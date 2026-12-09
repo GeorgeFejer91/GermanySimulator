@@ -1,6 +1,6 @@
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
-import {createDenkmalHologram} from './denkmal-hologram.js?v=20261208-sculpted-busts';
+import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
 import {createStreetPortraitDisplay} from './street-character-portrait.js';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
@@ -992,7 +992,7 @@ function showRendererFailure(error){
           if(signal?.aborted)return false;
           if(gltf&&hologram.setBust(profile.id,gltf.scene))return true;
         }
-        const image=await loadTextureImage("./assets/memorial-portraits/"+profile.id+".jpg",signal);
+        const image=await loadTextureImage("./assets/memorial-portraits/"+(profile.portraitFile??profile.id+".jpg"),signal);
         if(signal?.aborted)return false;
         hologram.setPortrait(profile.id,image);
         return true;

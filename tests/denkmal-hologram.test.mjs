@@ -5,8 +5,8 @@ import {runInNewContext} from 'node:vm';
 import {denkmalProjectionAt, denkmalScanAt} from '../denkmal-hologram.js';
 
 test('the Denkmal projects every portrait in sequence and wraps to the first', () => {
-  const elapsedTimes = [0, 8_000, 16_000, 24_000, 32_000, 40_000, 48_000];
-  assert.deepEqual(elapsedTimes.map(time => denkmalProjectionAt(time, 5).index), [0, 1, 2, 3, 4, 0, 1]);
+  const elapsedTimes = Array.from({length: 10}, (_, index) => index * 8_000);
+  assert.deepEqual(elapsedTimes.map(time => denkmalProjectionAt(time, 8).index), [0, 1, 2, 3, 4, 5, 6, 7, 0, 1]);
 });
 
 test('the outgoing and incoming projections fade around a single identity switch', () => {
@@ -38,7 +38,7 @@ test('opening the plaque starts at the active person and keeps each translation 
   const window = {Germany3D: {denkmalProfileIndex: 0}};
   runInNewContext(library, {window});
   const subtitleEnglish = new Map(Object.entries(window.GermanySimulatorAudioText.lines));
-  const names = ['Kurt Georg Kiesinger', 'Alfons Goppel', 'Franz-Josef Röder', 'Helmut Lemke', 'Walter Bartram'];
+  const names = ['Kurt Georg Kiesinger', 'Alfons Goppel', 'Franz-Josef Röder', 'Helmut Lemke', 'Walter Bartram', 'Hans Egon Reinert', 'Hans Filbinger', 'Karl Carstens'];
   for (const [index, name] of names.entries()) {
     window.Germany3D.denkmalProfileIndex = index;
     let dialogue;
@@ -46,7 +46,7 @@ test('opening the plaque starts at the active person and keeps each translation 
     runInNewContext(profiles + interaction + 'openDenkmalPlaque();', {window, openDialogue, subtitleEnglish});
     assert.ok(dialogue.lines[0].startsWith(name));
     assert.ok(dialogue.subtitles[0].startsWith(name));
-    assert.equal(dialogue.lines.length, 8);
-    assert.equal(dialogue.subtitles.filter(Boolean).length, 8);
+    assert.equal(dialogue.lines.length, 11);
+    assert.equal(dialogue.subtitles.filter(Boolean).length, 11);
   }
 });

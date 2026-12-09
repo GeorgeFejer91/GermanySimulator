@@ -145,7 +145,7 @@ const goerlitzerPark=window.GoerlitzerPark;
 const kiesingerMemorial=Object.freeze(offsetWorldPoint({x:9490,y:4000}));
 const DENKMAL_PROFILES=Object.freeze([
  {id:"kiesinger",name:"Kurt Georg Kiesinger",party:"CDU",office:"Bundeskanzler",years:"1966–1969",lines:[
-   "Kurt Georg Kiesinger (1904–1988) trat 1933 in die NSDAP ein. Im Krieg wirkte er an der NS-Auslandspropaganda mit. Nach seinem Aufstieg in der CDU wählte ihn der Bundestag 1966 zum Bundeskanzler.",
+   "Kurt Georg Kiesinger (1904–1988) war von 1933 bis 1945 Mitglied der NSDAP. Im Krieg wirkte er an der NS-Auslandspropaganda mit. Nach seinem Aufstieg in der CDU wählte ihn der Bundestag 1966 zum Bundeskanzler.",
    "Im Auswärtigen Amt stieg er zum stellvertretenden Leiter der Rundfunkpolitischen Abteilung auf. Seine Arbeit trug zur Verbreitung der Propaganda des NS-Regimes im Ausland bei.",
    "1948 trat er der CDU bei. Von 1949 bis 1958 war er Bundestagsabgeordneter, von 1958 bis 1966 Ministerpräsident von Baden-Württemberg.",
    "Am 1. Dezember 1966 wählte ihn der Bundestag zum Kanzler der Großen Koalition aus CDU/CSU und SPD. Er amtierte bis 1969. Das Denkmal fragt nach dem Umgang mit personellen Kontinuitäten aus der NS-Zeit."
@@ -156,19 +156,34 @@ const DENKMAL_PROFILES=Object.freeze([
    "Alfons Goppel (CSU) – Minister-President of Bavaria (1962–1978). He joined the SA in 1933 and the Nazi Party in 1937."
  ]},
  {id:"roeder",name:"Franz-Josef Röder",party:"CDU",office:"Ministerpräsident des Saarlandes",years:"1959–1979",lines:[
-   "Franz-Josef Röder (CDU) – Ministerpräsident des Saarlandes (1959–1979). Wurde im August 1933 Mitglied der NSDAP im Saargebiet und gehörte später unter anderem dem NS-Lehrerbund an."
+   "Franz-Josef Röder (CDU) – Ministerpräsident des Saarlandes (1959–1979). War von August 1933 bis 1945 Mitglied der NSDAP und gehörte später unter anderem dem NS-Lehrerbund an."
  ],subtitles:[
-   "Franz-Josef Röder (CDU) – Minister-President of Saarland (1959–1979). He joined the Nazi Party in the Saar Territory in August 1933 and later belonged to the National Socialist Teachers League."
+   "Franz-Josef Röder (CDU) – Minister-President of Saarland (1959–1979). He was a Nazi Party member from August 1933 to 1945 and later belonged to the National Socialist Teachers League."
  ]},
  {id:"lemke",name:"Helmut Lemke",party:"CDU",office:"Ministerpräsident von Schleswig-Holstein",years:"1963–1971",lines:[
-   "Helmut Lemke (CDU) – Ministerpräsident von Schleswig-Holstein (1963–1971). Trat 1932 in die NSDAP ein. Ab 1933 leitete er das NSDAP-Kreisgericht und war Bürgermeister von Eckernförde, ab 1937 von Schleswig."
+   "Helmut Lemke (CDU) – Ministerpräsident von Schleswig-Holstein (1963–1971). War von 1932 bis 1945 Mitglied der NSDAP. Ab 1933 leitete er das NSDAP-Kreisgericht und war Bürgermeister von Eckernförde, ab 1937 von Schleswig."
  ],subtitles:[
-   "Helmut Lemke (CDU) – Minister-President of Schleswig-Holstein (1963–1971). He joined the Nazi Party in 1932. From 1933 he headed its district court and served as mayor of Eckernförde, then of Schleswig from 1937."
+   "Helmut Lemke (CDU) – Minister-President of Schleswig-Holstein (1963–1971). He was a Nazi Party member from 1932 to 1945. From 1933 he headed its district court and served as mayor of Eckernförde, then of Schleswig from 1937."
  ]},
  {id:"bartram",name:"Walter Bartram",party:"CDU",office:"Ministerpräsident von Schleswig-Holstein",years:"1950–1951",lines:[
-   "Walter Bartram (CDU) – Ministerpräsident von Schleswig-Holstein (1950–1951). Laut dem Historiker Andreas Grau trat er 1937 in die NSDAP ein und blieb passives Parteimitglied."
+   "Walter Bartram (CDU) – Ministerpräsident von Schleswig-Holstein (1950–1951). Seine NSDAP-Mitgliedskarte nennt den 1. April 1936 als Eintrittsdatum. Die Konrad-Adenauer-Stiftung nennt 1937. Er blieb bis 1945 Mitglied."
  ],subtitles:[
-   "Walter Bartram (CDU) – Minister-President of Schleswig-Holstein (1950–1951). According to historian Andreas Grau, he joined the Nazi Party in 1937 and remained a passive party member."
+   "Walter Bartram (CDU) – Minister-President of Schleswig-Holstein (1950–1951). His Nazi Party record gives 1 April 1936 as his entry date. The Konrad Adenauer Foundation gives 1937. He remained a member until 1945."
+ ]},
+ {id:"reinert",name:"Hans Egon Reinert",party:"CDU",office:"Ministerpräsident des Saarlandes",years:"1957–1959",portraitFile:"reinert.png",lines:[
+   "Hans Egon Reinert (CDU) – Ministerpräsident des Saarlandes (1957–1959). Seine NSDAP-Mitgliedskarte datiert die Aufnahme auf den 1. Juni 1933. Er blieb bis 1945 Mitglied."
+ ],subtitles:[
+   "Hans Egon Reinert (CDU) – Minister-President of Saarland (1957–1959). His Nazi Party membership card gives 1 June 1933 as his admission date. He remained a member until 1945."
+ ]},
+ {id:"filbinger",name:"Hans Filbinger",party:"CDU",office:"Ministerpräsident von Baden-Württemberg",years:"1966–1978",portraitFile:"filbinger.png",lines:[
+   "Hans Filbinger (CDU) – Ministerpräsident von Baden-Württemberg (1966–1978). Er beantragte 1933 die Aufnahme in die NSDAP und war von 1937 bis 1945 Mitglied."
+ ],subtitles:[
+   "Hans Filbinger (CDU) – Minister-President of Baden-Württemberg (1966–1978). He applied to join the Nazi Party in 1933 and was a member from 1937 to 1945."
+ ]},
+ {id:"carstens",name:"Karl Carstens",party:"CDU",office:"Bundespräsident",years:"1979–1984",portraitFile:"carstens.png",lines:[
+   "Karl Carstens (CDU) – Bundespräsident (1979–1984). Die NSDAP nahm ihn 1940 rückwirkend zum 1. Mai 1937 auf. Er blieb bis 1945 Mitglied."
+ ],subtitles:[
+   "Karl Carstens (CDU) – Federal President (1979–1984). The Nazi Party admitted him in 1940, backdating his membership to 1 May 1937. He remained a member until 1945."
  ]}
 ]);
 const districtLots=[

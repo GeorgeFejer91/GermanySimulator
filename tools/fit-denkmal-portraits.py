@@ -1,4 +1,4 @@
-"""Fit the four new busts from credited archival photographs.
+"""Fit the Denkmal busts from credited archival photographs.
 
 Run with MediaPipe, Pillow, NumPy and SciPy installed. The argument directory
 contains the canonical face OBJ and Face Landmarker task with the hashes below.
@@ -25,6 +25,8 @@ SOURCES = {
     "roeder": (PHOTOS / "roeder.jpg", None),
     "lemke": (DEST / "references/lemke-1967.jpg", (163, 381, 646, 1030)),
     "bartram": (PHOTOS / "bartram.jpg", (72, 22, 511, 540)),
+    "filbinger": (DEST / "references/filbinger-1976.jpg", (0, 0, 785, 616)),
+    "carstens": (DEST / "references/carstens-1978.jpg", None),
 }
 
 
@@ -41,7 +43,7 @@ def normalize_head(points):
     return points
 
 
-def fit_portrait(detector, source, crop, canonical, mirrors):
+def fit_portrait(detector, source, crop, canonical, mirrors, *, sample_tones=True):
     photo = ImageOps.exif_transpose(Image.open(source)).convert("RGB")
     if crop:
         photo = photo.crop(crop)
@@ -65,16 +67,18 @@ def fit_portrait(detector, source, crop, canonical, mirrors):
     regularization = 0.12 + 0.20 * oblique
     points[:, 1] = (1 - regularization) * points[:, 1] + regularization * normalize_head(canonical)[:, 1]
 
-    gray = np.asarray(photo.convert("L"), dtype=float) / 255
-    face_height = np.linalg.norm([x[10] - x[152], y[10] - y[152]])
-    blurred = gaussian_filter(gray, face_height * 0.055)
-    detail = gray - blurred
-    local = map_coordinates(detail, [y, x], order=1, mode="nearest")
-    broad = map_coordinates(blurred, [y, x], order=1, mode="nearest")
-    tone = np.clip(0.65 + 1.65 * local + 0.23 * (broad - np.median(broad)), .21, .94)
-    tone = (0.87 - 0.26 * oblique) * tone + (0.13 + 0.26 * oblique) * tone[mirrors]
+    tone = np.full(len(points), .65)
+    if sample_tones:
+        gray = np.asarray(photo.convert("L"), dtype=float) / 255
+        face_height = np.linalg.norm([x[10] - x[152], y[10] - y[152]])
+        blurred = gaussian_filter(gray, face_height * 0.055)
+        detail = gray - blurred
+        local = map_coordinates(detail, [y, x], order=1, mode="nearest")
+        broad = map_coordinates(blurred, [y, x], order=1, mode="nearest")
+        tone = np.clip(0.65 + 1.65 * local + 0.23 * (broad - np.median(broad)), .21, .94)
+        tone = (0.87 - 0.26 * oblique) * tone + (0.13 + 0.26 * oblique) * tone[mirrors]
     return {
-        "photo": source.relative_to(ROOT).as_posix(),
+        "photo": source.relative_to(ROOT).as_posix() if sample_tones else "Saarland Landtag archives, Reinert portrait",
         "photoSha256": digest(source),
         "crop": crop,
         "vertices": points.round(5).tolist(),
@@ -85,6 +89,7 @@ def fit_portrait(detector, source, crop, canonical, mirrors):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("models", type=Path)
+    parser.add_argument("--reinert-reference", type=Path, required=True)
     args = parser.parse_args()
     for file, sha256 in MODEL_HASHES.items():
         if digest(args.models / file) != sha256:
@@ -103,9 +108,12 @@ def main():
     with mp.tasks.vision.FaceLandmarker.create_from_options(options) as detector:
         portraits = {identity: fit_portrait(detector, source, crop, canonical, mirrors)
                      for identity, (source, crop) in SOURCES.items()}
+        portraits["reinert"] = fit_portrait(
+            detector, args.reinert_reference, None, canonical, mirrors, sample_tones=False
+        )
     (DEST / "portrait-fits.json").write_text(json.dumps({
         "mediapipeVersion": mp.__version__,
-        "method": "Similarity aligned archival landmarks, regularized monocular depth, sampled local luminance",
+        "method": "Similarity aligned archival landmarks, regularized monocular depth and vertex tones",
         "portraits": portraits,
     }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 

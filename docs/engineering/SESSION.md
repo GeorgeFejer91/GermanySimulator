@@ -2921,3 +2921,7 @@ receipts. Leaving closes the visit while preserving the Bluetooth connection.
 The phone update ships through the GitHub Pages workflow on main. The Windows
 installer is local to the build machine. This scope changes the companion
 transport and native startup, without world geometry, camera or movement work.
+
+## Denkmal portrait roster
+
+Base ace9f7a, clean worktree on codex/denkmal-roster. Add Reinert, Filbinger and Carstens to the existing five-person cycle. Scope covers model authoring and delivery, roster and bilingual plaque text, fallback rendering, focused tests and provenance. The memorial site, collision footprint, city navigation, camera and transition timing keep their current contracts.

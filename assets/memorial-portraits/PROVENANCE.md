@@ -1,6 +1,6 @@
-# Denkmal portrait photographs
+# Denkmal fallback portraits
 
-The local JPEGs supply the Denkmal’s fallback holograms. When a sculpt cannot load, the game crops and masks the matching photograph and projects it onto a curved surface. Some photographs also supply shape and shading references for the [Blender busts](../models/denkmal/PROVENANCE.md). The photo adaptations retain the corresponding licenses below.
+The local JPEGs supply the Denkmal’s fallback holograms. When a sculpt cannot load, the game crops and masks the matching photograph and projects it onto a curved surface. Some photographs also supply shape and shading references for the [Blender busts](../models/denkmal/PROVENANCE.md). The photo adaptations retain the corresponding licenses below. The transparent PNGs for Hans Egon Reinert, Hans Filbinger and Karl Carstens are rendered from their fitted Blender busts and share the busts' CC BY-SA 4.0 license.
 
 | File | Attribution and archive reference | License |
 | --- | --- | --- |

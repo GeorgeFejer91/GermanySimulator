@@ -51,12 +51,19 @@ function makeTexture(T, width, height) {
 }
 
 function portraitTexture(T, id, image) {
-  const {crop: [left, top, width, height], path} = portraitCuts[id];
+  const cut = portraitCuts[id];
+  if (!cut) {
+    const texture = new T.Texture(image);
+    texture.colorSpace = T.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return {texture, aspect: image.naturalWidth / image.naturalHeight};
+  }
+  const {crop: [left, top, width, height], path} = cut;
   const {texture, context} = makeTexture(T, width * 2, height * 2);
   context.setTransform(2, 0, 0, 2, -left * 2, -top * 2);
   context.clip(new Path2D(path));
   context.drawImage(image, 0, 0, 240, image.naturalHeight * 240 / image.naturalWidth);
-  return texture;
+  return {texture, aspect: width / height};
 }
 
 function paintPlaque({texture, context}, profile) {
@@ -206,11 +213,11 @@ export function createDenkmalHologram(T, parent, profiles) {
     if (activeIndex !== index) {
       activeIndex = index;
       paintPlaque(plaque, profile);
-      const {crop: [, , width, height]} = portraitCuts[profile.id];
-      projection.scale.x = PORTRAIT_HEIGHT * width / height;
     }
 
-    uniforms.portrait.value = portraits.get(profile.id) ?? null;
+    const portrait = portraits.get(profile.id);
+    uniforms.portrait.value = portrait?.texture ?? null;
+    if (portrait) projection.scale.x = PORTRAIT_HEIGHT * portrait.aspect;
     uniforms.strength.value = strength;
     uniforms.scanPhase.value = reducedMotion ? 0 : (elapsed % 1800) / 1800 * 2 * Math.PI;
     const currentBust = busts.get(profile.id);
