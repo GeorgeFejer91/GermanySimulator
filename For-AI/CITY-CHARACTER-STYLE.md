@@ -1,19 +1,18 @@
 # Open-city character style and proportions
 
-## Current scope — 5 November 2026
+## Current scope — 9 December 2026
 
-Continue the street-only redesign until adult 2D street characters have the
-same visible crown-to-sole height as Söder at a matched camera distance and
-ground line. Söder is the height authority; the Sandales remain useful anatomy
-references but their shorter current rendering is not the target height.
-Redesign remaining short adults with connected, mature Disco Elysium-style
-paint rather than stretching squat source artwork.
+Fit adult street NPCs to a 1.80-world-unit crown-to-sole height, 0.17 below
+the 1.97 residential doors at the same ground line. Fit each family from
+its visible neutral paint and keep the same scale through walking and actions.
+Use connected, mature painterly anatomy for Inga and Heiko. The newer street
+residents provide the outfit, silhouette and paint-finish reference.
 
 **Preserve every politician exactly as they are, including Söder. Preserve
-children and all Bürgeramt characters.** Only street sprites are in scope.
-This latest user direction supersedes the older politician-redesign language
-below. Existing 2.33-world-unit acceptance records do not prove the new rendered
-height requirement; compare selected pixels through the production projection.
+children and all Bürgeramt characters.** The player keeps its articulated 3D
+model. Door scale applies to adult street NPCs, including police and the
+Sandales. The previous Söder-based scale is historical. Compare selected
+pixels through the production projection.
 
 The user's **2026-10-22 direction supersedes the 2026-10-14 short-body,
 large-head direction**. The active goal covers **all relevant 2D sprites walking
@@ -56,9 +55,9 @@ Compare actual source and encoded pixels before commissioning a new family:
   accepted masters: Söder has one wrapped food item in his right hand, and both
   Sandales hold their roll in their right hand. Do not promote an experimental
   sheet's extra food or opposite-hand prop into the redesign.
-- `assets/sprite-sources/neighbors/directions.png`: Heiko, Inga and Schwabingen
-  identity in front, right and rear views; retain Inga's coherent face. These
-  existing exports do not override the new shared proportion direction.
+- `assets/sprite-sources/neighbors/*-adult-poses.png`: Heiko and Inga's current
+  front, right, rear and work paint. `directions.png` retains their earlier
+  identity reference and Frau Schwabingen's current directional source.
 - `assets/sprite-sources/neighbors/theodore-directions.png`: child Hartmut
   Maaslos's own family, with the existing child scale and stable actor identity.
 - `assets/characters/merkel/` and
@@ -70,8 +69,8 @@ Compare actual source and encoded pixels before commissioning a new family:
 
 ## Shared appearance
 
-Match adult stature and connected head, torso, arm, thigh and shin proportions
-to the actual Söder and Sandale references. Compare both equal-height anatomy
+Match the door-relative stature and the connected head, torso, arm, thigh and
+shin proportions of the mature resident paint. Compare both equal-height anatomy
 and actual runtime height at the same camera distance; enlarging a short figure
 does not fix its limb proportions. Establish measurements from the reference
 pixels before choosing ratios. The old two-to-two-and-a-half-head target is

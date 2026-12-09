@@ -1,3 +1,5 @@
+import {ADULT_STREET_HEIGHT} from './street-stature.js';
+
 const CUES={
   'schwabingen-broom-welcome':'cleaner',
   'schwabingen-broom-rota':'rota',
@@ -158,7 +160,7 @@ export function createSchwabingenProps(T,actor,host,camera){
     held=new T.Group();root.add(held);
   }
   return {
-    sync(pose,paintReady,reducedMotion=false){
+    sync(pose,paintReady,reducedMotion=false,billboard=camera.quaternion,standingPaint=false){
       if(retired)return;
       current=pose?.visible?pose:null;
       placeSupplies();
@@ -176,19 +178,19 @@ export function createSchwabingenProps(T,actor,host,camera){
       if(current.kind==='blackbird'&&sceneVisible){root.updateMatrixWorld(true);return}
       const object=objects.get(current.kind)||make(current.kind);object.visible=true;
       if(current.held){
-        held.visible=true;held.quaternion.copy(camera.quaternion);
+        held.visible=true;held.quaternion.copy(billboard);
         if(object.parent!==held)held.add(object);
-        const hand=schwabingenHand(paintReady?current.frame:0),unit=1.6/170;
+        const hand=schwabingenHand(paintReady?current.frame:0),unit=ADULT_STREET_HEIGHT/176;
         displayHand=hand;
-        const fallback=!paintReady&&host.userData.personFallback;
+        const fallback=!paintReady&&!standingPaint&&host.userData.personFallback;
         if(fallback){
           const {width,height}=fallback.geometry.parameters;
-          displayHand={x:79,y:137,source:'procedural'};
-          object.position.set((79/96-.5)*width,(184-137)/192*height,.025);
+          displayHand={x:79,y:126,source:'procedural'};
+          object.position.set((79/96-.5)*width,(184-126)/192*height,.025);
         }else object.position.set((hand.x-64)*unit,(180-hand.y)*unit,.025);
         object.scale.setScalar(current.kind==='scraper'?.9:1);
         if(current.kind==='mop'&&scene){
-          const handPoint=object.position.clone().applyQuaternion(camera.quaternion),contact=new T.Vector3((scene.patch.x-actor.x)*.02,(scene.patch.height??.014)+.026,(scene.patch.y-actor.y)*.02);
+          const handPoint=object.position.clone().applyQuaternion(billboard),contact=new T.Vector3((scene.patch.x-actor.x)*.02,(scene.patch.height??.014)+.026,(scene.patch.y-actor.y)*.02);
           if(!reducedMotion){contact.x+=.1*Math.sin(scene.cleanTime*5);contact.z+=.06*Math.cos(scene.cleanTime*5)}
           root.add(object);object.position.set(0,0,0);object.scale.setScalar(1);
           const direction=handPoint.clone().sub(contact),length=direction.length();

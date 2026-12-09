@@ -17,29 +17,16 @@ b = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(b)
 OUT = ROOT/'output/neighbors-checklist'
 DEST = ROOT/'assets/characters/neighbors'
-KEYS = ROOT/'assets/sprite-sources/neighbors/heiko-notebook-keys.png'
+KEYS = ROOT/'assets/sprite-sources/neighbors/heiko-adult-notebook-keys.png'
 W, H = b.CELL
 
 
 def registered_keys():
     _, (front, _, _) = b.source_views('heiko', 0)
     sheet = Image.open(KEYS).convert('RGBA')
-    poses = []
-    panels = [sheet.crop((c*sheet.width//4, r*sheet.height//3, (c+1)*sheet.width//4, (r+1)*sheet.height//3)) for r in range(3) for c in range(4)]
-    panels = [b.body_matte(p) for p in panels]
-    def head_centre(image):
-        alpha = np.array(image)[20:76, :, 3].astype(float)
-        return float((alpha*np.arange(W)[None, :]).sum()/alpha.sum())
-    for panel in panels:
-        box = panel.getbbox()
-        cut = panel.crop(box)
-        scale = 170/cut.height
-        cut = cut.resize((round(cut.width*scale), 170), Image.Resampling.LANCZOS)
-        pose = Image.new('RGBA', (W,H))
-        pose.alpha_composite(cut, ((W-cut.width)//2, b.BASELINE-cut.height))
-        shift = round(head_centre(front)-head_centre(pose))
-        pose = pose.transform(pose.size, Image.Transform.AFFINE, (1,0,-shift,0,1,0), Image.Resampling.BICUBIC)
-        poses.append(b.body_matte(pose))
+    if sheet.size != (W*4,H*3):
+        raise ValueError('Heiko notebook keys must use the registered neighbor cell')
+    poses = [sheet.crop((c*W,r*H,(c+1)*W,(r+1)*H)) for r in range(3) for c in range(4)]
     return [front, front, *poses[1:]]
 
 
@@ -72,7 +59,7 @@ def build():
     names=['notebook-take','notebook-read','notebook-write','notebook-put']
     record['rows']=record['rows'][:12]+names
     for i,name in enumerate(names):record['clips'][name]={'offset':256+i*16,'count':16}
-    record['notebook']={'source':'assets/sprite-sources/neighbors/heiko-notebook-keys.png','sourceSha256':hashlib.sha256(KEYS.read_bytes()).hexdigest(),'encodedSamplesPerClip':16,'drawnTakePoses':6,'drawnWritePoses':4,'notebookHand':'left','pencilHand':'right','method':'intact connected painted figures; clean bounds before standing-height/head-centroid registration; continuous reading head field'}
+    record['notebook']={'source':KEYS.relative_to(ROOT).as_posix(),'sourceSha256':hashlib.sha256(KEYS.read_bytes()).hexdigest(),'encodedSamplesPerClip':16,'drawnTakePoses':6,'drawnWritePoses':4,'notebookHand':'left','pencilHand':'right','method':'intact connected painted figures at shared standing height and sole pivot; continuous reading head field'}
     record['encodedFrameChecks']=[c for c in record['encodedFrameChecks'] if c['row']<12]
     for suffix,factor in [('',1),('-mobile',2)]:
         encoded=Image.open(DEST/f'heiko{suffix}.webp').convert('RGBA');cw,ch=W//factor,H//factor

@@ -12,8 +12,8 @@
     150
   ],
   "figureHeight": 136,
-  "figureWorldHeight": 2.77,
-  "strideDistance": 24.756874999999997,
+  "figureWorldHeight": 1.8,
+  "strideDistance": 16.0875,
   "standingOnly": false,
   "standing": {
     "file": "./assets/characters/residents/crowd-guenther-gartenzaun/delivery-v2/standing.webp",
@@ -2697,6 +2697,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/crowd-guenther-gartenzaun/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "b25371d565190e60c868cb2f5f594561296246e40e2f48d5fdc8479c6bd873bf"
+    "sha256": "c870bf7d16f97e9160c7088cbb4fde105f17a3f67f09d17260760ab9fb714548"
   }
 }

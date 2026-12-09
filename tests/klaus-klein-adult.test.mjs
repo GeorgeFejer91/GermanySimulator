@@ -12,7 +12,7 @@ const hash=x=>createHash('sha256').update(x).digest('hex');
 const asset=p=>readFileSync(p.replace(/^\.\//,''));
 
 test('Klaus adult preserves his original four quiet actions and full phase-stop capability',()=>{
- assert.equal(p.figureWorldHeight,2.77);assert.equal(p.standingOnly,false);
+ assert.equal(p.figureWorldHeight,1.8);assert.equal(p.standingOnly,false);
  registerStreetCharacterManifest(registry);
  assert.deepEqual(p.cell,[128,160]);assert.deepEqual(p.pivot,[64,150]);assert.deepEqual(p.grid,[21,21]);
  for(const heading of ['down','right','up','left']){

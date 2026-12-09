@@ -13,8 +13,8 @@
     150
   ],
   "figureHeight": 136,
-  "figureWorldHeight": 2.77,
-  "strideDistance": 18.005,
+  "figureWorldHeight": 1.8,
+  "strideDistance": 11.7,
   "standingOnly": false,
   "standing": {
     "file": "./assets/characters/residents/crowd-waltraud-wartemarke/delivery-v2/standing.webp",
@@ -2654,6 +2654,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/crowd-waltraud-wartemarke/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "804e851fcd709e9692a05f0cb19c9f49e869b4a8bbd78df92dc4b16c84c844ef"
+    "sha256": "ed39cab869d4dade270d8bb437999060408964d43e76ae0ba1984442d8f82513"
   }
 }

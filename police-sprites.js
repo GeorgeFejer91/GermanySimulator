@@ -1,7 +1,8 @@
 import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
+import {ADULT_STREET_HEIGHT} from './street-stature.js';
 
 export const POLICE_TIERS=Object.freeze(['patrol','protective','riot','heavy']);
-export const POLICE_SPRITE_LAYOUT=Object.freeze({columns:8,rows:7,cellWidth:160,cellHeight:192,pivot:472/614.4,figureWorldHeight:2.77,cycleDistance:77.56});
+export const POLICE_SPRITE_LAYOUT=Object.freeze({columns:8,rows:7,cellWidth:160,cellHeight:192,pivot:472/614.4,figureWorldHeight:ADULT_STREET_HEIGHT,cycleDistance:28*ADULT_STREET_HEIGHT});
 export function policeTier(stars){return stars>=5?'heavy':stars>=4?'riot':stars>=3?'protective':'patrol'}
 
 // Distance is collision-resolved game travel since the previous update, not speed.

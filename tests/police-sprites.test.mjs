@@ -50,10 +50,10 @@ test('admitted adult paint uses the selected reference height and proportional p
     const fallback={visible:true},host={position:{x:0,z:0},children:[fallback],add(){},remove(){}},actor={};
     system.attach(actor,host);assert.equal(await jobs[0](),true);
     assert.equal(system.update(actor),true);assert.equal(fallback.visible,false);
-    assert.equal(POLICE_SPRITE_LAYOUT.figureWorldHeight,2.77);
-    assert.ok(Math.abs(sizes[0].height-2.77*614.4/400)<1e-12,'the adult source uses the selected reference height');
+    assert.equal(POLICE_SPRITE_LAYOUT.figureWorldHeight,1.8);
+    assert.ok(Math.abs(sizes[0].height-1.8*614.4/400)<1e-12,'the adult source uses the selected reference height');
     assert.ok(Math.abs(sizes[0].width/sizes[0].height-160/192)<1e-12);
-    assert.equal(POLICE_SPRITE_LAYOUT.cycleDistance,77.56);
+    assert.equal(POLICE_SPRITE_LAYOUT.cycleDistance,50.4);
     assert.equal(POLICE_SPRITE_LAYOUT.pivot,472/614.4);
   }finally{system.dispose();Object.assign(globalThis,original)}
 });
@@ -94,7 +94,7 @@ test('every encoded gender/equipment/client atlas is bound to a digest and bound
   const manifest=JSON.parse(readFileSync(path));assert.equal(Object.keys(manifest.variants).length,8);
   assert.equal(manifest.figureHeightWorld,2.33);assert.equal(manifest.sourceFigureHeight,400);
   assert.equal(manifest.sourceFrameHeight,614.4);assert.equal(manifest.cycleDistance,65.24);
-  assert.equal(POLICE_SPRITE_LAYOUT.cycleDistance,manifest.cycleDistance*POLICE_SPRITE_LAYOUT.figureWorldHeight/manifest.figureHeightWorld);
+  assert.ok(Math.abs(POLICE_SPRITE_LAYOUT.cycleDistance-manifest.cycleDistance*POLICE_SPRITE_LAYOUT.figureWorldHeight/manifest.figureHeightWorld)<1e-10);
   for(const variants of Object.values(manifest.variants))for(const [client,asset] of Object.entries(variants)){
     const bytes=readFileSync(new URL(asset.file,path));assert.equal(bytes.length,asset.bytes);
     assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256);
@@ -115,6 +115,6 @@ test('the actual procedural police fallback shares the selected height and keeps
     const bounds=new T.Box3().setFromObject(root);
     assert.equal(root.name,'police animated 3D fallback');
     assert(Math.abs(bounds.min.y)<1e-6,'grounded procedural feet');
-    assert(Math.abs(bounds.max.y-2.77)<1e-6,'actual cap crown shares reference height');
+    assert(Math.abs(bounds.max.y-1.8)<1e-6,'actual cap crown shares reference height');
   }finally{root.traverse(node=>node.geometry?.dispose());material.dispose()}
 });

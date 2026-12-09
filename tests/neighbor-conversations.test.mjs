@@ -17,7 +17,7 @@ test('every visible speaking face has a pose-bound mouth including side walks an
 
 test('profile and chore openings stay inside independently marked encoded lip corners',()=>{
  // Bounds marked on the original 128×192 cells, not inferred from the shader.
- const lips={parent:[[91,100,69,71],[79,88,61,63]],watcher:[[92,102,67,69],[57,71,58.5,60.5]],swabian:[[81,92,53,55],[71,85,56,58]],child:[[78,86,60,62],[54,71,60.5,62]]};
+ const lips={parent:[[67,74,32,34],[79,87,34,37]],watcher:[[64,71,29,32],[68,78,31,34]],swabian:[[81,92,53,55],[71,85,56,58]],child:[[78,86,60,62],[54,71,60.5,62]]};
  for(const [role,bounds]of Object.entries(lips))for(const [i,row]of [1,11].entries()){
   const [left,right,low,high]=bounds[i],p=animation.neighborMouthProfile({jwdRole:role},{row,frame:0});
   assert.ok(p[0]>=left&&p[1]<=right&&p[2]>=low&&p[2]<=high,`${role} row ${row} stays on its painted lip crease: ${p}`);
@@ -75,7 +75,7 @@ test('Heiko keeps writing while Hartmut owns the spoken cue, with closed listeni
 test('quiet owned speech has a salient aperture without opening silence or moving the head source',()=>{
  const actor={id:'parent',jwdRole:'parent',x:0,y:0},d={id:'parent',active:true,speaking:true,cueToken:1,mediaTime:1,mediaDuration:5,mouthOpen:.16};
  const pose=animation.neighborFrame(actor,{},d,.1,true);assert.ok(pose.mouthOpen>.3);
- const profile=animation.neighborMouthProfile(actor,pose);assert.ok(profile&&profile[3]>=3.5);
+ const profile=animation.neighborMouthProfile(actor,pose);assert.ok(profile&&profile[3]/(profile[1]-profile[0])>=.2);
  assert.equal(animation.neighborFrame(actor,{},{...d,mouthOpen:0},.1,true).mouthOpen,0);
 });
 

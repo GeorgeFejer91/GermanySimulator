@@ -1,6 +1,6 @@
 {
   "heiko": {
-    "sha256": "f9f3dadb6ca3ffa88ff130ee8c70229d4f15361d0a9bc795b1e83784879cacbd",
+    "sha256": "aac2d58c446227abec2e3305b3f6f847ea25ef5aa857a86d3140f896697cacf8",
     "rows": [
       "down",
       "right",
@@ -92,18 +92,18 @@
     },
     "mouthProfile": {
       "corners": [
-        57,
-        79
+        58,
+        70
       ],
       "crease": [
-        73.2,
-        72.8,
-        72.5,
-        72.8,
-        73.1
+        35,
+        34.8,
+        34.4,
+        34.6,
+        34.9
       ],
-      "aperture": 1.9,
-      "sourceSha256": "c6957ccdc8c5483e1e4fa149d3bef08323e85d7b661ac5b428d5ffc1093dfad2",
+      "aperture": 1.8,
+      "sourceSha256": "cccf13c207eccedafceac3234b6132d966e1dd799a67275e2d08fbec5a971a85",
       "facing": "front",
       "modes": [
         "open",
@@ -120,11 +120,11 @@
       64,
       180
     ],
-    "figureWorldHeight": 1.6,
-    "distancePerCycle": 16.941176470588236,
+    "figureWorldHeight": 1.8,
+    "distancePerCycle": 19.058823529411764,
     "groundSpeedCalibration": "rig stance; encoded sole assessment in output/neighbors",
-    "bytes": 1825954,
-    "mobileBytes": 600834,
+    "bytes": 1623078,
+    "mobileBytes": 537858,
     "decodedRgbaBytes": 31457280,
     "mobileDecodedRgbaBytes": 7864320,
     "encodedFrameChecks": [
@@ -132,240 +132,240 @@
         "variant": "desktop",
         "row": 0,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0013188127195462584,
-        "seamChange": 0.0009231092408299446
+        "maxChange": 0.0015115129062905908,
+        "seamChange": 0.0012508478248491883
       },
       {
         "variant": "desktop",
         "row": 1,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0027800623793154955,
-        "seamChange": 0.002308786613866687
+        "maxChange": 0.00503048300743103,
+        "seamChange": 0.004192321095615625
       },
       {
         "variant": "desktop",
         "row": 2,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0011565081076696515,
-        "seamChange": 0.0008244258933700621
+        "maxChange": 0.0013094149762764573,
+        "seamChange": 0.001091526821255684
       },
       {
         "variant": "desktop",
         "row": 3,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.002783452393487096,
-        "seamChange": 0.002608642680570483
+        "maxChange": 0.00502574210986495,
+        "seamChange": 0.004313570447266102
       },
       {
         "variant": "desktop",
         "row": 4,
         "distinctDecodedFrames": 8,
-        "maxChange": 0.00459730438888073,
-        "seamChange": 0.004378429148346186
+        "maxChange": 0.0030634074937552214,
+        "seamChange": 0.003001541830599308
       },
       {
         "variant": "desktop",
         "row": 5,
         "distinctDecodedFrames": 16,
-        "maxChange": 0.00020697603758890182,
-        "seamChange": 0.00020697603758890182
+        "maxChange": 0.00011820499639725313,
+        "seamChange": 0.00011820499639725313
       },
       {
         "variant": "desktop",
         "row": 6,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.0052058813162148,
-        "seamChange": 0.0052058813162148
+        "maxChange": 0.0021109997760504484,
+        "seamChange": 0.0021109997760504484
       },
       {
         "variant": "desktop",
         "row": 7,
         "distinctDecodedFrames": 15,
-        "maxChange": 0.0033983904868364334,
+        "maxChange": 0.001398138701915741,
         "seamChange": 0.0
       },
       {
         "variant": "desktop",
         "row": 8,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.0083898501470685,
-        "seamChange": 0.0083898501470685
+        "maxChange": 0.0028611542657017708,
+        "seamChange": 0.0028611542657017708
       },
       {
         "variant": "desktop",
         "row": 9,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.007410685997456312,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.002443634206429124,
         "seamChange": 0.0
       },
       {
         "variant": "desktop",
         "row": 10,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.01083285454660654,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.0031743955332785845,
         "seamChange": 0.0
       },
       {
         "variant": "desktop",
         "row": 11,
         "distinctDecodedFrames": 24,
-        "maxChange": 0.0030119314324110746,
-        "seamChange": 0.002537561347708106
+        "maxChange": 0.0019496047170832753,
+        "seamChange": 0.0010674864752218127
       },
       {
         "variant": "-mobile",
         "row": 0,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0011377258924767375,
-        "seamChange": 0.0007609747699461877
+        "maxChange": 0.0013553713215515018,
+        "seamChange": 0.0010607754811644554
       },
       {
         "variant": "-mobile",
         "row": 1,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.002550536999478936,
-        "seamChange": 0.0020865071564912796
+        "maxChange": 0.004662866238504648,
+        "seamChange": 0.003925460856407881
       },
       {
         "variant": "-mobile",
         "row": 2,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0010330980876460671,
-        "seamChange": 0.0007083746022544801
+        "maxChange": 0.0011449685553088784,
+        "seamChange": 0.0009093275293707848
       },
       {
         "variant": "-mobile",
         "row": 3,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0025376782286912203,
-        "seamChange": 0.002377329394221306
+        "maxChange": 0.004701799247413874,
+        "seamChange": 0.00401355279609561
       },
       {
         "variant": "-mobile",
         "row": 4,
         "distinctDecodedFrames": 8,
-        "maxChange": 0.003653567051514983,
-        "seamChange": 0.0034444937482476234
+        "maxChange": 0.002382613020017743,
+        "seamChange": 0.0023562118876725435
       },
       {
         "variant": "-mobile",
         "row": 5,
         "distinctDecodedFrames": 16,
-        "maxChange": 0.00014883409312460572,
-        "seamChange": 0.00014883409312460572
+        "maxChange": 5.3500687499763444e-05,
+        "seamChange": 5.3500687499763444e-05
       },
       {
         "variant": "-mobile",
         "row": 6,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.004153670277446508,
-        "seamChange": 0.004153670277446508
+        "maxChange": 0.0016760630533099174,
+        "seamChange": 0.0016760630533099174
       },
       {
         "variant": "-mobile",
         "row": 7,
         "distinctDecodedFrames": 15,
-        "maxChange": 0.0026944074779748917,
+        "maxChange": 0.001150923897512257,
         "seamChange": 0.0
       },
       {
         "variant": "-mobile",
         "row": 8,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.006856256630271673,
-        "seamChange": 0.006856256630271673
+        "maxChange": 0.0023175205569714308,
+        "seamChange": 0.0023175205569714308
       },
       {
         "variant": "-mobile",
         "row": 9,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.007366985082626343,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.0021601999178528786,
         "seamChange": 0.0
       },
       {
         "variant": "-mobile",
         "row": 10,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.010729447938501835,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.002796301618218422,
         "seamChange": 0.0
       },
       {
         "variant": "-mobile",
         "row": 11,
         "distinctDecodedFrames": 24,
-        "maxChange": 0.0025947389658540487,
-        "seamChange": 0.002120725577697158
+        "maxChange": 0.001820735284127295,
+        "seamChange": 0.0008848171564750373
       },
       {
         "variant": "desktop",
         "row": 12,
         "distinctDecodedFrames": 6,
-        "maxChange": 0.0793016254901886,
-        "seamChange": 0.0793016254901886
+        "maxChange": 0.05778658390045166,
+        "seamChange": 0.05778658390045166
       },
       {
         "variant": "desktop",
         "row": 13,
         "distinctDecodedFrames": 9,
-        "maxChange": 0.003241186263039708,
-        "seamChange": 0.003241186263039708
+        "maxChange": 0.001421182882040739,
+        "seamChange": 0.001421182882040739
       },
       {
         "variant": "desktop",
         "row": 14,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.027341684326529503,
-        "seamChange": 0.027341684326529503
+        "maxChange": 0.028763631358742714,
+        "seamChange": 0.01959213800728321
       },
       {
         "variant": "desktop",
         "row": 15,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.0791383758187294,
-        "seamChange": 0.0791383758187294
+        "maxChange": 0.05872942879796028,
+        "seamChange": 0.05872942879796028
       },
       {
         "variant": "-mobile",
         "row": 12,
         "distinctDecodedFrames": 6,
-        "maxChange": 0.07593203336000443,
-        "seamChange": 0.07593203336000443
+        "maxChange": 0.056030720472335815,
+        "seamChange": 0.056030720472335815
       },
       {
         "variant": "-mobile",
         "row": 13,
         "distinctDecodedFrames": 9,
-        "maxChange": 0.0025818869471549988,
-        "seamChange": 0.0025818869471549988
+        "maxChange": 0.0011591113870963454,
+        "seamChange": 0.0011591113870963454
       },
       {
         "variant": "-mobile",
         "row": 14,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.023123040795326233,
-        "seamChange": 0.023123040795326233
+        "maxChange": 0.024926669895648956,
+        "seamChange": 0.015990000218153
       },
       {
         "variant": "-mobile",
         "row": 15,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.07555720210075378,
-        "seamChange": 0.07555720210075378
+        "maxChange": 0.05695594847202301,
+        "seamChange": 0.05695594847202301
       }
     ],
     "notebook": {
-      "source": "assets/sprite-sources/neighbors/heiko-notebook-keys.png",
-      "sourceSha256": "556103fee93ea763d50968a627a806b1426d677669b6f8457511761322510259",
+      "source": "assets/sprite-sources/neighbors/heiko-adult-notebook-keys.png",
+      "sourceSha256": "d0cf9a539b115ae38d0830100cae0dbeeae74a34b3146503223a4af9a24b994b",
       "encodedSamplesPerClip": 16,
       "drawnTakePoses": 6,
       "drawnWritePoses": 4,
       "notebookHand": "left",
       "pencilHand": "right",
-      "method": "intact connected painted figures; clean bounds before standing-height/head-centroid registration; continuous reading head field"
+      "method": "intact connected painted figures at shared standing height and sole pivot; continuous reading head field"
     }
   },
   "inga": {
-    "sha256": "6c6e3f8b2923b08062ca53852c713d6263f58a1d0f2af7318d0b0192a4f86b27",
+    "sha256": "50084a39f647f0118fc1961ef703e5d59aa7b63a910220210b46846075e92165",
     "rows": [
       "down",
       "right",
@@ -437,18 +437,18 @@
     },
     "mouthProfile": {
       "corners": [
-        60,
-        81
+        59,
+        69
       ],
       "crease": [
-        71.2,
-        71,
-        70.6,
-        70,
-        69.6
+        32.5,
+        32.8,
+        33,
+        32.6,
+        32
       ],
-      "aperture": 1.8,
-      "sourceSha256": "c6957ccdc8c5483e1e4fa149d3bef08323e85d7b661ac5b428d5ffc1093dfad2",
+      "aperture": 1.7,
+      "sourceSha256": "d524c39bdae1e944bac9710aa1f27c8331a88ce117d80112aeff48e7dffc31ee",
       "facing": "front",
       "modes": [
         "open",
@@ -465,11 +465,11 @@
       64,
       180
     ],
-    "figureWorldHeight": 1.6,
-    "distancePerCycle": 16.941176470588236,
+    "figureWorldHeight": 1.8,
+    "distancePerCycle": 19.058823529411764,
     "groundSpeedCalibration": "rig stance; encoded sole assessment in output/neighbors",
-    "bytes": 1211024,
-    "mobileBytes": 415934,
+    "bytes": 1034714,
+    "mobileBytes": 354204,
     "decodedRgbaBytes": 25165824,
     "mobileDecodedRgbaBytes": 6291456,
     "encodedFrameChecks": [
@@ -477,169 +477,169 @@
         "variant": "desktop",
         "row": 0,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0013163184048607945,
-        "seamChange": 0.0009138077148236334
+        "maxChange": 0.0011405450059100986,
+        "seamChange": 0.0009930180385708809
       },
       {
         "variant": "desktop",
         "row": 1,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0027067058254033327,
-        "seamChange": 0.002183620585128665
+        "maxChange": 0.005427181720733643,
+        "seamChange": 0.003996193874627352
       },
       {
         "variant": "desktop",
         "row": 2,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0009788379538804293,
-        "seamChange": 0.000721780292224139
+        "maxChange": 0.0009818916441872716,
+        "seamChange": 0.0008704879437573254
       },
       {
         "variant": "desktop",
         "row": 3,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0027067530900239944,
-        "seamChange": 0.0025676414370536804
+        "maxChange": 0.005421652924269438,
+        "seamChange": 0.003993431106209755
       },
       {
         "variant": "desktop",
         "row": 4,
         "distinctDecodedFrames": 8,
-        "maxChange": 0.004181291442364454,
-        "seamChange": 0.004126903600990772
+        "maxChange": 0.0027872836217284203,
+        "seamChange": 0.0027872836217284203
       },
       {
         "variant": "desktop",
         "row": 5,
         "distinctDecodedFrames": 16,
-        "maxChange": 0.00012321404938120395,
-        "seamChange": 0.00012321404938120395
+        "maxChange": 8.33321173558943e-05,
+        "seamChange": 8.33321173558943e-05
       },
       {
         "variant": "desktop",
         "row": 6,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.004698598757386208,
-        "seamChange": 0.004698598757386208
+        "maxChange": 0.0018577356822788715,
+        "seamChange": 0.0018577356822788715
       },
       {
         "variant": "desktop",
         "row": 7,
         "distinctDecodedFrames": 15,
-        "maxChange": 0.0030724431853741407,
+        "maxChange": 0.0011881751706823707,
         "seamChange": 0.0
       },
       {
         "variant": "desktop",
         "row": 8,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.007360132876783609,
-        "seamChange": 0.007360132876783609
+        "maxChange": 0.0026077942457050085,
+        "seamChange": 0.0026077942457050085
       },
       {
         "variant": "desktop",
         "row": 9,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.007020082790404558,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.0016324740136042237,
         "seamChange": 0.0
       },
       {
         "variant": "desktop",
         "row": 10,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.010612656362354755,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.002064559143036604,
         "seamChange": 0.0
       },
       {
         "variant": "desktop",
         "row": 11,
         "distinctDecodedFrames": 24,
-        "maxChange": 0.0008505544974468648,
-        "seamChange": 0.0008252555853687227
+        "maxChange": 0.0007903279620222747,
+        "seamChange": 0.0007890625856816769
       },
       {
         "variant": "-mobile",
         "row": 0,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0011559162521734834,
-        "seamChange": 0.0007541007944382727
+        "maxChange": 0.0009640384814701974,
+        "seamChange": 0.0008186730556190014
       },
       {
         "variant": "-mobile",
         "row": 1,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.002525867661461234,
-        "seamChange": 0.0020170530769973993
+        "maxChange": 0.005094162188470364,
+        "seamChange": 0.0037552977446466684
       },
       {
         "variant": "-mobile",
         "row": 2,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.0008821702213026583,
-        "seamChange": 0.0006329909083433449
+        "maxChange": 0.0008273341809399426,
+        "seamChange": 0.0007260585553012788
       },
       {
         "variant": "-mobile",
         "row": 3,
         "distinctDecodedFrames": 32,
-        "maxChange": 0.002543545560911298,
-        "seamChange": 0.0023485852871090174
+        "maxChange": 0.005088192876428366,
+        "seamChange": 0.00369125884026289
       },
       {
         "variant": "-mobile",
         "row": 4,
         "distinctDecodedFrames": 8,
-        "maxChange": 0.0034914251882582903,
-        "seamChange": 0.003418693318963051
+        "maxChange": 0.002199313836172223,
+        "seamChange": 0.002199313836172223
       },
       {
         "variant": "-mobile",
         "row": 5,
         "distinctDecodedFrames": 16,
-        "maxChange": 9.087424405151978e-05,
-        "seamChange": 9.087424405151978e-05
+        "maxChange": 5.762132059317082e-05,
+        "seamChange": 5.762132059317082e-05
       },
       {
         "variant": "-mobile",
         "row": 6,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.0038713894318789244,
-        "seamChange": 0.003864280181005597
+        "maxChange": 0.0014835296897217631,
+        "seamChange": 0.0014824228128418326
       },
       {
         "variant": "-mobile",
         "row": 7,
         "distinctDecodedFrames": 15,
-        "maxChange": 0.002602173713967204,
+        "maxChange": 0.0010012662969529629,
         "seamChange": 0.0
       },
       {
         "variant": "-mobile",
         "row": 8,
         "distinctDecodedFrames": 5,
-        "maxChange": 0.006206882651895285,
-        "seamChange": 0.006197590380907059
+        "maxChange": 0.002132368739694357,
+        "seamChange": 0.002132368739694357
       },
       {
         "variant": "-mobile",
         "row": 9,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.007021911442279816,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.0014424934051930904,
         "seamChange": 0.0
       },
       {
         "variant": "-mobile",
         "row": 10,
-        "distinctDecodedFrames": 18,
-        "maxChange": 0.010539107955992222,
+        "distinctDecodedFrames": 12,
+        "maxChange": 0.001795646152459085,
         "seamChange": 0.0
       },
       {
         "variant": "-mobile",
         "row": 11,
         "distinctDecodedFrames": 24,
-        "maxChange": 0.000756157620344311,
-        "seamChange": 0.0007214078214019537
+        "maxChange": 0.0006458415882661939,
+        "seamChange": 0.0006113778217695653
       }
     ]
   },
@@ -744,8 +744,8 @@
       64,
       180
     ],
-    "figureWorldHeight": 1.6,
-    "distancePerCycle": 7.529411764705883,
+    "figureWorldHeight": 1.8,
+    "distancePerCycle": 8.181818181818182,
     "groundSpeedCalibration": "rig stance; encoded sole assessment in output/neighbors",
     "bytes": 1252400,
     "mobileBytes": 450764,

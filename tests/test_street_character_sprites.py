@@ -92,6 +92,20 @@ class StreetCharacterSpriteTests(unittest.TestCase):
         self.assertEqual(standing['sourceClip'], 'idle')
         self.assertEqual(standing['sourceFrame'], 0)
 
+    def test_production_adult_scale_uses_real_crown_to_sole_pixels(self):
+        manifest_path = ROOT / 'assets/characters/street/manifest.json'
+        registry = json.loads(manifest_path.read_text(encoding='utf8'))['characters']
+        archived = {'jwd-ede-einbruch', 'spieler-hans-peter-mustermann', 'polizei-heinrich-wachtmeister'}
+        for actor, person in registry.items():
+            if actor in archived:
+                continue
+            with self.subTest(actor=actor), Image.open(ROOT / person['standing']['file'][2:]) as image:
+                alpha = image.convert('RGBA').getchannel('A')
+                _, crown, _, sole = alpha.point(lambda value: 255 if value >= 21 else 0).getbbox()
+                self.assertEqual(person['figureHeight'], sole-crown)
+                self.assertAlmostEqual(person['figureWorldHeight'], 1.80)
+                self.assertLessEqual(abs(sole-person['pivot'][1]), 2)
+
 
 if __name__ == '__main__':
     unittest.main()

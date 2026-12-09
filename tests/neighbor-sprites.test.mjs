@@ -166,7 +166,7 @@ test('dense gait preserves distance per cycle and visits all 32 distinct samples
   neighborFrame(actor,playback,null,0,true);
   const frames=[];
   for(let i=0;i<33;i++){
-    actor.x=(i+.1)*16.941176470588236/32;
+    actor.x=(i+.1)*19.058823529411764/32;
     frames.push(neighborFrame(actor,playback,null,1/60,true).frame);
   }
   assert.deepEqual(frames.slice(0,32),Array.from({length:32},(_,i)=>i));

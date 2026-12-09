@@ -16,7 +16,7 @@ test('expressive adult Aktenordner has complete mouth coverage bound to her rede
  const mouth=JSON.parse(bytes);
  // The user explicitly replaces the earlier short body. Retain source and
  // playback ownership checks rather than freezing that superseded design.
- assert.equal(person.figureWorldHeight,2.77);
+ assert.equal(person.figureWorldHeight,1.8);
  assert.equal(person.figureHeight,136);
  assert.equal(person.standingOnly,false);
  assert.equal(mouth.id,id);assert.deepEqual(mouth.cell,[128,160]);assert.deepEqual(mouth.grid,[21,17]);
@@ -25,9 +25,8 @@ test('expressive adult Aktenordner has complete mouth coverage bound to her rede
  const anchors=JSON.parse(readFileSync('assets/sprite-sources/street-speaker-motion/berlin-irmgard/mouth-source-v1/anchors-v1.json'));
  assert.equal(anchors.sourceSha256,person.variants.desktop.sha256);
  assert.equal(family.figureWorldHeight,2.33);
- assert.equal(person.figureWorldHeight,2.77);
  assert.equal(family.cycle_distance,18.64);
- assert.equal(person.strideDistance,family.cycle_distance*person.figureWorldHeight/family.figureWorldHeight);
+ assert.ok(Math.abs(person.strideDistance-family.cycle_distance*person.figureWorldHeight/family.figureWorldHeight)<1e-10);
  assert.equal(family.variants.desktop.sha256,person.variants.desktop.sha256);
  assert.equal(family.variants.mobile.sha256,person.variants.mobile.sha256);
  for(const variant of Object.values(family.variants)){

@@ -73,7 +73,7 @@ test('the player stays 3D, officers own their painted fallback host, and Sandale
  assert.match(world,/policePaint\.attach\(actor,root,/,'the dedicated police owner attaches the requested tier');
  assert.match(world,/policePaint\.detach\(p\);retireNpcMesh\(q\)/,'retiring an officer also releases its painted owner');
  assert.match(world,/if\(actor===bridge\.player\|\|bridge\.getPolice\(\)\.includes\(actor\)\|\|actor\.sandale\)return null/);
- assert.match(world,/if\(actor\.special\|\|actor\.jwdRole\|\|\['tourist-guenther-liegestuhl','touristin-walburga-handtuch'\]\.includes\(actor\.voiceId\)\)return null/);
+ assert.match(world,/if\(actor\.special\|\|actor\.politician\|\|actor\.jwdRole\|\|\['tourist-guenther-liegestuhl','touristin-walburga-handtuch'\]\.includes\(actor\.voiceId\)\)return null/);
  assert.match(world,/else if\(q\.userData\.grid\)syncAtlasSprite\(q,\{\.\.\.n,spriteFrame:q\.userData\.spriteFrame/,'an existing billboard stays on its own source cell while replacement artwork loads');
 });
 

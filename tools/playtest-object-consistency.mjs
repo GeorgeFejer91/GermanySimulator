@@ -94,13 +94,14 @@ try{
    buildingSlots.length=0;
    const M=Object.fromEntries(['player','police','skin','dark'].map(kind=>[kind,new T.MeshStandardMaterial()])),box=eval(`(${personBox})`);
    const personFallbackMaterials=new Map(),personFallbackMaterial=eval(`(${personMaterial.trim()})`),character=eval(`(${personCharacter.trim()})`);
+   const POLICE_SPRITE_LAYOUT={figureWorldHeight:1.8},ADULT_STREET_HEIGHT=1.8;
    const models=[character('player'),character('police')];let playerMesh=models[0];
    const streetPlayerSightlineTargets=eval(`(${playerTargets.trim()})`);
    check('3d-player-default-body-sightlines',streetPlayerSightlineTargets()===null);
    for(const [i,model] of models.entries()){
     let planes=0;model.traverse(node=>{if(node.isMesh&&node.geometry.type==='PlaneGeometry')planes++});
     check('3d-body-articulated-'+i,planes===0&&!!model.userData.ll&&!!model.userData.ra);
-    const bounds=new T.Box3().setFromObject(model);check('3d-body-height-'+i,Math.abs(bounds.max.y-(i?2.33:1.5))<1e-6&&bounds.min.y>=0);
+    const bounds=new T.Box3().setFromObject(model);check('3d-body-height-'+i,Math.abs(bounds.max.y-(i?1.8:1.5))<1e-6&&bounds.min.y>=0);
    }
    playerMesh=character('npc');const personScene=new T.Scene();personScene.add(playerMesh);playerMesh.rotation.y=1.2;
    const forEachStreetBody=visit=>visit(bridge.player,playerMesh),cityAssetSlots=[],jwdScenery=[],trainSlots=[];

@@ -1,35 +1,37 @@
 import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
-import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261021-schwabingen-cleanup';
+import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-door-height';
 import {installSpriteDepth} from './sprite-depth.js?v=20261029-foot-depth';
+import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT} from './street-stature.js';
 const NEIGHBOR_PAINT={parent:'heiko',watcher:'inga',swabian:'schwabingen',child:'theodore'};
 const FRAMES=32,CELL_WIDTH=128,CELL_HEIGHT=192,COLUMNS=16,ROWS=16,PIVOT=180;
 const CLIP_OFFSETS=[0,32,64,96,128,136,152,160,176,184,208,232];
 const CLIP_COUNTS=[32,32,32,32,8,16,8,16,8,24,24,24];
 const NOTEBOOK_OFFSETS=[256,272,288,304];
-const DISTANCE_PER_CYCLE={parent:16.941176470588236,watcher:16.941176470588236,swabian:7.529411764705882,child:11.52};
+const ADULT_STRIDE=4*9*ADULT_STREET_HEIGHT/170/.02;
+const DISTANCE_PER_CYCLE={parent:ADULT_STRIDE,watcher:ADULT_STRIDE,swabian:4*4*ADULT_STREET_HEIGHT/176/.02,child:11.52};
 const GESTURES={point:9,present:9,call:10,wave:10,wash:11,sweep:11,inspect:8,listen:6};
-const MOUTHS={parent:[57,79,72.8,4.2],watcher:[60,81,70.5,4],swabian:[60,83,54.9,3.7],child:[55,70,61.5,3.2]};
+const MOUTHS={parent:[58,70,34.6,2.8],watcher:[59,69,32.7,2.4],swabian:[60,83,54.9,3.7],child:[55,70,61.5,3.2]};
 const ENTRY={settle:.14,look:.2,greet:.35,release:.22};
 
 // Pixel registrations belong to the actual painting, including its profile and
 // chore source. Rear views have no visible mouth. Original talk cells are baked.
-const PROFILE_MOUTHS={parent:[92,99,70.8,3.2],watcher:[93,101,67.2,3.2],swabian:[82,91,54.1,3],child:[79,85.5,61,2.6]};
-const WORK_MOUTHS={parent:[80,87,62.2,3.2],watcher:[58,70,59.8,3.8],swabian:[72,84,57.1,3.4],child:MOUTHS.child};
+const PROFILE_MOUTHS={parent:[68,73,33.2,1.5],watcher:[65,70,30.7,1.5],swabian:[82,91,54.1,3],child:[79,85.5,61,2.6]};
+const WORK_MOUTHS={parent:[80,86,35.6,1.6],watcher:[70,77,32.2,1.8],swabian:[72,84,57.1,3.4],child:MOUTHS.child};
 const NOTEBOOK_KEYS=[[0,0,1,1,2,2,2,3,3,3,4,4,5,5,6,6],null,[6,6,7,7,8,8,9,9,9,9,9,9,10,10,9,9],[9,9,9,9,11,11,11,11,12,12,12,2,2,1,0,0]];
-const NOTEBOOK_MOUTHS=[MOUTHS.parent,MOUTHS.parent,...[76.4,75.6,75.2,75,75.3,75.8,74.9,75.4,74.7,75.2,74.9].map(y=>[58,80,y,4.2])];
+const NOTEBOOK_MOUTHS=[MOUTHS.parent,MOUTHS.parent,...[38.5,38,38.5,38.6,38,38.8,38.7,39,39.6,38.5,38.5].map(y=>[58,70,y,2])];
 export function neighborMouthProfile(actor,pose){
  const {row,frame}=pose,role=actor.jwdRole;
  if(!MOUTHS[role]||row===2)return null;
  if(row>=12){
   if(role!=='parent')return null;
   const p=NOTEBOOK_MOUTHS[row===13?6:NOTEBOOK_KEYS[row-12][frame]].slice();
-  if(row===13){const wave=Math.sin(frame/16*Math.PI*2),head=Math.max(0,Math.min(1,(88-p[2])/20)),dx=(head*.25+.15)*wave;p[0]+=dx;p[1]+=dx;p[2]+=head*.35*wave}
+  if(row===13){const wave=Math.sin(frame/16*Math.PI*2),head=Math.max(0,Math.min(1,(47-p[2])/20)),dx=(head*.25+.15)*wave;p[0]+=dx;p[1]+=dx;p[2]+=head*.35*wave}
   return p;
  }
  let p=(row===1||row===3?PROFILE_MOUTHS[role]:row===11?WORK_MOUTHS[role]:MOUTHS[role]).slice();
  if(row===3)p=[128-p[1],128-p[0],p[2],p[3]];
  // These are the same small head fields evaluated by the existing bake.
- const neck={parent:88,watcher:86,swabian:70,child:80}[role];
+ const neck={parent:47,watcher:49,swabian:70,child:80}[role];
  if(row===4){const phase=frame*Math.PI/4,upper=Math.max(0,(120-p[2])/100);p[0]+=.65*Math.sin(phase)*upper;p[1]+=.65*Math.sin(phase)*upper;p[2]+=.4*(1-Math.cos(phase))*upper}
  if([6,7,8].includes(row)){
   const phase=frame/(row===7?15:8),wave=Math.sin((row===7?Math.PI:Math.PI*2)*phase),head=Math.max(0,Math.min(1,(neck-p[2])/20));
@@ -118,7 +120,7 @@ export function neighborFrame(actor,playback,dialogue,dt,running,reducedMotion=f
   playback.actionOwned=actionOwned;playback.gesture=actor.jwdGesture;
   const state=playback.state;
   let row=4,frame=reducedMotion?0:Math.floor((playback.time||0)*4)%8;
-  if(state==='walk'){row=playback.row||0;frame=Math.floor((playback.distance||0)/(DISTANCE_PER_CYCLE[actor.jwdRole]||16.941176470588236)*FRAMES)%FRAMES}
+  if(state==='walk'){row=playback.row||0;frame=Math.floor((playback.distance||0)/(DISTANCE_PER_CYCLE[actor.jwdRole]||ADULT_STRIDE)*FRAMES)%FRAMES}
   else if(prop?.held){row=9;frame=prop.frame}
   else if(notebook){
     if(writing){const age=dialogue.mediaDuration>0?dialogue.mediaTime:gestureAge;row=14;frame=reducedMotion?8:4+Math.floor(age*8)%12}
@@ -151,28 +153,30 @@ export function neighborFrame(actor,playback,dialogue,dt,running,reducedMotion=f
 
 export function createNeighborSprite(T,actor,host,queueAsset,camera){
   const name=NEIGHBOR_PAINT[actor.jwdRole];if(!name)return null;
+  const child=actor.jwdRole==='child',figureHeight=actor.jwdRole==='swabian'?176:170;
+  const figureWorldHeight=child?CHILD_STREET_HEIGHT:ADULT_STREET_HEIGHT;
+  const height=figureWorldHeight*CELL_HEIGHT/figureHeight;
+  const version=name==='schwabingen'?'20261021-schwabingen-crown':child?'20261020-neighbor-face-repair':'20261209-adult-paint';
   const owner={retired:false,controller:new AbortController()},playback={},fallback=host.children.slice();
   const props=actor.jwdRole==='swabian'?createSchwabingenProps(T,actor,host,camera):null;
-  let sprite=null,texture=null,standing=null,lastTime=null,lastPose=null,mouthUniforms=null,lastMirrored=false,settled=false,failed=false;
+  let sprite=null,texture=null,standing=null,lastTime=null,lastPose=null,mouthUniforms=null,lastMirrored=false,settled=false,failed=false,billboard,cameraAngles;
   for(const mesh of fallback)mesh.visible=true;
   const cameraRight=T.Vector3?new T.Vector3(1,0,0):null;
   queueAsset(()=>({x:host.position.x,z:host.position.z}),2,({signal}={})=>new Promise(resolve=>{
-    loadThreeTexture(T,`./assets/characters/neighbors/${name}-standing.png?v=20261021-crown`,signal,signal?owner.controller.signal:undefined).then(loaded=>{
+    const standingVersion=child||name==='schwabingen'?'20261021-crown':version;
+    loadThreeTexture(T,`./assets/characters/neighbors/${name}-standing.png?v=${standingVersion}`,signal,signal?owner.controller.signal:undefined).then(loaded=>{
       if(owner.retired||signal?.aborted||sprite){loaded.dispose();resolve(false);return}
       loaded.colorSpace=T.SRGBColorSpace;loaded.generateMipmaps=false;loaded.minFilter=loaded.magFilter=T.LinearFilter;loaded.premultiplyAlpha=true;
-      const height=1.6*(actor.jwdRole==='child'?.68:1)*CELL_HEIGHT/170;
       standing=new T.Mesh(new T.PlaneGeometry(height*CELL_WIDTH/CELL_HEIGHT,height),new T.MeshBasicMaterial({map:loaded,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide}));
       installSpriteDepth(T,standing,[0,-height*(PIVOT/CELL_HEIGHT-.5),0]);
       standing.name=`${name} standing paint`;standing.userData.neighborPaint=true;host.add(standing);resolve(true);
     },error=>{console.warn('Neighbor standing paint unavailable',error);resolve(false)});
   }),owner);
   queueAsset(()=>({x:host.position.x,z:host.position.z}),2,({signal}={})=>new Promise(resolve=>{
-    const version=actor.jwdRole==='swabian'?'20261021-schwabingen-crown':'20261020-neighbor-face-repair';
     loadThreeTexture(T,`./assets/characters/neighbors/${name}${innerWidth<=600&&devicePixelRatio<2?'-mobile':''}.webp?v=${version}`,signal,signal?owner.controller.signal:undefined).then(loaded=>{
       if(owner.retired||signal?.aborted){settled=true;loaded.dispose();resolve(false);return}
       texture=loaded;texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;
       texture.minFilter=texture.magFilter=T.LinearFilter;texture.premultiplyAlpha=true;
-      const height=1.6*(actor.jwdRole==='child'?.68:1)*CELL_HEIGHT/170;
       const geometry=new T.PlaneGeometry(height*CELL_WIDTH/CELL_HEIGHT,height);
       const material=new T.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.08,
         depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});
@@ -204,14 +208,26 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       sprite.userData.neighborPaint=true;sprite.visible=false;host.add(sprite);settled=true;resolve(true);
     },error=>{settled=true;failed=true;console.warn('Neighbor animation unavailable; keeping standing paint',error);resolve(false)});
   }),owner);
+  function align(mesh){
+    mesh.quaternion.copy(host.quaternion).invert().multiply(billboard);
+    mesh.position.set(0,height*(PIVOT/CELL_HEIGHT-.5),0).applyQuaternion(mesh.quaternion);
+  }
   return {
     sync(now,hud,dialogue,reducedMotion){
       const dt=lastTime==null?0:Math.min(.1,Math.max(0,now-lastTime));lastTime=now;
       const running=!!hud?.started&&!hud.paused&&!document.hidden&&(!hud.busy||dialogue?.id===actor.id);
       const pose=neighborFrame(actor,playback,dialogue,dt,running,reducedMotion);lastPose=pose;
-      props?.sync(pose.prop,!!sprite,reducedMotion);
+      if(sprite||standing||props){
+        billboard??=new T.Quaternion();
+        if(child)billboard.copy(camera.quaternion);
+        else{
+          cameraAngles??=new T.Euler();
+          billboard.setFromAxisAngle(T.Object3D.DEFAULT_UP,cameraAngles.setFromQuaternion(camera.quaternion,'YXZ').y);
+        }
+      }
+      props?.sync(pose.prop,!!sprite,reducedMotion,billboard,!!standing);
       for(const mesh of fallback)mesh.visible=!sprite&&!standing&&pose.visible;
-      if(standing){standing.visible=!sprite;standing.quaternion.copy(host.quaternion).invert().multiply(camera.quaternion);const pivot=standing.geometry.parameters.height*(PIVOT/CELL_HEIGHT-.5);standing.position.set(0,pivot,0).applyQuaternion(standing.quaternion)}
+      if(standing){standing.visible=!sprite;align(standing)}
       if(!sprite)return;
       sprite.visible=pose.visible;
       if(!pose.visible)return;
@@ -229,14 +245,12 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       const lip=neighborMouthProfile(actor,pose);
       if(lip)mouthUniforms.neighborLip.value.set(...lip);
       mouthUniforms.neighborMouth.value=lip?pose.mouthOpen:0;
-      sprite.quaternion.copy(host.quaternion).invert().multiply(camera.quaternion);
-      const pivot=sprite.geometry.parameters.height*(PIVOT/CELL_HEIGHT-.5);
-      sprite.position.set(0,pivot,0).applyQuaternion(sprite.quaternion);
+      align(sprite);
     },
     restore(){for(const mesh of fallback)mesh.visible=!sprite&&!standing},
     inspect(){return {loaded:!!sprite,settled,failed,standing:!!standing?.visible,fallback:fallback.some(mesh=>mesh.visible),visible:!!sprite?.visible||!!standing?.visible||fallback.some(mesh=>mesh.visible),row:lastPose?.row??0,frame:lastPose?.frame??0,
       state:lastPose?.state,cueToken:lastPose?.cueToken,mouthOpen:lastPose?.mouthOpen||0,distance:playback.distance||0,props:props?.inspect()||null,
-      frames:lastPose?.row>=12?16:CLIP_COUNTS[lastPose?.row??4],mouthProfile:lastPose?neighborMouthProfile(actor,lastPose):null,height:actor.jwdRole==='child'?1.088:1.6,mirrored:lastMirrored}},
+      frames:lastPose?.row>=12?16:CLIP_COUNTS[lastPose?.row??4],mouthProfile:lastPose?neighborMouthProfile(actor,lastPose):null,height:figureWorldHeight,mirrored:lastMirrored}},
     dispose(){props?.dispose();owner.retired=true;owner.controller.abort();texture?.dispose();sprite?.material.dispose();sprite?.geometry.dispose();if(sprite)host.remove(sprite);standing?.material.map.dispose();standing?.material.dispose();standing?.geometry.dispose();if(standing)host.remove(standing);sprite=null;texture=null;standing=null}
   };
 }

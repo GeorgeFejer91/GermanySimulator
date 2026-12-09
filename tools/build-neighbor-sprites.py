@@ -18,9 +18,11 @@ CLIPS = [('down', 32), ('right', 32), ('up', 32), ('left', 32),
          ('idle', 8), ('talk', 16), ('listen', 8), ('greet', 16),
          ('look', 8), ('point', 24), ('call', 24), ('work', 24)]
 GRID = (16, 16)
+ADULT_PAINT = {'heiko', 'inga'}
+NECK = {'heiko': 47, 'inga': 49, 'schwabingen': 70, 'theodore': 80}
 MOUTHS = {
-    'heiko': {'corners': [57, 79], 'crease': [73.2, 72.8, 72.5, 72.8, 73.1], 'aperture': 1.9},
-    'inga': {'corners': [60, 81], 'crease': [71.2, 71, 70.6, 70, 69.6], 'aperture': 1.8},
+    'heiko': {'corners': [58, 70], 'crease': [35, 34.8, 34.4, 34.6, 34.9], 'aperture': 1.8},
+    'inga': {'corners': [59, 69], 'crease': [32.5, 32.8, 33, 32.6, 32], 'aperture': 1.7},
     'schwabingen': {'corners': [60, 83], 'crease': [55.5, 54.8, 54.4, 54.6, 55], 'aperture': 1.6},
     'theodore': {'corners': [55, 70], 'crease': [61.5, 62, 62.2, 62, 61.5], 'aperture': 1.4},
 }
@@ -98,12 +100,11 @@ def continuous_walks(source, direction, skirt=False):
     return frames
 
 
-def walks(source, direction, skirt=False):
+def walks(source, direction, skirt=False, adult=False):
     pixels = np.array(source)
     yy, xx = np.mgrid[:CELL[1], :CELL[0]].astype(np.float32)
     lateral = direction in ('left', 'right')
-    hip, ankle = (146, 158) if skirt else (140, 160)
-    lower = (yy >= hip) & (pixels[:, :, 3] > 24)
+    hip, ankle = (101, 161) if adult else (146, 158) if skirt else (140, 160)
     # The compact sources show a genuine transparent gap between complete
     # shoes. Older overlapping profile shoes require the intact-field fallback.
     seam = np.full(CELL[1], 64, dtype=np.float32)
@@ -197,7 +198,7 @@ def speech_frames(source, name):
 
 def performance(source, name, kind, count=16):
     yy, xx = np.mgrid[:CELL[1], :CELL[0]].astype(np.float32)
-    neck = {'heiko': 88, 'inga': 86, 'schwabingen': 70, 'theodore': 80}[name]
+    neck = NECK[name]
     head = np.clip((neck-yy)/20, 0, 1)
     torso = np.clip((140-yy)/60, 0, 1)
     paint = premul(source)
@@ -218,8 +219,17 @@ def action_arc(source, name, kind, count=24):
     sleeve seam, with a small shoulder overlap; its painted hand travels rigidly.
     """
     yy, xx = np.mgrid[:CELL[1], :CELL[0]].astype(np.float32)
-    pivot = {'heiko': (99, 105), 'inga': (98, 107),
-             'schwabingen': (104, 91), 'theodore': (95, 106)}[name]
+    if name in ADULT_PAINT:
+        # A connected sleeve/hand accent, with the shoulder and lower body
+        # fixed. A cut-and-rotate sleeve exposed a hole in the longer jacket.
+        center = 94 if name == 'heiko' else 88
+        arm = np.exp(-((xx-center)/12)**4-((yy-97)/26)**4)
+        arm *= np.clip((yy-58)/24,0,1)*np.clip((128-yy)/18,0,1)
+        reach, lift = (8, 15) if kind == 'call' else (7, 9)
+        paint = premul(source)
+        return [sample(paint, xx+reach*arm*amount, yy+lift*arm*amount)
+                for amount in (math.sin(math.pi*i/(count-1))**2 for i in range(count))]
+    pivot = {'schwabingen': (104, 91), 'theodore': (95, 106)}[name]
     px, py = pivot
     original = np.array(source)
     # This seam lies outside the torso, through the upper sleeve. Retain its
@@ -229,7 +239,7 @@ def action_arc(source, name, kind, count=24):
     cap = (xx-px)**2+(yy-py)**2 <= 10**2
     # Lower cut follows this painting's complete hand, never the garment below
     # it. Schwabingen's apron reaches farther sideways than her hand.
-    hand_bottom = {'heiko': 145, 'inga': 145, 'schwabingen': 126, 'theodore': 135}[name]
+    hand_bottom = {'schwabingen': 126, 'theodore': 135}[name]
     mask = ((xx >= px-6) & (yy >= py) | cap) & (yy < hand_bottom)
     if name == 'schwabingen':
         seam = np.interp(yy, [82, 96, 103, 109, 116, 124, 126], [97, 97, 101, 104, 106, 110, 111])
@@ -261,8 +271,6 @@ def action_arc(source, name, kind, count=24):
     # Reconstruct the torso hidden by the resting arm independently from the
     # arm cut. Its hem must remain complete when the hand crosses the chest.
     bounds = {
-        'heiko': ([91, 105, 120, 134, 145], [102, 99, 97, 97, 95]),
-        'inga': ([99, 107, 120, 134, 145], [102, 98, 96, 96, 95]),
         'schwabingen': ([78, 91, 100, 110, 126], [105, 102, 100, 104, 111]),
         'theodore': ([92, 106, 114, 121, 135], [94, 90, 86, 85, 87]),
     }[name]
@@ -324,7 +332,7 @@ def chore(source, name, count=24):
         if name == 'heiko':
             # The registered profile's sponge, gripping hand and forearm share
             # a circular wipe. The shoulder is stationary, the sleeve bends.
-            arm = np.clip((xx-53)/34, 0, 1)*np.exp(-((yy-106)/27)**6)
+            arm = np.clip((xx-65)/40, 0, 1)*np.exp(-((yy-59)/21)**6)
             dx = arm*2.4*math.sin(phase)
             dy = arm*3.3*(1-math.cos(phase))
         elif name == 'schwabingen':
@@ -334,7 +342,8 @@ def chore(source, name, count=24):
             dx = shaft*(180-yy)*.038*math.sin(phase)
             dy = shaft*.3*(1-math.cos(phase))
         else:
-            arm = np.clip((xx-77)/21, 0, 1)*np.exp(-((yy-111)/26)**6)
+            arm = (np.clip((76-xx)/25, 0, 1)*np.exp(-((yy-77)/18)**6) if name == 'inga'
+                   else np.clip((xx-77)/21, 0, 1)*np.exp(-((yy-111)/26)**6))
             dx = arm*1.8*math.sin(phase)
             dy = arm*.8*(1-math.cos(phase))
         frames.append(sample(paint, xx-dx, yy-dy))
@@ -342,6 +351,11 @@ def chore(source, name, count=24):
 
 
 def source_views(name, row):
+    if name in ADULT_PAINT:
+        path = SOURCE.with_name(f'{name}-adult-poses.png')
+        sheet = Image.open(path).convert('RGBA')
+        return path, [sheet.crop((column*CELL[0], 0, (column+1)*CELL[0], CELL[1]))
+                      for column in range(3)]
     path = SOURCE if name != 'theodore' else SOURCE.with_name('theodore-directions.png')
     sheet = Image.open(path).convert('RGBA')
     source_rows = 1 if name == 'theodore' else 3
@@ -375,6 +389,9 @@ def source_views(name, row):
 
 
 def work_source(name, row, front):
+    if name in ADULT_PAINT:
+        sheet = Image.open(SOURCE.with_name(f'{name}-adult-poses.png')).convert('RGBA')
+        return sheet.crop((3*CELL[0], 0, 4*CELL[0], CELL[1]))
     if name == 'theodore':
         return front.copy()
     sheet = Image.open(SOURCE.with_name('chore-poses.png')).convert('RGBA')
@@ -401,7 +418,8 @@ def build(names=NAMES):
         for d, pose in zip(('down', 'right', 'up', 'left'), (front, right, back, left)):
             pose.save(QA / f'{name}-{d}-source.png')
         directions = (front, right, back, left)
-        rows = [walks(p, d, row == 2) for p, d in zip(directions, ('down', 'right', 'up', 'left'))]
+        rows = [walks(p, d, row == 2, name in ADULT_PAINT)
+                for p, d in zip(directions, ('down', 'right', 'up', 'left'))]
         work = work_source(name, row, front)
         work.save(QA / f'{name}-work-source.png')
         rows += [planted(front), speech_frames(front, name), performance(front, name, 'listen', 8),
@@ -421,6 +439,8 @@ def build(names=NAMES):
         cleaned = np.array(atlas)
         cleaned[cleaned[:, :, 3] < 12] = 0
         atlas = Image.fromarray(cleaned)
+        if name in ADULT_PAINT:
+            atlas.crop((0, 8*CELL[1], CELL[0], 9*CELL[1])).save(DEST / f'{name}-standing.png')
         target = DEST / f'{name}.webp'
         atlas.save(target, lossless=True, exact=True, method=6)
         mobile = np.array(atlas.resize((atlas.width//2, atlas.height//2), Image.Resampling.LANCZOS))
@@ -478,8 +498,8 @@ def build(names=NAMES):
                          'mouthProfile': dict(MOUTHS[name], sourceSha256=hashlib.sha256(source_path.read_bytes()).hexdigest(),
                                               facing='front', modes=['open', 'round', 'spread'], closedFrame=0),
                          'cell': CELL, 'pivot': [64, BASELINE],
-                         'figureWorldHeight': 1.6*(.68 if name == 'theodore' else 1),
-                         'distancePerCycle': 4*(4 if row == 2 else 9)*1.6*(.68 if name == 'theodore' else 1)/170/.02,
+                         'figureWorldHeight': 1.088 if name == 'theodore' else 1.8,
+                         'distancePerCycle': 4*(4 if row == 2 else 9)*(1.088 if name == 'theodore' else 1.8)/(176 if row == 2 else 170)/.02,
                          'groundSpeedCalibration': 'rig stance; encoded sole assessment in output/neighbors',
                          'bytes': target.stat().st_size,
                          'mobileBytes': (DEST / f'{name}-mobile.webp').stat().st_size,
@@ -487,7 +507,7 @@ def build(names=NAMES):
                          'mobileDecodedRgbaBytes': atlas.width*atlas.height,
                          'encodedFrameChecks': frame_checks}
     (DEST / 'manifest.json').write_text(json.dumps(records, indent=2)+'\n')
-    if 'heiko' in names and (ROOT / 'assets/sprite-sources/neighbors/heiko-notebook-keys.png').exists():
+    if 'heiko' in names:
         import runpy
         runpy.run_path(str(ROOT / 'tools/build-neighbor-notebook.py'))['build']()
         records = json.loads(manifest_path.read_text())

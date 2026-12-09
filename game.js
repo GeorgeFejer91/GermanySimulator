@@ -278,7 +278,7 @@ for(const station of stations){
 }
 const stableSpriteRoot="./assets/sprite-archive/pre-rig-20260921/assets/";
 const legacySpriteSources={merkel:{file:"merkel-sprite.png",cols:24,rows:5},bayern:{file:"bayern-walker-sprite.png",cols:32,rows:4},alice:{file:"alice-weidel-sprite.png",cols:32,rows:2},borderPourer:{file:"border-pourer-sprite.png",cols:32,rows:6},towelMan:{file:"crowd-towel-man.png",cols:32,rows:3},towelWoman:{file:"crowd-towel-woman.png",cols:32,rows:3}};
-const assetSources={merkelSprite:"./assets/characters/merkel/manifest.json?v=20261008-browser-light",bayernSprite:"./assets/characters/bayern/manifest.json?v=20261008-browser-light",aliceSprite:"./assets/characters/alice/manifest.json?v=20261008-browser-light",borderPourerSprite:"./assets/characters/borderPourer/manifest.json?v=20261008-browser-light",towelManSprite:"./assets/tourists/towelMan/manifest.json?v=20261016-sandale-movement",towelWomanSprite:"./assets/tourists/towelWoman/manifest.json?v=20261016-sandale-movement"};
+const assetSources={merkelSprite:"./assets/characters/merkel/manifest.json?v=20261008-browser-light",bayernSprite:"./assets/characters/bayern/manifest.json?v=20261008-browser-light",aliceSprite:"./assets/characters/alice/manifest.json?v=20261008-browser-light",borderPourerSprite:"./assets/characters/borderPourer/manifest.json?v=20261008-browser-light",towelManSprite:"./assets/tourists/towelMan/manifest.json?v=20261209-door-height",towelWomanSprite:"./assets/tourists/towelWoman/manifest.json?v=20261209-door-height"};
 // One admission queue owns downloads, decoding and model installation across the game.
 const assetLoader=globalThis.GermanyAssetQueue.createAssetQueue({isHidden:()=>document.hidden});
 const pumpAssetLoads=()=>assetLoader.pump();

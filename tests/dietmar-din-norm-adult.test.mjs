@@ -14,9 +14,9 @@ const authored=JSON.parse(readFileSync(author+'validation-baseline-v4.json')).pe
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const asset=path=>readFileSync(path.replace(/^\.\//,''));
 test('Dietmar production family adds source-defined quiet4 timings, idle alias, eight anchors and phase stops',()=>{
- registerStreetCharacterManifest(registry);assert.equal(old.standingOnly,true);assert.equal(old.figureWorldHeight,1.6);assert.equal(person.figureWorldHeight,2.77);assert.equal(person.standingOnly,false);
- assert.equal(authored.figureWorldHeight,2.33);assert.equal(authored.strideDistance,11.65);assert.deepEqual(person,{...authored,figureWorldHeight:2.77,strideDistance:13.85,motionDelivery:person.motionDelivery});
- assert.equal(person.strideDistance,11.65*2.77/2.33);
+ registerStreetCharacterManifest(registry);assert.equal(old.standingOnly,true);assert.equal(old.figureWorldHeight,1.6);assert.equal(person.figureWorldHeight,1.8);assert.equal(person.standingOnly,false);
+ assert.equal(authored.figureWorldHeight,2.33);assert.equal(authored.strideDistance,11.65);assert.deepEqual(person,{...authored,figureHeight:person.figureHeight,figureWorldHeight:1.8,strideDistance:13.85*1.8/2.77*136/person.figureHeight,motionDelivery:person.motionDelivery});
+ assert.ok(Math.abs(person.strideDistance-11.65*(1.8/2.33)*(136/person.figureHeight))<1e-10);
  assert.deepEqual(JSON.parse(readFileSync('assets/characters/residents/crowd-dietmar-din-norm/delivery-v2/person.json')),person);
  assert.deepEqual(person.cell,[128,160]);assert.deepEqual(person.pivot,[64,150]);assert.deepEqual(person.grid,[21,20]);assert(person.strideDistance>0);
  for(const heading of ['down','right','up','left']){

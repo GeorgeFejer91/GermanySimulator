@@ -18,6 +18,32 @@
       "source": "OpenAI built-in image generation",
       "generatedFile": "exec-e31134cc-fd94-4e2e-85ed-374be9b6a977.png",
       "authoringBrief": "Twelve front-facing notebook performance keys, 4 columns by 3 rows, based on Heiko standing paint and corrected notebook-hand reference; fixed short miniature build, brown cardigan/trousers/shoes, transparent gutters, left-hand pocket notebook, right-hand pencil; take out, lift, open, read, mark checklist, lift pencil, close and return to same pocket. Mouth visible and closed; all complete feet and original identity retained."
+    },
+    "heiko-adult-poses.png": {
+      "sha256": "cccf13c207eccedafceac3234b6132d966e1dd799a67275e2d08fbec5a971a85",
+      "source": "OpenAI built-in image generation, registered onto the neighbor cell and sole pivot",
+      "generatedFiles": [
+        "exec-f2ff9d73-6c47-4392-8188-e4bf85e9e1f9.png",
+        "exec-62d347b3-4508-4d83-a6df-6c9d1109d261.png"
+      ],
+      "authoringBrief": "Redraw the original professor at mature street-cast proportions with sandy, side-swept blond hair, a worn brown zip sweater, olive trousers, and dark leather shoes. Keep front, right profile, rear and a sponge-polishing pose with planted feet. Separate the right-profile shoes for the leg bake."
+    },
+    "inga-adult-poses.png": {
+      "sha256": "d524c39bdae1e944bac9710aa1f27c8331a88ce117d80112aeff48e7dffc31ee",
+      "source": "OpenAI built-in image generation, registered onto the neighbor cell and sole pivot",
+      "generatedFiles": [
+        "exec-c8c6b82d-d408-4033-b5c3-d78b0085d339.png",
+        "exec-efad7244-11bf-4326-b6d0-ea5642a2570f.png"
+      ],
+      "authoringBrief": "Redraw the original People & Culture neighbor at mature street-cast proportions with brown shoulder-length curls, a controlled asymmetric smile, petrol blazer, charcoal trousers, and black shoes. Keep front, right profile, rear and an inspection gesture and separate both shoes in profile."
+    },
+    "heiko-adult-notebook-keys.png": {
+      "sha256": "d0cf9a539b115ae38d0830100cae0dbeeae74a34b3146503223a4af9a24b994b",
+      "source": "OpenAI built-in image generation, registered onto the neighbor cell and sole pivot",
+      "generatedFiles": [
+        "exec-2df492bc-8bb8-44ce-a6aa-520e29b5308f.png"
+      ],
+      "authoringBrief": "Paint twelve front-facing take, read, mark, and stow keys in the exact original order, using the adult Heiko appearance and a planted stance. Keep the notebook in his left hand and the pencil in his right. Match the closed face, brown sweater, and complete feet in every key."
     }
   }
 }

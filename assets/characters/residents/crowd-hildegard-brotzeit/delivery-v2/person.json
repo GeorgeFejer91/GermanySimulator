@@ -11,8 +11,8 @@
     64,
     150
   ],
-  "figureHeight": 136,
-  "figureWorldHeight": 2.77,
+  "figureHeight": 135,
+  "figureWorldHeight": 1.8,
   "standing": {
     "file": "./assets/characters/residents/crowd-hildegard-brotzeit/delivery-v2/standing.webp",
     "sha256": "32a33cc9577ec8f1432a800784e625b507e5d4b0a3fe0abac3199f25aea9e7eb",
@@ -24,7 +24,7 @@
     21,
     20
   ],
-  "strideDistance": 13.85,
+  "strideDistance": 9.066666666666666,
   "variants": {
     "desktop": {
       "file": "./assets/characters/residents/crowd-hildegard-brotzeit/delivery-v2/source-desktop.webp",
@@ -2653,6 +2653,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/crowd-hildegard-brotzeit/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "5266f01191fdca47811211fe56d90fcfc96901cfd73604b59c030259c3969570"
+    "sha256": "0db29a5895b05eddf8cd1b7f1760331324b3ab35b868f557b872856a171c4ddd"
   }
 }

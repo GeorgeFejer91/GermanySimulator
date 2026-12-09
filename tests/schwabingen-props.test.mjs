@@ -88,6 +88,6 @@ test('complete paint failure uses the actual procedural hand rather than the sta
   props.sync(schwabingenPropFrame(actor,{},line('schwabingen-weeds-law')),false);
   const object=host.getObjectByName('Schwabingen bottle');
   assert.ok(Math.abs(object.position.x-(79/96-.5)*.9)<1e-8);
-  assert.ok(Math.abs(object.position.y-47/192*1.8)<1e-8);
+  assert.ok(Math.abs(object.position.y-58/192*1.8)<1e-8);
   assert.equal(props.inspect().hand.source,'procedural');props.dispose();fallback.geometry.dispose();fallback.material.dispose();
 });

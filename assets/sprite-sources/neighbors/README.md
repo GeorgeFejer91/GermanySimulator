@@ -1,10 +1,26 @@
-# Fictional miniature neighbors
+# Fictional neighbors
 
-`directions.png` contains Heiko Maaslos, Inga Maaslos and Frau Schwabingen. Rows identify characters; columns are front, right profile and rear. `theodore-directions.png` adds their visibly younger, eight-year-old son in the same three views. The left profile mirrors the right. Only original fictional artwork ships here.
+`heiko-adult-poses.png` and `inga-adult-poses.png` contain the current front,
+right, rear and work paintings in 128 × 192 cells. They use the project cast as
+an anatomy and paint reference and retain Heiko's brown zip sweater and sponge,
+and Inga's curls and petrol blazer. ImageGen supplied original painted keys.
+The profile source places both shoes separately so the walking bake can move
+the complete shoes. `heiko-adult-notebook-keys.png` supplies the existing take,
+read, mark and stow gestures with the notebook in his left hand.
 
-Style contract: compact proportions matching the existing miniature cast, restrained detail, brown zip sweater, teal corporate blazer, and a practical checked apron/headscarf. Heiko and Frau Schwabingen remain arrogant and unsmiling. Inga has a coherent, mildly superior face with naturally aligned eyes, rounded cheeks and one clean closed mouth.
+`directions.png` archives the earlier Heiko and Inga paint and remains Frau
+Schwabingen's source. Rows identify characters and columns are front, right
+profile and rear. `theodore-directions.png` contains eight-year-old Hartmut in
+the same three views. The left profile mirrors the right.
 
-Build with `python tools/build-neighbor-sprites.py` (Pillow and NumPy); optional character names rebuild only those families. The existing source-pixel rig uses one figure scale per family, a shared 128 x 192 cell and (64,180) sole pivot. Theodore's runtime world height is 68% of the adults, with a matching shorter travel distance per cycle.
+The adult neighbors stand 1.80 world units high. Their camera-facing planes
+remain upright on the shared sole pivot. Hartmut retains his 1.088 world-unit
+scale and original projection.
+
+Build with `python tools/build-neighbor-sprites.py` (Pillow and NumPy) and
+append character names to rebuild only those families. The bake refreshes
+Heiko and Inga's standing PNGs from their exact idle pose. Each family uses
+one figure scale and the shared (64,180) sole pivot.
 
 Schwabingen's complete crown begins above the nominal third-row boundary in
 `directions.png`. Her extraction includes 18 additional source pixels above

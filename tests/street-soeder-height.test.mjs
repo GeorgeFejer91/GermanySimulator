@@ -7,17 +7,18 @@ import {streetMotionDeliveryDefinitionBytes} from '../street-motion-delivery.js'
 
 const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
 
-test('production selects Günther’s complete layered adult family with its Söder-height fit',()=>{
+test('production selects Günther’s complete layered adult family with its door-height fit',()=>{
   const selected=expandStreetManifest(read('assets/characters/street/manifest.json')).characters['stadt-guenther-tuev'];
   assert.equal(selected.standingOnly,false);
-  assert.equal(selected.figureWorldHeight,2.77);
+  assert.equal(selected.figureWorldHeight,1.8);
   const authored=read('assets/sprite-sources/resident-motion/stadt-guenther-tuev/adult-v1/validation-baseline-v2.json').person;
   assert.equal(authored.figureWorldHeight,2.33);
   assert.equal(authored.strideDistance,13.3975);
   assert.deepEqual(selected,{
     ...authored,
-    figureWorldHeight:2.77,
-    strideDistance:authored.strideDistance*2.77/authored.figureWorldHeight,
+    figureHeight:135,
+    figureWorldHeight:1.8,
+    strideDistance:authored.strideDistance*2.77/authored.figureWorldHeight*1.8/2.77*136/135,
     motionDelivery:selected.motionDelivery,
   });
   const delivery=read(selected.motionDelivery.file.replace(/^\.\//,''));

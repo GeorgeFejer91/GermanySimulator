@@ -12,8 +12,8 @@
     64,
     150
   ],
-  "figureHeight": 136,
-  "figureWorldHeight": 2.77,
+  "figureHeight": 135,
+  "figureWorldHeight": 1.8,
   "standing": {
     "file": "./assets/characters/residents/stadt-guenther-tuev/delivery-v2/standing.webp",
     "sha256": "cbcafa6d9172d26c84c10ad329561697e81c789ae112259e9f92672028b373b8",
@@ -25,7 +25,7 @@
     21,
     20
   ],
-  "strideDistance": 15.9275,
+  "strideDistance": 10.426666666666666,
   "variants": {
     "desktop": {
       "file": "./assets/characters/residents/stadt-guenther-tuev/delivery-v2/source-desktop.webp",
@@ -2654,6 +2654,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/stadt-guenther-tuev/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "f239fce8300b708893ec1d9032e51acb77eb9ddcf4cd0ff801e3777ac068384d"
+    "sha256": "0163086675eff91710e91c415bf42194dabfd2147d23a135f9614fb7a5b0fafb"
   }
 }

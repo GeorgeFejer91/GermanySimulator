@@ -13,7 +13,7 @@
     150
   ],
   "figureHeight": 136,
-  "figureWorldHeight": 2.77,
+  "figureWorldHeight": 1.8,
   "standing": {
     "file": "./assets/characters/residents/crowd-dietmar-din-norm/delivery-v2/standing.webp",
     "sha256": "2a0b4dbb64bebb06077ba5e1d0a6577f4bdf7404561eef2772b79de764cd7912",
@@ -25,7 +25,7 @@
     21,
     20
   ],
-  "strideDistance": 13.85,
+  "strideDistance": 9,
   "variants": {
     "desktop": {
       "file": "./assets/characters/residents/crowd-dietmar-din-norm/delivery-v2/source-desktop.webp",
@@ -2654,6 +2654,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/crowd-dietmar-din-norm/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "f70e588d9a2a1afb8624074f53c01afd6e225464ed30176f79dfd74432f10816"
+    "sha256": "7e5ab7e1a7d70f91daf4dc09adaf688fccc094eed40fb704235a09a8a07cfbaa"
   }
 }

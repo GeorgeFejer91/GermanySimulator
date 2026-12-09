@@ -1,6 +1,38 @@
 # Street character redesign — sequential character releases
 
-## Resumed scope — 5 November 2026
+## Door-relative height — 9 December 2026
+
+The current height target is a 1.80-world-unit adult street NPC beside a
+1.97-world-unit residential door. It covers the standing and walking street
+registry, the outdoor adult neighbors, the Sandales, police, and their fallback
+renderers. Merkel, Söder, Weidel, Merz and Hartmut retain their prior assets and
+scale. The previous Söder target below is historical.
+
+- [x] Measure the neutral standing paint and calibrate the adult city registry,
+  gait distance, and selective motion delivery bindings.
+- [x] Use the same height for outdoor neighbor, tourist, police and fallback
+  representations.
+- [x] Repaint and bake Inga and Heiko at adult proportions, including Heiko's
+  notebook, the two work poses and the existing gestures.
+- [x] Compare the loaded NPCs with a door at matched camera distance. Exercise
+  the real neighborhood entry, recorded dialogue, case-file pause and forced
+  standing fallback in silent desktop Chromium and Android emulation.
+- [x] Run independent Physics and Camera reviews on the fitted runtime and
+  artwork. The 51-case browser geometry fixture passed in desktop and both
+  Android viewport orientations.
+
+The local candidate uses the readable `GermanySimulator-offline` checkout,
+based on `175cf6b`. Evidence is in `output/street-door-playtest/`. No Android
+device was connected. The older neighborhood fixture expects idle during
+Schwabingen's prop pose and fails that same assertion on the previous public
+revision. The broad software city playtest timed out waiting for the AKW
+fade and reported opacity 0.03 and nearby readiness at timeout.
+
+The standing-only resident art continues to use its existing capabilities.
+New full movement families for that backlog remain separate from this height
+and neighbor-art pass.
+
+## Previous scope — 5 November 2026
 
 Active goal: finish adult street-only 2D sprites at Söder's visible height,
 redesigning undersized adults in the established mature Disco Elysium style.

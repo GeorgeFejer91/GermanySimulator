@@ -12,8 +12,8 @@ const old=JSON.parse(readFileSync(author+'pre-admission-family.json'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const asset=path=>readFileSync(path.replace(/^\.\//,''));
 test('Bärbel production family retains source-defined quiet4 timings, idle alias, eight anchors and phase stops',()=>{
- registerStreetCharacterManifest(registry);assert.equal(person.figureWorldHeight,2.77);assert.equal(person.standingOnly,false);
- assert.equal(person.strideDistance,11.65*2.77/2.33);
+ registerStreetCharacterManifest(registry);assert.equal(person.figureWorldHeight,1.8);assert.equal(person.standingOnly,false);
+ assert.ok(Math.abs(person.strideDistance-11.65*(1.8/2.33)*(136/person.figureHeight))<1e-10);
  assert.deepEqual(JSON.parse(readFileSync('assets/characters/residents/crowd-baerbel-brezel/delivery-v2/person.json')),person);
  assert.deepEqual(person.cell,[128,160]);assert.deepEqual(person.pivot,[64,150]);assert.deepEqual(person.grid,[21,20]);assert(person.strideDistance>0);
  for(const heading of ['down','right','up','left']){

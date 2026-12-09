@@ -13,8 +13,8 @@
     150
   ],
   "figureHeight": 136,
-  "figureWorldHeight": 2.77,
-  "strideDistance": 16.2045,
+  "figureWorldHeight": 1.8,
+  "strideDistance": 10.53,
   "standing": {
     "file": "./assets/characters/residents/crowd-horst-hausordnung/delivery-v2/standing.webp",
     "sha256": "143a7dbeecf7dd12a8654f124dfea0263971fc866beb21c2d1cee0dc6503e9aa",
@@ -2654,6 +2654,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/crowd-horst-hausordnung/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "1f391fb886bb16696b4396a962dd112dd53ca9409b89c801dbc1db04e361dcf8"
+    "sha256": "c59a398baa0db3ba310257aa4ade35294d62f7532281593c7cead9150e693965"
   }
 }

@@ -17,8 +17,8 @@ vm.runInContext(readFileSync('character-interactions.js','utf8'),controller);
 test('Hannelore has four complete walks, stops owned by each phase and an own courtesy gesture',()=>{
  assert.equal(p.standingOnly,false,'Hannelore motion must be explicitly admitted');
  assert.deepEqual(p.cell,[128,160]);assert.deepEqual(p.pivot,[64,150]);
- assert.equal(p.figureHeight,136);assert.equal(p.figureWorldHeight,2.77);
- assert.equal(p.strideDistance,6.925);
+ assert.equal(p.figureHeight,136);assert.equal(p.figureWorldHeight,1.8);
+ assert.equal(p.strideDistance,6.925*1.8/2.77*136/136);
  assert(Number.isFinite(p.strideDistance)&&p.strideDistance>0);
  assert.deepEqual(Object.keys(p.atlasMotion.walks).sort(),['down','left','right','up']);
  const ownedStops=new Set();

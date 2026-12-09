@@ -48,9 +48,9 @@ test('failed paint and repeated preparation retain one fitted fallback geometry'
   assert.equal(f.root.visible,true);
 });
 
-test('redesign admission preserves the fallback of an older unmodified character',()=>{
-  const f=fixture(1.6),body=f.root.userData.personFallback,geometry=body.geometry;
-  f.scope.prepareStreetPaint();
+test('fit without a registered family preserves the current fallback',()=>{
+  const f=fixture(1.8),body=f.root.userData.personFallback,geometry=body.geometry;
+  f.scope.fitStreetFallback(f.root,null);
   assert.equal(body.geometry,geometry);
   assert.equal(body.material,f.material);
   assert.equal(body.userData.streetFallbackHeight,undefined);

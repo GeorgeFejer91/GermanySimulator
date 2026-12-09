@@ -13,7 +13,7 @@
     150
   ],
   "figureHeight": 136,
-  "figureWorldHeight": 2.77,
+  "figureWorldHeight": 1.8,
   "standing": {
     "file": "./assets/characters/residents/stadt-ute-ruhe/delivery-v2/standing.webp",
     "sha256": "01978828ab7770552d40f30ff3c54a0cc069dd5329c8d25c3257dedf77776c14",
@@ -25,7 +25,7 @@
     21,
     20
   ],
-  "strideDistance": 13.85,
+  "strideDistance": 9,
   "variants": {
     "desktop": {
       "file": "./assets/characters/residents/stadt-ute-ruhe/delivery-v2/source-desktop.webp",
@@ -2654,6 +2654,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/stadt-ute-ruhe/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "6b51b55512d8e5f94e220825d5ca0a763071325c87e029ae347da3b182395f8a"
+    "sha256": "d0a4f5987191e435e2b3859d341c33cbc730b6027ce8e5013a6424e7573a6e6d"
   }
 }

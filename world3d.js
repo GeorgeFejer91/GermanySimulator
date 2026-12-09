@@ -1,4 +1,5 @@
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261105-police-stature';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
+import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261208-sculpted-busts';
 import {createStreetPortraitDisplay} from './street-character-portrait.js';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
@@ -14,11 +15,11 @@ import {prepareWithSegments,measureNaturalWidth,measureLineStats} from './assets
 import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v=20261020-explicit-update';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261029-foot-depth';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261209-door-height';
 import {createBillboardGroundProjector} from './billboard-ground.js?v=20261019-complete-development';
 import {installSpriteDepth} from './sprite-depth.js?v=20261029-foot-depth';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js';
-import {loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261107-gartenzaun-adult-v1';
+import {loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261209-door-height';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -698,7 +699,7 @@ function showRendererFailure(error){
   function mountBuildingDoor(slot){
     const b=slot.building,home=b.id==='jwd-home',villa=b.variant==='villa',landhaus=b.variant==='landhaus';
     if(!slot.door){
-      const width=b.residential?.82:b.id==='jobcenter'?2.5:1.4,height=b.residential?1.97:b.id==='jobcenter'?2.3:2.1;
+      const width=b.residential?.82:b.id==='jobcenter'?2.5:1.4,height=b.residential?STREET_DOOR_HEIGHT:b.id==='jobcenter'?2.3:2.1;
       slot.door=createLevelDoor(T,{width,height,color:b.id==='jobcenter'?0xa92327:b.residential?0x75604b:0x343b3e});slot.group.add(slot.door.group);
       slot.door.group.traverse(node=>{if(!node.material)return;const m=node.material;m.userData.baseOpacity=m.opacity;m.userData.baseTransparent=m.transparent;m.userData.baseDepthWrite=m.depthWrite;slot.materials.add(m)});
     }
@@ -810,7 +811,7 @@ function showRendererFailure(error){
     const pitched=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,steps:1}),roof);pitched.name="Pitched roof";pitched.position.set(0,wallHeight,-d/2);fallback.add(pitched);
     part("Chimney",w*.29,wallHeight+roofHeight*.67,-d*.2,.32,.92,.37,trim);
     const front=d/2-recess;
-    part("Front door",0,.985,front+.018,.82,1.97,.035,wood);
+    part("Front door",0,STREET_DOOR_HEIGHT/2,front+.018,.82,STREET_DOOR_HEIGHT,.035,wood);
     part("Door handle",.27,.92,front+.06,.045,.12,.04,trim);
     function windowAt(x,y,z){
       part("Window frame",x,y,z+.028,.91,.97,.04,trim);
@@ -1260,7 +1261,7 @@ function showRendererFailure(error){
     const material=new T.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});
     personFallbackMaterials.set(kind,material);return material;
   }
-  function character(kind,height=kind==="police"?POLICE_SPRITE_LAYOUT.figureWorldHeight:1.5){
+  function character(kind,height=kind==="police"?POLICE_SPRITE_LAYOUT.figureWorldHeight:kind==="adult"?ADULT_STREET_HEIGHT:1.5){
     if(kind==="police"){
       const root=new T.Group();
       box(.42,.76,.3,M.police,0,1.16,0,root);
@@ -1287,11 +1288,12 @@ function showRendererFailure(error){
     const root=new T.Group(),planeHeight=height*192/176;
     const paint=new T.Mesh(new T.PlaneGeometry(planeHeight*.5,planeHeight),personFallbackMaterial(kind));
     paint.name=`${kind} procedural 2D fallback`;paint.userData.personFallback=true;
+    if(kind==="adult")paint.userData.streetFallbackHeight=height;
     installSpriteDepth(T,paint,[0,-planeHeight*(184/192-.5),0]);
     root.add(paint);root.userData.personFallback=paint;return root;
   }
   function fitStreetFallback(root,person){
-    if(!person||person.figureWorldHeight<2)return; // Only redesigned adult families.
+    if(!person)return;
     const atlas=root.isMesh&&root.userData.grid&&!root.userData.grid.groundProjection&&(root.userData.towelManSprite||root.userData.towelWomanSprite);
     const paint=root.userData.personFallback||(atlas?root:null),height=person.figureWorldHeight;
     if(!paint||paint.userData.streetFallbackHeight===height)return;
@@ -1311,7 +1313,7 @@ function showRendererFailure(error){
     }
   }
   function jwdCharacter(n){
-    const root=character('npc',n.jwdRole==='child'?1.088:1.6);
+    const root=n.jwdRole==='child'?character('npc',CHILD_STREET_HEIGHT):character('adult');
     root.name=n.id;root.userData.jwdRole=n.jwdRole;
     root.position.set(X(n.x),bridge.stationElevation(n.x,n.y),Z(n.y));
     root.userData.neighborPaint=createNeighborSprite(T,n,root,queueCityAsset,camera);return root;
@@ -1321,15 +1323,18 @@ function showRendererFailure(error){
     syncChar(q,n);if(Number.isFinite(n.facing))q.rotation.y=n.facing;
   }
   const atlasTextureCache=new Map(),atlasMaterialCache=new Map(),projectBillboardFeet=createBillboardGroundProjector(T),atlasDepthFoot=new T.Vector3();
-  function atlasSprite(kind,scale){
+  function atlasSprite(kind,scale,adultStreet=false){
     const source=bridge.getNpcSpriteCanvas?.(kind),grid=bridge.npcSpriteGrids?.[kind];if(!source||!grid)return null;
     let tx=atlasTextureCache.get(kind);if(!tx){tx=new T.Texture(source);tx.needsUpdate=true;tx.colorSpace=T.SRGBColorSpace;tx.generateMipmaps=false;tx.minFilter=tx.magFilter=T.LinearFilter;tx.premultiplyAlpha=true;atlasTextureCache.set(kind,tx)}
     let material=atlasMaterialCache.get(kind);if(!material){material=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});atlasMaterialCache.set(kind,material)}
-    const geometry=new T.PlaneGeometry(scale*(grid.frameWidth&&grid.frameHeight?grid.frameWidth/grid.frameHeight:1),scale,1,grid.groundProjection?32:1),uv=geometry.attributes.uv,q=new T.Mesh(geometry,material);q.userData={[kind+"Sprite"]:true,grid,plantedHeight:grid.pivot?scale*(grid.pivot[1]/grid.frameHeight-.5):null,baseUv:Float32Array.from(uv.array),spriteFrame:-1,spriteRow:-1,spriteFlip:null};installSpriteDepth(T,q,[0,-(q.userData.plantedHeight??scale/2),0]);return q
+    // Sandale masters use a 161 px neutral span. Their archive fallback uses 110 px.
+    if(adultStreet)scale=ADULT_STREET_HEIGHT*(grid.frameHeight?grid.frameHeight/161:128/110);
+    const pivot=grid.pivot?grid.pivot[1]/grid.frameHeight:adultStreet?121/128:null;
+    const geometry=new T.PlaneGeometry(scale*(grid.frameWidth&&grid.frameHeight?grid.frameWidth/grid.frameHeight:1),scale,1,grid.groundProjection?32:1),uv=geometry.attributes.uv,q=new T.Mesh(geometry,material);q.userData={[kind+"Sprite"]:true,grid,adultStreet,plantedHeight:pivot===null?null:scale*(pivot-.5),baseUv:Float32Array.from(uv.array),spriteFrame:-1,spriteRow:-1,spriteFlip:null};installSpriteDepth(T,q,[0,-(q.userData.plantedHeight??scale/2),0]);return q
   }
   function specialSprite(n){return n.special==="borderPourer"?atlasSprite("borderPourer",Germany3DBridge.npcSpriteGrids.borderPourer.pivot?2.62*224/208:2.62):n.special==="merkel"?atlasSprite("merkel",2.42):n.special==="bayern"?atlasSprite("bayern",2.91):n.special==="alice"?atlasSprite("alice",2.42):null}
   function npcSprite(n){
-    const sprite=specialSprite(n)||(n.spriteKind?atlasSprite(n.spriteKind,n.spriteScale||2.42):null);
+    const sprite=specialSprite(n)||(n.spriteKind?atlasSprite(n.spriteKind,n.spriteScale||2.42,!n.special&&!n.politician):null);
     if(sprite&&n.sandale){
       sprite.userData.atlasMouth=createAtlasCharacterMouth(T,sprite,n);
       installSpriteDepth(T,sprite,[0,-(sprite.userData.plantedHeight??sprite.geometry.parameters.height/2),0]);
@@ -1337,7 +1342,7 @@ function showRendererFailure(error){
     const id=registeredStreetPaint(n);if(sprite&&id)fitStreetFallback(sprite,streetPaintManifest[id]);
     return sprite;
   }
-  function npcAppearance(n){return n.jwdRole?jwdCharacter(n):npcSprite(n)||character("npc")}
+  function npcAppearance(n){return n.jwdRole?jwdCharacter(n):npcSprite(n)||character(n.special||n.politician?"npc":"adult")}
   function syncAtlasSprite(q,o,height){
     if(q.userData.streetFallbackHeight){
       const yaw=q.rotation.setFromQuaternion(camera.quaternion,'YXZ').y;
@@ -1349,7 +1354,11 @@ function showRendererFailure(error){
     const grid=q.userData.grid,frame=o.spriteFrame||0,row=o.spriteRow||0,flip=!!o.spriteFlip;
     if(frame!==q.userData.spriteFrame||row!==q.userData.spriteRow||flip!==q.userData.spriteFlip){const uv=q.geometry.attributes.uv,base=q.userData.baseUv,u0=frame/grid.cols,v0=1-(row+1)/grid.rows;for(let i=0;i<uv.count;i++){const bx=base[i*2],by=base[i*2+1];uv.setXY(i,u0+(flip?1-bx:bx)/grid.cols,v0+by/grid.rows)}uv.needsUpdate=true;q.userData.spriteFrame=frame;q.userData.spriteRow=row;q.userData.spriteFlip=flip}
     const ground=bridge.stationElevation(o.x,o.y),p=q.userData.plantedHeight,r=camera.quaternion;q.quaternion.copy(r);
-    if(p!=null)q.position.set(X(o.x)+2*(r.x*r.y-r.z*r.w)*p,ground+(1-2*(r.x*r.x+r.z*r.z))*p,Z(o.y)+2*(r.y*r.z+r.x*r.w)*p);else q.position.set(X(o.x),height+ground,Z(o.y))
+    if(q.userData.adultStreet){
+      const yaw=q.rotation.setFromQuaternion(r,'YXZ').y;
+      q.quaternion.setFromAxisAngle(T.Object3D.DEFAULT_UP,yaw);
+      q.position.set(X(o.x),ground+p,Z(o.y));
+    }else if(p!=null)q.position.set(X(o.x)+2*(r.x*r.y-r.z*r.w)*p,ground+(1-2*(r.x*r.x+r.z*r.z))*p,Z(o.y)+2*(r.y*r.z+r.x*r.w)*p);else q.position.set(X(o.x),height+ground,Z(o.y))
     if(p==null){
       q.updateWorldMatrix(true,false);atlasDepthFoot.set(X(o.x),ground,Z(o.y));q.worldToLocal(atlasDepthFoot);
       const anchors=q.geometry.attributes.spriteDepthFoot;
@@ -1392,7 +1401,7 @@ function showRendererFailure(error){
   const streetPaintOwner={retired:false};
   function registeredStreetPaint(actor){
     if(actor===bridge.player||bridge.getPolice().includes(actor)||actor.sandale)return null;
-    if(actor.special||actor.jwdRole||['tourist-guenther-liegestuhl','touristin-walburga-handtuch'].includes(actor.voiceId))return null;
+    if(actor.special||actor.politician||actor.jwdRole||['tourist-guenther-liegestuhl','touristin-walburga-handtuch'].includes(actor.voiceId))return null;
     const id=resolveStreetCharacter(actor);
     return id&&Object.hasOwn(streetPaintManifest||{},id)&&streetPaintManifest[id].standing?id:null;
   }
@@ -2256,7 +2265,7 @@ function showRendererFailure(error){
       });
       return {min:bounds.min.toArray(),max:bounds.max.toArray(),width:size.x,height:size.y,depth:size.z,ground:bounds.min.y};
     }
-    const houses=buildingSlots.filter(slot=>slot.building.residential).map(slot=>({id:slot.building.id,variant:slot.building.variant||"house",...slot.group.userData.jwdArchitecture,bounds:inspect(slot.group),solid:[slot.building.x,slot.building.y,slot.building.w,slot.building.h],visible:slot.group.visible,opacity:slot.opacity,doorHeight:1.97,sign:slot.label.userData.jwdText}));
+    const houses=buildingSlots.filter(slot=>slot.building.residential).map(slot=>({id:slot.building.id,variant:slot.building.variant||"house",...slot.group.userData.jwdArchitecture,bounds:inspect(slot.group),solid:[slot.building.x,slot.building.y,slot.building.w,slot.building.h],visible:slot.group.visible,opacity:slot.opacity,doorHeight:STREET_DOOR_HEIGHT,sign:slot.label.userData.jwdText}));
     const actors=[...npcMeshes].filter(([state])=>state.jwdRole).map(([state,root])=>({id:state.id,role:state.jwdRole,position:[state.x,state.y],worldPosition:displayedStreetRoot(root).position.toArray(),bounds:inspect(displayedStreetRoot(root)),facing:root.rotation.y,walkPhase:root.userData.walkPhase||0,swing:root.userData.walkSwing||0,activity:state.jwdActivity||null,working:!!state.jwdWorking,activityPhase:root.userData.jwdWorkPhase??0,paint:root.userData.streetPaintView?.paint.inspect()||root.userData.neighborPaint?.inspect()||null,workVisible:!!root.userData.jwdWork?.work.visible}));
     const scenery=jwdScenery.map(root=>({...root.userData.jwdSign,...root.userData.jwdProp,bounds:inspect(root)}));
     let geometryBytes=0;for(const geometry of geometries){for(const attribute of Object.values(geometry.attributes))geometryBytes+=attribute.array.byteLength;geometryBytes+=geometry.index?.array.byteLength||0}

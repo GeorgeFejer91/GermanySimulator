@@ -14,7 +14,7 @@ const context=vm.createContext({});vm.runInContext(readFileSync('character-inter
 
 test('adult Renate retains phase-owned stops and her free-left-hand gesture',()=>{
  assert.equal(p.standingOnly,false);
- assert.deepEqual(p.cell,[128,160]);assert.deepEqual(p.pivot,[64,150]);assert.equal(p.figureHeight,136);assert.equal(p.figureWorldHeight,2.77);
+ assert.deepEqual(p.cell,[128,160]);assert.deepEqual(p.pivot,[64,150]);assert.equal(p.figureHeight,135);assert.equal(p.figureWorldHeight,1.8);
  assert.equal(p.standing.sha256,'0ad1bd3c5a0b581e5d4e2d066f6a6eee6533c1d9398da01d90a0db45f7936acf');
  assert.equal(hash(asset(p.standing.file)),p.standing.sha256);
  assert(p.strideDistance>0&&Number.isFinite(p.strideDistance));

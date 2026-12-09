@@ -6,16 +6,19 @@ import {parseArgs} from 'node:util';
 import {streetMotionDeliveryDefinitionBytes,validateStreetMotionDelivery} from '../street-motion-delivery.js';
 import {registerStreetCharacterManifest} from '../street-character-sprites.js';
 import {expandStreetManifest,compactStreetManifest} from '../street-manifest.js';
+import {ADULT_STREET_HEIGHT} from '../street-stature.js';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=value=>JSON.stringify(value,null,2)+'\n';
 
-export function fitAdultStreetHeight(original,packet,height){
+export function fitAdultStreetHeight(original,packet,height,figureHeight=original.figureHeight){
   if(!Number.isFinite(height)||height<=0)throw new RangeError('Invalid target height');
-  if(original.standingOnly!==false||original.figureWorldHeight<2||!Number.isFinite(original.strideDistance)||original.strideDistance<=0)throw new TypeError('Height fitting requires an already redesigned adult walker');
+  if(original.standingOnly!==false||!Number.isFinite(original.strideDistance)||original.strideDistance<=0)throw new TypeError('Height fitting requires an already redesigned adult walker');
+  if(!Number.isFinite(figureHeight)||figureHeight<=0||figureHeight>original.cell[1])throw new RangeError('Invalid source figure height');
   const person=structuredClone(original);
+  person.figureHeight=figureHeight;
   person.figureWorldHeight=height;
-  person.strideDistance=original.strideDistance*height/original.figureWorldHeight;
+  person.strideDistance=original.strideDistance*height/original.figureWorldHeight*original.figureHeight/figureHeight;
   if(!original.motionDelivery)return {person,packet:null,packetBytes:null};
   validateStreetMotionDelivery(original,packet);
   if(packet.definitionSha256!==hash(streetMotionDeliveryDefinitionBytes(original)))throw new Error('Source delivery does not bind its original person');
@@ -28,7 +31,7 @@ export function fitAdultStreetHeight(original,packet,height){
 }
 
 function prepare(){
-  const {values}=parseArgs({options:{manifest:{type:'string',default:'assets/characters/street/manifest.json'},out:{type:'string'},height:{type:'string',default:'2.77'}}});
+  const {values}=parseArgs({options:{manifest:{type:'string',default:'assets/characters/street/manifest.json'},out:{type:'string'},height:{type:'string',default:String(ADULT_STREET_HEIGHT)}}});
   if(!values.out)throw new Error('Provide a fresh --out directory; this prepares a candidate without editing production assets');
   const out=resolve(values.out),height=Number(values.height);
   if(!Number.isFinite(height)||height<=0)throw new RangeError('Invalid target height');
@@ -38,7 +41,7 @@ function prepare(){
   const excluded=new Set(['jwd-ede-einbruch','spieler-hans-peter-mustermann','polizei-heinrich-wachtmeister']);
   const staged=[];
   for(const [id,original] of Object.entries(before.characters)){
-    if(excluded.has(id)||original.standingOnly!==false||original.figureWorldHeight!==2.33)continue;
+    if(excluded.has(id)||original.standingOnly!==false||original.figureWorldHeight===height)continue;
     if(!/^[a-z0-9_-]+$/.test(id))throw new Error('Invalid actor output identity');
     const path=original.motionDelivery?.file.replace(/^\.\//,'');
     const bytes=path?readFileSync(path):null;

@@ -12,9 +12,9 @@
     64,
     150
   ],
-  "figureHeight": 136,
-  "figureWorldHeight": 2.77,
-  "strideDistance": 16.62,
+  "figureHeight": 138,
+  "figureWorldHeight": 1.8,
+  "strideDistance": 10.643478260869566,
   "standingOnly": false,
   "standing": {
     "file": "./assets/characters/residents/quiz-dietmar-schulz/delivery-v2/standing.webp",
@@ -2698,6 +2698,6 @@
   },
   "motionDelivery": {
     "file": "./assets/characters/residents/quiz-dietmar-schulz/delivery-v2/delivery/motion-delivery.json",
-    "sha256": "217e32f0f76471de7cdbab977028bc8267b9feb04b4964513eb06f9a26186c69"
+    "sha256": "c907aedb836fe47f62ae3e328cdd24468cd73da93fabec3e23619dcac18527b2"
   }
 }

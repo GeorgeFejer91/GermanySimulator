@@ -1003,7 +1003,7 @@ fixed-appearance binding be built and evaluated through a whole walking cycle.
 ## Miniature neighborhood residents
 
 Inga, Frau Schwabingen and Hartmut each use one packed 16×16 atlas. Heiko uses
-a 16×20 atlas: its original 256 cells are preserved, followed by four 16-cell
+a 16×20 atlas, with 256 base cells followed by four 16-cell
 notebook clips (take out, read, write/check and put away).
 The first 128 cells contain four 32-sample directional walks; the remainder
 contains idle (8), talk (16), listen (8), greet (16), look (8), point (24),
@@ -1024,13 +1024,14 @@ centroid registration, and the rest key uses the original idle painting.
 Do not splice an original head/legs onto independently centered torsos.
 This is directional painted animation, not phoneme-aligned facial capture. Preserve coherent faces
 and original alpha. Caption-only fallback does not pretend to be audible speech.
-Theodore has his own front/right/rear source with a mirrored left view, a shorter
-calibrated stride, and a
-1.088-unit figure height (68% of the adults' 1.6 units).
+Hartmut has his own front/right/rear source with a mirrored left view, a shorter
+calibrated stride, and the original 1.088-unit figure height. Adult neighbors
+stand 1.80 units high and use upright billboards.
 
-The adult direction source is `assets/sprite-sources/neighbors/directions.png`;
-`theodore-directions.png` supplies the child and `chore-poses.png` supplies the
-role-specific work paint in that same directory. Historical
+Heiko and Inga use their registered `*-adult-poses.png` sheets for walking,
+standing and work. Frau Schwabingen uses `directions.png` and `chore-poses.png`.
+`theodore-directions.png` supplies Hartmut. These sources live under
+`assets/sprite-sources/neighbors/`. Historical
 `jwd-neighbors/*-source-v2.png` study sheets remain unselected authoring evidence,
 not alternative loader inputs. The eight shipped atlases are one desktop and one
 mobile variant per actor.
@@ -1051,7 +1052,7 @@ speech clocks before accepting a new bake.
 
 For expression repairs, retain the internal registration of the whole facial painting. The Inga repair replaces complete front/profile facial skin regions from coherent generated paint and preserves the original alpha, hair, body and back view. Do not translate individual eyes or lips into separate patches: this introduced visibly distorted eye/cheek/lip relationships in the rejected revision. Compare the complete face with its authoring source at native detail and the exact desktop/mobile cell before acceptance. tools/build-neighbor-sprites.py accepts a character selection through build(names=...) so a single resident repair preserves other atlas bytes and manifest entries.
 
-Heiko’s notebook source is `assets/sprite-sources/neighbors/heiko-notebook-keys.png`,
+Heiko’s notebook source is `assets/sprite-sources/neighbors/heiko-adult-notebook-keys.png`,
 with fixed left-hand notebook and right-hand pencil ownership. Six drawn take-out
 poses, four pencil/contact poses and explicit holds are packed into 16-cell clips;
 reading uses the existing continuous head field. Each selected notebook key has

@@ -22,12 +22,12 @@ test('all forty-three installed standing sprites match shipped manifest hashes a
     assert.equal(person.standingOnly, !motionFamilies.has(id));
     assert.deepEqual(person.cell, [128, 160]);
     assert.deepEqual(person.pivot, [64, id === 'crowd-irmgard-aktenordner' ? 148 : 150]);
-    assert.equal(person.figureHeight, 136);
+    assert.ok(person.figureHeight >= 118 && person.figureHeight <= 138, id);
     const expectedStanding = id === 'crowd-guenther-gartenzaun' ? './assets/characters/residents/crowd-guenther-gartenzaun/delivery-v2/standing.webp' : id === 'quiz-dietmar-schulz' ? './assets/characters/residents/quiz-dietmar-schulz/delivery-v2/standing.webp' : id === 'crowd-waltraud-wartemarke' ? './assets/characters/residents/crowd-waltraud-wartemarke/delivery-v2/standing.webp' : id === 'crowd-horst-hausordnung' ? './assets/characters/residents/crowd-horst-hausordnung/delivery-v2/standing.webp' : id === 'crowd-dietmar-din-norm' ? './assets/characters/residents/crowd-dietmar-din-norm/delivery-v2/standing.webp' : id === 'stadt-ute-ruhe' ? './assets/characters/residents/stadt-ute-ruhe/delivery-v2/standing.webp' : id === 'crowd-baerbel-brezel' ? './assets/characters/residents/crowd-baerbel-brezel/delivery-v2/standing.webp' : id === 'crowd-hildegard-brotzeit' ? './assets/characters/residents/crowd-hildegard-brotzeit/delivery-v2/standing.webp' : id === 'stadt-guenther-tuev' ? './assets/characters/residents/stadt-guenther-tuev/delivery-v2/standing.webp' : id === 'crowd-irmgard-aktenordner' ? './assets/characters/street-speakers/crowd-irmgard-aktenordner/standing.webp' : id === 'stadt-hannelore-sparkasse' ? './assets/characters/residents/stadt-hannelore-sparkasse/delivery-v2/standing.webp' : id === 'quiz-gisela-becker' ? './assets/characters/street-speakers/quiz-gisela-becker/delivery-adult-v1/standing.webp' : id === 'stadt-karl-heinz-post' ? './assets/characters/residents/stadt-karl-heinz-post/delivery-v2/standing.webp' : id === 'quiz-sabine-krueger' ? './assets/characters/street-speakers/quiz-sabine-krueger/delivery-v2/standing.webp' : id === 'stadt-irmgard-aktenstapel' ? './assets/characters/residents/stadt-irmgard-aktenstapel/delivery-v2/standing.webp' : id === 'stadt-renate-termin' ? './assets/characters/residents/stadt-renate-termin/delivery-v2/standing.webp' : id === 'quiz-hartmut-keller' ? './assets/characters/street-speakers/quiz-hartmut-keller/delivery-adult-v1/standing.webp' : id === 'stadt-brigitte-mueller' ? './assets/characters/residents/stadt-brigitte-mueller/delivery-v2/standing.webp' : id === 'stadt-klaus-dieter-klein' ? './assets/characters/residents/stadt-klaus-dieter-klein/delivery-v2/standing.webp' : id === 'stadt-wolfgang-schulz' ? './assets/characters/residents/stadt-wolfgang-schulz/delivery-v2/standing.webp' : id === 'stadt-ursula-neumann' ? './assets/characters/residents/stadt-ursula-neumann/delivery-v2/standing.webp' : id === 'stadt-manfred-din' ? './assets/characters/residents/stadt-manfred-din/delivery-v2/standing.webp' : id === 'crowd-brigitte-bueroklammer' ? './assets/characters/street-speakers/crowd-brigitte-bueroklammer/delivery-v2/standing.webp' : `./assets/characters/street/${id}-standing.webp`;
     assert.equal(person.standing.file, expectedStanding);
     assert.equal(person.standing.width, 128);
     assert.equal(person.standing.height, 160);
-    assert.equal(person.figureWorldHeight, motionFamilies.has(id) ? 2.77 : id === 'spieler-hans-peter-mustermann' ? 1.5 : id === 'polizei-heinrich-wachtmeister' ? 1.56 : 1.6);
+    assert.equal(person.figureWorldHeight, ({'spieler-hans-peter-mustermann':1.5,'polizei-heinrich-wachtmeister':1.56,'jwd-ede-einbruch':1.6})[id] ?? 1.8);
     const bytes = await readFile(new URL('../' + expectedStanding.slice(2), import.meta.url));
     encodedBytes += bytes.length;
     assert.equal(createHash('sha256').update(bytes).digest('hex'), person.standing.sha256, id);
@@ -59,7 +59,7 @@ test('the planted atlas pilot preserves standing registration and ships both exa
   assert.deepEqual(entries.filter(([,value])=>!value.standingOnly).map(([id])=>id),[...motionFamilies]);
   assert.equal(person.atlasMotion.schemaVersion,1);assert.equal(person.motionRig,undefined);
   assert.deepEqual(person.grid,[21,17]);assert.deepEqual(person.atlasMotion.neutral,{row:0,col:18});
-  assert.equal(person.strideDistance,22.16);
+  assert.equal(person.strideDistance,22.16*1.8/2.77*136/person.figureHeight);
   for(const [index,direction] of ['down','right','up','left'].entries()){
     assert.equal(person.atlasMotion.walks[direction].frames,16);
     assert.equal(person.clips[direction].offset,index*person.grid[0]);

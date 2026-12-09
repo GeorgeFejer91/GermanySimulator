@@ -12,7 +12,7 @@ const old=JSON.parse(readFileSync(author+'pre-admission-family.json'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const asset=path=>readFileSync(path.replace(/^\.\//,''));
 test('Guenther retains source-defined quiet4 timings, idle alias, eight anchors and phase stops',()=>{
- registerStreetCharacterManifest(registry);assert.equal(person.figureWorldHeight,2.77);assert.equal(person.standingOnly,false);
+ registerStreetCharacterManifest(registry);assert.equal(person.figureWorldHeight,1.8);assert.equal(person.standingOnly,false);
  assert.deepEqual(person.cell,[128,160]);assert.deepEqual(person.pivot,[64,150]);assert.deepEqual(person.grid,[21,20]);assert(person.strideDistance>0);
  for(const heading of ['down','right','up','left']){
   assert.equal(person.atlasMotion.walks[heading].frames,16);assert.equal(Object.keys(person.atlasMotion.settles[heading]).length,16);
