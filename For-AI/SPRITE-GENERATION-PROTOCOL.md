@@ -1028,9 +1028,8 @@ Hartmut has his own front/right/rear source with a mirrored left view, a shorter
 calibrated stride, and the original 1.088-unit figure height. Adult neighbors
 stand 1.80 units high and use upright billboards.
 
-Heiko and Inga use their registered `*-adult-poses.png` sheets for walking,
-standing and work. Frau Schwabingen uses `directions.png` and `chore-poses.png`.
-`theodore-directions.png` supplies Hartmut. These sources live under
+Heiko, Inga and Frau Schwabingen use their registered `*-adult-poses.png`
+sheets for walking, standing and work. `theodore-directions.png` supplies Hartmut. These sources live under
 `assets/sprite-sources/neighbors/`. Historical
 `jwd-neighbors/*-source-v2.png` study sheets remain unselected authoring evidence,
 not alternative loader inputs. The eight shipped atlases are one desktop and one

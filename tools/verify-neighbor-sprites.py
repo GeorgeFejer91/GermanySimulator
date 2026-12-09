@@ -67,7 +67,7 @@ for name, entry in manifest.items():
             contacts.append({'foot': foot, 'samples': samples})
         marks = {'character': name, 'view': view, 'atlas_file': str(path),
                  'atlas_sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'frames_per_cycle': 32,
-                 'game_units_per_pixel': entry['figureWorldHeight']/(176 if name == 'schwabingen' else 170)/.02,
+                 'game_units_per_pixel': entry['figureWorldHeight']/170/.02,
                  'current_cycle_distance': entry['distancePerCycle'], 'shoe_length_pixels': 30 if name == 'schwabingen' else 35,
                  'contacts': contacts}
         (QA / f'{name}-{view}-sole-marks.json').write_text(json.dumps(marks, indent=2)+'\n')

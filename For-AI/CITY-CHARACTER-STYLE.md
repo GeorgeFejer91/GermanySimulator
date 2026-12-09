@@ -55,9 +55,9 @@ Compare actual source and encoded pixels before commissioning a new family:
   accepted masters: Söder has one wrapped food item in his right hand, and both
   Sandales hold their roll in their right hand. Do not promote an experimental
   sheet's extra food or opposite-hand prop into the redesign.
-- `assets/sprite-sources/neighbors/*-adult-poses.png`: Heiko and Inga's current
-  front, right, rear and work paint. `directions.png` retains their earlier
-  identity reference and Frau Schwabingen's current directional source.
+- `assets/sprite-sources/neighbors/*-adult-poses.png`: current front, right, rear
+  and work paint for Heiko, Inga and Frau Schwabingen. `directions.png` retains
+  their earlier identity references.
 - `assets/sprite-sources/neighbors/theodore-directions.png`: child Hartmut
   Maaslos's own family, with the existing child scale and stable actor identity.
 - `assets/characters/merkel/` and

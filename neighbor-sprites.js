@@ -1,5 +1,5 @@
 import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
-import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-door-height';
+import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-schwabingen-adult';
 import {installSpriteDepth} from './sprite-depth.js?v=20261029-foot-depth';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT} from './street-stature.js';
 const NEIGHBOR_PAINT={parent:'heiko',watcher:'inga',swabian:'schwabingen',child:'theodore'};
@@ -7,16 +7,16 @@ const FRAMES=32,CELL_WIDTH=128,CELL_HEIGHT=192,COLUMNS=16,ROWS=16,PIVOT=180;
 const CLIP_OFFSETS=[0,32,64,96,128,136,152,160,176,184,208,232];
 const CLIP_COUNTS=[32,32,32,32,8,16,8,16,8,24,24,24];
 const NOTEBOOK_OFFSETS=[256,272,288,304];
-const ADULT_STRIDE=4*9*ADULT_STREET_HEIGHT/170/.02;
-const DISTANCE_PER_CYCLE={parent:ADULT_STRIDE,watcher:ADULT_STRIDE,swabian:4*4*ADULT_STREET_HEIGHT/176/.02,child:11.52};
+const FIGURE_PIXELS=170,ADULT_STRIDE=4*9*ADULT_STREET_HEIGHT/FIGURE_PIXELS/.02;
+const DISTANCE_PER_CYCLE={parent:ADULT_STRIDE,watcher:ADULT_STRIDE,swabian:4*4*ADULT_STREET_HEIGHT/FIGURE_PIXELS/.02,child:11.52};
 const GESTURES={point:9,present:9,call:10,wave:10,wash:11,sweep:11,inspect:8,listen:6};
-const MOUTHS={parent:[59,70,37.5,2.8],watcher:[59,69,32.7,2.4],swabian:[60,83,54.9,3.7],child:[55,70,61.5,3.2]};
+const MOUTHS={parent:[59,70,37.5,2.8],watcher:[59,69,32.7,2.4],swabian:[59,71,38.2,2.4],child:[55,70,61.5,3.2]};
 const ENTRY={settle:.14,look:.2,greet:.35,release:.22};
 
 // Pixel registrations belong to the actual painting, including its profile and
 // chore source. Rear views have no visible mouth. Original talk cells are baked.
-const PROFILE_MOUTHS={parent:[68,73,33.2,1.5],watcher:[65,70,30.7,1.5],swabian:[82,91,54.1,3],child:[79,85.5,61,2.6]};
-const WORK_MOUTHS={parent:[70,76,41.8,1.8],watcher:[67.5,74,32.2,1.8],swabian:[72,84,57.1,3.4],child:MOUTHS.child};
+const PROFILE_MOUTHS={parent:[68,73,33.2,1.5],watcher:[65,70,30.7,1.5],swabian:[79.5,83,38.1,1.45],child:[79,85.5,61,2.6]};
+const WORK_MOUTHS={parent:[70,76,41.8,1.8],watcher:[67.5,74,32.2,1.8],swabian:[72,79,38.2,1.8],child:MOUTHS.child};
 const NOTEBOOK_KEYS=[[0,0,1,1,2,2,2,3,3,3,4,4,5,5,6,6],null,[6,6,7,7,8,8,9,9,9,9,9,9,10,10,9,9],[9,9,9,9,11,11,11,11,12,12,12,2,2,1,0,0]];
 const NOTEBOOK_MOUTHS=[MOUTHS.parent,MOUTHS.parent,
  [60,69,42.4,2],[60,70,42.8,2],[60,69,42.5,2],[59,69,42.7,2],[60,70,44,2],
@@ -33,7 +33,7 @@ export function neighborMouthProfile(actor,pose){
  let p=(row===1||row===3?PROFILE_MOUTHS[role]:row===11?WORK_MOUTHS[role]:MOUTHS[role]).slice();
  if(row===3)p=[128-p[1],128-p[0],p[2],p[3]];
  // These are the same small head fields evaluated by the existing bake.
- const neck={parent:47,watcher:49,swabian:70,child:80}[role];
+ const neck={parent:47,watcher:49,swabian:48,child:80}[role];
  if(row===4){const phase=frame*Math.PI/4,upper=Math.max(0,(120-p[2])/100);p[0]+=.65*Math.sin(phase)*upper;p[1]+=.65*Math.sin(phase)*upper;p[2]+=.4*(1-Math.cos(phase))*upper}
  if([6,7,8].includes(row)){
   const phase=frame/(row===7?15:8),wave=Math.sin((row===7?Math.PI:Math.PI*2)*phase),head=Math.max(0,Math.min(1,(neck-p[2])/20));
@@ -155,17 +155,17 @@ export function neighborFrame(actor,playback,dialogue,dt,running,reducedMotion=f
 
 export function createNeighborSprite(T,actor,host,queueAsset,camera){
   const name=NEIGHBOR_PAINT[actor.jwdRole];if(!name)return null;
-  const child=actor.jwdRole==='child',figureHeight=actor.jwdRole==='swabian'?176:170;
+  const child=actor.jwdRole==='child',figureHeight=FIGURE_PIXELS;
   const figureWorldHeight=child?CHILD_STREET_HEIGHT:ADULT_STREET_HEIGHT;
   const height=figureWorldHeight*CELL_HEIGHT/figureHeight;
-  const version=name==='schwabingen'?'20261021-schwabingen-crown':child?'20261020-neighbor-face-repair':name==='heiko'?'20261209-neighbor-mouth-anchors':'20261209-adult-paint';
+  const version=name==='schwabingen'?'20261209-schwabingen-adult':child?'20261020-neighbor-face-repair':name==='heiko'?'20261209-neighbor-mouth-anchors':'20261209-adult-paint';
   const owner={retired:false,controller:new AbortController()},playback={},fallback=host.children.slice();
   const props=actor.jwdRole==='swabian'?createSchwabingenProps(T,actor,host,camera):null;
   let sprite=null,texture=null,standing=null,lastTime=null,lastPose=null,mouthUniforms=null,lastMirrored=false,settled=false,failed=false,billboard,cameraAngles;
   for(const mesh of fallback)mesh.visible=true;
   const cameraRight=T.Vector3?new T.Vector3(1,0,0):null;
   queueAsset(()=>({x:host.position.x,z:host.position.z}),2,({signal}={})=>new Promise(resolve=>{
-    const standingVersion=child||name==='schwabingen'?'20261021-crown':version;
+    const standingVersion=child?'20261021-crown':version;
     loadThreeTexture(T,`./assets/characters/neighbors/${name}-standing.png?v=${standingVersion}`,signal,signal?owner.controller.signal:undefined).then(loaded=>{
       if(owner.retired||signal?.aborted||sprite){loaded.dispose();resolve(false);return}
       loaded.colorSpace=T.SRGBColorSpace;loaded.generateMipmaps=false;loaded.minFilter=loaded.magFilter=T.LinearFilter;loaded.premultiplyAlpha=true;

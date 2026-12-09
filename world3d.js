@@ -15,7 +15,7 @@ import {prepareWithSegments,measureNaturalWidth,measureLineStats} from './assets
 import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v=20261020-explicit-update';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261209-neighbor-mouth-anchors';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261209-schwabingen-adult';
 import {createBillboardGroundProjector} from './billboard-ground.js?v=20261019-complete-development';
 import {installSpriteDepth} from './sprite-depth.js?v=20261029-foot-depth';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js';

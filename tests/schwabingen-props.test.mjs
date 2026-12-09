@@ -33,10 +33,14 @@ test('presentation follows real media or caption time, holds during pause, reset
   assert.equal(state.pose,null);
 });
 
-test('registered hand follows the actual painted shoulder arc without changing feet',()=>{
+test('registered prop grip follows the new painted hand through the presentation arc',()=>{
   const down=schwabingenHand(0),up=schwabingenHand(12),end=schwabingenHand(23);
   assert.deepEqual(down,end);assert.ok(up.x<down.x);assert.ok(up.y<down.y);
-  assert.ok(Math.abs(Math.hypot(down.x-104,down.y-91)-Math.hypot(up.x-104,up.y-91))<1e-8);
+  assert.deepEqual(down,{x:99,y:110});
+  assert.deepEqual(up,{x:96,y:96});
+  for(let frame=4;frame<=12;frame++){
+    assert.ok(schwabingenHand(frame).y<=schwabingenHand(frame-1).y);
+  }
 });
 
 test('blackbird enters, settles by its nest and reduced motion holds a stable bird',()=>{

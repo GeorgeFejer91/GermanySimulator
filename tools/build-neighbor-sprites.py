@@ -18,12 +18,12 @@ CLIPS = [('down', 32), ('right', 32), ('up', 32), ('left', 32),
          ('idle', 8), ('talk', 16), ('listen', 8), ('greet', 16),
          ('look', 8), ('point', 24), ('call', 24), ('work', 24)]
 GRID = (16, 16)
-ADULT_PAINT = {'heiko', 'inga'}
-NECK = {'heiko': 47, 'inga': 49, 'schwabingen': 70, 'theodore': 80}
+ADULT_PAINT = {'heiko', 'inga', 'schwabingen'}
+NECK = {'heiko': 47, 'inga': 49, 'schwabingen': 48, 'theodore': 80}
 MOUTHS = {
     'heiko': {'corners': [59, 70], 'crease': [37.4, 37.5, 37.2, 37.4, 37.1], 'aperture': 1.8},
     'inga': {'corners': [59, 69], 'crease': [32.5, 32.8, 33, 32.6, 32], 'aperture': 1.7},
-    'schwabingen': {'corners': [60, 83], 'crease': [55.5, 54.8, 54.4, 54.6, 55], 'aperture': 1.6},
+    'schwabingen': {'corners': [59, 71], 'crease': [38.5, 37.9, 38.1, 38.2, 38.5], 'aperture': 1.8},
     'theodore': {'corners': [55, 70], 'crease': [61.5, 62, 62.2, 62, 61.5], 'aperture': 1.4},
 }
 
@@ -104,7 +104,7 @@ def walks(source, direction, skirt=False, adult=False):
     pixels = np.array(source)
     yy, xx = np.mgrid[:CELL[1], :CELL[0]].astype(np.float32)
     lateral = direction in ('left', 'right')
-    hip, ankle = (101, 161) if adult else (146, 158) if skirt else (140, 160)
+    hip, ankle = (137, 162) if skirt else (101, 161) if adult else (140, 160)
     # The compact sources show a genuine transparent gap between complete
     # shoes. Older overlapping profile shoes require the intact-field fallback.
     seam = np.full(CELL[1], 64, dtype=np.float32)
@@ -146,7 +146,8 @@ def walks(source, direction, skirt=False, adult=False):
                 swing = ((fraction-.75) % 1)*2
                 stride = -1-2*swing+12*swing*swing-8*swing*swing*swing
                 lift = 3*math.sin(math.pi*swing)
-            recenter = (58 if side == 0 else 70)-centres[side] if lateral else 0
+            stance = (52, 76) if skirt else (58, 70)
+            recenter = stance[side]-centres[side] if lateral else 0
             facing = -1 if direction == 'left' else 1
             dx = leg*(recenter+facing*amplitude*stride) if lateral else leg*.7*stride
             dy = -leg*lift if lateral else leg*(-lift+1.4*math.sin(step))
@@ -212,6 +213,36 @@ def performance(source, name, kind, count=16):
     return frames
 
 
+def present_amount(phase, anticipation):
+    if phase < .13:
+        return -anticipation*math.sin(math.pi*phase/.13)
+    if phase < .42:
+        return float(smoothstep((phase-.13)/.29))
+    if phase < .68:
+        return 1
+    return 1-float(smoothstep((phase-.68)/.32))
+
+
+def smoothstep(t):
+    t = np.clip(t, 0, 1)
+    return t**2*(3-2*t)
+
+
+def schwabingen_arc(source, kind, count, xx, yy):
+    # The displacement at the grip is rigid. The surrounding sleeve follows
+    # a softer field which stays outside the apron and leaves the shoes fixed.
+    paint = premul(source)
+    lift = 19 if kind == 'call' else 14
+    frames = []
+    for index in range(count):
+        amount = present_amount(index/(count-1), .02)
+        dx, dy = -3*amount, -lift*amount
+        arm = smoothstep((18-abs(xx-99-dx))/11)*smoothstep((43-abs(yy-110-dy))/31)
+        arm *= smoothstep((xx-91)/5)
+        frames.append(sample(paint, xx-dx*arm, yy-dy*arm) if amount else source.copy())
+    return frames
+
+
 def action_arc(source, name, kind, count=24):
     """A shoulder-pinned source-pixel arm, with anticipation, hold and recovery.
 
@@ -219,6 +250,8 @@ def action_arc(source, name, kind, count=24):
     sleeve seam, with a small shoulder overlap; its painted hand travels rigidly.
     """
     yy, xx = np.mgrid[:CELL[1], :CELL[0]].astype(np.float32)
+    if name == 'schwabingen':
+        return schwabingen_arc(source, kind, count, xx, yy)
     if name in ADULT_PAINT:
         # A connected sleeve/hand accent, with the shoulder and lower body
         # fixed. A cut-and-rotate sleeve exposed a hole in the longer jacket.
@@ -229,22 +262,15 @@ def action_arc(source, name, kind, count=24):
         paint = premul(source)
         return [sample(paint, xx+reach*arm*amount, yy+lift*arm*amount)
                 for amount in (math.sin(math.pi*i/(count-1))**2 for i in range(count))]
-    pivot = {'schwabingen': (104, 91), 'theodore': (95, 106)}[name]
-    px, py = pivot
+    px, py = 95, 106
     original = np.array(source)
     # This seam lies outside the torso, through the upper sleeve. Retain its
     # shoulder cap so the moving sleeve stays connected throughout the arc.
     # A round, fully painted sleeve cap is the hinge. A rectangular cut left
     # an angular flap beyond Inga's shoulder when the arm crossed her chest.
     cap = (xx-px)**2+(yy-py)**2 <= 10**2
-    # Lower cut follows this painting's complete hand, never the garment below
-    # it. Schwabingen's apron reaches farther sideways than her hand.
-    hand_bottom = {'schwabingen': 126, 'theodore': 135}[name]
+    hand_bottom = 135
     mask = ((xx >= px-6) & (yy >= py) | cap) & (yy < hand_bottom)
-    if name == 'schwabingen':
-        seam = np.interp(yy, [82, 96, 103, 109, 116, 124, 126], [97, 97, 101, 104, 106, 110, 111])
-        cap = (xx-px)**2+(yy-py)**2 <= 8**2
-        mask = ((xx >= seam) & (yy >= py) | cap) & (yy < hand_bottom)
     # Below the cuff, follow the actual hand silhouette instead of a vertical
     # cut: trousers/apron can extend past the wrist's inner edge. Including
     # that garment strip created a dark spur beside the raised hand.
@@ -254,28 +280,24 @@ def action_arc(source, name, kind, count=24):
     sy = np.where(skin)[0]
     if not len(sy):
         raise ValueError(f'No registered hand silhouette: {name}')
-    if name != 'schwabingen':
-        seam = np.full(CELL[1], px-6, dtype=float)
-        last = px-6
-        for y in range(int(sy.min()), hand_bottom):
-            candidates = np.flatnonzero(skin[y])
-            if len(candidates):
-                x = int(candidates.min())
-                while x > px-8 and original[y, x-1, 3] >= 12:
-                    x -= 1
-                if x > px-8:
-                    last = x
-            seam[y] = last
-        below_cuff = yy >= int(sy.min())
-        mask = np.where(below_cuff, (xx >= seam[:, None]) & (yy < hand_bottom), mask)
+    seam = np.full(CELL[1], px-6, dtype=float)
+    last = px-6
+    for y in range(int(sy.min()), hand_bottom):
+        candidates = np.flatnonzero(skin[y])
+        if len(candidates):
+            x = int(candidates.min())
+            while x > px-8 and original[y, x-1, 3] >= 12:
+                x -= 1
+            if x > px-8:
+                last = x
+        seam[y] = last
+    below_cuff = yy >= int(sy.min())
+    mask = np.where(below_cuff, (xx >= seam[:, None]) & (yy < hand_bottom), mask)
     # Reconstruct the torso hidden by the resting arm independently from the
     # arm cut. Its hem must remain complete when the hand crosses the chest.
-    bounds = {
-        'schwabingen': ([78, 91, 100, 110, 126], [105, 102, 100, 104, 111]),
-        'theodore': ([92, 106, 114, 121, 135], [94, 90, 86, 85, 87]),
-    }[name]
+    bounds = ([92, 106, 114, 121, 135], [94, 90, 86, 85, 87])
     torso_edge = np.interp(yy, *bounds)
-    rx, ry = (19, 15) if name == 'theodore' else (28, 20) if name == 'schwabingen' else (26, 20)
+    rx, ry = 19, 15
     oval = (px-10)+rx*np.sqrt(np.maximum(0, 1-((yy-(py-4))/ry)**2))
     edge = np.maximum(torso_edge, oval)
     erase = mask | ((yy >= bounds[0][0]) & (yy < int(sy.min())) & (xx > edge))
@@ -287,8 +309,7 @@ def action_arc(source, name, kind, count=24):
     # its own paint within a rounded joint outline. This avoids both a square
     # shoulder notch and apron/hair pixels migrating onto the moving arm.
     backing = erase & (xx <= edge) & (original[:, :, 3] > 0)
-    if name == 'theodore':
-        backing &= yy < 121
+    backing &= yy < 121
     mirror_x = np.clip(np.rint(2*(px-9)-xx).astype(int), 0, CELL[0]-1)
     patch = original[yy.astype(int), mirror_x].copy()
     patch[yy < py-6] = original[yy < py-6]
@@ -298,16 +319,7 @@ def action_arc(source, name, kind, count=24):
     paint = premul(Image.fromarray(layer))
     frames = []
     for index in range(count):
-        p = index/(count-1)
-        smooth = lambda t: np.clip(t, 0, 1)**2*(3-2*np.clip(t, 0, 1))
-        if p < .13:
-            amount = (-.02 if name == 'schwabingen' else -.05)*math.sin(math.pi*p/.13)
-        elif p < .42:
-            amount = float(smooth((p-.13)/.29))
-        elif p < .68:
-            amount = 1
-        else:
-            amount = 1-float(smooth((p-.68)/.32))
+        amount = present_amount(index/(count-1), .05)
         if index in (0, count-1):
             frames.append(source.copy())
             continue
@@ -336,11 +348,14 @@ def chore(source, name, count=24):
             dx = arm*2.4*math.sin(phase)
             dy = arm*3.3*(1-math.cos(phase))
         elif name == 'schwabingen':
-            # Move the staff and both grips together around its ground contact.
-            line = 69+(yy-88)*.34
-            shaft = np.exp(-((xx-line)/15)**4)*np.clip((yy-75)/12, 0, 1)
-            dx = shaft*(180-yy)*.038*math.sin(phase)
-            dy = shaft*.3*(1-math.cos(phase))
+            # Follow the painted shaft through both grips and fan out around
+            # the bristles. At the ground, exclude the adjacent planted shoe.
+            ground = smoothstep((yy-144)/30)
+            line = 62+(yy-56)*.35
+            shaft = np.exp(-((xx-line)/(14+15*ground))**4)*smoothstep((yy-46)/12)
+            shaft *= 1-ground*(1-smoothstep((xx-89)/5))
+            dx = shaft*((1-ground)*3.2*math.sin(phase)+ground*1.35*(1-math.cos(phase)))
+            dy = shaft*(1-ground)*.35*(1-math.cos(phase))
         else:
             arm = (np.clip((76-xx)/25, 0, 1)*np.exp(-((yy-77)/18)**6) if name == 'inga'
                    else np.clip((xx-77)/21, 0, 1)*np.exp(-((yy-111)/26)**6))
@@ -350,35 +365,23 @@ def chore(source, name, count=24):
     return frames
 
 
-def source_views(name, row):
+def source_views(name, _row):
     if name in ADULT_PAINT:
         path = SOURCE.with_name(f'{name}-adult-poses.png')
         sheet = Image.open(path).convert('RGBA')
         return path, [sheet.crop((column*CELL[0], 0, (column+1)*CELL[0], CELL[1]))
                       for column in range(3)]
-    path = SOURCE if name != 'theodore' else SOURCE.with_name('theodore-directions.png')
+    path = SOURCE.with_name('theodore-directions.png')
     sheet = Image.open(path).convert('RGBA')
-    source_rows = 1 if name == 'theodore' else 3
-    source_row = 0 if name == 'theodore' else row
     poses = []
     for column in range(3):
-        panel = sheet.crop((column*sheet.width//3, source_row*sheet.height//source_rows,
-                            (column+1)*sheet.width//3, (source_row+1)*sheet.height//source_rows))
-        panel = body_matte(panel)
+        panel = body_matte(sheet.crop((column*sheet.width//3, 0,
+                                      (column+1)*sheet.width//3, sheet.height)))
         box = panel.getbbox()
         if box is None:
             raise ValueError('Empty source view')
         poses.append(panel.crop(box))
     scale = 170/max(p.height for p in poses)
-    if name == 'schwabingen':
-        # Her crown begins above the nominal third-row boundary. Preserve the
-        # existing sole/body scale, but extract the complete connected source.
-        poses = []
-        for column in range(3):
-            panel = body_matte(sheet.crop((column*sheet.width//3,
-                               source_row*sheet.height//source_rows-18,
-                               (column+1)*sheet.width//3, sheet.height)))
-            poses.append(panel.crop(panel.getbbox()))
     registered = []
     for pose in poses:
         resized = pose.resize((round(pose.width*scale), round(pose.height*scale)), Image.Resampling.LANCZOS)
@@ -388,20 +391,11 @@ def source_views(name, row):
     return path, registered
 
 
-def work_source(name, row, front):
-    if name in ADULT_PAINT:
-        sheet = Image.open(SOURCE.with_name(f'{name}-adult-poses.png')).convert('RGBA')
-        return sheet.crop((3*CELL[0], 0, 4*CELL[0], CELL[1]))
+def work_source(name, front):
     if name == 'theodore':
         return front.copy()
-    sheet = Image.open(SOURCE.with_name('chore-poses.png')).convert('RGBA')
-    panel = body_matte(sheet.crop((row*sheet.width//3, 0, (row+1)*sheet.width//3, sheet.height)))
-    panel = panel.crop(panel.getbbox())
-    scale = min(170/panel.height, 112/panel.width)
-    resized = panel.resize((round(panel.width*scale), round(panel.height*scale)), Image.Resampling.LANCZOS)
-    canvas = Image.new('RGBA', CELL)
-    canvas.alpha_composite(resized, ((CELL[0]-resized.width)//2, BASELINE-resized.height))
-    return canvas
+    sheet = Image.open(SOURCE.with_name(f'{name}-adult-poses.png')).convert('RGBA')
+    return sheet.crop((3*CELL[0], 0, 4*CELL[0], CELL[1]))
 
 
 def build(names=NAMES):
@@ -420,7 +414,7 @@ def build(names=NAMES):
         directions = (front, right, back, left)
         rows = [walks(p, d, row == 2, name in ADULT_PAINT)
                 for p, d in zip(directions, ('down', 'right', 'up', 'left'))]
-        work = work_source(name, row, front)
+        work = work_source(name, front)
         work.save(QA / f'{name}-work-source.png')
         rows += [planted(front), speech_frames(front, name), performance(front, name, 'listen', 8),
                  performance(front, name, 'greet'), performance(front, name, 'look', 8),
@@ -499,7 +493,7 @@ def build(names=NAMES):
                                               facing='front', modes=['open', 'round', 'spread'], closedFrame=0),
                          'cell': CELL, 'pivot': [64, BASELINE],
                          'figureWorldHeight': 1.088 if name == 'theodore' else 1.8,
-                         'distancePerCycle': 4*(4 if row == 2 else 9)*(1.088 if name == 'theodore' else 1.8)/(176 if row == 2 else 170)/.02,
+                         'distancePerCycle': 4*(4 if row == 2 else 9)*(1.088 if name == 'theodore' else 1.8)/170/.02,
                          'groundSpeedCalibration': 'rig stance; encoded sole assessment in output/neighbors',
                          'bytes': target.stat().st_size,
                          'mobileBytes': (DEST / f'{name}-mobile.webp').stat().st_size,

@@ -44,6 +44,12 @@
         "exec-2df492bc-8bb8-44ce-a6aa-520e29b5308f.png"
       ],
       "authoringBrief": "Paint twelve front-facing take, read, mark, and stow keys in the exact original order, using the adult Heiko appearance and a planted stance. Keep the notebook in his left hand and the pencil in his right. Match the closed face, brown sweater, and complete feet in every key."
+    },
+    "schwabingen-adult-poses.png": {
+      "sha256": "e8fa32b4f6bbba890ed0ee8787d8779090ec3eaac9bab8f2a99d9bc9123a365a",
+      "source": "OpenAI built-in image generation, registered onto the neighbor cell and sole pivot",
+      "generatedFile": "exec-6a19a513-c35d-451d-8590-bac3fea58044.png",
+      "authoringBrief": "Paint the same stern older Swabian neighbor at mature street-cast proportions. Keep her silver curls, tied burgundy scarf, wine cardigan, pale checked apron, knee skirt and sturdy shoes. Paint front, true right profile with separate complete shoes, rear and a two-handed grounded broom pose."
     }
   }
 }

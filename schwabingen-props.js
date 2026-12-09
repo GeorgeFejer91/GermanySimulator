@@ -25,9 +25,8 @@ export function schwabingenPropCue(actor,dialogue){
 export function schwabingenHand(frame){
   const p=frame/23;
   const amount=p<.13?-.02*Math.sin(Math.PI*p/.13):p<.42?smooth((p-.13)/.29):p<.68?1:1-smooth((p-.68)/.32);
-  const angle=amount*64*Math.PI/180,co=Math.cos(angle),si=Math.sin(angle);
-  // Registered right hand and shoulder of the unchanged 128×192 source arc.
-  return {x:104+co*8-si*22,y:91+si*8+co*22};
+  // The grip travels rigidly within the sleeve field in the atlas bake.
+  return {x:99-3*amount,y:110-14*amount};
 }
 
 export function schwabingenPropFrame(actor,state,dialogue,reducedMotion=false,running=true){
@@ -180,7 +179,7 @@ export function createSchwabingenProps(T,actor,host,camera){
       if(current.held){
         held.visible=true;held.quaternion.copy(billboard);
         if(object.parent!==held)held.add(object);
-        const hand=schwabingenHand(paintReady?current.frame:0),unit=ADULT_STREET_HEIGHT/176;
+        const hand=schwabingenHand(paintReady?current.frame:0),unit=ADULT_STREET_HEIGHT/170;
         displayHand=hand;
         const fallback=!paintReady&&!standingPaint&&host.userData.personFallback;
         if(fallback){

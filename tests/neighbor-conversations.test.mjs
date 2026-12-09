@@ -17,7 +17,7 @@ test('every visible speaking face has a pose-bound mouth including side walks an
 
 test('profile and chore openings stay inside independently marked encoded lip corners',()=>{
  // Bounds marked on the original 128×192 cells, not inferred from the shader.
- const lips={parent:[[67,74,32,34],[69,77,41,43]],watcher:[[64,71,29,32],[67,74,31,34]],swabian:[[81,92,53,55],[71,85,56,58]],child:[[78,86,60,62],[54,71,60.5,62]]};
+ const lips={parent:[[67,74,32,34],[69,77,41,43]],watcher:[[64,71,29,32],[67,74,31,34]],swabian:[[79,84,37,39],[71,80,37,39]],child:[[78,86,60,62],[54,71,60.5,62]]};
  for(const [role,bounds]of Object.entries(lips))for(const [i,row]of [1,11].entries()){
   const [left,right,low,high]=bounds[i],p=animation.neighborMouthProfile({jwdRole:role},{row,frame:0});
   assert.ok(p[0]>=left&&p[1]<=right&&p[2]>=low&&p[2]<=high,`${role} row ${row} stays on its painted lip crease: ${p}`);
