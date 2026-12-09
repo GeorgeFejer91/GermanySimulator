@@ -17,12 +17,20 @@ test('every visible speaking face has a pose-bound mouth including side walks an
 
 test('profile and chore openings stay inside independently marked encoded lip corners',()=>{
  // Bounds marked on the original 128×192 cells, not inferred from the shader.
- const lips={parent:[[67,74,32,34],[79,87,34,37]],watcher:[[64,71,29,32],[68,78,31,34]],swabian:[[81,92,53,55],[71,85,56,58]],child:[[78,86,60,62],[54,71,60.5,62]]};
+ const lips={parent:[[67,74,32,34],[69,77,41,43]],watcher:[[64,71,29,32],[67,74,31,34]],swabian:[[81,92,53,55],[71,85,56,58]],child:[[78,86,60,62],[54,71,60.5,62]]};
  for(const [role,bounds]of Object.entries(lips))for(const [i,row]of [1,11].entries()){
   const [left,right,low,high]=bounds[i],p=animation.neighborMouthProfile({jwdRole:role},{row,frame:0});
   assert.ok(p[0]>=left&&p[1]<=right&&p[2]>=low&&p[2]<=high,`${role} row ${row} stays on its painted lip crease: ${p}`);
   if(row===1){const mirror=animation.neighborMouthProfile({jwdRole:role},{row:3,frame:0});assert.deepEqual(mirror,[128-p[1],128-p[0],p[2],p[3]])}
  }
+});
+
+test('Heiko’s painted notebook mouth follows the lower lip when he looks down to write',()=>{
+ const actor={jwdRole:'parent'};
+ const reading=animation.neighborMouthProfile(actor,{row:13,frame:0});
+ const writing=animation.neighborMouthProfile(actor,{row:14,frame:6});
+ assert.ok(reading[2]>43&&reading[2]<45,'reading crease stays between nose and chin');
+ assert.ok(writing[2]>46&&writing[2]<49,'the lowered writing crease follows the painted jaw');
 });
 
 test('Heiko takes out, reads, writes and stows the notebook without borrowing another speaker',()=>{

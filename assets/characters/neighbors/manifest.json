@@ -1,6 +1,6 @@
 {
   "heiko": {
-    "sha256": "aac2d58c446227abec2e3305b3f6f847ea25ef5aa857a86d3140f896697cacf8",
+    "sha256": "28e7adccbb704905e792fcae9d3656d3fd97a597c817fc95d805c29241475366",
     "rows": [
       "down",
       "right",
@@ -92,15 +92,15 @@
     },
     "mouthProfile": {
       "corners": [
-        58,
+        59,
         70
       ],
       "crease": [
-        35,
-        34.8,
-        34.4,
-        34.6,
-        34.9
+        37.4,
+        37.5,
+        37.2,
+        37.4,
+        37.1
       ],
       "aperture": 1.8,
       "sourceSha256": "cccf13c207eccedafceac3234b6132d966e1dd799a67275e2d08fbec5a971a85",
@@ -123,8 +123,8 @@
     "figureWorldHeight": 1.8,
     "distancePerCycle": 19.058823529411764,
     "groundSpeedCalibration": "rig stance; encoded sole assessment in output/neighbors",
-    "bytes": 1623078,
-    "mobileBytes": 537858,
+    "bytes": 1621616,
+    "mobileBytes": 538342,
     "decodedRgbaBytes": 31457280,
     "mobileDecodedRgbaBytes": 7864320,
     "encodedFrameChecks": [
@@ -167,8 +167,8 @@
         "variant": "desktop",
         "row": 5,
         "distinctDecodedFrames": 16,
-        "maxChange": 0.00011820499639725313,
-        "seamChange": 0.00011820499639725313
+        "maxChange": 9.430217323824763e-05,
+        "seamChange": 9.430217323824763e-05
       },
       {
         "variant": "desktop",
@@ -251,8 +251,8 @@
         "variant": "-mobile",
         "row": 5,
         "distinctDecodedFrames": 16,
-        "maxChange": 5.3500687499763444e-05,
-        "seamChange": 5.3500687499763444e-05
+        "maxChange": 5.1270468247821555e-05,
+        "seamChange": 5.1270468247821555e-05
       },
       {
         "variant": "-mobile",

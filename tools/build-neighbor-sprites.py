@@ -21,7 +21,7 @@ GRID = (16, 16)
 ADULT_PAINT = {'heiko', 'inga'}
 NECK = {'heiko': 47, 'inga': 49, 'schwabingen': 70, 'theodore': 80}
 MOUTHS = {
-    'heiko': {'corners': [58, 70], 'crease': [35, 34.8, 34.4, 34.6, 34.9], 'aperture': 1.8},
+    'heiko': {'corners': [59, 70], 'crease': [37.4, 37.5, 37.2, 37.4, 37.1], 'aperture': 1.8},
     'inga': {'corners': [59, 69], 'crease': [32.5, 32.8, 33, 32.6, 32], 'aperture': 1.7},
     'schwabingen': {'corners': [60, 83], 'crease': [55.5, 54.8, 54.4, 54.6, 55], 'aperture': 1.6},
     'theodore': {'corners': [55, 70], 'crease': [61.5, 62, 62.2, 62, 61.5], 'aperture': 1.4},

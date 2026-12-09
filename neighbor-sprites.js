@@ -10,15 +10,17 @@ const NOTEBOOK_OFFSETS=[256,272,288,304];
 const ADULT_STRIDE=4*9*ADULT_STREET_HEIGHT/170/.02;
 const DISTANCE_PER_CYCLE={parent:ADULT_STRIDE,watcher:ADULT_STRIDE,swabian:4*4*ADULT_STREET_HEIGHT/176/.02,child:11.52};
 const GESTURES={point:9,present:9,call:10,wave:10,wash:11,sweep:11,inspect:8,listen:6};
-const MOUTHS={parent:[58,70,34.6,2.8],watcher:[59,69,32.7,2.4],swabian:[60,83,54.9,3.7],child:[55,70,61.5,3.2]};
+const MOUTHS={parent:[59,70,37.5,2.8],watcher:[59,69,32.7,2.4],swabian:[60,83,54.9,3.7],child:[55,70,61.5,3.2]};
 const ENTRY={settle:.14,look:.2,greet:.35,release:.22};
 
 // Pixel registrations belong to the actual painting, including its profile and
 // chore source. Rear views have no visible mouth. Original talk cells are baked.
 const PROFILE_MOUTHS={parent:[68,73,33.2,1.5],watcher:[65,70,30.7,1.5],swabian:[82,91,54.1,3],child:[79,85.5,61,2.6]};
-const WORK_MOUTHS={parent:[80,86,35.6,1.6],watcher:[70,77,32.2,1.8],swabian:[72,84,57.1,3.4],child:MOUTHS.child};
+const WORK_MOUTHS={parent:[70,76,41.8,1.8],watcher:[67.5,74,32.2,1.8],swabian:[72,84,57.1,3.4],child:MOUTHS.child};
 const NOTEBOOK_KEYS=[[0,0,1,1,2,2,2,3,3,3,4,4,5,5,6,6],null,[6,6,7,7,8,8,9,9,9,9,9,9,10,10,9,9],[9,9,9,9,11,11,11,11,12,12,12,2,2,1,0,0]];
-const NOTEBOOK_MOUTHS=[MOUTHS.parent,MOUTHS.parent,...[38.5,38,38.5,38.6,38,38.8,38.7,39,39.6,38.5,38.5].map(y=>[58,70,y,2])];
+const NOTEBOOK_MOUTHS=[MOUTHS.parent,MOUTHS.parent,
+ [60,69,42.4,2],[60,70,42.8,2],[60,69,42.5,2],[59,69,42.7,2],[60,70,44,2],
+ [60,69,45.8,2],[61,71,47.5,2],[59,69,46.6,2],[60,69,43.7,2],[60,69,43.6,2],[58,69,43.5,2]];
 export function neighborMouthProfile(actor,pose){
  const {row,frame}=pose,role=actor.jwdRole;
  if(!MOUTHS[role]||row===2)return null;
@@ -156,7 +158,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
   const child=actor.jwdRole==='child',figureHeight=actor.jwdRole==='swabian'?176:170;
   const figureWorldHeight=child?CHILD_STREET_HEIGHT:ADULT_STREET_HEIGHT;
   const height=figureWorldHeight*CELL_HEIGHT/figureHeight;
-  const version=name==='schwabingen'?'20261021-schwabingen-crown':child?'20261020-neighbor-face-repair':'20261209-adult-paint';
+  const version=name==='schwabingen'?'20261021-schwabingen-crown':child?'20261020-neighbor-face-repair':name==='heiko'?'20261209-neighbor-mouth-anchors':'20261209-adult-paint';
   const owner={retired:false,controller:new AbortController()},playback={},fallback=host.children.slice();
   const props=actor.jwdRole==='swabian'?createSchwabingenProps(T,actor,host,camera):null;
   let sprite=null,texture=null,standing=null,lastTime=null,lastPose=null,mouthUniforms=null,lastMirrored=false,settled=false,failed=false,billboard,cameraAngles;
