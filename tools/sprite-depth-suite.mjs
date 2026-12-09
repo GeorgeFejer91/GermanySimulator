@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 
-const files=['world3d.js','neighbor-sprites.js','sprite-depth.js','buergeramt-splat.js','atlas-character-mouth.js','street-character-mouth.js'];
+const files=['world3d.js','neighbor-sprites.js','sprite-depth.js','buergeramt-splat.js','atlas-character-mouth.js','street-character-mouth.js','street-stature.js'];
 export default {
   name:'sprite-depth',
   sourceFiles(root){return Object.fromEntries([...files.map(file=>[file,createHash('sha256').update(readFileSync(resolve(root,file))).digest('hex')]),['probe',createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex')]])},
@@ -18,9 +18,13 @@ export default {
       const report=await page.evaluate(async ({atlas,npcPaint,officePaint,officeProp,baseURL})=>{
         const T=await import(`${baseURL}/assets/vendor/three/0.186.0/build/three.module.min.js`);
         const {installSpriteDepth}=await import(`${baseURL}/sprite-depth.js`);
+        const {ADULT_STREET_HEIGHT}=await import(`${baseURL}/street-stature.js`);
         const paint=document.createElement('canvas');paint.width=paint.height=32;
         const ctx=paint.getContext('2d');ctx.fillStyle='#ff0000';ctx.fillRect(8,2,16,28);
-        const bridge={getNpcSpriteCanvas:()=>paint,npcSpriteGrids:{probe:{cols:1,rows:1,frameWidth:32,frameHeight:32,pivot:[16,30]}}};
+        const bridge={getNpcSpriteCanvas:()=>paint,npcSpriteGrids:{
+          probe:{cols:1,rows:1,frameWidth:32,frameHeight:32,pivot:[16,30]},
+          towelMan:{cols:1,rows:1,frameWidth:192,frameHeight:208,pivot:[96,203]}
+        }};
         const atlasTextureCache=new Map(),atlasMaterialCache=new Map();
         const atlasSprite=eval(`(${atlas.trim()})`),sprite=atlasSprite('probe',2.4);
         const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(1);
@@ -60,8 +64,9 @@ export default {
         pixel=sample(sprite,0,.7);check('elevated-ground-front-wall',red(pixel),pixel);
         const {createAtlasCharacterMouth}=await import(`${baseURL}/atlas-character-mouth.js`);
         const specialSprite=()=>null,registeredStreetPaint=()=>null,streetPaintManifest={},fitStreetFallback=()=>{};
-        const npcSprite=eval(`(${npcPaint})`),talker=npcSprite({id:'depth-mouth',spriteKind:'probe',sandale:true});
-        pose(0,.6);sprite.visible=false;talker.position.copy(sprite.position);talker.quaternion.copy(sprite.quaternion);scene.add(talker);
+        const npcSprite=eval(`(${npcPaint})`),talker=npcSprite({id:'depth-mouth',spriteKind:'towelMan',sandale:true});
+        pose(0,.6);sprite.visible=false;talker.position.y=talker.userData.plantedHeight;
+        scene.add(talker);
         renderer.render(scene,camera);pixel=sample(talker,0,.7);check('speech-private-material-keeps-foot-depth',red(pixel),pixel);
         talker.userData.atlasMouth.dispose();talker.geometry.dispose();scene.remove(talker);sprite.visible=true;
         // A second painted person crosses the first one's ground depth.
