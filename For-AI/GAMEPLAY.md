@@ -247,6 +247,21 @@ active. A slow nine-second black/red/gold cycle and 2.8-second brightness pulse
 mark the actual fitted entrance; black keeps a charcoal door and pale luminous
 edge. Pause/dialogue freezes the effect; reduced motion keeps steady gold.
 
+### Klein-Korinthen parking survey
+
+The path south from the JWD gardens leads into Klein-Korinthen on the same
+third-person city map. The clubhouse opens the optional parking survey.
+Dietmar starts the application, A0 grants permission, and E31 calibrates the
+folding ruler. The club's fictional limit is 30 cm.
+
+From the sidewalk a player measures and counts each car at most once.
+Moving, pausing, leaving reach, or losing focus interrupts a measurement.
+A second interaction files the measured vehicle only if its gap exceeds
+30 cm. Five distinct reports unlock C5 and Gisela's membership card. The
+local quest saves independently of city paperwork and validates any compatible
+legacy survey progress. Crossings connect both sidewalks and the main city HUD
+shows the current objective while the player is in the district.
+
 ### Gameplay paperwork
 
 Building interiors follow the shared [intro/outro protocol](./LEVEL-TRANSITIONS.md):

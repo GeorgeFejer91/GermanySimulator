@@ -1,6 +1,130 @@
 (function(){
 "use strict";
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),keys=Object.create(null),CITY={w:9840,h:4240},RAIL_GUTTER=560,WORLD={w:CITY.w+RAIL_GUTTER*2,h:CITY.h+RAIL_GUTTER*2};
+const parkingSurvey=window.ParkingSurvey;
+const parkingStationCopy={
+ A0:{de:"Ihre Anwesenheit ist vorläufig nicht auszuschließen. Bitte weiter zum Eichaltar E31.",en:"Your presence cannot provisionally be ruled out. Proceed to calibration station E31."},
+ E31:{de:"Ihr Zollstock ist vereidigt. Messen Sie vom Gehweg aus und melden Sie fünf Wagen mit mehr als 30 Zentimetern Abstand.",en:"Your folding ruler has taken its oath. Measure from the sidewalk and report five cars parked more than 30 centimetres from the curb."},
+ C5:{de:"Die Prüfung wurde ungeprüft geprüft. Frau Durchschlag wartet am Vereinsheim.",en:"The review has been reviewed without inspection. Mrs Durchschlag is waiting at the clubhouse."}
+};
+let parkingProgress=parkingSurvey.progressFromSave(),parkingMeasurement=null;
+try{
+ parkingProgress=parkingSurvey.progressFromSave(JSON.parse(localStorage.getItem(parkingSurvey.saveKey)??localStorage.getItem(parkingSurvey.legacySaveKey)));
+}catch{}
+function recordParkingAction(type,id){
+ const next=parkingSurvey.applyAction(parkingProgress,{type,id});
+ if(next===parkingProgress)return;
+ parkingProgress=next;
+ try{localStorage.setItem(parkingSurvey.saveKey,JSON.stringify(next))}catch{}
+ updateHud();
+}
+function inParkingDistrict(){return inRect(player.x,player.y,parkingSurvey.bounds)}
+function parkingCopy(de,en){return state.lang==="en"?en:de}
+function parkingInteractionTarget(){
+ if(!inParkingDistrict()||jwd.tour||jwd.punishment)return null;
+ const people=parkingSurvey.residents.filter(n=>dist(player.x,player.y,n.x,n.y)<58);
+ const desks=parkingSurvey.stations.filter(n=>dist(player.x,player.y,n.x,n.y)<76);
+ const near=[...people,...desks].sort((a,b)=>dist(player.x,player.y,a.x,a.y)-dist(player.x,player.y,b.x,b.y))[0];
+ const car=parkingSurvey.targetAt(player);
+ return near?{kind:near.surveyRole?"parking-resident":"parking-station",object:near}:car?{kind:"parking-car",object:car}:null;
+}
+function parkingProgressText(){
+ const measured=parkingProgress.measured.length,reports=parkingProgress.reports.length;
+ return parkingCopy(
+  `Gezählt ${measured}/${parkingSurvey.cars.length} · Meldungen ${Math.min(reports,parkingSurvey.requiredReports)}/${parkingSurvey.requiredReports}`,
+  `Counted ${measured}/${parkingSurvey.cars.length} · Reports ${Math.min(reports,parkingSurvey.requiredReports)}/${parkingSurvey.requiredReports}`
+ );
+}
+function parkingMission(){
+ const step=parkingSurvey.phase(parkingProgress),dest={
+  arrival:parkingCopy("Sprich mit Dietmar am Vereinsheim.","Speak to Dietmar at the clubhouse."),
+  A0:parkingCopy("Beantrage die Antragsberechtigung an A0.","Apply for permission to apply at A0."),
+  E31:parkingCopy("Eiche den Zollstock an E31.","Calibrate the ruler at E31."),
+  patrol:parkingCopy("Miss die Autos vom Gehweg aus. Melde Abstände über 30 cm.","Measure the cars from the sidewalk. Report gaps over 30 cm."),
+  C5:parkingCopy("Lass die Meldungen an C5 prüfen.","Have the reports reviewed at C5."),
+  return:parkingCopy("Hol den Mitgliedsausweis bei Gisela ab.","Collect your membership card from Gisela."),
+  member:parkingCopy("Mitgliedsausweis erteilt.","Membership card issued.")
+ };
+ return {title:parkingCopy("KLEIN-KORINTHEN · PARKERHEBUNG","KLEIN-KORINTHEN · PARKING SURVEY"),text:dest[step]+" "+parkingProgressText(),target:"parking-survey"};
+}
+function parkingWaypoint(){
+ const step=parkingSurvey.phase(parkingProgress);
+ if(step==="member")return null;
+ if(step==="arrival")return parkingSurvey.residents[0];
+ if(step==="return")return parkingSurvey.residents[1];
+ if(step==="patrol"){
+  const car=parkingSurvey.nextCar(parkingProgress,player);
+  return car?{id:car.id,...car.measure}:null;
+ }
+ return parkingSurvey.stations.find(desk=>desk.id===step);
+}
+function parkingDialogue(speaker,de,en,done){
+ openDialogue(speaker,[de],"§",done,"",[en]);
+}
+function talkParkingResident(resident){
+ const step=parkingSurvey.phase(parkingProgress);
+ if(resident.surveyRole==="dietmar"&&step==="arrival"){
+  parkingDialogue(resident.name,"Sie wollen dazugehören? Fünf ordentlich dokumentierte Parkverfehlungen genügen. Laut Vereinssatzung sind bis zu 30 Zentimeter erlaubt. Beantragen Sie zuerst an A0 die Berechtigung und eichen Sie den Zollstock an E31.","Want to belong? Five properly documented parking offences will do. Club rules allow up to 30 centimetres. Start with permission at A0 and calibrate your ruler at E31.",()=>recordParkingAction("join"));
+  return;
+ }
+ if(resident.surveyRole==="gisela"&&step==="return"){
+  parkingDialogue(resident.name,"Fünf Meldungen, keine Freunde. Sie sind angekommen. Hier ist Ihr Mitgliedsausweis.","Five reports, no friends. You have arrived. Here is your membership card.",()=>{
+   recordParkingAction("graduate");
+   toast(parkingCopy("MITGLIEDSAUSWEIS · KLEIN-KORINTHEN","KLEIN-KORINTHEN · MEMBERSHIP CARD"));
+  });
+  return;
+ }
+ if(resident.surveyRole==="ronny"){
+  parkingDialogue(resident.name,"Ich stehe nicht zu weit weg. Die Straße ist zu schmal.","I'm not parked too far away. The road is too narrow.");
+ }else if(resident.surveyRole==="ute"){
+  parkingDialogue(resident.name,"Der schwarze Geländewagen gehört dem Vorsitzenden. Er testet unsere Unabhängigkeit. Seit Ostern.","The black SUV belongs to the chairman. He's testing our independence. Since Easter.");
+ }else{
+  toast(parkingMission().text);
+ }
+}
+function useParkingStation(station){
+ const step=parkingSurvey.phase(parkingProgress),copy=parkingStationCopy[station.id];
+ if(step===station.id){
+  parkingDialogue(station.label,copy.de,copy.en,()=>recordParkingAction("stamp",station.id));
+ }else{
+  toast(parkingProgress.permits.includes(station.id)?parkingCopy("STEMPEL BEREITS ERTEILT","STAMP ALREADY ISSUED"):parkingMission().text);
+ }
+}
+function parkingCarLabel(car){
+ if(parkingMeasurement?.car===car)return parkingCopy("MESSEN · STILLHALTEN","MEASURING · HOLD STILL");
+ if(!parkingProgress.permits.includes("E31"))return parkingCopy("ZOLLSTOCK AN E31 EICHEN","CALIBRATE RULER AT E31");
+ if(!parkingProgress.measured.includes(car.id))return parkingCopy("MESSEN","MEASURE")+" · "+car.plate;
+ const reading=car.plate+" · "+car.gapCm+" cm";
+ if(parkingProgress.reports.includes(car.id))return reading+parkingCopy(" · GEMELDET"," · REPORTED");
+ return reading+(car.gapCm>parkingSurvey.limit?parkingCopy(" · MELDEN"," · REPORT"):parkingCopy(" · VEREINSKONFORM"," · WITHIN CLUB LIMIT"));
+}
+function useParkingCar(car){
+ if(parkingMeasurement)return;
+ if(!parkingProgress.permits.includes("E31")){
+  toast(parkingMission().text);
+ }else if(!parkingProgress.measured.includes(car.id)){
+  parkingMeasurement={car,seconds:0};
+ }else{
+  recordParkingAction("report",car.id);
+  toast(parkingCarLabel(car)+" · "+parkingProgressText());
+ }
+}
+function updateParkingMeasurement(dt,moving){
+ if(!parkingMeasurement)return;
+ const attempt=parkingMeasurement;
+ if(moving||state.dialogue||parkingSurvey.targetAt(player)!==attempt.car){
+  parkingMeasurement=null;
+  return;
+ }
+ attempt.seconds+=dt;
+ if(attempt.seconds<parkingSurvey.measureSeconds)return;
+ parkingMeasurement=null;
+ recordParkingAction("measure",attempt.car.id);
+ toast(parkingCarLabel(attempt.car)+" · "+parkingProgressText());
+}
+addEventListener("blur",()=>{parkingMeasurement=null});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)parkingMeasurement=null});
+
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),keys=Object.create(null),CITY={w:9840,h:4240+parkingSurvey.southExtension},RAIL_GUTTER=560,WORLD={w:CITY.w+RAIL_GUTTER*2,h:CITY.h+RAIL_GUTTER*2};
 const offsetWorldPoint=item=>({...item,x:item.x+RAIL_GUTTER,y:item.y+RAIL_GUTTER});
 const player={id:"player-default",fullName:"Hans-Peter Mustermann",voiceId:"spieler-hans-peter-mustermann",x:1800+RAIL_GUTTER,y:1760+RAIL_GUTTER,r:16,energy:100,facing:0,vx:0,vy:0};
 let streetMotionObserver=null;
@@ -96,7 +220,7 @@ const STATION_RISE=.3;
 const stations=Object.freeze([
  ...verticalRoads.flatMap((road,i)=>["nord","sued"].map(side=>{
   const center=road.x+road.w/2,w=i===0||i===verticalRoads.length-1?1200:700,north=side==="nord",name=i===0?"WEST":i===verticalRoads.length-1?"OST":String(i+1).padStart(2,"0");
-  return{id:side+name.toLowerCase(),name:!north&&i===0?"JWD":(north?"NORD":"SÜD")+(w===1200?"":" ")+name,side:north?"north":"south",x:center-w/2,y:north?310:4905,w,h:145,accessX:center-w/2,accessY:north?455:4800,accessW:w,accessH:105};
+  return{id:side+name.toLowerCase(),name:!north&&i===0?"JWD":(north?"NORD":"SÜD")+(w===1200?"":" ")+name,side:north?"north":"south",x:center-w/2,y:north?310:RAIL_GUTTER+CITY.h+105,w,h:145,accessX:center-w/2,accessY:north?455:RAIL_GUTTER+CITY.h,accessW:w,accessH:105};
  })),
  ...horizontalRoads.flatMap((road,i)=>["west","east"].map(side=>{
   const center=road.y+road.h/2,west=side==="west";
@@ -2163,7 +2287,12 @@ function worldNpcLine(index){return state.region==="berlin"?npcDenglisch[index]:
 
 
 const buildings=globalThis.GermanyBuildings.createBuildings(RAIL_GUTTER);
-const grassAreas=[],walkways=[];
+const grassAreas=[...parkingSurvey.plots],walkways=[...parkingSurvey.paths];
+roads.push(...parkingSurvey.roads);
+walkways.push(...parkingSurvey.roads.map(road=>({x:road.x-SIDEWALK_WIDTH,y:road.y-SIDEWALK_WIDTH,w:road.w+2*SIDEWALK_WIDTH,h:road.h+2*SIDEWALK_WIDTH})));
+crossings.push(...parkingSurvey.crossings);
+buildings.push(...parkingSurvey.buildings);
+props.push(...parkingSurvey.props);
 const jwdGardens=window.JwdGardens||{paths:[],lots:[],props:[],stations:{}};
 const jwdLane=offsetWorldPoint({x:40,y:3890,w:1010,h:340});
 const jwdNeighborhood={name:"WALDSIEDLUNG · JWD",street:"AM FISCHTAL",signX:960+RAIL_GUTTER,signY:3920+RAIL_GUTTER};
@@ -2198,7 +2327,7 @@ const TREE_RADIUS=38,TREE_ROAD_CLEARANCE=48,trees=Object.freeze([
  [260,1750],[680,1840],[2700,650],[3400,680],[4300,650],[5000,680],[6500,650],[8100,680],
  [2700,1800],[4200,1800],[5200,1800],[6800,1800],[8400,1800],[2800,2860],[4200,2860],[5200,2860],
  [6800,2860],[8400,2860],[700,3500],[1800,3500],[4650,3500],[6180,3500],[9380,3345],[9300,3500]
-].map(([x,y])=>offsetWorldPoint({x,y})).concat(goerlitzerPark.trees));
+].map(([x,y])=>offsetWorldPoint({x,y})).concat(goerlitzerPark.trees,parkingSurvey.trees));
 const missions=[
 {title:"ANMELDUNG I",text:"Gehen Sie zum Bürgeramt. Beantragen Sie die Erlaubnis, einen Antrag zu stellen.",target:"buergeramt",form:"a38"},
 {title:"ANMELDUNG II",text:"Die Wohnungsgeberbestätigung fehlt natürlich. Holen Sie sie bei der Hausverwaltung.",target:"hausverwaltung",form:"wohnung"},
@@ -2280,6 +2409,7 @@ const npcs=[
  {x:8300,y:2860,id:"city-edeltraud-trennung",name:"FRAU TRENNUNG",fullName:"Edeltraud Trennung",voiceId:"stadt-edeltraud-trennung",line:6,vx:12,vy:0,min:7800,max:8700},
  ...(globalThis.StreetWisdom?.definitions||[]).map((person,index)=>({...([{x:1800,y:1930},{x:760,y:770},{x:4025,y:2940}][index]),id:person.id,wisdomId:person.id,name:person.displayName,fullName:person.fullName,voiceId:person.voiceId,line:0,vx:12,vy:0,wisdomRuleCursor:0}))
  ].map(n=>n.special==="borderPourer"||n.special==="alice"?n:{...offsetWorldPoint(n),min:n.min==null?n.min:n.min+RAIL_GUTTER,max:n.max==null?n.max:n.max+RAIL_GUTTER,minY:n.minY==null?n.minY:n.minY+RAIL_GUTTER,maxY:n.maxY==null?n.maxY:n.maxY+RAIL_GUTTER,routeX:n.routeX==null?n.routeX:n.routeX+RAIL_GUTTER,route:n.route?.map(([x,y])=>[x+RAIL_GUTTER,y+RAIL_GUTTER])});
+npcs.push(...parkingSurvey.residents);
 const crowdNames=["WALTRAUD WARTEMARKE","KLAUS-DIETER KNÖDEL","HILDEGARD BROTZEIT","GÜNTHER GARTENZAUN","BRIGITTE BÜROKLAMMER","HORST HAUSORDNUNG","IRMGARD AKTENORDNER","MANFRED MITTAGSRUHE","ELFRIEDE EINGABE","RÜDIGER RASENKANTE","BÄRBEL BREZEL","DIETMAR DIN-NORM"];
 const crowdVoiceIds=["crowd-waltraud-wartemarke","crowd-klaus-dieter-knoedel","crowd-hildegard-brotzeit","crowd-guenther-gartenzaun","crowd-brigitte-bueroklammer","crowd-horst-hausordnung","crowd-irmgard-aktenordner","crowd-manfred-mittagsruhe","crowd-elfriede-eingabe","crowd-ruediger-rasenkante","crowd-baerbel-brezel","crowd-dietmar-din-norm"];
 const sidewalkSegments=[];
@@ -2383,6 +2513,7 @@ const jwdCopy={
  electric:{"de":["Unser Elektroauto ist ein sichtbares Commitment. Sie müssen natürlich nicht dasselbe Modell fahren. Für den Anfang wäre es schon schön, wenn Ihre Mülltonnen hinterm Haus stehen. So zahlt jeder auf unser gemeinsames Erscheinungsbild ein.","Bei Ihrem Vorgarten sehe ich noch Entwicklungspotenzial. Nehmen Sie doch unseren als Best Practice. Einmal die Woche nacharbeiten, dann bleibt das Gesamtbild stimmig. Ich gebe Ihnen gern Feedback, bevor sich bei Ihnen etwas in die falsche Richtung etabliert."],"en":["Our electric car is a visible commitment. Of course you do not have to drive the same model. For a start, it would be lovely if your bins stayed behind the house. That way everyone contributes to our shared image.","I still see development potential in your front garden. Why not use ours as best practice? A weekly tidy-up keeps the overall picture consistent. I am happy to offer feedback before anything takes root in the wrong direction."]},
  gardenRules:{"de":["Mein Tipp für den gemeinsamen Weg: kurz grüßen, freundlich lächeln und Platz machen, bevor jemand fragen muss. Diese kleinen Service-Momente machen gute Nachbarschaft aus. Gerade am Anfang dürfen Sie da ruhig ein bisschen überperformen.","Ihre Hecke hat eine sehr eigene Handschrift. Schön, dass Sie sich einbringen! Für ein harmonisches Straßenbild orientieren Sie sich künftig einfach an unserer Höhe. Dann haben Sie kreative Freiheit innerhalb eines bewährten Rahmens."],"en":["My tip for the shared path: say hello, smile, and make room before anyone has to ask. Those little service moments make a good neighborhood. Especially at the beginning, feel free to overperform a little.","Your hedge has a very individual style. Lovely that you are contributing! For a harmonious street, simply use our height as your reference from now on. Then you have creative freedom within an established framework."]},
 };
+
 function currentMission(){
  if(jwd.tour){const t=jwd.tour,stop=t.script.stops[t.stop],leader=stop?.leader==='child'?jwd.child:t.actor,english=state.lang==='en';return{title:t.script.title[english?'en':'de'],text:(english?`Follow ${leader?.name||t.actor.name}. `:`Folge ${leader?.name||t.actor.name}. `)+(t.phase==='ready'?(english?'Stand in the halo to listen. ':'Stell dich zum Zuhören in den Leuchtkreis. '):(english?'Stay close; your guide waits for you. ':'Bleib in der Nähe; dein Nachbar wartet auf dich. '))+(english?`Stop ${Math.max(1,t.stop+1)}/${t.script.stops.length} · ${jwd.met.size}/3 introductions.`:`Station ${Math.max(1,t.stop+1)}/${t.script.stops.length} · ${jwd.met.size}/3 Nachbarn.`),target:'jwd-tour'}};
  if(jwd.allocated&&state.mission>0&&(!jwd.visited||jwd.met.size<3))return{title:state.lang==="en"?"MEET YOUR 3 NEXT-DOOR NEIGHBORS":"LERNE DEINE 3 NACHBARN KENNEN",text:!jwd.visited?(state.lang==="en"?"Meet your 3 next-door neighbors. First follow the sausage home on Berlin's southwest edge, then stand in the ground halo.":"Lerne deine 3 Nachbarn kennen. Folge der Wurst zuerst zu deinem Haus am südwestlichen Berliner Kartenrand. Stell dich in den Leuchtkreis."):(state.lang==="en"?`Meet Mrs Schwabingen, Heiko and Inga Maaslos: ${jwd.met.size}/3 neighbors. Follow the ground halo.`:`Lerne Frau Schwabingen, Heiko und Inga Maaslos kennen: ${jwd.met.size}/3 Nachbarn. Folge dem Leuchtkreis am Boden.`),target:jwd.visited?"jwd-neighbors":"jwd-home"};
@@ -2417,6 +2548,7 @@ function nextJwdNeighbor(candidates=npcs){
  return candidates.filter(n=>jwdGardens.stations[n.id]&&!jwd.met.has(n.id)).sort((a,b)=>dist(player.x,player.y,a.x,a.y)-dist(player.x,player.y,b.x,b.y))[0]||null;
 }
 function getNeighborStandingSpot(){
+ if(inParkingDistrict()&&!jwd.tour)return null;
  if(!state.started||state.gameOver||state.modal||window.GermanyHUD?.paused||!jwd.allocated||state.mission<1)return null;
  const t=jwd.tour,stop=t?.script.stops[t.stop];
  const listening=t&&['ready','dialogue','child-arrive','settle'].includes(t.phase);
@@ -2786,6 +2918,7 @@ function updateJwd(dt){
 }
 function getMissionWaypoint(){
  if(jwd.punishment||!state.started||state.modal||state.dialogue&&!state.dialogueData?.roaming||state.gameOver||window.GermanyHUD?.paused||window.BuergeramtLevel?.active||state.mission>=missions.length)return null;
+ if(!jwd.tour&&inParkingDistrict())return parkingWaypoint();
  const mission=currentMission();
  if(mission.target==='jwd-tour'){const t=jwd.tour,n=t.leader||t.actor;return{id:n.id,x:n.x,y:n.y,guide:true}}
  if(mission.target==="jwd-neighbors"){const n=nextJwdNeighbor();return n?{id:n.id,x:n.x,y:n.y}:null}
@@ -2811,7 +2944,7 @@ function getNeighborDialogue(){
  const mediaTime=paused?state.neighborSpeechTime||0:clock,mouthOpen=item?.clip?.mouthEnergy==null?undefined:recordedMouthOpening(item.clip,mediaTime);
  return{id:state.characterSpeaker.id,active:true,speaking,line:state.dialogueData.lines[state.dialogueData.i]||"",lineIndex:state.dialogueData.i,cueId:state.dialogueData.jwdCueId||null,cueTarget:state.dialogueData.jwdCueTarget||null,captionTime:state.dialogueData.lineAge||0,mediaTime,mediaDuration:owned?item.subtitleDuration||0:0,cueToken:state.dialogueVoiceToken,paused:!!paused,lineComplete:!!state.dialogueData.lineComplete,awaitingSpeech:!!(state.voiceOn&&!state.dialogueData.captionFallback&&!state.dialogueData.lineComplete&&!speaking),mouthOpen:speaking?mouthOpen:0};
 }
-window.Germany3DBridge={setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
+window.Germany3DBridge={setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
 const forms={
 a38:{code:"A38/1",title:"Passierschein A38 zur Beantragung eines weiteren Antrags",subtitle:"Bitte vollständig ausfüllen. Unvollständige Vollständigkeit gilt als unvollständig.",fields:[["text","VOLLSTÄNDIGER NAME"],["text","GEBURTSORT IN HEUTIGEN GEMEINDEGRENZEN"],["select","MELDESTATUS",["gemeldet","noch nicht gemeldet","gefühltermaßen gemeldet"]],["text","AKTENZEICHEN, FALLS BEREITS VORHANDEN"],["check","Ich bestätige, dass ich dieses Formular freiwillig unfreiwillig ausfülle."]]},
 wohnung:{code:"WGB-88",title:"Wohnungsgeberbestätigung zur Bestätigung einer Wohnung",subtitle:"Bestätigen Sie, dass Ihre Wohnung tatsächlich eine Wohnung ist.",fields:[["text","ANSCHRIFT"],["text","WOHNUNGSGEBENDER WOHNUNGSGEBER"],["select","ART DER ÜBERLASSUNG",["vermietet","untervermietet","mysteriös überlassen"]],["text","TATSÄCHLICHES DATUM DER TATSACHE DES EINZUGS"],["check","Ich bestätige das Vorhandensein von Wänden und mindestens einer Tür."]]},
@@ -3052,7 +3185,7 @@ function initializePedestrianRoutes(){
  for(const n of npcs){
   movePedestrian.invalidate(n);
   if(n.jwdRole){n.routeBounds=jwdLane;n.gardenPaths=jwdGardens.paths;const station=jwdGardens.stations[n.id];if(station)Object.assign(n,{x:station.x,y:station.y,jwdActivity:station.activity,jwdWorking:true,activityPhase:0});continue}
-  if(n.special)continue;
+  if(n.special||n.surveyRole)continue;
   const choices=(n.vx?horizontal:vertical).concat(stations.filter(s=>(s.w>s.h)===!!n.vx));let best=null,bestDistance=Infinity;
   for(const b of choices){const x=clamp(n.x,b.x+13,b.x+b.w-13),y=clamp(n.y,b.y+13,b.y+b.h-13),distance=dist(n.x,n.y,x,y);if(distance<bestDistance){best=b;bestDistance=distance}}
   if(!best){n.unplaced=true;continue}
@@ -3610,7 +3743,7 @@ function updateQuizEncounters(dt){
  state.quizTimer=22+Math.random()*18;
 }
 function spawnPointVisible(x,y,padding,kind="officer"){if(window.Germany3D?.ready&&window.Germany3D.isWorldPointVisible)return window.Germany3D.isWorldPointVisible(x,y,padding,kind);const p=project(x,y);return p.x>=-padding&&p.x<=width+padding&&p.y>=-padding&&p.y<=height+padding}
-function nearestDrivingRoad(x,y){let best=null,distance=Infinity;for(let index=0;index<roads.length;index++){const road=roads[index],horizontal=road.w>road.h,marginX=horizontal?103:60,marginY=horizontal?60:103,px=clamp(x,road.x+marginX,road.x+road.w-marginX),py=clamp(y,road.y+marginY,road.y+road.h-marginY),d=dist(x,y,px,py);if(d<distance){distance=d;best={x:px,y:py,index,road}}}return best}
+function nearestDrivingRoad(x,y){let best=null,distance=Infinity;for(let index=0;index<roads.length;index++){const road=roads[index];if(road.localOnly)continue;const horizontal=road.w>road.h,marginX=horizontal?103:60,marginY=horizontal?60:103,px=clamp(x,road.x+marginX,road.x+road.w-marginX),py=clamp(y,road.y+marginY,road.y+road.h-marginY),d=dist(x,y,px,py);if(d<distance){distance=d;best={x:px,y:py,index,road}}}return best}
 function vehicleOnRoad(x,y,angle=0){
  const allRoads=typeof vehicleApproaches==="undefined"?roads:[...roads,...vehicleApproaches],c=Math.cos(angle),s=Math.sin(angle),extX=Math.abs(c)*94+Math.abs(s)*51,extY=Math.abs(s)*94+Math.abs(c)*51,xs=[x-extX,x+extX],ys=[y-extY,y+extY],body={x,y,angle,halfLength:94,halfWidth:51};
  // Road edges partition the body bounds into cells with constant road membership.
@@ -3628,7 +3761,7 @@ function policeDrivingTarget(car,x,y){
  const target=car.retiring?car.exitTarget:nearestDrivingRoad(x,y);if(!target)return{x:car.x,y:car.y};const current=roads[car.roadIndex]||nearestDrivingRoad(car.x,car.y)?.road;if(!current)return target;
  if(current===target.road)return target;
  const horizontal=current.w>current.h,targetHorizontal=target.road.w>target.road.h;let next=target.road;
- if(horizontal===targetHorizontal){let best=Infinity;for(const road of roads){if((road.w>road.h)===horizontal)continue;const coordinate=horizontal?road.x+road.w/2:road.y+road.h/2,travel=Math.abs((horizontal?car.x:car.y)-coordinate)+Math.abs((horizontal?target.x:target.y)-coordinate);if(travel<best){best=travel;next=road}}}
+ if(horizontal===targetHorizontal){let best=Infinity;for(const road of roads){if(road.localOnly||(road.w>road.h)===horizontal)continue;const coordinate=horizontal?road.x+road.w/2:road.y+road.h/2,travel=Math.abs((horizontal?car.x:car.y)-coordinate)+Math.abs((horizontal?target.x:target.y)-coordinate);if(travel<best){best=travel;next=road}}}
  const point=horizontal?{x:next.x+next.w/2,y:current.y+current.h/2,turnApproach:true}:{x:current.x+current.w/2,y:next.y+next.h/2,turnApproach:true};
  if(dist(car.x,car.y,point.x,point.y)<190){car.roadIndex=roads.indexOf(next);return policeDrivingTarget(car,x,y)}return point
 }
@@ -3760,12 +3893,13 @@ function updatePoliceResponse(dt){
  }
 }
 function updateHud(){
- const signature=JSON.stringify([state.neighborLevel,state.wanted,state.offence,state.lang,state.mission,jwd.allocated,jwd.visited,jwd.met.size,jwd.tour?.id,jwd.tour?.stop,jwd.tour?.phase,state.stadtbild,Math.round(player.energy),state.forms,state.pfand,state.day,state.rule,state.germanness,state.lawUnlocked,Math.ceil(state.lawCooldown),[...state.wurstBadges]]);if(updateHud.previous===signature)return;updateHud.previous=signature;
+ const activeParking=!jwd.tour&&inParkingDistrict();
+ const signature=JSON.stringify([state.neighborLevel,state.wanted,state.offence,state.lang,state.mission,jwd.allocated,jwd.visited,jwd.met.size,activeParking?parkingProgress:null,jwd.tour?.id,jwd.tour?.stop,jwd.tour?.phase,state.stadtbild,Math.round(player.energy),state.forms,state.pfand,state.day,state.rule,state.germanness,state.lawUnlocked,Math.ceil(state.lawCooldown),[...state.wurstBadges]]);if(updateHud.previous===signature)return;updateHud.previous=signature;
  document.getElementById("app").classList.toggle("neighbor-level",state.neighborLevel);
  const stars=document.getElementById("stars"),wantedBox=document.querySelector(".wanted");stars.innerHTML="";wantedBox.classList.toggle("hot",state.wanted>0);
  for(let i=0;i<5;i++){const s=document.createElement("span");s.className="star"+(i<state.wanted?" active":"");s.textContent="★";stars.appendChild(s)}
  document.getElementById("offence").textContent=state.lang==="en"?(state.wanted?"ACTIVE VIOLATION FILE":"FILE STATUS: UNREMARKABLE"):state.offence;
- const m=currentMission(),frac=state.mission/missions.length+(state.mission===5?state.stadtbild/3/missions.length:0);document.getElementById("mission-title").textContent=localize(m.title);document.getElementById("mission-text").textContent=localize(m.text);document.getElementById("mission-progress").style.width=Math.min(100,frac*100)+"%";
+ const m=activeParking?parkingMission():currentMission(),frac=state.mission/missions.length+(state.mission===5?state.stadtbild/3/missions.length:0);document.getElementById("mission-title").textContent=localize(m.title);document.getElementById("mission-text").textContent=localize(m.text);document.getElementById("mission-progress").style.width=Math.min(100,frac*100)+"%";
  document.getElementById("energy").textContent=Math.round(player.energy);document.getElementById("forms").textContent=state.forms;document.getElementById("pfand").textContent=state.pfand;document.getElementById("day").textContent=state.day+"/3";
  const r=rules[state.rule%rules.length];document.getElementById("rule-id").textContent=r[0];document.getElementById("rule-text").textContent=localize(r[1]);
  const fill=document.getElementById("germanness-fill"),power=document.getElementById("law-power"),lawButton=document.getElementById("law-action"),germannessPercent=state.germanness/GERMANNESS_MAX*100;fill.style.height=germannessPercent+"%";fill.style.setProperty("--germanness",germannessPercent+"%");fill.style.filter="grayscale("+(100-germannessPercent)+"%) saturate("+(.25+germannessPercent*.0075)+")";fill.parentElement.setAttribute("aria-valuenow",state.germanness);document.getElementById("germanness-value").textContent=state.germanness+"/"+GERMANNESS_MAX;power.textContent=state.lawUnlocked?(state.lawCooldown>0?"§ IN BEARBEITUNG · "+Math.ceil(state.lawCooldown)+"s":"§ / Q · GESETZ ZITIEREN"):"§-MACHT AB "+LAW_POWER_THRESHOLD+"/"+GERMANNESS_MAX;lawButton.disabled=state.neighborLevel||!state.lawUnlocked;lawButton.title=power.textContent;renderWurstBadges();
@@ -3905,12 +4039,14 @@ function interactBuilding(b,m){
  else buildingDialogue(b,state.region==='berlin'?["Sie sind hier basically richtig, aber für einen anderen process.","Try Zuständigkeit. Oder Tuesday. Tuesday ist beliebt."]:["Sie sind hier grundsätzlich richtig, aber für einen anderen Vorgang.","Versuchen Sie es mit Zuständigkeit. Oder Dienstag."],"§",()=>innerMonologue('wrongOffice'));
 }
 function cityInteractionTarget(){
+ const parkingTarget=parkingInteractionTarget();
+ if(parkingTarget)return parkingTarget;
  const neighbor=npcs.filter(n=>n.jwdRole&&jwdVoice(n)&&dist(player.x,player.y,n.x,n.y)<92).sort((a,b)=>dist(player.x,player.y,a.x,a.y)-dist(player.x,player.y,b.x,b.y))[0];
  if(neighbor)return{kind:"neighbor",object:neighbor};
  if(neighborActivityActive()){const home=buildings.find(b=>b.id==="jwd-home");return home&&dist(player.x,player.y,home.doorX,home.doorY)<112?{kind:"building",object:home}:null;}
  if(dist(player.x,player.y,goerlitzerPark.plaqueX,goerlitzerPark.plaqueY)<96)return{kind:"park",object:goerlitzerPark};
  if(dist(player.x,player.y,kiesingerMemorial.x,kiesingerMemorial.y+195)<96)return{kind:"memorial",object:kiesingerMemorial};
- const building=buildings.find(b=>dist(player.x,player.y,b.doorX,b.doorY)<112);
+ const building=buildings.find(b=>b.interactive!==false&&dist(player.x,player.y,b.doorX,b.doorY)<112);
  if(building)return{kind:"building",object:building};
  const npc=npcs.find(n=>!n.jwdRole&&!n.arrested&&!n.lawPending&&dist(player.x,player.y,n.x,n.y)<92);
  if(npc)return{kind:"npc",object:npc};
@@ -3926,7 +4062,7 @@ function openDenkmalPlaque(){
  const subtitles=profiles.flatMap(profile=>profile.lines.map((line,lineIndex)=>profile.subtitles?.[lineIndex]??subtitleEnglish.get(line)));
  openDialogue("DENKMAL · ERINNERUNGSTAFEL",lines,"DEK",undefined,"",subtitles);
 }
-function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue();return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="npc"){const n=target.object;
+function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue();return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="parking-resident"){talkParkingResident(target.object);return}if(target?.kind==="parking-station"){useParkingStation(target.object);return}if(target?.kind==="parking-car"){useParkingCar(target.object);return}if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="npc"){const n=target.object;
  if(n.jwdRole){talkJwdNeighbor(n);return}
  if(requestCharacterReaction(n,["working","waiting"]))state.characterSpeaker=n;
  if(n.special){n.dialogueNearby=true;n.barkAt=performance.now()+8000}
@@ -3960,10 +4096,10 @@ function endGame(win){
 }document.getElementById("restart").onclick=()=>location.reload();
 function update(dt){try{syncLockedDialogueAudioFocus();updateCitySimulation(dt)}finally{finishStreetSimulationTick(dt)}}
 function updateCitySimulation(dt){
- if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active){updateTrainAnnouncement(0);return}
+ if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active){parkingMeasurement=null;updateTrainAnnouncement(0);return}
  if(state.started&&!state.gameOver)updateJwdPerformance(dt);
  if(state.started&&state.modal&&!state.gameOver)for(const n of npcs){if(window.Germany3D?.hasStreetReaction?.(n))continue;const m=npcSpriteAtlases[n.spriteKind]?.tourist;if(!m?.interactions)continue;if(n===state.quizNpc||n===state.characterSpeaker){if(!n.characterInteraction&&!n.interactionRequest)requestCharacterReaction(n,"waiting")}if(n.touristTurn&&n.interactionRequest)TouristAnimations.advance(n,0,dt,m);else updateCharacterReaction(n,dt)}
- if(!state.started||state.modal){updateTrainAnnouncement(0);return}
+ if(!state.started||state.modal){parkingMeasurement=null;updateTrainAnnouncement(0);return}
  state.minutes+=dt*2;
  if(state.minutes>=1440){state.minutes-=1440;state.day++;if(state.day>3&&!state.citizen){endGame(false);return}innerMonologue("deadline")}
 
@@ -3973,6 +4109,7 @@ function updateCitySimulation(dt){
  const sprint=!!(keys.KeyR||keys.ShiftLeft||keys.ShiftRight);
  const speed=146*(keys.KeyR?2:sprint?1.58:1)*(player.energy<25?.84:1),px=player.x,py=player.y,bumped=movePlayerGround(sx*speed*dt,-fy*speed*dt);
  if(bumped){bumped.pause=Math.max(bumped.pause||0,.48);pedestrianBark(bumped,playerSurface())}
+ updateParkingMeasurement(dt,mag>.05);
  const frameVx=(player.x-px)/Math.max(dt,.001),frameVy=(player.y-py)/Math.max(dt,.001),velocityBlend=Math.min(1,dt*12);player.vx+=(frameVx-player.vx)*velocityBlend;player.vy+=(frameVy-player.vy)*velocityBlend;if(player.x!==px||player.y!==py)player.facing=Math.atan2(player.x-px,player.y-py);
  updateTrainAnnouncement(dt);
  if(updateJwd(dt))return;
@@ -4044,7 +4181,7 @@ function updateCitySimulation(dt){
  }
 
  for(const n of npcs){
-   if(n.jwdRole)continue;
+   if(n.jwdRole||n.surveyRole)continue;
    if(n.lawRelease){updateLawRelease(n,dt);continue}
    if(n.arrested||n.lawPending){if(n.lawPending&&!n.arrested&&n.spriteKind)advanceSpriteGait(n,0,npcSpriteAtlases[n.spriteKind],CROWD_GAIT_CYCLE_DISTANCE,dt);continue}
    const reactionManifest=npcSpriteAtlases[n.spriteKind]?.tourist;
@@ -4370,7 +4507,10 @@ function drawPlayer(){
 function nearestInteract(){if(window.Germany3D?.levelTransition?.active){document.getElementById("interact-hint").hidden=true;return}const spot=getNeighborStandingSpot();if(spot&&!jwd.tour){const e=document.getElementById('interact-hint');e.hidden=!!state.dialogue;e.textContent=state.lang==='en'?'STAND IN THE GROUND HALO':'STELL DICH IN DEN LEUCHTKREIS';return}if(jwd.tour){const t=jwd.tour,n=t.leader||t.actor,near=dist(player.x,player.y,n.x,n.y)<108,english=state.lang==='en',e=document.getElementById('interact-hint'),text=t.phase==='child-arrive'&&!t.summoned?(english?'KEEP THE DOORWAY CLEAR · HARTMUT IS COMING':'TÜR FREIHALTEN · HARTMUT KOMMT'):t.waitingForGuide?(english?'LEAVE ROOM FOR HEIKO TO JOIN YOU':'PLATZ MACHEN · HEIKO KOMMT NACH'):t.pathBlocked?(english?'GIVE YOUR GUIDE ROOM TO PASS':'PLATZ MACHEN · DEIN NACHBAR MÖCHTE DURCH'):t.phase==='ready'&&near?(english?'STAND IN THE HALO · LISTEN':'IN DEN LEUCHTKREIS STELLEN · ZUHÖREN'):t.waiting?(english?'YOUR GUIDE IS WAITING · CATCH UP':'DEIN NACHBAR WARTET · KOMM NÄHER'):(english?'FOLLOW · ':'FOLGE · ')+n.name;e.hidden=!!state.dialogue&&!state.dialogueData?.roaming;if(e.textContent!==text)e.textContent=text;return}let label="";
  if(!state.modal&&!state.dialogue&&!window.GermanyHUD?.paused){
   const target=cityInteractionTarget(),n=target?.object;
-  if(target?.kind==="neighbor")label=n.name;
+  if(target?.kind==="parking-car")label=parkingCarLabel(n);
+  else if(target?.kind==="parking-resident")label=n.name;
+  else if(target?.kind==="parking-station")label=n.label;
+  else if(target?.kind==="neighbor")label=n.name;
   else if(target?.kind==="park")label="GÖRLI · KOSTENTAFEL LESEN";
   else if(target?.kind==="memorial")label="DENKMAL LESEN";
   else if(target?.kind==="building")label=n.name;

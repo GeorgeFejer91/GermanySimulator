@@ -29,7 +29,7 @@ function harness(region='germany',voiceOn=true){
   window:{Germany3D:{levelTransition:{active:false}}},document:{getElementById:element,querySelector:element},speechCatalog:catalog,
   performance:{now:()=>10000},Math,STIMULUS_PRIORITY:{CRITICAL:100,REACTIVE:50},AUDIO_MIX:{REQUIRED_GAP_MS:250,AMBIENT_GAP_MS:2500,AMBIENT_TTL_MS:4000,MAX_TRANSIENT_QUEUE:4},
   npcLines:['GENERIC_ZERO','GENERIC_ONE','GENERIC_TWO','GENERIC_THREE'],npcDenglisch:['GENERIC_BERLIN_ZERO','GENERIC_BERLIN_ONE','GENERIC_BERLIN_TWO','GENERIC_BERLIN_THREE'],
-  dist:(x,y,a,b)=>Math.hypot(x-a,y-b),neighborActivityActive:()=>false,currentMission:()=>({target:'fixture-office'}),
+  parkingInteractionTarget:()=>null,dist:(x,y,a,b)=>Math.hypot(x-a,y-b),neighborActivityActive:()=>false,currentMission:()=>({target:'fixture-office'}),
   requestCharacterReaction:(actor,names)=>{events.push({kind:'reaction',actor,names});return true},
   innerMonologue:(...args)=>events.push({kind:'inner',args}),toast:text=>events.push({kind:'toast',text}),interactBuilding:building=>events.push({kind:'building',building}),
   stopRecordedSpeech:()=>events.push({kind:'stop-recorded'}),clearSubtitle:()=>events.push({kind:'clear-caption'}),hideWorldBark:()=>{},cancelHumorScold:()=>{},setAudioText:()=>{},

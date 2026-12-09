@@ -1,6 +1,6 @@
 # City context and source map
 
-The open world is the city scope, including Berlin/Bayern and JWD. Entry pages remain [`index.html`](../../../index.html) and [`3d.html`](../../../3d.html). The canonical mission controller and renderer remain shared root files. All commands below run from the repository root.
+The open world is the city scope, including Berlin/Bayern, JWD and the [Klein-Korinthen parking survey](../../../For-AI/GAMEPLAY.md#klein-korinthen-parking-survey). Entry pages remain [`index.html`](../../../index.html) and [`3d.html`](../../../3d.html). The canonical mission controller and renderer remain shared root files. All commands below run from the repository root.
 
 ## Read by task
 

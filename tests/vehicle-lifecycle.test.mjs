@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
+import parkingSurvey from "../parking-survey.js";
 const source=readFileSync(new URL("../game.js",import.meta.url),"utf8");
 function functionSource(name){const start=source.indexOf(`function ${name}(`),open=source.indexOf("{",start);assert.ok(start>=0);let depth=1,quote=null,escape=false;for(let i=open+1;i<source.length;i++){const ch=source[i];if(quote){if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch===quote)quote=null;continue}if(ch==='"'||ch==="'"||ch==="`"){quote=ch;continue}if(ch==="{")depth++;else if(ch==="}"&&!--depth)return source.slice(start,i+1)}throw new Error(name)}
 function harness(){
@@ -9,6 +10,15 @@ function harness(){
  vm.runInContext(`${between("const horizontalRoads=","const SIDEWALK_WIDTH=")}\nconst BORDER_Y=1680;\n${between("const VEHICLE_RENDER_SCALE=","const borderGates=")}\n${between("const STATION_RISE=","const TRAIN_CAR_OFFSETS=")}\nglobalThis.actualTraffic=trafficCars;globalThis.approaches=vehicleApproaches;`,h);
  const names=["normObjectRadius","propRadius","groundCircleCandidates","groundContactBlocks","vehicleBodyDistance","orientedBodySeparation","vehicleMotionBlocked","vehicleOnRoad","responderBlocked","nearestDrivingRoad","policeDrivingTarget","driveGroundVehicle","policeDrivingClearance","responseSpawn","retirePoliceVehicle","finishPoliceExitRecovery","syncPoliceResponse","updatePoliceResponse","trafficForwardGap","trafficGroundGap","updateTraffic","updateWirtschaftswunderCar"];
  vm.runInContext(names.map(functionSource).join("\n"),h);const stop=source.indexOf("const stableSpriteRoot="),benchStart=source.lastIndexOf("for(const station of stations){",stop);vm.runInContext(source.slice(benchStart,stop),h);return h;
+}
+{
+ const h=harness();
+ h.surveyStreets=parkingSurvey.roads;
+ vm.runInContext("roads.push(...surveyStreets)",h);
+ const closest=h.nearestDrivingRoad(1220,5700);
+ assert.equal(closest.index,3,"response vehicles approach Klein-Korinthen on the connected JWD arterial");
+ const route=h.policeDrivingTarget({x:3050,y:5700,roadIndex:4},1220,5700);
+ assert.equal(route.y,3670,"the turn between arterials stays on the connected road network");
 }
 function verifyExitRecovery(dt,y,angle){
  const h=harness();h.actualTraffic.length=0;h.state.wanted=0;h.player.y=5000;const car={x:5050,y,angle,roadIndex:5,roadBound:true,lifecycle:"active",speed:237,driveSpeed:50,steeringAngle:0,orbit:0,avoid:1,index:0,hitCooldown:1,passbyReady:false};h.policeVehicles=[car];let reverseDistance=0,forwardDistance=0,switchedAt=null,neutral=false;

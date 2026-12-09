@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import parkingSurvey from "../parking-survey.js";
 import vm from 'node:vm';
 
 const gameSource=readFileSync(new URL('../game.js',import.meta.url),'utf8');
@@ -76,9 +77,10 @@ export function createQuizHarness(region='germany'){
 }
 
 export function spawnCityCrowd(harness){
- const bounds=gameSource.match(/CITY=\{w:\d+,h:\d+\},RAIL_GUTTER=\d+,WORLD=\{[^;]+\}/)?.[0];
+ const bounds=gameSource.match(/CITY=\{w:\d+,h:[^}]+\},RAIL_GUTTER=\d+,WORLD=\{[^;]+\}/)?.[0];
  const width=gameSource.match(/^const SIDEWALK_WIDTH=(\d+)/m)?.[1];
  assert.ok(bounds&&width,'current city bounds and sidewalk width');
+ harness.scope.parkingSurvey=parkingSurvey;
  vm.runInContext('const '+bounds+';const SIDEWALK_WIDTH='+width+';'+
   gameSource.split('\n').filter(line=>line.startsWith('const horizontalRoads=')||line.startsWith('const verticalRoads=')).join('\n')+
   productionSlice('const stations=Object.freeze([','for(const station of stations){')+

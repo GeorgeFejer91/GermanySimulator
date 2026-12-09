@@ -22,7 +22,7 @@ function harness(realStations=false){
  let now=10000,resolveRecording,stops=0,starts=0,captionFallback=0;
  const timers=new Map(),sources=[],gains=[],buffer={duration:48};let timerId=0;
  const context=vm.createContext({
-  performance:{now:()=>now},Math,Map,Promise,
+  performance:{now:()=>now},Math,Map,Promise,parkingInteractionTarget:()=>null,
   document:{hidden:false,getElementById:()=>({hidden:true,classList:{remove(){},toggle(){}} ,dataset:{}})},window:{},
   setTimeout:(callback,delay)=>{timers.set(++timerId,{callback,delay});return timerId},clearTimeout:id=>timers.delete(id),
   uiTone(){},clearSubtitle(){},hideWorldBark(){},cancelHumorScold(){},setAudioText(){},startSubtitle(){},clearInput(){},renderDialogue(){},

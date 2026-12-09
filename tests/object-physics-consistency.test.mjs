@@ -1,3 +1,4 @@
+import parkingSurvey from "../parking-survey.js";
 import buildingData from '../building-catalogue.js';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -224,7 +225,7 @@ for(const vertical of [false,true]){
 
 // Exercise every actual ordinary-city spawn and its route against shipped footprints.
 {
- const h=harness();Object.assign(h,{window:{},matchMedia:()=>({matches:true}),location:{search:""},URLSearchParams,offsetWorldPoint:item=>({...item,x:item.x+560,y:item.y+560}),npcSpriteAtlases:{},npcLines:[""],crowdArchetypeOrder:[{id:"towel-man",label:"TOWEL",sprite:"towelMan"}]});
+ const h=harness();Object.assign(h,{parkingSurvey,CITY:{w:9840,h:4240+parkingSurvey.southExtension},WORLD:{w:10960,h:5360+parkingSurvey.southExtension},window:{},matchMedia:()=>({matches:true}),location:{search:""},URLSearchParams,offsetWorldPoint:item=>({...item,x:item.x+560,y:item.y+560}),npcSpriteAtlases:{},npcLines:[""],crowdArchetypeOrder:[{id:"towel-man",label:"TOWEL",sprite:"towelMan"}]});
  vm.runInContext(readFileSync(new URL("../goerlitzer-park.js",import.meta.url),"utf8"),h);h.goerlitzerPark=h.window.GoerlitzerPark;
  vm.runInContext(readFileSync(new URL("../For-AI/QUIZ-CHARACTER-DICTIONARY.js",import.meta.url),"utf8"),h);
  const between=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)+start.length)),line=prefix=>source.split(/\r?\n/).find(text=>text.startsWith(prefix));
@@ -235,7 +236,7 @@ for(const vertical of [false,true]){
  const citizens=h.city.npcs.filter(n=>!n.special);assert.ok(citizens.length>60,"check the whole shipped crowd rather than two synthetic actors");
  for(const n of citizens){assert.ok(h.pedestrianRouteContains(n,n.x,n.y),`${n.name} must start with full-body pavement clearance`);assert.equal(h.staticBlocked(n.x,n.y,13),false,`${n.name} spawn must clear every static footprint`);assert.equal(h.responderBlocked(n.x,n.y,13,n,n.x,n.y),false,`${n.name} spawn cannot overlap another solid body`)}
  for(let frame=0;frame<120;frame++)for(const n of citizens){
-  if(n.jwdRole)continue; // Authored residents stand on their shared lane; they do not join the commuting crowd.
+  if(n.jwdRole||n.surveyRole)continue; // Authored residents stand on their shared lane; they do not join the commuting crowd.
   const lane=h.pedestrianLane(n),correction=h.clamp(lane-(n.vx?n.y:n.x),-.45,.45),dx=(n.vx||0)*.025+(n.vx?0:correction),dy=(n.vy||0)*.025+(n.vx?correction:0);
   if(!h.moveGroundResponder(n,dx,dy,13)||(n.vx?(n.x<=n.min+1||n.x>=n.max-1):(n.y<=n.min+1||n.y>=n.max-1))){if(n.vx)n.vx*=-1;else n.vy*=-1}
   assert.ok(h.pedestrianRouteContains(n,n.x,n.y),`${n.name} must remain on full-body legal pavement`);assert.equal(h.staticBlocked(n.x,n.y,13),false,`${n.name} cannot enter scenery`);

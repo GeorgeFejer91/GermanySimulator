@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import parkingSurvey from "../parking-survey.js";
 import vm from 'node:vm';
 import {buildSatireMesh} from '../assets/models/satire-kit/models.js';
 
@@ -8,7 +9,7 @@ const game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
 const roads=game.match(/const horizontalRoads=[^\n]+\nconst verticalRoads=[^\n]+/)[0];
 const stations=game.slice(game.indexOf('const STATION_RISE='),game.indexOf('const TRAIN_CAR_OFFSETS='));
 const start=game.indexOf(' for(const station of stations){',game.indexOf('const smallDecoration=')),fixtures=game.slice(start,game.indexOf(' const northwest=stations[0];',start));
-const world=vm.createContext({RAIL_GUTTER:560,CITY:{w:9840,h:4240},crossings:[],props:[],smallDecoration:new Set()});
+const world=vm.createContext({RAIL_GUTTER:560,CITY:{w:9840,h:4240+parkingSurvey.southExtension},crossings:[],props:[],smallDecoration:new Set()});
 vm.runInContext(`${roads}\n${stations}\n${fixtures}\nglobalThis.layout={stations,stationElevation,props}`,world);
 
 test('all 18 station frontages connect to their platform without an unwalkable height jump',()=>{

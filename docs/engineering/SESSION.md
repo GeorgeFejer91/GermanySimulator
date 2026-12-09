@@ -1,3 +1,28 @@
+# Klein-Korinthen in the city — 2026-12-09
+
+Integrator-owned branch `codex/parking-survey-city`, originally based on
+`2b803c48` and reconciled with Schwabingen update `6de7f866`.
+The primary cloud checkout was unreadable. The healthy local Git repository
+`GermanySimulator-offline` supplies the isolated feature worktree. Initial
+tracked state was clean. The original survey is available on the experimental
+branch at `c7ddfcee`.
+
+Scope is the southern city extension, in-world parking quest state and
+interaction, static scene geometry, entry script references, and focused checks.
+The city owns movement, collision, camera, inputs, dialogue, and HUD. The club
+keeps the original permit order and five-report membership requirement.
+
+Desktop Chromium and Android portrait emulation completed the walk from the
+existing JWD entry, invitation, A0, E31, cancelled measurement, six completed
+measurements, rejection of a compliant reading, duplicate report, C5, Gisela's
+membership card, walk back and saved reload. The same city scene stayed active.
+Independent physical review reached all 17 targets with the native movement
+solver. Independent WebGL review checked 30 tape poses across desktop, portrait
+and landscape and the clubhouse fade, with all ten rendered gaps matching the
+recorded distances. The 239 affected Node checks and six browser startup budget
+checks passed. Logs and captures are under ignored `output/parking-survey/`.
+Physical Android and perceptual listening were outside these checks.
+
 # Sprite-depth release integration — 2026-10-29
 
 Integrator-owned branch `codex/sprite-depth-protocol`, based on published

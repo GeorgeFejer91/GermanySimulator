@@ -17,7 +17,7 @@ const oneLine=name=>{const match=game.match(new RegExp('^function '+name+'\\([^\
 const lane=block('function pedestrianLane(','function createPedestrianMover(');
 const stall=block('function pedestrianRouteStalled(','function streetWisdomCanMove(');
 const movement=block('function responderBlocked(','function blocked(');
-const ordinary=block('\n for(const n of npcs){\n   if(n.jwdRole)','\n state.ruleTimer');
+const ordinary=block('\n for(const n of npcs){\n   if(n.jwdRole||n.surveyRole)','\n state.ruleTimer');
 const registered=between(world,'  function registeredStreetPaint(','  function npcSpriteRequired(');
 const ownsExpression=world.match(/^\s*ownsMovement:actor=>(.+),$/m)?.[1];assert(ownsExpression,'Actual ownership predicate');
 

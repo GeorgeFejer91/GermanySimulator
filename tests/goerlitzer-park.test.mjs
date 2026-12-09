@@ -1,3 +1,4 @@
+import parkingSurvey from "../parking-survey.js";
 import buildingData from '../building-catalogue.js';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -20,7 +21,7 @@ function line(source,prefix){
  return found;
 }
 
-const sandbox={GermanyBuildings:buildingData,window:{},matchMedia:()=>({matches:true}),crossings:[]};
+const sandbox={parkingSurvey,GermanyBuildings:buildingData,window:{},matchMedia:()=>({matches:true}),crossings:[]};
 vm.runInNewContext(shared,sandbox);
 vm.runInNewContext(read("For-AI/QUIZ-CHARACTER-DICTIONARY.js"),sandbox);
 const park=sandbox.window.GoerlitzerPark;
@@ -29,7 +30,7 @@ assert.ok(Object.isFrozen(park)&&Object.isFrozen(park.trees),"shared park geomet
 
 // Execute production data declarations and collision code without browser/audio setup.
 vm.runInNewContext(`
-const CITY={w:9840,h:4240},RAIL_GUTTER=560,WORLD={w:CITY.w+RAIL_GUTTER*2,h:CITY.h+RAIL_GUTTER*2};
+const CITY={w:9840,h:4240+parkingSurvey.southExtension},RAIL_GUTTER=560,WORLD={w:CITY.w+RAIL_GUTTER*2,h:CITY.h+RAIL_GUTTER*2};
 ${line(game,"const offsetWorldPoint=")}
 ${line(game,"const player=")}
 ${line(game,"const quizCharacterLibrary=")}
@@ -48,6 +49,7 @@ const npcLines=[""];
 ${between(game,"const npcs=","window.Germany3DBridge=")}
 const dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by),clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 ${between(game,"function normObjectRadius(","function trainCarDistance(")}
+${line(game,"function signedRectDistance(")}
 ${line(game,"function regionOf(")}
 globalThis.layout={goerlitzerPark,player,roads,buildings,props,normObjects,pickups,npcs,trees,walkways,TREE_RADIUS,staticBlocked,regionOf};
 `,sandbox);
@@ -55,7 +57,7 @@ const layout=sandbox.layout;
 assert.equal(layout.npcs.filter(n=>n.crowd).length,110,"park fixture must retain the actual city crowd population");
 assert.equal(layout.npcs.filter(n=>n.crowd&&n.quizzer).length,22,"park fixture must retain the actual quiz-capable crowd");
 assert.equal(layout.goerlitzerPark,park,"canonical simulation must use the shared object directly");
-assert.equal(layout.trees.length,24+6+park.trees.length,"park trees must extend the established 24 trees and six JWD trees");
+assert.equal(layout.trees.length,24+6+parkingSurvey.trees.length+park.trees.length,"park trees must extend the established city and neighborhood trees");
 for(const tree of park.trees){
  assert.ok(layout.trees.includes(tree),"park trees must not receive a second world offset");
  assert.ok(tree.x>park.x+layout.TREE_RADIUS&&tree.x<park.x+park.w-layout.TREE_RADIUS&&tree.y>park.y+layout.TREE_RADIUS&&tree.y<park.y+park.h-layout.TREE_RADIUS,"tree crowns must stay within the fence");
@@ -79,7 +81,7 @@ for(const radius of [12,16,38]){
 }
 
 let opened;
-Object.assign(sandbox,{state:{dialogue:false,modal:false},openDialogue:(...args)=>{opened=args}});
+Object.assign(sandbox,{parkingInteractionTarget:()=>null,state:{dialogue:false,modal:false},openDialogue:(...args)=>{opened=args}});
 Object.assign(layout.player,{x:park.plaqueX,y:park.plaqueY});
 vm.runInNewContext(`${between(game,"function neighborActivityActive(","function speechActorCurrent(")}
 ${between(game,"function cityInteractionTarget(){","function collect(){")}\ninteract();`,sandbox);

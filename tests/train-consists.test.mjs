@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync,statSync} from "node:fs";
 import vm from "node:vm";
+import parkingSurvey from "../parking-survey.js";
 
 const game=readFileSync(new URL("../game.js",import.meta.url),"utf8");
 const diagnostic=readFileSync(new URL("../3d.html",import.meta.url),"utf8");
@@ -10,7 +11,7 @@ const coachStat=statSync(new URL("../assets/models/open-l-gauge-nwagen/n-wagen-c
 const announcementFiles=["ice-0815-buxtehude-bahnhofshalle-subtle.mp3","ice-0815-marktversagen-bahnhofshalle-subtle.mp3","ice-0815-stalingrad-bahnhofshalle-subtle.mp3","ice-ardorf-hilter-bahnhofshalle-subtle.mp3","ice-96-oberkaka-bahnhofshalle-subtle.mp3"];
 
 assert.match(game,/TRAIN_CAR_OFFSETS=\[780,520,260,0,-260,-520,-780\]/,"perimeter trains must remain single full-length seven-car consists");
-assert.match(game,/CITY=\{w:9840,h:4240\},RAIL_GUTTER=560,WORLD=\{w:CITY\.w\+RAIL_GUTTER\*2,h:CITY\.h\+RAIL_GUTTER\*2\}/,"the playable world must add a full rail-clearance gutter around the city");
+assert.match(game,/CITY=\{w:9840,h:4240\+parkingSurvey\.southExtension\},RAIL_GUTTER=560,WORLD=\{w:CITY\.w\+RAIL_GUTTER\*2,h:CITY\.h\+RAIL_GUTTER\*2\}/,"the playable world must add a full rail-clearance gutter around the city");
 assert.match(game,/makeRailLoop\("aussenring",72,720,1\),makeRailLoop\("innenring",232,560,-1\)/,"full-length coaches need broad concentric corner radii");
 assert.match(game,/TRAIN_CAR_HALF_LENGTH=122,TRAIN_CAR_HALF_WIDTH=46,TRAIN_MIN_GAP=1820,TRAIN_PLAYER_STOP_GAP=970/,"long consists need matching solid bodies, a hard no-passing center gap, and a sampled-rail clearance margin");
 assert.match(game,/\[0,\.03,1,188,94\].*\[0,\.19,-1,252,132\].*\[1,\.87,1,214,112\]/s,"both tracks must start with six alternating, independently tuned trains");
@@ -31,7 +32,8 @@ assert.match(game,/TRAIN_ANNOUNCEMENT_AUDIO=\[/,"the supplied recordings must re
 const roadsDeclaration=game.match(/const horizontalRoads=[^\n]+\nconst verticalRoads=[^\n]+/);
 const stationDeclaration=game.slice(game.indexOf("const STATION_RISE="),game.indexOf("const TRAIN_CAR_OFFSETS="));
 assert.ok(roadsDeclaration&&stationDeclaration.includes("const stations=Object.freeze("),"roads and stations must have one simulation authority");
-const stationWorld=vm.createContext({RAIL_GUTTER:560,CITY:{w:9840,h:4240},crossings:[]});
+const cityHeight=4240+parkingSurvey.southExtension,southEdge=560+cityHeight,southInnerTrack=cityHeight+1120-232;
+const stationWorld=vm.createContext({RAIL_GUTTER:560,CITY:{w:9840,h:cityHeight},crossings:[]});
 vm.runInContext(`${roadsDeclaration[0]}\n${stationDeclaration}\nglobalThis.layout={horizontalRoads,verticalRoads,stations,stationElevation,STATION_RISE}`,stationWorld);
 const {horizontalRoads,verticalRoads,stations,stationElevation,STATION_RISE}=stationWorld.layout;
 const jwdStop=stations.find(s=>s.id==='suedwest');
@@ -39,7 +41,7 @@ assert.equal(jwdStop.name,'JWD','the neighborhood station must use its current l
 assert.doesNotMatch(diagnostic,/const stations=|function stationElevation\(/,"compatibility entry has no duplicate platform/elevation authority");
 assert.equal(stations.length,2*(horizontalRoads.length+verticalRoads.length),"every road end needs its own station");
 assert.deepEqual(Array.from(stations.filter(s=>s.side==="north"||s.side==="south"),s=>s.id).filter(id=>["nordwest","nordost","suedwest","suedost"].includes(id)).sort(),["nordost","nordwest","suedost","suedwest"]);
-for(const road of verticalRoads)for(const side of ["north","south"]){const center=road.x+road.w/2,matches=stations.filter(s=>s.side===side&&s.accessX+s.accessW/2===center);assert.equal(matches.length,1,`${side} end of vertical road ${center} needs one station`);const s=matches[0];assert.ok(s.accessX>=s.x&&s.accessX+s.accessW<=s.x+s.w);assert.ok(side==="north"?s.accessY+s.accessH===560&&s.y-232>46:s.accessY===4800&&5128-s.y-s.h>46)}
+for(const road of verticalRoads)for(const side of ["north","south"]){const center=road.x+road.w/2,matches=stations.filter(s=>s.side===side&&s.accessX+s.accessW/2===center);assert.equal(matches.length,1,`${side} end of vertical road ${center} needs one station`);const s=matches[0];assert.ok(s.accessX>=s.x&&s.accessX+s.accessW<=s.x+s.w);assert.ok(side==="north"?s.accessY+s.accessH===560&&s.y-232>46:s.accessY===southEdge&&southInnerTrack-s.y-s.h>46)}
 for(const road of horizontalRoads)for(const side of ["west","east"]){const center=road.y+road.h/2,matches=stations.filter(s=>s.side===side&&s.accessY+s.accessH/2===center);assert.equal(matches.length,1,`${side} end of horizontal road ${center} needs one station`);const s=matches[0];assert.ok(s.accessY>=s.y&&s.accessY+s.accessH<=s.y+s.h);assert.ok(side==="west"?s.accessX+s.accessW===560&&s.x-232>46:s.accessX===10400&&10728-s.x-s.w>46)}
 for(const s of stations){
  const px=s.x+s.w/2,py=s.y+s.h/2,cx=s.accessX+s.accessW/2,cy=s.accessY+s.accessH/2;

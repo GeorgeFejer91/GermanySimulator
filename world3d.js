@@ -1113,7 +1113,7 @@ function showRendererFailure(error){
     const w=p.w*S,d=p.d*S,h=p.h*S,part=jwdBoxParts(g),green=mat(p.kept?0x385c30:0x667044),earth=mat(0x6d553b),cream=mat(0xd7cfb6),red=mat(p.kept?0xac3932:0x855042),dark=mat(0x252a29,.58);
     const sphere=(name,material,x,y,z,sx,sy,sz)=>{const mesh=new T.Mesh(new T.SphereGeometry(1,9,6),material);mesh.name=name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);g.add(mesh);return mesh};
     if(p.asset==="jwd-car"){
-      const suv=p.style==="vw",electric=p.style==="tesla",body=mat(suv?0x354f59:electric?0xc7cbc6:0x293348,.3),glass=mat(0x223638,.23),metal=mat(0xa4aaa8,.3),lamp=mat(0xe9e7cb,.25),blue=mat(0x6b91ab,.35);
+      const suv=p.style==="vw",electric=p.style==="tesla",body=mat(p.color??(suv?0x354f59:electric?0xc7cbc6:0x293348),.3),glass=mat(0x223638,.23),metal=mat(0xa4aaa8,.3),lamp=mat(0xe9e7cb,.25),blue=mat(0x6b91ab,.35);
       part("Painted body",body,0,h*.445,0,w*.85,h*.35,d*.87);part("Lower sill",dark,0,h*.245,0,w*.82,h*.11,d*.83);
       part("Bonnet",body,0,h*.638,d*.316,w*.84,h*.045,d*.235);part("Boot",body,0,h*.63,-d*.36,w*.82,h*.04,d*.15);
       const profile=suv?[[-.29,.62],[-.23,.98],[.12,.98],[.25,.62]]:electric?[[-.30,.61],[-.16,.91],[-.035,.995],[.10,.965],[.255,.61]]:[[-.28,.62],[-.155,.98],[.075,.98],[.225,.62]];
@@ -1132,8 +1132,9 @@ function showRendererFailure(error){
       else if(!electric){for(const side of [-1,1]){part("Twin grille surround",metal,side*w*.085,h*.514,d*.45,w*.15,h*.14,d*.029);part("Twin grille",dark,side*w*.085,h*.515,d*.467,w*.113,h*.107,d*.009)}part("Executive blue badge",blue,0,h*.66,d*.33,w*.045,h*.012,d*.027)}
       else{part("EV lower intake",dark,0,h*.335,d*.446,w*.53,h*.046,d*.018);part("EV bonnet mark",metal,0,h*.664,d*.37,w*.055,h*.008,d*.032)}
       part("Front plate",cream,0,h*.348,d*.461,w*.26,h*.065,d*.018);part("Rear plate",cream,0,h*.41,-d*.461,w*.26,h*.065,d*.018);
+      const tireCenter=p.plate ? .4525 : .44,rimCenter=p.plate ? .496 : .488;
       const radius=Math.min(h*.215,w*.14),wheelGeometry=new T.CylinderGeometry(radius,radius,w*.095,12),rimGeometry=new T.CylinderGeometry(radius*.64,radius*.64,w*.008,10);
-      for(const side of [-1,1])for(const z of [-d*.30,d*.30]){const wheel=new T.Mesh(wheelGeometry,dark),rim=new T.Mesh(rimGeometry,metal);wheel.name="Parked tyre";wheel.rotation.z=Math.PI/2;wheel.position.set(side*w*.44,radius,z);rim.name="Alloy wheel";rim.rotation.z=Math.PI/2;rim.position.set(side*w*.488,radius,z);g.add(wheel,rim)}
+      for(const side of [-1,1])for(const z of [-d*.30,d*.30]){const wheel=new T.Mesh(wheelGeometry,dark),rim=new T.Mesh(rimGeometry,metal);wheel.name="Parked tyre";wheel.rotation.z=Math.PI/2;wheel.position.set(side*w*tireCenter,radius,z);rim.name="Alloy wheel";rim.rotation.z=Math.PI/2;rim.position.set(side*w*rimCenter,radius,z);g.add(wheel,rim)}
     }else if(p.asset==="jwd-hedge"){
       if(p.round){part("Topiary stem",earth,0,h*.19,0,w*.12,h*.38,d*.12);sphere("Clipped topiary",green,0,h*.60,0,w*.49,h*.40,d*.49)}
       else if(p.kept){part("Clipped hedge",green,0,h*.49,0,w,h*.98,d);part("Freshly trimmed top",mat(0x4c733b),0,h*.986,0,w*.98,h*.025,d*.985)}
@@ -1234,6 +1235,23 @@ function showRendererFailure(error){
   jwdGardenLots();bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
   function normObject(o){const g=new T.Group(),material=mat(0x6c3d37);if(o.type==="hedge")box(1.35,.72,.55,material,0,.36,0,g);else if(o.type==="chairs"){for(const x of [-.32,.32]){box(.48,.08,.48,material,x,.48,0,g);box(.48,.68,.08,material,x,.78,-.2,g);box(.06,.48,.06,material,x-.16,.24,0,g);box(.06,.48,.06,material,x+.16,.24,0,g)}}else{box(.58,.8,.58,material,0,.4,0,g);box(.66,.09,.66,M.dark,0,.85,0,g)}propLabel(g,o.label,1.18,1.65);g.position.set(X(o.x),0,Z(o.y));g.rotation.y=.08;world.add(g);return{state:o,group:g,material}}
   const normObjectSlots=(bridge.normObjects||[]).map(normObject);
+  const surveyTape=new T.Group();
+  surveyTape.name="Klein-Korinthen curb measurement";
+  const tapeMaterial=new T.MeshBasicMaterial({color:0xffd544});
+  const tape=box(1,.034,.11,tapeMaterial,0,0,0,surveyTape);
+  const tapeEnds=[-1,1].map(side=>box(.026,.034,.23,tapeMaterial,side*.5,0,0,surveyTape));
+  surveyTape.visible=false;
+  world.add(surveyTape);
+  function syncSurveyTape(){
+    const attempt=bridge.getParkingMeasurement?.();
+    surveyTape.visible=!!attempt;
+    if(!attempt)return;
+    const {car}=attempt,span=car.gapCm/100;
+    surveyTape.position.set(X(car.curbX)-car.side*span/2,.18,Z(car.y+car.d*.30));
+    tape.scale.x=span;
+    tapeEnds[0].position.x=-span/2;
+    tapeEnds[1].position.x=span/2;
+  }
   const personFallbackMaterials=new Map();
   function personFallbackMaterial(kind){
     if(personFallbackMaterials.has(kind))return personFallbackMaterials.get(kind);
@@ -1305,6 +1323,7 @@ function showRendererFailure(error){
   }
   function syncChar(q,o,l=0){
     const previousX=q.userData.worldX??o.x,previousY=q.userData.worldY??o.y,travel=Math.hypot(o.x-previousX,o.y-previousY);q.userData.worldX=o.x;q.userData.worldY=o.y;q.userData.walkPhase=(q.userData.walkPhase||0)+travel*.13;q.position.set(X(o.x),l+bridge.stationElevation(o.x,o.y),Z(o.y));
+    if(o.surveyRole)q.rotation.y=o.facing;
     if(o.wisdomId){if(travel>.01)q.rotation.y=Math.atan2(o.x-previousX,o.y-previousY);else if(o.pause>0)q.rotation.y=Math.atan2(bridge.player.x-o.x,bridge.player.y-o.y)}
     if(q.userData.ll){
       if(travel>.01)q.rotation.y=Math.atan2(o.x-previousX,o.y-previousY);
@@ -2265,9 +2284,9 @@ function showRendererFailure(error){
       });
       return {min:bounds.min.toArray(),max:bounds.max.toArray(),width:size.x,height:size.y,depth:size.z,ground:bounds.min.y};
     }
-    const houses=buildingSlots.filter(slot=>slot.building.residential).map(slot=>({id:slot.building.id,variant:slot.building.variant||"house",...slot.group.userData.jwdArchitecture,bounds:inspect(slot.group),solid:[slot.building.x,slot.building.y,slot.building.w,slot.building.h],visible:slot.group.visible,opacity:slot.opacity,doorHeight:STREET_DOOR_HEIGHT,sign:slot.label.userData.jwdText}));
+    const houses=buildingSlots.filter(slot=>slot.building.residential&&slot.building.id.startsWith("jwd-")).map(slot=>({id:slot.building.id,variant:slot.building.variant||"house",...slot.group.userData.jwdArchitecture,bounds:inspect(slot.group),solid:[slot.building.x,slot.building.y,slot.building.w,slot.building.h],visible:slot.group.visible,opacity:slot.opacity,doorHeight:STREET_DOOR_HEIGHT,sign:slot.label.userData.jwdText}));
     const actors=[...npcMeshes].filter(([state])=>state.jwdRole).map(([state,root])=>({id:state.id,role:state.jwdRole,position:[state.x,state.y],worldPosition:displayedStreetRoot(root).position.toArray(),bounds:inspect(displayedStreetRoot(root)),facing:root.rotation.y,walkPhase:root.userData.walkPhase||0,swing:root.userData.walkSwing||0,activity:state.jwdActivity||null,working:!!state.jwdWorking,activityPhase:root.userData.jwdWorkPhase??0,paint:root.userData.streetPaintView?.paint.inspect()||root.userData.neighborPaint?.inspect()||null,workVisible:!!root.userData.jwdWork?.work.visible}));
-    const scenery=jwdScenery.map(root=>({...root.userData.jwdSign,...root.userData.jwdProp,bounds:inspect(root)}));
+    const scenery=jwdScenery.filter(root=>!root.userData.jwdProp?.id?.startsWith("kk-")).map(root=>({...root.userData.jwdSign,...root.userData.jwdProp,bounds:inspect(root)}));
     let geometryBytes=0;for(const geometry of geometries){for(const attribute of Object.values(geometry.attributes))geometryBytes+=attribute.array.byteLength;geometryBytes+=geometry.index?.array.byteLength||0}
     const textureBytes=[...textures].reduce((sum,texture)=>sum+(texture.image?.width||0)*(texture.image?.height||0)*4,0);
     return {houses,actors,scenery,gardens:scenery.filter(p=>p.asset==="jwd-garden"),vehicles:scenery.filter(p=>p.asset==="jwd-car"),cost:{meshes,triangles,geometries:geometries.size,geometryBytes,instanceBytes,materials:materials.size,textures:textures.size,textureBytes,assetRequests:0}};
@@ -2382,6 +2401,7 @@ function showRendererFailure(error){
     prepareNearbyAssets(freshStreetBodies);
 
     syncNeighborHalo();
+    syncSurveyTape();
     updateMissionPointer();
     if(!syncStreetPaint(playerMesh,bridge.player,presentationDt)){syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;}
     for(const slot of trainSlots){for(let i=0;i<slot.cars.length;i++){const car=slot.train.cars[i],group=slot.cars[i].group,jolt=Math.sin(performance.now()*.04+i)*slot.train.bump*.1;group.position.set(X(car.x),.07+jolt,Z(car.y));group.rotation.y=Math.PI/2-car.angle}for(let i=0;i<slot.gangways.length;i++){const a=slot.train.cars[i],b=slot.train.cars[i+1],ax=X(a.x),az=Z(a.y),bx=X(b.x),bz=Z(b.y),mesh=slot.gangways[i],length=Math.hypot(bx-ax,bz-az);mesh.position.set((ax+bx)/2,.54,(az+bz)/2);mesh.rotation.y=Math.atan2(bx-ax,bz-az);mesh.scale.z=Math.max(.18,length-4.64)}}

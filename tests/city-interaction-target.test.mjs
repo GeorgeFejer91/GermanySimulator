@@ -34,7 +34,7 @@ function observe(options={}){
   goerlitzerPark:{plaqueX:options.park??10000,plaqueY:0,lines:['fixture plaque']},
   kiesingerMemorial:{x:options.memorial??10000,y:-195},KIESINGER_PLAQUE_LINES:['fixture memorial'],
   document:{getElementById:()=>node},
-  getNeighborStandingSpot:()=>options.halo?{}:null,
+  getNeighborStandingSpot:()=>options.halo?{}:null,parkingInteractionTarget:()=>null,
   dist:(x,y,a,b)=>Math.hypot(x-a,y-b),
   currentMission:()=>({target:'buergeramt',form:'a38'}),
   interactBuilding:b=>events.push('building:'+b.id),
