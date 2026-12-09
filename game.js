@@ -149,6 +149,8 @@ const DENKMAL_PROFILES=Object.freeze([
    "Im Auswärtigen Amt stieg er zum stellvertretenden Leiter der Rundfunkpolitischen Abteilung auf. Seine Arbeit trug zur Verbreitung der Propaganda des NS-Regimes im Ausland bei.",
    "1948 trat er der CDU bei. Von 1949 bis 1958 war er Bundestagsabgeordneter, von 1958 bis 1966 Ministerpräsident von Baden-Württemberg.",
    "Am 1. Dezember 1966 wählte ihn der Bundestag zum Kanzler der Großen Koalition aus CDU/CSU und SPD. Er amtierte bis 1969. Das Denkmal fragt nach dem Umgang mit personellen Kontinuitäten aus der NS-Zeit."
+ ],subtitles:[
+   "Kurt Georg Kiesinger (1904–1988) was a Nazi Party member from 1933 to 1945. During the war he helped disseminate Nazi propaganda abroad. After his rise in the CDU, the Bundestag elected him Federal Chancellor in 1966."
  ]},
  {id:"goppel",name:"Alfons Goppel",party:"CSU",office:"Ministerpräsident von Bayern",years:"1962–1978",lines:[
    "Alfons Goppel (CSU) – Ministerpräsident von Bayern (1962–1978). Trat 1933 der SA und 1937 der NSDAP bei."
@@ -3921,7 +3923,7 @@ function openDenkmalPlaque(){
  const index=window.Germany3D?.denkmalProfileIndex??0;
  const profiles=[...DENKMAL_PROFILES.slice(index),...DENKMAL_PROFILES.slice(0,index)];
  const lines=profiles.flatMap(profile=>profile.lines);
- const subtitles=profiles.flatMap(profile=>profile.subtitles??profile.lines.map(line=>subtitleEnglish.get(line)));
+ const subtitles=profiles.flatMap(profile=>profile.lines.map((line,lineIndex)=>profile.subtitles?.[lineIndex]??subtitleEnglish.get(line)));
  openDialogue("DENKMAL · ERINNERUNGSTAFEL",lines,"DEK",undefined,"",subtitles);
 }
 function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue();return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="npc"){const n=target.object;
