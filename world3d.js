@@ -2328,37 +2328,47 @@ function showRendererFailure(error){
   }
   // Only these owned roots gate updateMatrixWorld; Box3/updateWorldMatrix diagnostics remain available.
   let parkCameraFrame=0,lawPickupCameraFrame=0,neighborTourCameraFrame=0,previousCameraTime=performance.now();
-  let conversationFrame=0;
-  const conversationOffset=new T.Vector3(),cityRotation=new T.Quaternion();
+  // Pitch, yaw, log magnification and blend with the current city view.
+  const conversationView=new T.Vector4(0,0,0,0),conversationVelocity=new T.Vector4(0,0,0,0);
+  const conversationTarget=new T.Vector4(),conversationStep=new T.Vector4(),cityAngles=new T.Euler(0,0,0,'YXZ');
   function updateConversationCamera(actor,dt,px,pz,elevation,shallow){
-    if(!actor&&!conversationFrame)return;
+    const view=conversationView,velocity=conversationVelocity;
+    if(!actor&&!view.w)return;
+    const goal=conversationTarget.set(0,0,0,0);
     const dx=actor?X(actor.x)-px:0,dz=actor?Z(actor.y)-pz:0;
-    const close=actor&&Math.hypot(dx,dz)<=145*S;
-    if(close){
-      const follow=conversationFrame?1-Math.exp(-10*dt):1;
-      conversationOffset.x+=(dx-conversationOffset.x)*follow;
-      conversationOffset.y+=(bridge.stationElevation(actor.x,actor.y)-elevation-conversationOffset.y)*follow;
-      conversationOffset.z+=(dz-conversationOffset.z)*follow;
+    if(actor&&Math.hypot(dx,dz)<=145*S){
+      // Frame both figures above the controls without moving the eye point.
+      const dy=bridge.stationElevation(actor.x,actor.y)-elevation;
+      const width=1.35+Math.abs(dx),height=2+Math.abs(dy)+.6*Math.abs(dz);
+      const fit=Math.max(1,Math.min(3.2,12*camera.aspect/width,(shallow?6.8:8)/height));
+      const x=px+dx/2-camera.position.x,y=elevation+.9+dy/2-camera.position.y,z=pz+dz/2-camera.position.z;
+      const pitch=Math.atan2(y,Math.hypot(x,z))-Math.atan((shallow ? .11 : .045)/fit);
+      goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
     }
-    conversationFrame=T.MathUtils.clamp(conversationFrame+(close?dt/.55:-dt/.65),0,1);
-    const mix=T.MathUtils.smoothstep(conversationFrame,0,1);
-    if(!mix&&camera.zoom===1)return;
-    // Fit two upright figures above the controls, allowing for depth along the street.
-    const {x,y,z}=conversationOffset;
-    const width=1.35+Math.abs(x),height=2+Math.abs(y)+.6*Math.abs(z);
-    const fit=Math.max(1,Math.min(3.2,12*camera.aspect/width,(shallow?6.8:8)/height));
-    const zoom=1+(fit-1)*mix;
+    // A critically damped spring retains velocity on interruptions. Reach 95% in
+    // about 1.5 s, and slow down after dropped frames instead of jumping ahead.
+    if(dt>0){
+      const rate=3.2,step=Math.min(dt,1/30),decay=Math.exp(-rate*step);
+      view.sub(goal);
+      const change=conversationStep.copy(view).multiplyScalar(rate).add(velocity).multiplyScalar(step);
+      view.add(change).multiplyScalar(decay);
+      velocity.addScaledVector(change,-rate).multiplyScalar(decay);
+      if(view.lengthSq()<1e-7&&velocity.lengthSq()<1e-6){
+        view.set(0,0,0,0);velocity.set(0,0,0,0);
+      }
+      view.add(goal);
+    }
+    const zoom=Math.exp(view.z);
     if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
-    if(!mix)return;
-    // Keep the eye point and sightlines. Blend back into the live city camera on exit.
-    cityRotation.copy(camera.quaternion);
-    camera.lookAt(px+x/2,elevation+.9+y/2,pz+z/2);
-    camera.rotateX(-Math.atan((shallow ? .11 : .045)/fit));
-    // Compensate for magnification so the pair travels directly to its framing.
-    camera.quaternion.slerp(cityRotation,(1-mix)/zoom);
+    if(!view.w)return;
+    cityAngles.setFromQuaternion(camera.quaternion);
+    cityAngles.x=cityAngles.x*(1-view.w)+view.x;
+    cityAngles.y=cityAngles.y*(1-view.w)+view.y;
+    camera.quaternion.setFromEuler(cityAngles);
   }
   function prepareLevelExterior(){
-    conversationFrame=0;camera.zoom=1;camera.updateProjectionMatrix();
+    conversationView.set(0,0,0,0);conversationVelocity.set(0,0,0,0);
+    camera.zoom=1;camera.updateProjectionMatrix();
     leaveAmtDirectMode();syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;
     const px=X(bridge.player.x),pz=Z(bridge.player.y),elevation=bridge.stationElevation(bridge.player.x,bridge.player.y);
     camera.position.set(px,11.5+elevation,pz+14);camera.lookAt(px,1+elevation,pz-2.7);

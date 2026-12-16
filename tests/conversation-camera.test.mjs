@@ -29,7 +29,7 @@ test('the camera follows the current conversation, independent of voice playback
 function fixture(aspect=1.6){
   const camera=new T.PerspectiveCamera(48,aspect,.1,150);
   const h=vm.createContext({T,camera,S:.02,bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});
-  vm.runInContext(world.slice(world.indexOf('  let conversationFrame='),world.indexOf('  function prepareLevelExterior(')),h);
+  vm.runInContext(world.slice(world.indexOf('  const conversationView='),world.indexOf('  function prepareLevelExterior(')),h);
   function frame(actor,dt=1/60,shallow=false){
     camera.position.set(0,11.5,14);
     camera.lookAt(0,1,-2.7);
@@ -49,22 +49,59 @@ test('the close-up eases in, reverses on dismissal, and restores the current cit
   for(let i=0;i<15;i++)frame(speaker);
   const halfway=camera.zoom;
   assert.equal(frame(speaker,0),halfway);
-  assert.ok(frame(null)<halfway);
-  for(let i=0;i<45;i++)frame(speaker);
+  // A reversal should brake before changing direction, even on a quick dismissal.
+  const next=frame(null);
+  assert.ok(next>=halfway&&next/halfway<1.025);
+  for(let i=0;i<60;i++)frame(null);
+  assert.ok(camera.zoom<halfway);
+  for(let i=0;i<240;i++)frame(speaker);
   assert.ok(camera.zoom>2.5);
   const full=camera.zoom;
   assert.ok(frame({x:400,y:0})<full);
-  for(let i=0;i<45;i++)frame(null);
+  for(let i=0;i<240;i++)frame(null);
   assert.equal(camera.zoom,1);
   assert.ok(camera.quaternion.equals(normal)&&camera.projectionMatrix.equals(projection));
   assert.equal(frame({x:400,y:0}),1);
+});
+
+test('zoom takes time in both directions and keeps the same pace at 30, 60 and 120 fps',()=>{
+  const results=[];
+  for(const fps of [30,60,120]){
+    const {frame,camera}=fixture(),samples=[];
+    for(const speaker of [{x:60,y:0},null]){
+      const sign=speaker?1:-1;
+      for(let f=1;f<=4*fps;f++){
+        const before=camera.zoom,zoom=frame(speaker,1/fps);
+        const speed=Math.log(zoom/before)*fps*sign;
+        assert.ok(speed>=-1e-8&&speed<1.45,'out-of-range zoom speed: '+speed);
+        if(f===fps)assert.ok(zoom>1.1&&zoom<2.8);
+        if(f%(fps/2)===0)samples.push(zoom);
+      }
+    }
+    results.push(samples);
+  }
+  for(const samples of results.slice(1))samples.forEach((value,i)=>assert.ok(Math.abs(value-results[0][i])<.001));
+});
+
+test('a change of speaker, rotated phone or delayed frame cannot snap the lens or aim',()=>{
+  const {camera,frame}=fixture(),a={x:70,y:0},b={x:-100,y:0};
+  for(let i=0;i<240;i++)frame(a);
+  const oldZoom=camera.zoom,oldAim=camera.quaternion.clone();
+  camera.aspect=390/844;
+  assert.equal(frame(b,0),oldZoom);
+  assert.ok(oldAim.angleTo(camera.quaternion)<1e-7);
+  frame(b,.5);
+  assert.ok(Math.abs(Math.log(camera.zoom/oldZoom))<.01);
+  assert.ok(oldAim.angleTo(camera.quaternion)<.002);
+  for(let i=0;i<120;i++)frame(b);
+  assert.ok(camera.zoom>1.55&&camera.zoom<1.8);
 });
 
 test('both people fit across approach angles, portrait and shallow landscape',()=>{
   for(const aspect of [1.6,390/844,844/390]){
     for(const [x,y] of [[100,0],[-100,0],[0,105],[0,-105],[60,-60]]){
       const {camera,frame}=fixture(aspect);
-      for(let f=0;f<30;f++)frame({x,y},1/30,aspect>2);
+      for(let f=0;f<120;f++)frame({x,y},1/30,aspect>2);
       assert.ok(camera.zoom>1.45);
       for(const [u,v] of [[0,0],[x,y]])for(const height of [0,2])for(const side of [-.45,.45]){
         const p=new T.Vector3(u*.02+side,height,v*.02).project(camera);
