@@ -47,6 +47,19 @@ test('fax is readable for 12 seconds, disappears and returns only after a 150-se
  h.advance(1000);assert.equal(h.node('mission-fax').hidden,false);assert.equal(h.feeds,3);
 });
 
+test('touch survey prompts keep the curb reading clear until the player steps away',()=>{
+ const h=hud();
+ h.bridge.inParkingDistrict=()=>true;
+ h.node('interact-hint').hidden=false;
+ h.node('mission-text').textContent='Gezählt 1/10 · Meldungen 0/5';
+ h.refresh();
+ assert.equal(h.node('mission-fax').hidden,true);
+ h.node('interact-hint').hidden=true;
+ h.refresh();
+ assert.equal(h.node('mission-fax').hidden,false);
+ assert.equal(h.node('fax-text').textContent,'Gezählt 1/10 · Meldungen 0/5');
+});
+
 test('warnings retract once, quiet does not immediately replay, changed objectives do',()=>{
  const h=hud();h.advance(2000);h.node('police-bark').hidden=false;h.refresh();assert.equal(h.node('mission-fax').hidden,true);
  h.node('police-bark').hidden=true;h.refresh();h.advance(10000);assert.equal(h.node('mission-fax').hidden,true);assert.equal(h.feeds,1);

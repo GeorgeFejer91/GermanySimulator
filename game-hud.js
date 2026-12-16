@@ -17,7 +17,8 @@ let welcomeSound=null;
 const FAX_READ_MS=12000,FAX_GAP_MS=150000;
 const visible=el=>!el.hidden&&(el.id!=='toast'||el.classList.contains('show'));
 const active=()=>{const s=window.Germany3DBridge?.getHUDState();return s?.started&&!s.busy&&!document.hidden&&!document.body.classList.contains('amt-inside')};
-const quiet=()=>active()&&!alerts.some(id=>visible(byId(id)));
+const quiet=()=>active()&&!alerts.some(id=>visible(byId(id)))&&
+ !(window.Germany3DBridge.inParkingDistrict?.()&&visible(byId('interact-hint'))&&matchMedia('(pointer:coarse)').matches);
 const setText=(el,text)=>{if(el.textContent!==text)el.textContent=text};
 const setHidden=(el,hidden)=>{if(el.hidden!==hidden)el.hidden=hidden};
 function arm(callback,delay){clearTimeout(timer);timer=setTimeout(()=>{timer=0;callback()},delay)}

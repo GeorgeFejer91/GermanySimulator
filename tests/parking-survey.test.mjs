@@ -8,6 +8,16 @@ const {cars, progressFromSave, applyAction, phase, limit} = parking;
 const move = (progress, type, id) => applyAction(progress, {type, id});
 const authorized = () => move(move(move(progressFromSave(), 'join'), 'stamp', 'A0'), 'stamp', 'E31');
 
+test('the garden walk keeps the club roof and poster clear of the neighbor introductions', () => {
+  const {bounds, buildings, props, paths} = parking;
+  const poster=props.find(p=>p.id==='kk-schwabingen');
+  const clubhouse=buildings.find(b=>b.id==='kk-clubhouse');
+  assert.ok(Math.min(poster.y,clubhouse.y)>=bounds.y+350);
+  const paved=(x,y)=>paths.some(p=>x>=p.x && y>=p.y && x<=p.x+p.w && y<=p.y+p.h);
+  for(let y=4780;y<=clubhouse.doorY+30;y+=5)assert.ok(paved(1090,y),'home path at '+y);
+  for(let x=780;x<=1574;x+=5)assert.ok(paved(x,4980),'cross path at '+x);
+});
+
 test('the expanded block gives opposing parked rows a clear lane and two pedestrian routes', () => {
   const {roads, crossings, bounds, southExtension} = parking;
   assert.ok(bounds.h > 1450 && southExtension > 1320);
