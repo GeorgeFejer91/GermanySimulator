@@ -55,6 +55,8 @@ test('legacy atlas depth follows simulation feet at tilted camera angles and pla
     sync(mesh,{x:2,y:1},1.2);
     const anchor=mesh.localToWorld(new T.Vector3().fromBufferAttribute(mesh.geometry.attributes.spriteDepthFoot,0));
     assert(anchor.distanceTo(new T.Vector3(2,3,1))<1e-6,'world depth is attached to ground, not the tilted quad bottom');
+    const eye=camera.position.clone().sub(anchor).normalize();
+    assert(mesh.getWorldDirection(new T.Vector3()).distanceTo(eye)<1e-6,'off-centre atlas faces the eye from its own sole');
   }
 });
 
