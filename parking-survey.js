@@ -43,23 +43,23 @@
     {id:"C5",x:1380,y:5010,label:"C5 · SCHLUSSPRÜFUNG"}
   ];
   const carRows=[
-    ["BAR KL 101",0,1,5210,46,0xb56d38,"estate"],
-    ["BAR RU 204",1,-1,5230,18,0x51797b,"compact"],
-    ["BAR MM 303",0,1,5655,67,0xe0c695,"van"],
-    ["BAR EX 404",1,-1,5660,54,0x9b4f45,"estate"],
-    ["BAR DIN 30",0,-1,5310,30,0x57684e,"compact"],
-    ["BAR NA 606",0,-1,5835,82,0x8a87a1,"van"],
-    ["BAR JA 707",1,1,5260,39,0xc3a444,"compact"],
-    ["BAR OK 808",1,1,5650,12,0xe1ddd0,"compact"],
-    ["BAR RR 909",1,1,5900,58,0x6d879a,"estate"],
-    ["BAR VK 1",0,1,5900,73,0x343b3e,"suv"]
+    ["BAR KL 101",0,1,5210,46,0xcb692c,"estate"],
+    ["BAR RU 204",1,-1,5230,18,0x207574,"compact"],
+    ["BAR MM 303",0,1,5655,67,0xf7b91a,"van"],
+    ["BAR EX 404",1,-1,5660,54,0xae2921,"estate"],
+    ["BAR DIN 30",0,-1,5310,30,0x456036,"compact"],
+    ["BAR NA 606",0,-1,5835,82,0xe9d7a4,"van"],
+    ["BAR JA 707",1,1,5260,39,0xcf9821,"compact"],
+    ["BAR OK 808",1,1,5650,12,0xf2e5cf,"compact"],
+    ["BAR RR 909",1,1,5900,58,0x3c6790,"estate"],
+    ["BAR VK 1",0,1,5900,73,0x293034,"suv"]
   ];
   const cars=carRows.map(([plate,roadIndex,side,y,gapCm,color,kind],i)=>{
     const road=roads[roadIndex],w=kind==="suv"?100:90,d=kind==="van"?240:220;
     const curbX=side<0?road.x:road.x+road.w;
     const x=curbX-side*(w/2+gapCm/2);
     return {
-      id:"kk-"+String(i+1).padStart(2,"0"),plate,roadIndex,side,x,y,curbX,gapCm,color,w,d,
+      id:"kk-"+String(i+1).padStart(2,"0"),plate,roadIndex,side,x,y,curbX,gapCm,color,kind,w,d,
       h:kind==="suv"||kind==="van"?83:kind==="compact"?68:74,style:kind==="suv"||kind==="van"?"vw":"bmw",
       asset:"jwd-car",turn:side>0?2:0,interactive:false,collisionRadius:Math.hypot(w,d)/2,
       collisionRect:{x:x-w/2,y:y-d/2,w,h:d},measure:{x:curbX+side*35,y}

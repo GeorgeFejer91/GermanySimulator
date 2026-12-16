@@ -185,7 +185,7 @@ const VEHICLE_RENDER_SCALE=1.4;
 const TRAFFIC_MIN_X=-VEHICLE_ENTRY_BUFFER+200,TRAFFIC_MAX_X=WORLD.w+VEHICLE_ENTRY_BUFFER-200,TRAFFIC_LANE_LENGTH=TRAFFIC_MAX_X-TRAFFIC_MIN_X,TRAFFIC_CAR_RADIUS=42,TRAFFIC_STOP_GAP=36,TRAFFIC_BRAKE_DISTANCE=190;
 const wirtschaftswunderSite=Object.freeze({...offsetWorldPoint({x:820,y:1500}),radius:155,collisionRadius:142,siteW:350,siteH:430,roadIndex:1,entryX:1180+RAIL_GUTTER});
 let wirtschaftswunderImpact=0;
-const trafficCars=[],trafficPalettes={beetle:["#b7a06b","#8e463b","#466d72","#d3c6a2","#6e7651"],trabant:["#d7cfaa","#9db5aa","#c8a4a0","#b8b7ad","#8fa4b8"]};
+const trafficCars=[],trafficPalettes={beetle:["#e2a820","#b42b23","#205a50","#f0deb2","#25334a"],trabant:["#f3db9d","#83c5ab","#e29967","#dad5bd","#79aed0"]};
 for(let roadIndex=0;roadIndex<horizontalRoads.length;roadIndex++)for(const dir of [-1,1]){
  const road=horizontalRoads[roadIndex],laneY=road.y+road.h*(dir>0?.75:.25),kind=laneY>BORDER_Y?"beetle":"trabant",count=4;
  for(let i=0;i<count;i++){const color=trafficPalettes[kind][(i+roadIndex*2+(dir>0?1:0))%trafficPalettes[kind].length],offset=(i+(dir>0?.18:.62)+Math.random()*.34)/count;trafficCars.push({id:`verkehr-${roadIndex}-${dir}-${i}`,lane:`${roadIndex}:${dir}`,roadIndex,kind,color,x:RAIL_GUTTER+150+offset*(CITY.w-300),y:laneY,laneY,dir,angle:dir>0?0:Math.PI,cruiseSpeed:105+Math.random()*55,speed:80+Math.random()*32,acceleration:54+Math.random()*28,blockedByPlayer:false,queued:false,hold:0,honkCooldown:0,honkFlash:0,vortexPhase:"road",vortexT:0,vortexSink:0,vortexCrush:0,vortexImpact:0})}

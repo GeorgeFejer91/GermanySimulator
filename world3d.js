@@ -1,3 +1,4 @@
+import {createStreetArt} from './stadtmobiliar.js';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
@@ -45,8 +46,9 @@ function showRendererFailure(error){
   const jobcenter=createJobcenterEncounter(T,renderer,Object.freeze({getInput:bridge.getInput,clearInput:bridge.clearInput}));
   const scene=new T.Scene();scene.background=new T.Color(0x77756f);scene.fog=new T.Fog(0x77756f,24,72);
   const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),initialPlayerX=X(bridge.player.x),initialPlayerZ=Z(bridge.player.y);camera.position.set(initialPlayerX,11.5,initialPlayerZ+14);camera.lookAt(initialPlayerX,1,initialPlayerZ-2.7);scene.add(new T.HemisphereLight(0xe4e0d6,0x454440,2.3));const sun=new T.DirectionalLight(0xf4f1e8,1.4);sun.position.set(-20,30,18);scene.add(sun);
+  const art=createStreetArt(T);
   const mat=(c,r=1)=>new T.MeshStandardMaterial({color:c,roughness:r});
-  const M={ground:mat(0x89867f),road:mat(0x555552),walk:mat(0xaaa69d),cross:mat(0xd2cdc0),grass:mat(0x68705e),path:mat(0xa9a59b),border:mat(0xb8aa8e),wall:mat(0x3a3935),dark:mat(0x333432),win:mat(0x414544,.55),metal:mat(0x505252,.7),blue:mat(0x1f4d79,.8),skin:mat(0xcabca8),npc:mat(0x55524d),player:mat(0x242424),police:mat(0x303943),merkel:mat(0x77746d)};
+  const M={ground:mat(0x89867f),road:mat(0x555552),walk:mat(0xaaa69d),cross:mat(0xd2cdc0),grass:mat(0x68705e),path:mat(0xa9a59b),border:mat(0xb8aa8e),wall:mat(0x3a3935),dark:mat(0x333432),win:mat(0x414544,.55),metal:mat(0x505252,.7),blue:mat(0x1f4d79,.8),skin:mat(0xcabca8),npc:mat(0x55524d),player:mat(0x273b4d),police:mat(0x303943),merkel:mat(0x77746d)};
   // Small, repeatable authoring-free surfaces; UVs stay in world units at junctions.
   function streetTexture(paving){
     const c=document.createElement("canvas");c.width=c.height=256;const ctx=c.getContext("2d");let seed=731;
@@ -595,7 +597,10 @@ function showRendererFailure(error){
         if(materials.has(m))return materials.get(m);
         if(!/^(BodyPaint|BrakeLens|BeaconLeft|BeaconRight)$/.test(m.name))return m;
         const copy=m.clone();materials.set(m,copy);
-        if(m.name==="BodyPaint")copy.color.set(slot.state.color);
+        if(m.name==="BodyPaint"){
+          copy.color.set(slot.state.color);
+          if(model!==slot.fallback)art.enamel(o,copy,slot.state);
+        }
         if(m.name==="BrakeLens"){copy.emissive.setHex(0xff2715);slot.brakes.push(copy)}
         if(m.name.startsWith("Beacon")){copy.emissive.setHex(0x1265ff);slot.beacons.push({material:copy,left:m.name==="BeaconLeft"})}
         return copy;
@@ -685,6 +690,7 @@ function showRendererFailure(error){
       const entranceZ=family?fronts[family]:landmark?40.9:url.includes('/german-props/')?2.71:size.z/2;
       slot.entrance={x:model.position.x,y:model.position.y+(landmark?5.4*sy:0),z:model.position.z+entranceZ*sz+.10};
       if(landmark){const apron=box(w,.07,d,M.walk,0,.035,0,slot.group);apron.userData.occlusionDecoration=true}
+      if(family)art.facade(model,family,slot.building.id);
       slot.group.add(model);slot.model=model;slot.fallback.visible=false;registerMaterials(model,slot);
       if(slot.building.id==="buergeramt"&&buergeramtDoorGlow){
         // Authored municipal-office glass entrance, before its metal handles/trim.
@@ -1087,11 +1093,11 @@ function showRendererFailure(error){
     for(const x of [x0,x1])for(let z=z0;z<z1;z+=1.6){const depth=Math.min(1.6,z1-z);parts.push([x,.43,z,.08,.86,.08]);for(const h of [.27,.64])parts.push([x,h,z+depth/2,.045,.05,depth]);for(let p=.2;p<depth;p+=.2)parts.push([x,.43,z+p,.025,.76,.025])}
     staticBoxes("Garden railings",M.metal,parts);
   }
-  function sheds(r,n){for(let i=0;i<n;i++){const cols=Math.ceil(n/2),g=new T.Group(),fallback=new T.Group();g.add(fallback);box(1.5,1.1,1.15,mat(0x898379),0,.55,0,fallback);const roof=new T.Mesh(new T.ConeGeometry(1.15,.6,4),M.dark);roof.position.y=1.4;roof.rotation.y=Math.PI/4;fallback.add(roof);g.position.set(X(r.x+80+(i%cols)*170),0,Z(r.y+110+Math.floor(i/cols)*220));world.add(g);installCityModel(g,fallback,"garden-shed",{x:1.8,y:1.8,z:1.55})}}
+  function sheds(r,n){for(let i=0;i<n;i++){const cols=Math.ceil(n/2),g=new T.Group(),fallback=new T.Group();g.add(fallback);box(1.5,1.1,1.15,mat(0x898379),0,.55,0,fallback);const roof=new T.Mesh(new T.ConeGeometry(1.15,.6,4),M.dark);roof.position.y=1.4;roof.rotation.y=Math.PI/4;fallback.add(roof);g.position.set(X(r.x+80+(i%cols)*170),0,Z(r.y+110+Math.floor(i/cols)*220));world.add(g);installCityModel(g,fallback,"garden-shed",{x:1.8,y:1.8,z:1.55},null,detailPropLoader?null:model=>art.dress(model,"garden-shed"))}}
   fence(bridge.policeGarden);sheds(bridge.schreber,4);sheds(bridge.policeGarden,6);
   // Use each road's already-offset coordinates: the old raw-city lamp list missed the rail gutter.
   bridge.roads.filter(r=>r.w>r.h).forEach((r,row)=>[700,1450,2800,4050,5200,6750,8300].filter((_,i)=>row===0||i!==1).forEach(x=>{
-    const g=new T.Group(),fallback=new T.Group(),p=new T.Mesh(new T.CylinderGeometry(.04,.05,2.5,8),M.metal);p.position.y=1.25;fallback.add(p);box(.45,.05,.05,M.metal,.12,2.4,0,fallback);g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75});
+    const g=new T.Group(),fallback=new T.Group(),p=new T.Mesh(new T.CylinderGeometry(.04,.05,2.5,8),M.metal);p.position.y=1.25;fallback.add(p);box(.45,.05,.05,M.metal,.12,2.4,0,fallback);g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75},null,detailPropLoader?null:model=>art.dress(model,"streetlamp"));
   }));
   (bridge.trees||[]).forEach(({x,y},i)=>{const g=new T.Group(),fallback=new T.Group(),tr=new T.Mesh(new T.CylinderGeometry(.12,.16,1.3,7),mat(0x65594a));tr.position.y=.65;fallback.add(tr);const crown=new T.Mesh(new T.IcosahedronGeometry(.75,1),mat(0x4e5949));crown.position.y=1.7;fallback.add(crown);g.add(fallback);g.position.set(X(x),0,Z(y));g.rotation.y=i*2.39996;world.add(g);installCityModel(g,fallback,"deciduous-tree",{x:1.5,y:3.3,z:1.5})});
   const desktopBillboards={matches:!amtDirectRoute&&matchMedia("(min-width: 700px)").matches};
@@ -1113,28 +1119,7 @@ function showRendererFailure(error){
     const w=p.w*S,d=p.d*S,h=p.h*S,part=jwdBoxParts(g),green=mat(p.kept?0x385c30:0x667044),earth=mat(0x6d553b),cream=mat(0xd7cfb6),red=mat(p.kept?0xac3932:0x855042),dark=mat(0x252a29,.58);
     const sphere=(name,material,x,y,z,sx,sy,sz)=>{const mesh=new T.Mesh(new T.SphereGeometry(1,9,6),material);mesh.name=name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);g.add(mesh);return mesh};
     if(p.asset==="jwd-car"){
-      const suv=p.style==="vw",electric=p.style==="tesla",body=mat(p.color??(suv?0x354f59:electric?0xc7cbc6:0x293348),.3),glass=mat(0x223638,.23),metal=mat(0xa4aaa8,.3),lamp=mat(0xe9e7cb,.25),blue=mat(0x6b91ab,.35);
-      part("Painted body",body,0,h*.445,0,w*.85,h*.35,d*.87);part("Lower sill",dark,0,h*.245,0,w*.82,h*.11,d*.83);
-      part("Bonnet",body,0,h*.638,d*.316,w*.84,h*.045,d*.235);part("Boot",body,0,h*.63,-d*.36,w*.82,h*.04,d*.15);
-      const profile=suv?[[-.29,.62],[-.23,.98],[.12,.98],[.25,.62]]:electric?[[-.30,.61],[-.16,.91],[-.035,.995],[.10,.965],[.255,.61]]:[[-.28,.62],[-.155,.98],[.075,.98],[.225,.62]];
-      const vertices=[],indices=[];for(const side of [-1,1])for(const [z,y] of profile)vertices.push(side*w*.355,y*h,z*d);
-      for(let i=1;i<profile.length-1;i++){indices.push(0,i+1,i,profile.length,profile.length+i,profile.length+i+1)}for(let i=0;i<profile.length;i++){const j=(i+1)%profile.length;indices.push(i,j,profile.length+j,i,profile.length+j,profile.length+i)}
-      const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();const cabin=new T.Mesh(geometry,glass);cabin.name=electric?"EV panoramic cabin":suv?"SUV cabin":"Executive saloon cabin";g.add(cabin);
-      if(!electric)part("Painted roof",body,0,h*.986,suv?-d*.055:-d*.04,w*.715,h*.025,d*(suv?.35:.22));
-      for(const side of [-1,1]){
-        part("Cabin pillar",body,side*w*.359,h*.805,-d*.065,w*.026,h*.35,d*.027);
-        part("Wing mirror",body,side*w*.455,h*.706,d*.155,w*.08,h*.09,d*.045);
-        part("Door handle",metal,side*w*.432,h*.595,-d*.065,w*.015,h*.025,d*.06);
-        part("Headlight",lamp,side*w*.318,h*(electric?.562:.552),d*.449,w*(electric?.22:.24),h*(electric?.04:.078),d*.025);
-        part("Tail light",red,side*w*.30,h*.552,-d*.449,w*.24,h*.075,d*.025);
-      }
-      if(suv){part("SUV chrome grille",metal,0,h*.51,d*.45,w*.52,h*.12,d*.024);for(const y of [.48,.535])part("SUV grille slit",dark,0,h*y,d*.465,w*.48,h*.025,d*.008);part("SUV badge",cream,0,h*.53,d*.472,w*.062,h*.075,d*.008)}
-      else if(!electric){for(const side of [-1,1]){part("Twin grille surround",metal,side*w*.085,h*.514,d*.45,w*.15,h*.14,d*.029);part("Twin grille",dark,side*w*.085,h*.515,d*.467,w*.113,h*.107,d*.009)}part("Executive blue badge",blue,0,h*.66,d*.33,w*.045,h*.012,d*.027)}
-      else{part("EV lower intake",dark,0,h*.335,d*.446,w*.53,h*.046,d*.018);part("EV bonnet mark",metal,0,h*.664,d*.37,w*.055,h*.008,d*.032)}
-      part("Front plate",cream,0,h*.348,d*.461,w*.26,h*.065,d*.018);part("Rear plate",cream,0,h*.41,-d*.461,w*.26,h*.065,d*.018);
-      const tireCenter=p.plate ? .4525 : .44,rimCenter=p.plate ? .496 : .488;
-      const radius=Math.min(h*.215,w*.14),wheelGeometry=new T.CylinderGeometry(radius,radius,w*.095,12),rimGeometry=new T.CylinderGeometry(radius*.64,radius*.64,w*.008,10);
-      for(const side of [-1,1])for(const z of [-d*.30,d*.30]){const wheel=new T.Mesh(wheelGeometry,dark),rim=new T.Mesh(rimGeometry,metal);wheel.name="Parked tyre";wheel.rotation.z=Math.PI/2;wheel.position.set(side*w*tireCenter,radius,z);rim.name="Alloy wheel";rim.rotation.z=Math.PI/2;rim.position.set(side*w*rimCenter,radius,z);g.add(wheel,rim)}
+      g.add(art.parkedCar(p,S));
     }else if(p.asset==="jwd-hedge"){
       if(p.round){part("Topiary stem",earth,0,h*.19,0,w*.12,h*.38,d*.12);sphere("Clipped topiary",green,0,h*.60,0,w*.49,h*.40,d*.49)}
       else if(p.kept){part("Clipped hedge",green,0,h*.49,0,w,h*.98,d);part("Freshly trimmed top",mat(0x4c733b),0,h*.986,0,w*.98,h*.025,d*.985)}
@@ -1222,18 +1207,26 @@ function showRendererFailure(error){
       const glow=new T.PointLight(0xff7929,3.2,6,2);glow.position.set(0,2,0);g.add(glow,flames);dumpsterFlames.push({fallback,fire,smoke,glow,particleLayers:[outer,core,plume],maskStatus,mask,coreMask,smokeMask,embers,emberPositions});
     }else if(p.asset==="gartenzwerg"){
       const body=new T.Mesh(new T.ConeGeometry(.22,.65,10),mat(0x6f3c32));body.position.y=.36;g.add(body);const head=new T.Mesh(new T.SphereGeometry(.16,10,7),M.skin);head.position.y=.78;g.add(head);const hat=new T.Mesh(new T.ConeGeometry(.2,.48,10),mat(0x8b2d28));hat.position.y=1.06;g.add(hat);
-    }else if(p.asset==="fahrrad"){
-      const wheel=new T.TorusGeometry(.34,.045,7,18),rubber=mat(0x242524,.62),a=new T.Mesh(wheel,rubber),b=a.clone();a.position.set(-.42,.38,0);b.position.set(.42,.38,0);g.add(a,b);box(.78,.055,.055,mat(0x5c312c),0,.55,0,g).rotation.z=-.38;box(.55,.055,.055,mat(0x5c312c),0,.62,0,g).rotation.z=.58;
-    }else if(["rasen","muell","db","baustelle","polizeigarten"].includes(p.asset)){
-      box(.08,1.25,.08,M.metal,0,.625,0,g);box(1.35,.72,.09,p.asset==="baustelle"?mat(0xa9823e):mat(0xd8d1c1),0,1.35,0,g);propLabel(g,p.label||p.asset.toUpperCase(),1.35,1.18);
+    }else if(["fahrrad","ordner","wartemarke","rasen","muell","db","baustelle","polizeigarten"].includes(p.asset)){
+      g.add(art.streetProp(p));
+      if(p.label)propLabel(g,p.label,1.98,p.id?.startsWith("kk-")?2.45:1.55);
     }else{
       const h=Math.max(.8,(p.h||54)*S),w=Math.max(.52,(p.w||48)*S);box(w,h,Math.max(.42,w*.55),p.asset.includes("fax")?mat(0xb7b2a7):mat(0x666760),0,h/2,0,g);if(!["bench","litterbin","bollard","bicyclerack","liege-blau","liege-rot","zwerg-giesskanne","zwerg-schild","bierkasten","schubkarre","wertstoffcontainer","picknicktisch"].includes(p.asset))propLabel(g,p.label||p.asset.toUpperCase(),h*.62,Math.max(.9,w*.92));
     }
-    const asset=propModels[p.asset];if(asset){const fallback=new T.Group();for(const child of [...g.children])if(!child.isSprite)fallback.add(child);g.add(fallback);installCityModel(g,fallback,asset[0],{x:asset[1],y:asset[2],z:asset[3]});for(const child of g.children)if(child.isSprite)child.position.y=asset[2]+.22}
+    const asset=propModels[p.asset];if(asset){const fallback=new T.Group();for(const child of [...g.children])if(!child.isSprite)fallback.add(child);g.add(fallback);installCityModel(g,fallback,asset[0],{x:asset[1],y:asset[2],z:asset[3]},null,detailPropLoader?null:model=>art.dress(model,asset[0]));for(const child of g.children)if(child.isSprite)child.position.y=asset[2]+.22}
     g.position.set(X(p.x),p.heightOffset||0,Z(p.y));g.rotation.y=(p.turn||0)*Math.PI/2;world.add(g);
   }
   jwdGardenLots();bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
-  function normObject(o){const g=new T.Group(),material=mat(0x6c3d37);if(o.type==="hedge")box(1.35,.72,.55,material,0,.36,0,g);else if(o.type==="chairs"){for(const x of [-.32,.32]){box(.48,.08,.48,material,x,.48,0,g);box(.48,.68,.08,material,x,.78,-.2,g);box(.06,.48,.06,material,x-.16,.24,0,g);box(.06,.48,.06,material,x+.16,.24,0,g)}}else{box(.58,.8,.58,material,0,.4,0,g);box(.66,.09,.66,M.dark,0,.85,0,g)}propLabel(g,o.label,1.18,1.65);g.position.set(X(o.x),0,Z(o.y));g.rotation.y=.08;world.add(g);return{state:o,group:g,material}}
+  function normObject(o){
+    const g=new T.Group(),material=mat(0x6c3d37);
+    g.add(art.streetProp({asset:o.type}));
+    // Retain the mission's red-to-green correction and physical straightening.
+    if(o.type==="hedge")box(1.25,.126,.52,material,0,.33,0,g);
+    else if(o.type==="chairs")for(const x of [-.29,.29])box(.47,.092,.441,material,x,.455,0,g);
+    else box(.58,.68,.49,material,0,.46,0,g);
+    propLabel(g,o.label,1.18,1.65);g.position.set(X(o.x),0,Z(o.y));g.rotation.y=.08;world.add(g);
+    return {state:o,group:g,material};
+  }
   const normObjectSlots=(bridge.normObjects||[]).map(normObject);
   const surveyTape=new T.Group();
   surveyTape.name="Klein-Korinthen curb measurement";
@@ -1391,7 +1384,7 @@ function showRendererFailure(error){
   function syncBayern(q,o){syncAtlasSprite(q,o,1.455)}
   function syncAlice(q,o){syncAtlasSprite(q,o,1.21)}
   function syncBorderPourer(q,o){syncAtlasSprite(q,o,1.31)}
-  function pickup(item){const type=item.type,g=new T.Group();if(type==="pfand"){const m=new T.Mesh(new T.CylinderGeometry(.07,.09,.5,9),mat(0x566153)),fallback=new T.Group();m.position.y=.25;fallback.add(m);g.add(fallback);installCityModel(g,fallback,"pfand-bottle",{x:.18,y:.55,z:.18},item)}else if(item.wurstType){const m=mat(item.color),pieces=item.pieces||1;for(let i=0;i<pieces;i++){const q=new T.Mesh(new T.CapsuleGeometry(.065,.32,4,8),m);q.rotation.z=Math.PI/2;q.position.set(pieces===4?(i-1.5)*.18:0,.2+(i-(pieces-1)/2)*.13,0);g.add(q)}const seal=new T.Mesh(new T.TorusGeometry(.15,.035,8,18),mat(0xe4ddce));seal.rotation.x=Math.PI/2;seal.position.y=.6;g.add(seal)}else{const col=type==="currywurst"?0x805143:type==="bratwurst"?0x9a7653:0x8a694b,m=mat(col),q=new T.Mesh(type==="brezel"?new T.TorusGeometry(.18,.055,8,18):new T.CapsuleGeometry(.08,.4,4,8),m);q.rotation.z=type==="brezel"?0:Math.PI/2;q.position.y=.2;g.add(q)}return g}
+  function pickup(item){const type=item.type,g=new T.Group();if(type==="pfand"){const m=new T.Mesh(new T.CylinderGeometry(.07,.09,.5,9),mat(0x566153)),fallback=new T.Group();m.position.y=.25;fallback.add(m);g.add(fallback);installCityModel(g,fallback,"pfand-bottle",{x:.18,y:.55,z:.18},item,detailPropLoader?null:model=>art.dress(model,"pfand-bottle"))}else g.add(art.snack(item));return g}
 
   let streetPaintManifest=null,streetPaintManifestError=null;
   function installStreetMotionObserver(manifest){
@@ -1576,6 +1569,7 @@ function showRendererFailure(error){
     for(const [actor,mesh] of npcMeshes)mesh.userData.atlasMouth?.sync(mesh.userData.grid,actor,null,true);
     if(event.persisted)return;
     for(const mesh of npcMeshes.values())mesh.userData.atlasMouth?.dispose();
+    art.dispose();
     streetPaintOwner.retired=true;
     for(const material of personFallbackMaterials.values()){material.map.dispose();material.dispose()}
     personFallbackMaterials.clear();
@@ -1592,7 +1586,7 @@ function showRendererFailure(error){
     }
   });
 
-  const playerMesh=character("player");scene.add(playerMesh);
+  const playerMesh=character("player");art.outfit(playerMesh);scene.add(playerMesh);
   const npcMeshes=new Map(),policeMeshes=new Map(),trafficCarMeshes=new Map(),policeVehicleMeshes=new Map(),policeHelicopterMeshes=new Map(),pickupMeshes=new Map();
   if(!amtDirectRoute)for(const car of bridge.getTrafficCars?.()||[])trafficCarMeshes.set(car,makeTrafficCarSlot(car));
   bridge.getNPCs().forEach(n=>{const q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)});
