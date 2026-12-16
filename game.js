@@ -3125,14 +3125,13 @@ function createPedestrianMover({move,blocked,contactBlocks,circles}){
   }
   return false;
  }
- const movePedestrian=function(n,dx,dy,r){
-  const forward=direction(n);
+ const movePedestrian=function(n,dx,dy,r,forward=direction(n)){
   if(!forward||!n.routeBounds||n.gardenPaths?.length){maneuvers.delete(n);return move(n,dx,dy,r)}
   const old=maneuvers.get(n);
   if(!old&&!blocked(n.x+dx,n.y+dy,r,n,n.x,n.y))return move(n,dx,dy,r);
   const bodies=circles();
   let active=old;
-  if(active&&(active.lastX!==n.x||active.lastY!==n.y||active.vx!==n.vx||active.vy!==n.vy||
+  if(active&&(active.forward[0]!==forward[0]||active.forward[1]!==forward[1]||active.lastX!==n.x||active.lastY!==n.y||active.vx!==n.vx||active.vy!==n.vy||
    active.route!==routeKey(n)||active.body&&(active.bodyX!==active.body.x||active.bodyY!==active.body.y||
    !bodies.some(b=>b.actor===active.body&&b.radius===active.radius)))){maneuvers.delete(n);active=null}
   if(!active){active=plan(n,dx,dy,r,forward,bodies);if(active===false)return move(n,0,0,r);if(active)maneuvers.set(n,active)}
@@ -3674,6 +3673,7 @@ function gatherLawnWitnesses(){
 function releaseLawnWitnesses(){
  for(const [n,w] of lawnWitnesses){
   if(turf.time<w.until&&eligibleWitness(n)&&npcs.includes(n)&&!neighborActivityActive()&&dist(n.x,n.y,player.x,player.y)<540)continue;
+  movePedestrian.invalidate(n);
   lawnWitnesses.delete(n);
   if(turf.shouting?.actor===n)turf.shouting=null;
  }
@@ -3697,7 +3697,19 @@ function approachLawnWitness(n,dt){
  const gap=Math.hypot(dx,dy),range=dist(player.x,player.y,x,y),pace=Math.min(86,gap*2.8);
  const step=Math.min(pace*dt,range-64);
  const turning=!streetMotionObserver?.ownsMovement?.(n)&&globalThis.TouristAnimations?.isTurning(n);
- if(gap>4&&step>0&&!turning)moveGroundResponder(n,dx/gap*step,dy/gap*step,13);
+ if(gap>4&&step>0&&!turning&&!(witness.retryAt>turf.time)){
+  // Keep the certified bypass through planted turns, even when the witness
+  // is heading against their normal patrol. Move to the kerb on arrival.
+  const along=n.vx?dx:dy,side=n.vx?dy:dx;
+  if(Math.abs(along)>3){
+   const sign=Math.sign(along),travel=sign*Math.min(step,Math.abs(along));
+   const moved=n.vx?movePedestrian(n,travel,0,13,[sign,0]):movePedestrian(n,0,travel,13,[0,sign]);
+   if(moved===false)witness.retryAt=turf.time+.35;
+  }else{
+   const across=Math.sign(side)*Math.min(step,Math.abs(side)),sx=n.vx?0:across,sy=n.vx?across:0;
+   if(!responderBlocked(x+sx,y+sy,13,n,x,y))moveGroundResponder(n,sx,sy,13);
+  }
+ }
  const moved=dist(x,y,n.x,n.y);
  if(n.spriteKind){
   if(moved>.001)orientCrowdSprite(n,n.x-x,n.y-y);

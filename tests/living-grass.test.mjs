@@ -84,7 +84,7 @@ test('witnesses converge on the player, keep their routes and release the shout 
  };
  const env={player,npcs,turf,state,window:{},streetMotionObserver:null,
   moveGroundResponder,clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),dist:(x,y,u,v)=>Math.hypot(x-u,y-v),
-  neighborActivityActive:()=>false,movePedestrian:{invalidate(){}},hasStimulusFamily:()=>false,
+  neighborActivityActive:()=>false,movePedestrian:Object.assign(moveGroundResponder,{invalidate(){}}),responderBlocked:()=>false,hasStimulusFamily:()=>false,
   STIMULUS_PRIORITY:{NEARBY:3},updateCharacterReaction:()=>false,requestCharacterReaction(){},
   showWorldBark(speaker,text,urgent,recording,placement,options){
    assert.ok(options.isEligible());options.start();calls.push({speaker,text,options});

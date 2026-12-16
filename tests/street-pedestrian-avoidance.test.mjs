@@ -105,6 +105,7 @@ async function fixture({avoid=1,kind='admitted',raw=false,boxed=false,noExit=fal
   const nativeReaction=requestCharacterReaction;
   requestCharacterReaction=(n,names,options)=>{reactionRequested(names);return nativeReaction(n,names,options)};
   ${pedestrianAvoidanceSource(game)}
+  ${block('const lawnWitnesses=','function trampleGrass(')}
   streetMotionObserver={
    accepts:actor=>registeredStreetPaint(actor)!==null&&api.acceptsStreetSimulation(actor),
    ownsMovement:actor=>${ownsExpression},requestMove:api.requestStreetSimulationMove,accepted,
@@ -326,4 +327,21 @@ test('a relocated legacy pedestrian resets stale stall history before resuming i
   assert.equal(f.actor.vx,-13,'Stale pre-relocation coordinates must not trigger a false stall reversal');
   assert.equal(f.actor.pause,0);
  }finally{f.dispose()}
+});
+
+for(const avoid of [1,-1])for(const dt of [1/60,1/30,.1])test(`lawn witness takes the open side of a bollard and waits if sealed (${avoid}, ${dt})`,async()=>{
+ for(const open of [true,false]){
+  const f=await fixture({kind:'admitted',avoid,sealedProp:true});
+  try{
+   const {actor,player,scope}=f;
+   player.x=actor.x+215;player.y=actor.y-96;
+   actor.routeBounds.y=actor.y-(open?26:36);
+   Object.assign(scope,{turf:{time:1,nextRally:0},neighborActivityActive:()=>false,hasStimulusFamily:()=>true,requestNpcInteractions:()=>{}});
+   scope.gatherLawnWitnesses();
+   f.run(5,[dt]);
+   if(open)assert.ok(actor.x-f.start[0]>100,`Expected a full pass, got ${f.net()}`);
+   else assert.ok(f.net()<1&&f.counts.accepted===0,'sealed route must not jitter');
+   assert.equal(actor.vx,14,'normal patrol direction is preserved');
+  }finally{f.dispose()}
+ }
 });
