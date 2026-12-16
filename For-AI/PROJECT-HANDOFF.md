@@ -1,5 +1,23 @@
 # Current combined release candidate — 19 October 2026
 
+## Street conversation camera — 16 December 2026
+
+The city camera change is complete locally on `codex/street-conversation-zoom`
+at `1de1d9e5`, based on GermanySimulator main `2c5830fb`. The branch uses the
+street-conversation-zoom worktree linked to GermanySimulator-offline because
+the old primary checkout was unreadable. The runtime tree was clean after the
+commit. No push, merge or deployment was performed for this task.
+
+All 2,832 Node tests passed. The site build produced 31 routes. Both independent
+reviews found no blocking issue. Ignored `output/zoom/` contains the timed
+Heiko and two-line pedestrian captures (`run-*`), the manual versus ambient
+adviser and resize check (`manual.log`), and the object and sprite-depth reports
+(51 checks per viewport and six browser cases respectively). The silent Chromium
+checks used seeded positions, desktop and emulated Android portrait/landscape.
+Reduced motion retained the wide view. The complete timed world matrix and
+physical device coverage remain open. Next, check a face-to-face conversation
+and return to walking on physical Android when a device is available.
+
 ## Painted sprite depth release — 29 October 2026
 
 This scoped successor starts from published cursor main `5215712e` in
