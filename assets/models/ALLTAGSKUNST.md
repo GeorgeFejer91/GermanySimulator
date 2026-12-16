@@ -1,31 +1,52 @@
 # Amtlich geprüft? A 3D art audit of Grand Theft Amt
 
-16 December 2026 · Compared with `2c5830fb` · [Runtime art](../../stadtmobiliar.js) · [Integration](../../world3d.js) · [Geometry tests](../../tests/alltagskunst.test.mjs)
+16 December 2026 · Compared with `2c5830fb` · [Runtime art](../../stadtmobiliar.js) · [Paint studies](../../stadtpatina.js) · [Integration](../../world3d.js) · [Geometry tests](../../tests/alltagskunst.test.mjs)
 
-**The strongest visual joke is an unreasonable rule being followed with impeccable care.** A towel on one precisely delimited public seat, a laminated warning on an immaculate car and three practically identical files labelled ANLAGE, ANTRAG and ABLEHNUNG all tell that story before the player presses E.
+**The strongest visual joke is an unreasonable rule being followed with impeccable care.** A towel on one precisely delimited public seat, a laminated warning on a car with blistered paint and three practically identical files labelled ANLAGE, ANTRAG and ABLEHNUNG all tell that story before the player presses E.
 
 I used three questions for each family. Would the silhouette still make sense with the caption covered? What would a German municipal department, neighbour or holidaymaker insist on adding? Which colour conveys that behaviour at game distance? A **1** was a placeholder, **2** a recognisable object with weak local character, **3** a local cue and **4** an object already delivering a joke. These are art-direction judgements of the starting build. They do not measure player opinion.
 
 ![Twelve original street details and vehicle finishes rendered from the game](alltagskunst/strasse.jpg)
 
-## Palette
+## November in Klein-Korinthen
 
-Keep the concrete, smoked windows, grey paving and washed-out distance. Reserve larger blocks of colour for objects in use. The car at the kerb and the machine you can operate should stand out first.
+![Driving-school cars, a holiday estate and the garden patrol as seen through the city camera](alltagskunst/november.jpg)
+
+The art target is **300% Germanness under a November sky**. For a focal object, make three things visible from the street. Give it a recognisable real-world shape, show what years of use have done to it, and show somebody still enforcing a ridiculous rule. The dry brushwork, angular silhouettes and cool shadows come from the [city character brief](../../For-AI/CITY-CHARACTER-STYLE.md). The wide camera needs broad, readable patches of colour and a strong outline. Inspect the props at that distance before reading the close-ups.
+
+The driving school still wants its sign perfectly level on a car with a salvaged door. The inspector still measures the lawn behind a splinted fence. Somebody keeps filling the ticket machine despite the four hundred people who seem to have gone missing. A tray of Currywurst stays warm against the grey.
+
+| Familiar object | What to keep | What to push |
+| --- | --- | --- |
+| Golf II-style hatch and 1980s Dienstwagen | Black grille, round lamps in pairs, heavy rubbing strips, blue Parkscheibe | Wipers that miss the warning, mismatched panels, fresh driving-school board |
+| Passat Variant-style holiday Kombi | Long roof, rails, steel rack, hard-shell case | A rolled beach mat squeezed under straps, Rügen destination sticker and corrosion along both sills |
+| T3-style postal van | Tall blunt cab, flank vents, yellow body and sliding-door track | The roof carries an outsized fax machine with a jammed printout |
+| Red roll-ticket dispenser, lever-arch binders and platform clock | Round ticket housing, metal finger holes, heavy minute ticks | A 404 trails to the floor while A 003 is being called. Loose forms strain the binders. The minute hand lies inside the case, under a perfectly functioning delay display. |
+| Schrebergarten and municipal street | Clay dwarf, white pointed pickets, tiled hut, roller shutters, gutter pipes | Failed fence repair, rain barrel, patchwork roof, notices pinned over notices, boarded windows, and a remarkably well-maintained ban on the grass |
+
+[See all 13 parked vehicles beside the moving Käfer and Trabant.](alltagskunst/fuhrpark.jpg)
+
+These original models borrow everyday silhouettes. Their proportions, labels and fittings are specific to the game. Existing authored vehicles, including the moving Käfer and Trabant, keep their geometry.
+
+## Palette
 
 | Colour family | Use in the model |
 | --- | --- |
-| Ink `#202426`, signal red `#D12C29`, mustard gold `#FFBE15` | Read top to bottom on binders, towel hems and collection rings. Racing stripes are narrow enough to leave the civilian body colour legible. |
-| Paper `#FFF1D2`, steel `#9CA5A3` | Receipts, meter readings, folders, greaseproof trays and institutional frames. Paper gets a physical edge. |
-| Rail blue `#1557A0`, allotment green `#347457` | Timetables and desk numbers, then the domain of the hedge, garden and bottle return. |
+| Cold haze `#606A6B`, wet tar `#46484A`, paving `#8E8D83` | Pools of reflected sky, broken joints and kerb repairs beneath scuffed contact shadows. |
+| Ink `#191F21`, oxide red `#B43227`, dirty ochre `#EAA829` | Read top to bottom on binders, towel hems and collection rings. Racing stripes are narrow enough to leave the civilian body colour legible. |
+| Paper `#F5EBD2`, steel `#ABADAB`, old wood `#995F3E` | Receipts, brackets, downpipes, worn handles and boarded windows. Paper gets a physical edge. |
+| Petrol blue `#265077`, allotment green `#345943` | Work coats and desks, then the domain of the hedge, garden and bottle return. |
 | Pumpkin `#F06919`, enamel red `#903322`, post yellow `#F7B91A` | Street collection, cash-only coffee, the post bike and express fax van. |
-| Cream, seafoam and sky blue vs deep green, burgundy and ochre | Distinguish the existing Trabant and Käfer territories without changing the route assignments. |
+| Cream, seafoam and sky blue alongside deep green, burgundy and ochre | Distinguish the existing Trabant and Käfer territories without changing the route assignments. |
+
+![The Bürgeramt, patched walls, a stalled queue and a Trabant at the crossing](alltagskunst/buergeramt.jpg)
 
 ## Where the joke was missing
 
 | Before | Family | What makes it more German? What changed in play? |
 | --- | --- | --- |
 | 1 | Ten Klein-Korinthen survey cars | Why does every second vehicle look like the same SUV? Expose the four authored types. Build a short Fahrschule hatch, Rügen holiday estate with strapped luggage, Eilfax van with a stack of forms on the roof, and a dark SUV. Fit actual BAR plates on both ends, a blue Parkscheibe and measured outer wheels. Keep violations a measurement problem. Colour does not encode guilt. |
-| 2 | Three JWD driveways | Who has laminated a warning about touching the paint? The immaculate green SUV, blue Dienstwagen and pale electric car get distinct roofs, plates and windscreen notes. The existing interaction still supplies the owner's complaint. |
+| 2 | Three JWD driveways | Who has laminated a warning about touching the paint? The freshly washed green SUV, blue Dienstwagen and pale electric car get distinct roofs, plates and windscreen notes. The existing interaction still supplies the owner's complaint. |
 | 3 | Moving Beetle and Trabant | How does an Amt sponsor a rally? An enamel paragraph sign on the Käfer roof, a 601 roundel on the Trabi bonnet, narrow national stripes and two five-colour fleets. Only BodyPaint receives projected UVs. Keep real glass, plates, wheels and the Trabi's contrasting roof. |
 | 1 | Hans-Peter | Could you pick him out when he walks away? A navy jacket, tie, comb-over, square glasses, tabbed letters and gold postal satchel replace the blank mannequin look. Shoes and hands follow the existing joints. |
 | 1 | Bicycle, ticket machine, binder | Where is the urgent letter? On a fully framed Eilpost cycle with reflectors, chainwheel and rear box. The red machine gives out A 404 while calling A 003. A real stamp crowns the folder stack. |
@@ -70,7 +91,7 @@ Preserve the furnished JWD houses and gardens, ragged and manicured hedges, fall
 
 The old Schrebergarten had a picnic tree growing through its table. Two gnomes, one warning and all six police sheds were inside the police station. The home plot did have a fallen figure, but its cone and brick silhouette lost most of the joke. **A garden should have a recognisable owner even when the owner is off screen.** A self-appointed inspector has planted a sign in a flower bed barely wide enough to fit the rule. Even the mushrooms are lined up.
 
-Each bed has nine pointed white slats, two rails, two fly agarics and a double-sided red enamel **RASEN BETRETEN / VERBOTEN**. The gnome wears a folded scarlet cap, heavy white brows, a blue or green work coat and black boots. A spade, brass buckle and rosy nose carry the close view. The whole bed shares one indexed mesh per coat colour. The other household gnomes have their own fitted assemblies.
+Each bed has nine white slats including one snapped point, two rails, two fly agarics and a double-sided red enamel **RASEN BETRETEN / VERBOTEN**. The gnome wears a folded red cap, heavy white brows, a blue or green work coat and black boots. A spade, brass buckle and rosy nose carry the close view. The whole bed shares one indexed mesh per coat colour. The other household gnomes have their own fitted assemblies.
 
 | Ground | What changed and where to look |
 | --- | --- |
@@ -82,6 +103,8 @@ Each bed has nine pointed white slats, two rails, two fly agarics and a double-s
 | Görlitzer Park | One inspector inside the closed perimeter, taking care of the only lawn nobody can reach. The original perimeter keeps players out. |
 
 That makes **42 solid beds plus one inside the closed park**, with ten huts. The bed and hut rectangles live in [game.js](../../game.js). The renderer consumes those same positions, including the rail margin exactly once. Private gardens keep the existing exceptions to municipal grass enforcement. The eastern lawn is private so the bench gains scenery without creating another fine.
+
+![View across the allotments, garden notices, reserved seats and the Wirtschaftswunder](alltagskunst/schrebergarten.jpg)
 
 ## The person who corrects you
 
@@ -99,18 +122,18 @@ These are the characters' prejudices. Neither the player's background nor their 
 
 ## Integration and verification
 
-All changes run in the default city. The originals remain editable. The renderer fits each GLB before adding local detail. Preview replacements keep their own scale. The survey's two tyre edges reach ±half-width. Movement, mission logic, police and train envelopes retain their rules.
+All changes run in the default city. The originals remain editable. The renderer fits each GLB before adding local detail. Preview replacements keep their own scale. One 1024 × 1024 atlas holds enamel signs and seven brush studies. Bare wall and shop-window materials get local planar coordinates. The pavement uses world coordinates so seams line up across neighbouring road sections. The texture generator uses its own seed and leaves the simulation random stream alone. A single instanced ground layer anchors static props without writing depth or joining the obstruction groups. The survey's two tyre edges reach ±half-width. Movement, mission logic, police and train envelopes retain their rules.
 
 ### What I checked
 
 | Check | Result |
 | --- | --- |
-| Source and geometry | 277 tests across asset, route, collision, speech, quiz, camera and gameplay suites plus 19 billboard and neighbour tests. No failures. The tests include all 13 parked vehicles, the player radius, print budget, canopy and lamp mounts, all 42 solid beds, all ten sheds and all 15 correction lines in each region. |
-| Physics | Independent checks covered 1,248 actor and 416 vehicle contacts, 678 crossing samples, all ten parking measurement points and all four survey residents. The two middle gnomes clear the paved verges by 3 and 4 simulation units. |
-| Visibility | After a review reproduced a player disappearing behind a hut, beds and huts gained their own fade materials. At (1006, 1809) the shed fades to about 3% opacity. Beside it at (1068, 1809) it returns above 99%. The bed has matching tests. Both detailed and fallback sheds pass. The three browser profiles each passed 51 geometry checks plus the city scenarios, including the compatibility entry and forced model failures. |
-| Rendering | Six GPU depth scenarios passed in desktop and emulated Android portrait and landscape, including the actual courier body, opaque and faded walls, alpha edges and passing people. The contact sheets show separate studio renders of objects taken from the game. |
+| Source and geometry | 298 tests passed across asset, route, collision, speech, quiz, camera, billboard, neighbour and gameplay suites. They now cover UV projection, texture disposal, separation of print and paint atlas regions, and the final dimensions of the dressed sheds. The tests include all 13 parked vehicles, the player radius, print budget, canopy and lamp mounts, all 42 solid beds, all ten sheds and all 15 correction lines in each region. |
+| Physics | Independent checks covered 1,248 actor and 416 vehicle contacts, 678 crossing samples, all ten parking measurement points and all four survey residents. The two middle gnomes clear the paved verges by 3 and 4 simulation units. A barrel hoop initially extended 0.053 simulation units beyond the plot. Moving it 0.005 model units inboard gives 0.080 simulation units of clearance. The mesh fit test reproduced the error before the repair. |
+| Visibility | After a review reproduced a player disappearing behind a hut, beds and huts gained their own fade materials. At (1006, 1809) the shed fades to about 3% opacity. Beside it at (1068, 1809) it returns above 99%. The bed has matching tests. With the repaired barrel, all 24 obstruction and recovery samples passed on desktop and emulated Android in both orientations. Detailed and fallback views reached 3.0–3.5% opacity when blocked and at least 99.4% after moving clear. The three browser profiles each passed 51 geometry checks plus the city scenarios, including the compatibility entry and forced model failures. |
+| Rendering | Six GPU depth scenarios passed in desktop and emulated Android portrait and landscape, including the actual courier body, opaque and faded walls, alpha edges and passing people. The contact sheets show separate studio renders of objects taken from the game. The two street views above use the production camera with the player positioned for inspection and the HUD omitted. |
 | Scale | A common-ground orthographic comparison put the 1.50-high player beside a 4.29 × 1.80 × 1.46 estate car and a door with 2.10 clear height. The Bundestag is 3.43 times as wide and 1.24 times as tall as the Bürgeramt. Against the Imbiss those ratios are 4.29 and 2.94. For fallback buildings the corresponding pairs are 3.43 and 1.88, then 4.29 and 2.88. |
 | Play | Silent Chromium sessions placed the player 115 units from an existing examiner and primed a subject. Rüdiger, Gisela and Klaus-Dieter approached on their normal pavement and opened the card below 78 units. A wrong click on G-B2-01, civic 24 or FS-01 lowered 8 to 7, showed the solution, retained the same examiner and resumed play. The portrait session selected the Bürgergeld line specifically and followed both caption pages. |
-| Delivery | One cold seed-42 smoke run per profile passed the browser budget, about 16.45 MB for desktop and 16.08 MB for emulated Android. No additional GLB, web service or audio download. The contact sheets are documentation only. |
+| Delivery | One cold seed-42 smoke run per profile passed the browser budget, about 16.49 MB for desktop and 16.10 MB for emulated Android. No additional GLB, web service or audio download. The contact sheets are documentation only. |
 
 Checks used local Chromium and Android viewport emulation. No physical handset or listening assessment was available. The submitted checks cover the changed scenes and interactions. Full timed crowd and corner permutations, a free camera sweep through every edge, every mission ending and all optional modes remain outside this verification.
