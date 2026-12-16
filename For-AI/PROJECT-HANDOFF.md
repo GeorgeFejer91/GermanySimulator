@@ -1,5 +1,39 @@
 # Current combined release candidate — 19 October 2026
 
+## Klein-Korinthen and the garden promenade — 16 December 2026
+
+The [optional survey](GAMEPLAY.md#klein-korinthen-parking-survey) in
+`82949479` and `43aec292` builds on the living lawns in `1b172094`.
+The 10,960 × 7,640 city keeps the garden exit fixed. The clubhouse and
+Frau Schwabingen’s notice sit 360 units farther down the new promenade
+to keep all three neighbors visible from home. Her animated poses retain
+their original painted art. The four club residents use registered city
+paint. The survey uses the main camera, speaker and objective systems.
+
+The independent physics review on `43aec292` reached all 17 targets
+on pavement and covered 41 solids and 24 crossing trials. The camera
+review verified the garden views, sign fades, seven residential doors
+and 30 projected ruler positions. On shallow touch screens the camera
+eases up above the controls. The mission fax yields to active survey
+prompts. The 844 × 390, 390 × 844 and 320 × 640 touch checks found no
+prompt overflow. The moving mission pointer can pass over part of the
+poster slogan at A0 in portrait. The face and distance remain visible.
+
+All 2,845 Node checks passed. Silent Chromium runs on desktop and in
+Android portrait and landscape emulation walked from home, interrupted
+a measurement, counted ten cars, filed five reports including BAR VK 1,
+collected one Germanness point, walked home and retained membership on
+reload. One benchmark concurrent with the Node suite sampled no opening
+frames. All six isolated cold starts passed the unchanged seed 42 checks,
+accepted nine movements each and transferred at most 16,456,540 bytes.
+No physical Android device was attached. No perceptual listening was done.
+
+The local evidence is in `output/parking-survey/` in the
+`GermanySimulator-parking-survey` worktree. The tested changes on
+`codex/parking-survey-city` are ready to fast-forward `origin/main`
+from `1b172094`. Verify the root and `3d.html` after Pages deploys and
+keep the receipt with the task.
+
 ## Living lawns and Rasenmord witnesses — 16 December 2026
 
 Scoped successor to `2c5830fb` on `codex/living-grass`. See [city rules](GAMEPLAY.md#systems)

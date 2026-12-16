@@ -249,9 +249,10 @@ edge. Pause/dialogue freezes the effect; reduced motion keeps steady gold.
 
 ### Klein-Korinthen parking survey
 
-The path south from the JWD gardens leads into Klein-Korinthen on the same
-third-person city map. The clubhouse opens the optional parking survey.
-Frau Schwabingen's painted 30 cm notice marks the garden exit. Dietmar recalls
+The yellow sign south of home points along the paved garden promenade to
+Klein-Korinthen on the same third-person city map. Keep the tall clubhouse and
+Frau Schwabingen's painted 30 cm notice beyond the promenade so they leave
+the three introductions in view. Dietmar opens the optional survey and recalls
 an introduction to Heiko or Frau Schwabingen when one has happened. Neither
 tour is required. A0 grants permission and E31 calibrates the folding ruler.
 The club's fictional limit is 30 cm. Residents use Berlin Denglisch with
