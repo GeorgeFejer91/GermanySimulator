@@ -1221,7 +1221,7 @@ subject to the source/export, actual-browser and independent world reviews.
 
 Sandale startup delivery retains the original 8×19 grid and exact first ten
 walking, turning and stop/start rows. Unused reaction rows are transparent in
-the initial lossless WebPs: 2,398,006 encoded bytes for both, versus 5,274,684
+the initial lossless WebPs: 1,719,514 encoded bytes for both, versus 3,235,148
 for their complete atlases. A requested reaction admits the complete existing
 atlas through the shared two-job queue. Walking remains displayed until the
 replacement image is decoded, then the shared texture changes before reaction

@@ -429,10 +429,10 @@
       "character": "towelMan",
       "view": "right",
       "atlas_file": "../tourists/towelMan/character-atlas.png",
-      "atlas_sha256": "e63653a5ecca3b683114e440b2632586a6396af1d41dbcaffbbc58570d94e4a3",
+      "atlas_sha256": "889338681142f47c148b9c892f00b75bfd3fdcefd83ceeacf1b1206042449aa2",
       "frames_per_cycle": 8,
-      "game_units_per_pixel": 0.5817307692307692,
-      "current_cycle_distance": 13.5,
+      "game_units_per_pixel": 0.5590062111801242,
+      "current_cycle_distance": 13,
       "shoe_length_pixels": 23,
       "sole_alpha_y_range": [
         190,
@@ -445,15 +445,15 @@
           "samples": [
             {
               "frame": 0,
-              "along_pixels": 132
+              "along_pixels": 121
             },
             {
               "frame": 1,
-              "along_pixels": 128
+              "along_pixels": 116
             },
             {
               "frame": 2,
-              "along_pixels": 127
+              "along_pixels": 115
             }
           ]
         },
@@ -463,15 +463,15 @@
           "samples": [
             {
               "frame": 4,
-              "along_pixels": 74
-            },
-            {
-              "frame": 5,
               "along_pixels": 70
             },
             {
+              "frame": 5,
+              "along_pixels": 66
+            },
+            {
               "frame": 6,
-              "along_pixels": 68
+              "along_pixels": 64
             }
           ]
         }
@@ -482,10 +482,10 @@
       "character": "towelMan",
       "view": "left",
       "atlas_file": "../tourists/towelMan/character-atlas.png",
-      "atlas_sha256": "e63653a5ecca3b683114e440b2632586a6396af1d41dbcaffbbc58570d94e4a3",
+      "atlas_sha256": "889338681142f47c148b9c892f00b75bfd3fdcefd83ceeacf1b1206042449aa2",
       "frames_per_cycle": 8,
-      "game_units_per_pixel": 0.5817307692307692,
-      "current_cycle_distance": 13.5,
+      "game_units_per_pixel": 0.5590062111801242,
+      "current_cycle_distance": 13,
       "shoe_length_pixels": 23,
       "sole_alpha_y_range": [
         190,
@@ -516,15 +516,15 @@
           "samples": [
             {
               "frame": 4,
-              "along_pixels": -60
+              "along_pixels": -69
             },
             {
               "frame": 5,
-              "along_pixels": -64
+              "along_pixels": -74
             },
             {
               "frame": 6,
-              "along_pixels": -66
+              "along_pixels": -75
             }
           ]
         }
@@ -535,10 +535,10 @@
       "character": "towelWoman",
       "view": "right",
       "atlas_file": "../tourists/towelWoman/character-atlas.png",
-      "atlas_sha256": "7d8613902f1dc4c15479a2acd83247247918f30dc60946b6d1b898746e769c50",
+      "atlas_sha256": "9cb881ab3cc62d6c123a862005c5ca45938f059c762b1166d406c5a172925009",
       "frames_per_cycle": 8,
-      "game_units_per_pixel": 0.5817307692307692,
-      "current_cycle_distance": 14,
+      "game_units_per_pixel": 0.5590062111801242,
+      "current_cycle_distance": 13.5,
       "shoe_length_pixels": 23,
       "sole_alpha_y_range": [
         190,
@@ -551,15 +551,15 @@
           "samples": [
             {
               "frame": 0,
-              "along_pixels": 131
+              "along_pixels": 119
             },
             {
               "frame": 1,
-              "along_pixels": 126
+              "along_pixels": 115
             },
             {
               "frame": 2,
-              "along_pixels": 125
+              "along_pixels": 113
             }
           ]
         },
@@ -569,7 +569,7 @@
           "samples": [
             {
               "frame": 4,
-              "along_pixels": 71
+              "along_pixels": 72
             },
             {
               "frame": 5,
@@ -577,7 +577,7 @@
             },
             {
               "frame": 6,
-              "along_pixels": 65
+              "along_pixels": 66
             }
           ]
         }
@@ -588,10 +588,10 @@
       "character": "towelWoman",
       "view": "left",
       "atlas_file": "../tourists/towelWoman/character-atlas.png",
-      "atlas_sha256": "7d8613902f1dc4c15479a2acd83247247918f30dc60946b6d1b898746e769c50",
+      "atlas_sha256": "9cb881ab3cc62d6c123a862005c5ca45938f059c762b1166d406c5a172925009",
       "frames_per_cycle": 8,
-      "game_units_per_pixel": 0.5817307692307692,
-      "current_cycle_distance": 14,
+      "game_units_per_pixel": 0.5590062111801242,
+      "current_cycle_distance": 13.5,
       "shoe_length_pixels": 23,
       "sole_alpha_y_range": [
         190,
@@ -604,15 +604,15 @@
           "samples": [
             {
               "frame": 0,
-              "along_pixels": -123
+              "along_pixels": -120
             },
             {
               "frame": 1,
-              "along_pixels": -127
+              "along_pixels": -125
             },
             {
               "frame": 2,
-              "along_pixels": -129
+              "along_pixels": -127
             }
           ]
         },
@@ -622,15 +622,15 @@
           "samples": [
             {
               "frame": 4,
-              "along_pixels": -63
+              "along_pixels": -70
             },
             {
               "frame": 5,
-              "along_pixels": -68
+              "along_pixels": -74
             },
             {
               "frame": 6,
-              "along_pixels": -69
+              "along_pixels": -76
             }
           ]
         }
