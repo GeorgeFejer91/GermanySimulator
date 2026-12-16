@@ -294,6 +294,79 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     });
   }
 
+  // A glazed clay watchman with a folded stocking cap and a brass spade.
+  // Local origin is at the soles. Keep the brows visible above the nose.
+  function watchman(parts,x,z,coat){
+    const {box,oval,cylinder,rod,add}=parts,skin=0xffbb89,white=0xfff8e6;
+    for(const s of sides){
+      oval(ink,x+s*.1,.081,z+.024,.106,.081,.132);
+      oval(coat,x+s*.182,.341,z,.065,.114,.069,0,0,s*.39);
+      oval(skin,x+s*.213,.294,z+.032,.051,.056,.055);
+      oval(skin,x+s*.155,.619,z,.04,.055,.048);
+    }
+    oval(coat,x,.28,z,.193,.198,.142);
+    cylinder(ink,x,.216,z,.174,.059,.139);
+    box(gold,x,.216,z+.144,.082,.062,.025);
+    oval(skin,x,.609,z,.164,.155,.132);
+    oval(white,x,.487,z+.069,.165,.141,.097);
+    for(let i=-1;i<=1;i++)oval(white,x+.073*i,.419+Math.abs(i)*.041,z+.112,.063,.118,.053,0,0,i*.22);
+    for(const s of sides){
+      oval(ink,x+s*.062,.641,z+.118,.016,.026,.015);
+      oval(white,x+s*.07,.677,z+.113,.053,.016,.022,0,0,s*.21);
+      oval(white,x+s*.057,.536,z+.146,.076,.031,.034,0,0,s*-.34);
+    }
+    oval(0xfa8058,x,.59,z+.144,.064,.057,.058);
+    oval(red,x,.743,z,.197,.062,.159);
+    add(new T.CylinderGeometry(.065,.181,.254,10),red,x+.038,.856,z,.99,1,.8,0,0,-.31);
+    add(new T.ConeGeometry(.076,.19,9),red,x+.15,.989,z,.94,1,.87,0,0,-1.23);
+    oval(red,x+.226,1.004,z,.039,.037,.039);
+    rod(wood,.017,[x-.221,.103,z+.065],[x-.221,.525,z+.065]);
+    box(steel,x-.221,.11,z+.066,.136,.154,.027);
+    box(gold,x-.221,.524,z+.066,.107,.041,.039);
+  }
+  function gnome(kept){
+    return repeated(kept?'Hauszwerg':'Bruchzwerg',()=>{
+      const parts=assembly(kept?'Gartenzwerg / Aufsicht':'Gartenzwerg / Feierabend');
+      watchman(parts,0,0,kept?green:0x7d4838);
+      const model=parts.finish(),g=model.geometry;
+      if(!kept)g.rotateZ(-half);
+      g.computeBoundingBox();
+      const bounds=g.boundingBox,size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+      g.translate(-center.x,-bounds.min.y,-center.z);
+      g.scale(1/size.x,1/size.y,1/size.z);
+      return model;
+    });
+  }
+  function lawn(blueCoat){
+    return repeated(blueCoat?'Wachtmeister':'Vereinswart',()=>{
+      const parts=assembly('Rasenaufsicht / Rasen betreten verboten');
+      const {box,add,plate,oval,finish}=parts,white=0xfffdf5;
+      box(0x664332,0,.03,0,1.64,.06,.48);
+      for(const y of [.122,.364])box(0xd4dedb,0,y,-.188,1.64,.073,.065);
+      const point=new T.ConeGeometry(1,1,4);
+      for(let i=-4;i<=4;i++){
+        const x=i*.186,h=.43+.006*i*i;
+        box(white,x,h/2,-.133,.128,h,.052);
+        add(point,white,x,h+.048,-.133,.091,.096,.037,0,Math.PI/4);
+      }
+      watchman(parts,-.508,.035,blueCoat?blue:green);
+      box(wood,.262,.44,-.055,.084,.88,.072);
+      box(red,.262,.862,-.049,1.07,.551,.072);
+      for(const s of sides){
+        const angle=s<0?Math.PI:0;
+        plate('RASEN BETRETEN',.262,.99,-.049+s*.04,1.019,.238,'#f7f0cc','#a92017',angle);
+        plate('VERBOTEN',.262,.737,-.049+s*.04,1.019,.238,'#f7f0cc','#a92017',angle);
+      }
+      for(const x of [.378,.654]){
+        const h=x>.5?.14:.208;
+        box(milk,x,h/2,.076,.064,h,.065);
+        oval(red,x,h,.076,.119,.081,.115);
+        for(let i=-1;i<2;i++)oval(white,x+i*.062,h+.052,.139-i*i*.021,.017,.021,.022);
+      }
+      return finish();
+    });
+  }
+
   function streetProp(p){
     const type=p.id?.startsWith('kk-')?p.id:p.asset;
     return repeated('Straße / '+(p.id||type),()=>{
@@ -409,12 +482,26 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         cylinder(ink,0,.066,0,.158,.132,.158);
         box(ink,0,1.3,0,1.292,.666,.072);
         const bg=lawn?'#f7f0cc':guard?'#1f4480':'#286146',fg=lawn?'#a92017':'#fffdf2';
-        plate(lawn?'BETRETEN':guard?'SOKO':'BITTE TRENNEN',0,1.443,.04,1.249,.29,bg,fg);
+        plate(lawn?'RASEN BETRETEN':guard?'SOKO':'BITTE TRENNEN',0,1.443,.04,1.249,.29,bg,fg);
         plate(lawn?'VERBOTEN':guard?'RASEN':'AUCH PRIVAT',0,1.15,.04,1.249,.278,bg,fg);
         for(const [i,c] of [ink,red,gold].entries())box(c,0,.956-i*.046,0,.487,.046,.09);
       }
       return finish();
     });
+  }
+
+  // Mesh.finish in build-city-assets.py subtracts each source bounding-box
+  // centre in the ground plane. Map authoring coordinates into that GLB frame.
+  // German-props keeps the scene origin instead.
+  const offsets={
+    'municipal-office':[-.075,0,-.2875],'berlin-block':[-.0425,0,-.03],
+    'brick-utility':[-.0675,0,-.26],'neighborhood-shop':[0,0,-.0975],
+    'pfand-machine':[0,0,-.1125],'coffee-machine':[0,0,-.15],'fax-kiosk':[0,0,-.04],
+    'streetlamp':[0,0,-.39],'garden-shed':[0,0,-.06],'bench':[0,.0028,.02386]
+  };
+  function mount(model,type,details){
+    if(offsets[type])details.position.set(...offsets[type]);
+    model.add(details);
   }
 
   // Attach at the original Blender coordinates, after fitting. These mounts
@@ -504,14 +591,14 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
           }
           break;
         case 'reserved-lounger-red':case 'reserved-lounger-blue':
-          box(type.endsWith('red')?0xbc332f:0x26549b,0,.801,-.915,1.015,.863,.043,-.77);
-          for(const [i,c] of [ink,red,gold].entries())box(c,0,.65+i*.046,-.716-i*.047,1.019,.067,.014,-.77);
-          plate('RESERVIERT',0,.936,-1.013,.951,.233,'#fff6d8','#282323',0,-.77);break;
+          box(type.endsWith('red')?0xbc332f:0x26549b,0,.795,-.79,1.015,.789,.077,-.7854);
+          for(const [i,c] of [ink,red,gold].entries())box(c,0,.657+i*.047,-.587-i*.047,1.019,.067,.018,-.7854);
+          plate('RESERVIERT',0,.959,-.884,.951,.233,'#fff6d8','#282323',0,-.7854);break;
         default:return null;
       }
       return finish();
     });
-    if(details)model.add(details);
+    if(details)mount(model,type,details);
   }
 
 
@@ -540,16 +627,16 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       box(0x456176,s*.12,.934,.161,.064,.276,.021,0,0,-s*.46);
     }
     box(leather,0,.743,-.203,.386,.385,.088);
-    box(gold,0,.808,-.255,.397,.21,.023);
+    box(gold,0,.808,-.255,.348,.21,.023);
     box(ink,0,.706,-.269,.069,.083,.012);
     for(const [i,c] of [ink,red,gold].entries()){
-      box(c,0,.663-i*.039,-.25,.384,.04,.019);
+      box(c,0,.663-i*.039,-.25,.358,.04,.019);
       box(milk,0,.97+i*.029,-.176+i*.027,.31,.152,.021);
       box(c,(i-1)*.09,1.051+i*.029,-.176+i*.027,.081,.036,.023);
     }
     root.add(finish());
     const hand=assembly('Hände'),shoe=assembly('Schwarz auf Weiß');
-    hand.oval(skin,0,-.253,0,.056,.071,.058);
+    hand.oval(skin,0,-.253,0,.048,.071,.058);
     shoe.oval(0x382d23,0,-.218,.031,.083,.052,.125);
     const palm=hand.finish(),boot=shoe.finish();
     root.userData.la.add(palm);root.userData.ra.add(palm.clone());
@@ -590,7 +677,7 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       }
       return finish();
     });
-    model.add(details);
+    mount(model,family,details);
   }
 
   function dispose(){
@@ -598,5 +685,5 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     for(const mesh of templates.values())mesh?.geometry.dispose();
     material.dispose();texture.dispose();
   }
-  return {parkedCar,enamel,streetProp,snack,dress,outfit,facade,dispose};
+  return {parkedCar,enamel,streetProp,lawn,gnome,snack,dress,outfit,facade,dispose};
 }

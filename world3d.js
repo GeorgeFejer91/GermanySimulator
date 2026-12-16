@@ -1,4 +1,4 @@
-import {createStreetArt} from './stadtmobiliar.js';
+import {createStreetArt} from './stadtmobiliar.js?v=20261216-rasen';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
@@ -1032,6 +1032,8 @@ function showRendererFailure(error){
       const mesh=new T.Mesh(new T.PlaneGeometry(bw,bh),new T.MeshBasicMaterial({map:texture}));mesh.position.set(x,y,z);g.add(mesh);block(steel,x,y,z-.06,bw+.12,bh+.12,.1);return mesh;
     }
     block(grass,0,.035,0,w-.5,.06,d-.5);
+    // The only lawn inspector allowed inside the already sealed park.
+    const zwerg=art.lawn(true);zwerg.position.set(1.75,.065,2.83);g.add(zwerg);
     block(sand,0,.073,1.6,w-3.3,.035,.63);block(sand,-2.55,.074,-.15,.63,.038,d-3.7);block(sand,2.7,.073,-2.05,5.5,.035,.55,-.15);
     // The shallow Görli Loch, pond, and empty benches remain visibly a miniature public park.
     const hollow=new T.Mesh(new T.LatheGeometry([new T.Vector2(1.9,.08),new T.Vector2(1.65,.4),new T.Vector2(1.35,.36),new T.Vector2(.8,.1),new T.Vector2(0,.09)],40),grass);hollow.position.set(.75,0,-.65);g.add(hollow);
@@ -1087,14 +1089,23 @@ function showRendererFailure(error){
   }
   makeGoerlitzerPark(bridge.goerlitzerPark);
 
+  // The old passable perimeter is a low edging. Stop the slats short of
+  // both ends of the diagonal path, including the width of the paving.
   function fence(r){
     const parts=[],x0=X(r.x),x1=X(r.x+r.w),z0=Z(r.y),z1=Z(r.y+r.h);
-    for(const z of [z0,z1])for(let x=x0;x<x1;x+=1.6){if(Math.abs(x-X(z===z0?pp.x2:pp.x1))<1.8)continue;const width=Math.min(1.6,x1-x);parts.push([x,.43,z,.08,.86,.08]);for(const h of [.27,.64])parts.push([x+width/2,h,z,width,.05,.045]);for(let p=.2;p<width;p+=.2)parts.push([x+p,.43,z,.025,.76,.025])}
-    for(const x of [x0,x1])for(let z=z0;z<z1;z+=1.6){const depth=Math.min(1.6,z1-z);parts.push([x,.43,z,.08,.86,.08]);for(const h of [.27,.64])parts.push([x,h,z+depth/2,.045,.05,depth]);for(let p=.2;p<depth;p+=.2)parts.push([x,.43,z+p,.025,.76,.025])}
-    staticBoxes("Garden railings",M.metal,parts);
+    function run(start,end,fixed,across){
+      const length=end-start,count=Math.round(length/.22);
+      const put=(u,y,v,w,h,d)=>parts.push(across?[u,y,v,w,h,d]:[v,y,u,d,h,w]);
+      for(const y of [.088,.204])put((start+end)/2,y,fixed,length,.048,.045);
+      for(let i=0;i<count;i++)put(start+(i+.5)*length/count,.158,fixed+.043,.113,.316,.044);
+    }
+    const halfGap=pp.width*S/Math.sqrt(2)+.18;
+    run(x0,X(pp.x2)-halfGap,z0,true);run(X(pp.x2)+halfGap,x1,z0,true);
+    run(x0,X(pp.x1)-halfGap,z1,true);
+    run(z0,z1,x0,false);run(z0,z1-halfGap,x1,false);
+    staticBoxes("Weißer Gartenzaun",mat(0xfffdf5),parts);
   }
-  function sheds(r,n){for(let i=0;i<n;i++){const cols=Math.ceil(n/2),g=new T.Group(),fallback=new T.Group();g.add(fallback);box(1.5,1.1,1.15,mat(0x898379),0,.55,0,fallback);const roof=new T.Mesh(new T.ConeGeometry(1.15,.6,4),M.dark);roof.position.y=1.4;roof.rotation.y=Math.PI/4;fallback.add(roof);g.position.set(X(r.x+80+(i%cols)*170),0,Z(r.y+110+Math.floor(i/cols)*220));world.add(g);installCityModel(g,fallback,"garden-shed",{x:1.8,y:1.8,z:1.55},null,detailPropLoader?null:model=>art.dress(model,"garden-shed"))}}
-  fence(bridge.policeGarden);sheds(bridge.schreber,4);sheds(bridge.policeGarden,6);
+  fence(bridge.policeGarden);
   // Use each road's already-offset coordinates: the old raw-city lamp list missed the rail gutter.
   bridge.roads.filter(r=>r.w>r.h).forEach((r,row)=>[700,1450,2800,4050,5200,6750,8300].filter((_,i)=>row===0||i!==1).forEach(x=>{
     const g=new T.Group(),fallback=new T.Group(),p=new T.Mesh(new T.CylinderGeometry(.04,.05,2.5,8),M.metal);p.position.y=1.25;fallback.add(p);box(.45,.05,.05,M.metal,.12,2.4,0,fallback);g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75},null,detailPropLoader?null:model=>art.dress(model,"streetlamp"));
@@ -1116,7 +1127,7 @@ function showRendererFailure(error){
     return part;
   }
   function jwdGardenProp(p,g){
-    const w=p.w*S,d=p.d*S,h=p.h*S,part=jwdBoxParts(g),green=mat(p.kept?0x385c30:0x667044),earth=mat(0x6d553b),cream=mat(0xd7cfb6),red=mat(p.kept?0xac3932:0x855042),dark=mat(0x252a29,.58);
+    const w=p.w*S,d=p.d*S,h=p.h*S,part=jwdBoxParts(g),green=mat(p.kept?0x385c30:0x667044),earth=mat(0x6d553b);
     const sphere=(name,material,x,y,z,sx,sy,sz)=>{const mesh=new T.Mesh(new T.SphereGeometry(1,9,6),material);mesh.name=name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);g.add(mesh);return mesh};
     if(p.asset==="jwd-car"){
       g.add(art.parkedCar(p,S));
@@ -1124,16 +1135,12 @@ function showRendererFailure(error){
       if(p.round){part("Topiary stem",earth,0,h*.19,0,w*.12,h*.38,d*.12);sphere("Clipped topiary",green,0,h*.60,0,w*.49,h*.40,d*.49)}
       else if(p.kept){part("Clipped hedge",green,0,h*.49,0,w,h*.98,d);part("Freshly trimmed top",mat(0x4c733b),0,h*.986,0,w*.98,h*.025,d*.985)}
       else{part("Overgrown hedge core",green,0,h*.31,0,w*.83,h*.62,d*.98);const pale=mat(0x7a804f);for(let i=0;i<7;i++){const scale=.24+((i*7)%5)*.025,center=.52+((i*3)%4)*.035;sphere("Untrimmed hedge shoot",i%3?pale:green,0,h*center,-d*.42+i*d*.14,w*.5,h*scale,d*.078)}}
-    }else if(p.kept){
-      part("Gnome shoes",dark,0,h*.07,d*.085,w*.76,h*.14,d*.70);sphere("Gnome coat",green,0,h*.35,0,w*.34,h*.26,d*.34);sphere("Gnome face",cream,0,h*.64,d*.05,w*.275,h*.17,d*.265);sphere("Gnome beard",cream,0,h*.51,d*.18,w*.23,h*.18,d*.23);
-      const hat=new T.Mesh(new T.ConeGeometry(Math.min(w*.35,d*.36),h*.31,9),red);hat.name="Pointed garden gnome hat";hat.position.set(0,h*.835,d*.015);g.add(hat);sphere("Gnome nose",red,0,h*.647,d*.325,w*.06,h*.05,d*.065);
     }else{
-      part("Fallen gnome coat",earth,-w*.10,h*.34,0,w*.46,h*.58,d*.58);part("Broken gnome boots",dark,-w*.4,h*.22,0,w*.19,h*.4,d*.66);sphere("Fallen gnome face",cream,w*.20,h*.40,0,w*.125,h*.33,d*.22);
-      const hat=new T.Mesh(new T.ConeGeometry(Math.min(h*.35,d*.25),w*.22,8),red);hat.name="Chipped fallen gnome hat";hat.rotation.z=-Math.PI/2;hat.position.set(w*.385,h*.38,0);g.add(hat);
+      const zwerg=art.gnome(p.kept);zwerg.scale.set(w,h,d);g.add(zwerg);
     }
     part.finish();g.userData.jwdProp={id:p.id,asset:p.asset,style:p.style,kept:p.kept,collisionRect:p.collisionRect,declared:{w,d,h}};jwdScenery.push(g);
     // Retire unused palette entries: every live material belongs to this group.
-    const used=new Set();g.traverse(node=>{if(node.material)used.add(node.material)});for(const material of [green,earth,cream,red,dark])if(!used.has(material))material.dispose();
+    const used=new Set();g.traverse(node=>{if(node.material)used.add(node.material)});for(const material of [green,earth])if(!used.has(material))material.dispose();
   }
   function jwdGardenLots(){
     const gardens=bridge.jwdGardens;if(!gardens)return;
@@ -1152,7 +1159,17 @@ function showRendererFailure(error){
   function prop(p){
     const g=new T.Group();
     if(["jwd-car","jwd-hedge","jwd-gnome"].includes(p.asset))jwdGardenProp(p,g);
-    else if(p.satireId){
+    else if(p.asset==="beet"){
+      const bed=art.lawn(p.x%3===0);bed.scale.set(p.w/82,Math.min(1,p.w/64),1);g.add(bed);
+    }else if(p.asset==="gartenlaube"){
+      const fallback=new T.Group();g.add(fallback);
+      box(1.5,1.1,1.15,mat(0x898379),0,.55,0,fallback);
+      const roof=new T.Mesh(new T.ConeGeometry(1.09,.6,4),M.dark);
+      roof.position.y=1.4;roof.rotation.y=Math.PI/4;fallback.add(roof);
+      g.position.set(X(p.x),0,Z(p.y));world.add(g);
+      installCityModel(g,fallback,"garden-shed",{x:p.w*S,y:p.h*S,z:p.d*S},null,detailPropLoader?null:model=>art.dress(model,"garden-shed"));
+      return;
+    }else if(p.satireId){
       const fallback=new T.Group();g.add(fallback);
       box(Math.max(.25,p.w*S),Math.max(.25,p.h*S),Math.max(.25,p.w*S*.6),M.metal,0,Math.max(.25,p.h*S)/2,0,fallback);
       if(detailPropLoader)queueCityModel(()=>({x:g.position.x,z:g.position.z}),Math.hypot(p.w*S,Math.max(.35,p.w*S))/2,async({signal}={})=>{try{
