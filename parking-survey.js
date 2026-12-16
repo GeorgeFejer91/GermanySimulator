@@ -1,22 +1,31 @@
 (function(root){
   "use strict";
 
-  const southExtension=1320,limit=30,requiredReports=5,playerReach=56,measureSeconds=1.8;
+  const limit=30,requiredReports=5,playerReach=56,measureSeconds=1.8;
   const saveKey="gta-city-klein-korinthen-v1",legacySaveKey="gta-klein-korinthen-v1";
-  const bounds={x:355,y:4800,w:1245,h:1450};
+  // Keep the JWD gate fixed. Each parking row gets a full bay and a walking
+  // break before the next row. The turning street, station and rails follow it.
+  const rows=[5310,5840,6280],turnY=rows.at(-1)+180,streetTop=5160;
+  const southExtension=turnY+140+120-4800;
+  const bounds={x:280,y:4800,w:1330,h:southExtension};
   const roads=[
-    {x:715,y:5090,w:272,h:1040},
-    {x:1225,y:5090,w:260,h:1040},
-    {x:715,y:6020,w:770,h:110}
+    {x:515,y:streetTop,w:385,h:turnY-streetTop},
+    {x:1150,y:streetTop,w:355,h:turnY-streetTop},
+    {x:515,y:turnY,w:990,h:140}
   ].map(road=>({...road,localOnly:true}));
-  const crossings=roads.slice(0,2).map(road=>({x:road.x,y:5440,w:road.w,h:80,uncontrolled:true}));
+  const crosswalks=[5580,6010];
+  const crossings=crosswalks.flatMap(y=>roads.slice(0,2).map(road=>({x:road.x,y,w:road.w,h:90,uncontrolled:true})));
   const paths=[
     {x:1052,y:4760,w:76,h:236},
-    {x:660,y:4948,w:960,h:142},
-    {x:987,y:5580,w:238,h:92}
+    // Continue the avenue pavement above the plot's grass on both walking lanes.
+    {x:1538,y:bounds.y,w:72,h:bounds.h},
+    {x:443,y:4948,w:1167,h:streetTop-4948},
+    {x:900,y:crosswalks[0],w:250,h:crosswalks[1]+90-crosswalks[0]},
+    {x:443,y:turnY+140,w:1167,h:120}
   ];
   const plots=[{...bounds,privateGarden:true}];
-  const trees=[[555,5045],[389,5500],[427,5970],[1108,5410],[1105,5958],[1537,6190]].map(([x,y])=>({x,y}));
+  const trees=[[395,5045],[626,4880],[378,5365],[365,5635],[380,6060],[354,6350],
+    [1025,5475],[1020,5950],[1025,6395]].map(([x,y])=>({x,y}));
 
   const house=(id,name,x,y,w,h,sign)=>({
     id,name,x,y,w,h,sign,hgt:w>200?204:172,doorX:x+w/2,doorY:y+h+12,
@@ -24,56 +33,65 @@
     wallColor:id==="kk-clubhouse"?0xe1cfab:undefined,roofColor:id==="kk-clubhouse"?0x755058:id==="kk-werkstatt"?0x526259:undefined
   });
   const buildings=[
-    house("kk-clubhouse","VEREINSHEIM",1150,4808,180,132,"VEREIN ZUR WAHRUNG DES RECHTEN WINKELS"),
-    house("kk-haus-blinker","FAMILIE BLINKER",435,5130,220,144,"AM GUTEN GRUND 3"),
-    house("kk-haus-puenktlich","FRAU PÜNKTLICH",470,5400,185,132,"AM GUTEN GRUND 5"),
-    house("kk-werkstatt","RONNYS WERKSTATT",418,5705,237,156,"DAS WAR VORHER SCHON SO"),
-    house("kk-haus-heckenmass","DR. UTE HECKENMASS",1046,5210,119,124,"GARTENORDNUNG"),
-    house("kk-haus-auslegung","HERR AUSLEGUNG",1047,5780,119,126,"RUHEZEIT")
+    house("kk-clubhouse","VEREINSHEIM",1260,4808,228,132,"VEREIN ZUR WAHRUNG DES RECHTEN WINKELS"),
+    house("kk-haus-blinker","FAMILIE BLINKER",298,5150,145,145,"AM GUTEN GRUND 3"),
+    house("kk-haus-puenktlich","FRAU PÜNKTLICH",310,5440,133,132,"AM GUTEN GRUND 5"),
+    {...house("kk-werkstatt","RONNYS WERKSTATT",296,5770,147,156,"DAS WAR VORHER SCHON SO"),storeys:1},
+    house("kk-haus-heckenmass","DR. UTE HECKENMASS",960,5220,130,124,"GARTENORDNUNG"),
+    house("kk-haus-auslegung","HERR AUSLEGUNG",960,6150,130,126,"RUHEZEIT"),
+    {...house("kk-vorstand","DER VORSITZENDE",298,6140,145,142,"SONDERGENEHMIGUNG"),storeys:3,wallColor:0xb7c4b8}
   ];
   const residents=[
-    {id:"kk-dietmar",name:"DIETMAR KANTENREITER",surveyRole:"dietmar",x:1163,y:4970,facing:0},
-    {id:"kk-gisela",name:"GISELA DURCHSCHLAG",surveyRole:"gisela",x:1325,y:4968,facing:0},
-    {id:"kk-ronny",name:"RONNY RESTBREITE",surveyRole:"ronny",x:640,y:5655,facing:Math.PI/2},
-    {id:"kk-ute",name:"DR. UTE HECKENMASS",surveyRole:"ute",x:1090,y:5690,facing:0}
+    {id:"kk-dietmar",name:"DIETMAR KANTENREITER",surveyRole:"dietmar",streetCharacterId:"crowd-dietmar-din-norm",x:1265,y:4970,facing:0},
+    {id:"kk-gisela",name:"GISELA DURCHSCHLAG",surveyRole:"gisela",streetCharacterId:"crowd-irmgard-aktenordner",x:1460,y:4970,facing:0},
+    {id:"kk-ronny",name:"RONNY RESTBREITE",surveyRole:"ronny",streetCharacterId:"stadt-guenther-tuev",x:466,y:5730,facing:Math.PI/2},
+    {id:"kk-ute",name:"DR. UTE HECKENMASS",surveyRole:"ute",streetCharacterId:"stadt-ute-ruhe",x:993,y:5700,facing:0}
   ];
   const stations=[
-    {id:"A0",x:995,y:4975,label:"A0 · ANTRAGSANNAHME"},
-    {id:"E31",x:1131,y:5062,label:"E31 · EICHALTAR"},
-    {id:"C5",x:1380,y:5010,label:"C5 · SCHLUSSPRÜFUNG"}
+    {id:"A0",x:895,y:4975,label:"A0 · ANTRAGSANNAHME"},
+    {id:"E31",x:1040,y:5090,label:"E31 · EICHALTAR"},
+    {id:"C5",x:1360,y:5080,label:"C5 · SCHLUSSPRÜFUNG"}
   ];
   const carRows=[
-    ["BAR KL 101",0,1,5210,46,0xb56d38,"estate"],
-    ["BAR RU 204",1,-1,5230,18,0x51797b,"compact"],
-    ["BAR MM 303",0,1,5655,67,0xe0c695,"van"],
-    ["BAR EX 404",1,-1,5660,54,0x9b4f45,"estate"],
-    ["BAR DIN 30",0,-1,5310,30,0x57684e,"compact"],
-    ["BAR NA 606",0,-1,5835,82,0x8a87a1,"van"],
-    ["BAR JA 707",1,1,5260,39,0xc3a444,"compact"],
-    ["BAR OK 808",1,1,5650,12,0xe1ddd0,"compact"],
-    ["BAR RR 909",1,1,5900,58,0x6d879a,"estate"],
-    ["BAR VK 1",0,1,5900,73,0x343b3e,"suv"]
+    ["BAR KL 101",0,1,rows[0],46,0xb56d38,"estate"],
+    ["BAR RU 204",1,-1,rows[0]+20,18,0x51797b,"compact"],
+    ["BAR MM 303",0,1,rows[1],67,0xe0c695,"van"],
+    ["BAR EX 404",1,-1,rows[1]+5,54,0x9b4f45,"estate"],
+    ["BAR DIN 30",0,-1,rows[0]+100,30,0x57684e,"compact"],
+    ["BAR NA 606",0,-1,rows[2]-10,82,0x8a87a1,"van"],
+    ["BAR JA 707",1,1,rows[0]+50,39,0xc3a444,"compact"],
+    ["BAR OK 808",1,1,rows[1]-5,12,0xe1ddd0,"compact"],
+    ["BAR RR 909",1,1,rows[2],58,0x6d879a,"estate"],
+    ["BAR VK 1",0,1,rows[2],73,0x343b3e,"suv"]
   ];
   const cars=carRows.map(([plate,roadIndex,side,y,gapCm,color,kind],i)=>{
     const road=roads[roadIndex],w=kind==="suv"?100:90,d=kind==="van"?240:220;
     const curbX=side<0?road.x:road.x+road.w;
     const x=curbX-side*(w/2+gapCm/2);
+    // The main avenue shares the east sidewalk. Stay curbside of both walking lanes.
+    const setback=roadIndex===1&&side===1?20:35;
     return {
       id:"kk-"+String(i+1).padStart(2,"0"),plate,roadIndex,side,x,y,curbX,gapCm,color,w,d,
       h:kind==="suv"||kind==="van"?83:kind==="compact"?68:74,style:kind==="suv"||kind==="van"?"vw":"bmw",
       asset:"jwd-car",turn:side>0?2:0,interactive:false,collisionRadius:Math.hypot(w,d)/2,
-      collisionRect:{x:x-w/2,y:y-d/2,w,h:d},measure:{x:curbX+side*35,y}
+      collisionRect:{x:x-w/2,y:y-d/2,w,h:d},measure:{x:curbX+side*setback,y}
     };
   });
 
   const prop=(id,asset,x,y,w,h,label)=>({id,asset,x,y,w,h,label,interactive:false});
+  const notice=(id,x,y,w,h,label,poster)=>({
+    ...prop(id,"verein-sign",x,y,w,h,label),poster,
+    collisionRect:{x:x-w/2,y:y-4,w,h:8},collisionRadius:Math.hypot(w,8)/2
+  });
   const props=[
     ...cars,
-    prop("kk-street-sign","baustelle",1144,4825,72,65,"KLEIN-KORINTHEN"),
-    ...stations.map(({id,x,y,label})=>prop("kk-station-"+id,"baustelle",x,y,45,65,label)),
-    prop("kk-bench","bench",1454,5000,68,46),
-    {...prop("kk-gnome","jwd-gnome",1072,5740,24,44),d:22,kept:true},
-    {...prop("kk-gnome-2","jwd-gnome",1138,5740,24,44),d:22,kept:true}
+    notice("kk-street-sign",1185,4830,140,75,"Klein-Korinthen · Parkkontrolle ↓"),
+    notice("kk-schwabingen",875,4850,240,160,"ICH SEH DAS. · 30 cm","./assets/billboards/schwabingen-30cm.webp"),
+    ...stations.map(({id,x,y,label})=>notice("kk-station-"+id,x,y,95,65,label)),
+    prop("kk-bench","bench",690,4955,68,46),
+    prop("kk-bench-south","bench",1018,5850,68,46),
+    {...prop("kk-gnome","jwd-gnome",1010,5740,24,44),d:22,kept:true},
+    {...prop("kk-gnome-2","jwd-gnome",1060,5740,24,44),d:22,kept:true}
   ];
 
   const freshProgress=()=>({version:2,stage:"arrival",permits:[],measured:[],reports:[]});

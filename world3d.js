@@ -883,7 +883,7 @@ function showRendererFailure(error){
     signCanvas.width=384;signCanvas.height=home?112:80;const ink=signCanvas.getContext("2d");ink.fillStyle=home?"#d1c3a5":"#e4dfcf";ink.fillRect(0,0,signCanvas.width,signCanvas.height);ink.strokeStyle="#655e51";ink.lineWidth=3;ink.strokeRect(3,3,378,signCanvas.height-6);ink.fillStyle="#222";ink.textAlign="center";ink.textBaseline="middle";
     let titleSize=home?31:35;for(;titleSize>16;titleSize--){ink.font=`900 ${titleSize}px Arial`;if(ink.measureText(title).width<=356)break}ink.fillText(title,192,home?39:40);
     if(home){ink.font="700 26px Arial";ink.fillText("JANZ WEIT DRAUSSEN",192,81)}
-    l.material.map.needsUpdate=true;l.material.map.generateMipmaps=false;l.material.map.minFilter=T.LinearFilter;l.scale.set(home?3.45:Math.min(2.45,w*.66),home?1.006:.51,1);l.position.set(0,home?3.15:2.31,home?d/2+1.77:front+.095);l.userData.occlusionDecoration=true;l.userData.jwdText=home?"JWD · DEIN ZUHAUSE / JANZ WEIT DRAUSSEN":title;l.raycast=()=>{};g.add(l);
+    l.material.map.needsUpdate=true;l.material.map.generateMipmaps=false;l.material.map.minFilter=T.LinearFilter;l.scale.set(home?3.45:Math.min(2.45,w*.66),home?1.006:.51,1);l.position.set(0,home?3.15:2.31,home?d/2+1.77:front+(b.id.startsWith('kk-')?.24:.095));l.userData.occlusionDecoration=true;l.userData.jwdText=home?"JWD · DEIN ZUHAUSE / JANZ WEIT DRAUSSEN":title;l.raycast=()=>{};g.add(l);
     // One native instance batch per house/material keeps the six-house street
     // inexpensive while preserving exact geometry for the normal sightline ray.
     const batches=new Map();for(const mesh of fallback.children)if(mesh.geometry===unit){if(!batches.has(mesh.material))batches.set(mesh.material,[]);batches.get(mesh.material).push(mesh)}
@@ -1091,7 +1091,7 @@ function showRendererFailure(error){
   function sheds(r,n){for(let i=0;i<n;i++){const cols=Math.ceil(n/2),g=new T.Group(),fallback=new T.Group();g.add(fallback);box(1.5,1.1,1.15,mat(0x898379),0,.55,0,fallback);const roof=new T.Mesh(new T.ConeGeometry(1.15,.6,4),M.dark);roof.position.y=1.4;roof.rotation.y=Math.PI/4;fallback.add(roof);g.position.set(X(r.x+80+(i%cols)*170),0,Z(r.y+110+Math.floor(i/cols)*220));world.add(g);installCityModel(g,fallback,"garden-shed",{x:1.8,y:1.8,z:1.55})}}
   fence(bridge.policeGarden);sheds(bridge.schreber,4);sheds(bridge.policeGarden,6);
   // Use each road's already-offset coordinates: the old raw-city lamp list missed the rail gutter.
-  bridge.roads.filter(r=>r.w>r.h).forEach((r,row)=>[700,1450,2800,4050,5200,6750,8300].filter((_,i)=>row===0||i!==1).forEach(x=>{
+  bridge.roads.filter(r=>r.w>r.h&&!r.localOnly).forEach((r,row)=>[700,1450,2800,4050,5200,6750,8300].filter((_,i)=>row===0||i!==1).forEach(x=>{
     const g=new T.Group(),fallback=new T.Group(),p=new T.Mesh(new T.CylinderGeometry(.04,.05,2.5,8),M.metal);p.position.y=1.25;fallback.add(p);box(.45,.05,.05,M.metal,.12,2.4,0,fallback);g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75});
   }));
   (bridge.trees||[]).forEach(({x,y},i)=>{const g=new T.Group(),fallback=new T.Group(),tr=new T.Mesh(new T.CylinderGeometry(.12,.16,1.3,7),mat(0x65594a));tr.position.y=.65;fallback.add(tr);const crown=new T.Mesh(new T.IcosahedronGeometry(.75,1),mat(0x4e5949));crown.position.y=1.7;fallback.add(crown);g.add(fallback);g.position.set(X(x),0,Z(y));g.rotation.y=i*2.39996;world.add(g);installCityModel(g,fallback,"deciduous-tree",{x:1.5,y:3.3,z:1.5})});
@@ -1151,9 +1151,34 @@ function showRendererFailure(error){
     // Retire unused palette entries: every live material belongs to this group.
     const used=new Set();g.traverse(node=>{if(node.material)used.add(node.material)});for(const material of [green,earth,cream,red,dark])if(!used.has(material))material.dispose();
   }
+  const signSlots=[];
+  function vereinSign(p,g){
+    const w=p.w*S,h=p.h*S,entry=p.id==="kk-street-sign",y=(entry||p.poster?2.12:1.55)+h/2;
+    const canvas=document.createElement("canvas"),ink=canvas.getContext("2d");
+    canvas.width=480;canvas.height=Math.round(480*h/w);
+    const [title,subtitle]=p.label.split(" · ");
+    ink.fillStyle=entry?"#f3c337":"#f5eedb";ink.fillRect(0,0,480,canvas.height);
+    ink.strokeStyle=entry?"#171717":"#1d3946";ink.lineWidth=10;ink.strokeRect(8,8,464,canvas.height-16);
+    ink.textAlign="center";ink.textBaseline="middle";
+    ink.fillStyle=ink.strokeStyle;ink.font=entry?"900 57px Arial":p.poster?"900 74px Arial":"900 190px Arial";
+    ink.fillText(title,240,canvas.height*.36,442);
+    if(!entry){ink.fillRect(0,canvas.height*.7,480,canvas.height*.3);ink.fillStyle="#fff6de"}
+    ink.font="bold 45px Arial";ink.fillText(subtitle,240,canvas.height*(entry?.72:.85),442);
+    const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+    const face=new T.MeshBasicMaterial({map:texture});
+    const board=new T.Mesh(new T.PlaneGeometry(w,h),face);
+    board.position.set(0,y,.07);g.add(board);
+    box(w,h,.12,M.metal,0,y,0,g);
+    for(const x of p.poster?[-w*.35,w*.35]:[0])box(.09,y,.09,M.metal,x,y/2,0,g);
+    g.name=p.id;
+    if(p.poster)cityTexture(p.poster,()=>({x:g.position.x,z:g.position.z}),w/2,loaded=>{
+      loaded.colorSpace=T.SRGBColorSpace;board.material.map=loaded;board.material.needsUpdate=true;texture.dispose();
+    });
+  }
   function prop(p){
     const g=new T.Group();
     if(["jwd-car","jwd-hedge","jwd-gnome"].includes(p.asset))jwdGardenProp(p,g);
+    else if(p.asset==="verein-sign")vereinSign(p,g);
     else if(p.satireId){
       const fallback=new T.Group();g.add(fallback);
       box(Math.max(.25,p.w*S),Math.max(.25,p.h*S),Math.max(.25,p.w*S*.6),M.metal,0,Math.max(.25,p.h*S)/2,0,fallback);
@@ -1218,6 +1243,10 @@ function showRendererFailure(error){
     }
     const asset=propModels[p.asset];if(asset){const fallback=new T.Group();for(const child of [...g.children])if(!child.isSprite)fallback.add(child);g.add(fallback);installCityModel(g,fallback,asset[0],{x:asset[1],y:asset[2],z:asset[3]});for(const child of g.children)if(child.isSprite)child.position.y=asset[2]+.22}
     g.position.set(X(p.x),p.heightOffset||0,Z(p.y));g.rotation.y=(p.turn||0)*Math.PI/2;world.add(g);
+    if(p.asset==="verein-sign"){
+      const slot={group:g,materials:new Set(),opacity:1};
+      registerMaterials(g,slot);signSlots.push(slot);
+    }
   }
   const livingGrass=createLivingGrass(T,world,bridge,S,X,Z,jwdScenery);
   bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
@@ -1587,6 +1616,7 @@ function showRendererFailure(error){
   bridge.getNPCs().forEach(n=>{const q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)});
   bridge.pickups.forEach(p=>{const q=pickup(p);scene.add(q);pickupMeshes.set(p,q)});
   const buildingSightline=new T.Raycaster(),sightlineTarget=new T.Vector3(),sightlineDirection=new T.Vector3();
+  const streetOccluders=buildingSlots.concat(signSlots);
   let previousOcclusionTime=performance.now();
   function buildingObstructsPlayer(slot,paintTargets=null){
     const px=X(bridge.player.x),pz=Z(bridge.player.y),ground=bridge.stationElevation(bridge.player.x,bridge.player.y);
@@ -1608,9 +1638,9 @@ function showRendererFailure(error){
     }
     return false;
   }
-  function updateBuildingOcclusion(now=performance.now(),paintTargets=null){
+  function updateBuildingOcclusion(now=performance.now(),paintTargets=null,slots=buildingSlots){
     const dt=Math.max(0,(now-previousOcclusionTime)/1000);previousOcclusionTime=now;
-    for(const slot of buildingSlots){
+    for(const slot of slots){
       slot.obstructing=buildingObstructsPlayer(slot,paintTargets);
       const target=slot.obstructing?.03:1;
       slot.opacity+=(target-slot.opacity)*(1-Math.exp(-(target<slot.opacity?12:8)*dt));
@@ -2321,7 +2351,7 @@ function showRendererFailure(error){
     leaveAmtDirectMode();syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;
     const px=X(bridge.player.x),pz=Z(bridge.player.y),elevation=bridge.stationElevation(bridge.player.x,bridge.player.y);
     camera.position.set(px,11.5+elevation,pz+14);camera.lookAt(px,1+elevation,pz-2.7);
-    updateGroupVisibility();updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());
+    updateGroupVisibility();updateBuildingOcclusion(undefined,streetPlayerSightlineTargets(),streetOccluders);
   }
   const buildingLevels=createBuildingLevels({THREE:T,renderer,scene,camera,clearInput:()=>bridge.clearInput?.(),mobile:amtMobile,reducedMotion:amtReducedMotion,
     getDoor:id=>buildingSlots.find(slot=>slot.building.id===id)?.door,
@@ -2435,8 +2465,10 @@ function showRendererFailure(error){
     const parkTarget=park&&bridge.player.y>park.y+park.h-30?Math.max(0,Math.min(1,(440-parkDistance)/250)):0;
     const cameraStep=Math.min(.05,Math.max(0,(now-previousCameraTime)/1000)),pickupInView=innerWidth>innerHeight&&matchMedia("(pointer:coarse)").matches&&vehicles.some(car=>car.lawPickup&&Math.hypot(car.x-bridge.player.x,car.y-bridge.player.y)<500);
     lawPickupCameraFrame+=((pickupInView?1:0)-lawPickupCameraFrame)*(1-Math.exp(-8*cameraStep));
-    const shallowTour=innerWidth>innerHeight&&innerHeight<=500&&matchMedia('(pointer:coarse)').matches&&bridge.getHUDState?.().missionKey?.startsWith('jwd-tour-');
-    const tourLift=shallowTour?(document.getElementById('app')?.dataset.tourLayout==='compact'?1.875:1):0;
+    const shallowTouch=innerWidth>innerHeight&&innerHeight<=500&&matchMedia('(pointer:coarse)').matches;
+    const shallowTour=shallowTouch&&bridge.getHUDState?.().missionKey?.startsWith('jwd-tour-');
+    // Ease up on approach so the near-wheel ruler clears the landscape touch dock.
+    const tourLift=shallowTour?(document.getElementById('app')?.dataset.tourLayout==='compact'?1.875:1):(shallowTouch&&bridge.inParkingDistrict?.() ? .9 : 0);
     neighborTourCameraFrame+=(tourLift-neighborTourCameraFrame)*(1-Math.exp(-8*cameraStep));
     parkCameraFrame+=(parkTarget-parkCameraFrame)*(1-Math.exp(-6*cameraStep));previousCameraTime=now;
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
@@ -2448,7 +2480,7 @@ function showRendererFailure(error){
     }
     updateGroupVisibility();
     livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
-    updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
+    updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets(),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
     if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     syncQuizPortrait(now);
   },layoutMissionPointer,inspectAssets,setAmtQr,get denkmalProfileIndex(){return denkmal?.index??0},get denkmal(){return denkmal?.inspect()??null},get amtLipSplat(){return amtMouthSplat?.inspect()||null},get amtGaussian(){return amtGaussian.inspect()},get amtCinematicReady(){const status=amtOmenSplat?.inspect();return amtOmenSkipped||!!status?.ready||!!status?.failure},get amtOmenSplat(){return {visit:amtOmenVisit,loading:!!amtOmenRequest,skipped:amtOmenSkipped,failure:amtOmenFailure,...(amtOmenSplat?.inspect()||{ready:false,visible:false})}},get amtOmenStaging(){return {isolation:amtIsolation.value,environmentVisible:amtEnvironment.visible}},get amtOffice(){return officeDetail?.inspect()||null},get amtCharacters(){return [...amtCharacters.map(actor=>({name:actor.name,id:actor.animationId??actor.id,...amtSnapshot(actor),frame:actor.frame,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value})),...amtMoving.map(actor=>({name:actor.id,...amtSnapshot(actor),frame:actor.cell,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail||actor.mesh.material.map===actor.walkDetail||actor.mesh.material.map===actor.turnDetail,turnPrepared:!!actor.turnDetail,turnReady:!!actor.turnDetail?.image,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value,tint:actor.mesh.material.color.getHexString(),position:[actor.mesh.position.x,actor.mesh.position.z]}))]}};

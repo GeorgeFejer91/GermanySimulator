@@ -346,6 +346,10 @@ On 11 October 2026, all nine authored Merkel lines were resynthesized at the use
 
 The FAX 3000 PRO advertising claim ("2.75× faster") is entirely fictional game copy.
 
+## Klein-Korinthen
+
+Frau Schwabingen's **ICH SEH DAS.** poster (`assets/billboards/schwabingen-30cm.webp`) was generated with OpenAI ImageGen from the project's original adult neighbor pose sheets. The game uses a 576 × 384 WebP edition.
+
 ## Fax billboard artwork
 
 The desktop fax-ad pool uses the simplified **Die neue Faxkraft** and **Fortschritt per Fax** placards from the user-supplied *Germany Simulator — Fax Billboard Pack*. They were resized to 960 × 720 WebP files for the game; the original PNGs are not shipped. The remaining pack variants are not used. The placards are fictional commercial satire, not government advertising or political endorsement. Their external redistribution provenance and license should be confirmed before publishing outside the user's project.

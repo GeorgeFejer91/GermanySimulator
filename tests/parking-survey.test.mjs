@@ -1,10 +1,84 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import parking from '../parking-survey.js';
 
 const {cars, progressFromSave, applyAction, phase, limit} = parking;
 const move = (progress, type, id) => applyAction(progress, {type, id});
 const authorized = () => move(move(move(progressFromSave(), 'join'), 'stamp', 'A0'), 'stamp', 'E31');
+
+test('the expanded block gives opposing parked rows a clear lane and two pedestrian routes', () => {
+  const {roads, crossings, bounds, southExtension} = parking;
+  assert.ok(bounds.h > 1450 && southExtension > 1320);
+  assert.equal(4800 + southExtension, bounds.y + bounds.h, 'station access follows the south edge');
+  const crowdLane=1610-72/2-16;
+  assert.ok(parking.paths.some(p=>p.x<=1538 && p.x+p.w>=1610 && p.y<=bounds.y && p.y+p.h>=bounds.y+bounds.h),
+    'avenue sidewalk remains paved across the whole district');
+  const bench=parking.props.find(p=>p.id==='kk-bench-south');
+  assert.ok(parking.trees.every(t=>Math.hypot(t.x-bench.x,t.y-bench.y)>47+38));
+  for(const car of cars.filter(c=>c.roadIndex===1 && c.side===1)){
+    assert.ok(crowdLane-car.measure.x >= 16+13, 'the player can pass a citizen while surveying the east curb');
+  }
+  for (const [i,road] of roads.slice(0,2).entries()) {
+    const row = cars.filter(c=>c.roadIndex===i);
+    const west = Math.max(...row.filter(c=>c.side===-1).map(c=>c.x+c.w/2));
+    const east = Math.min(...row.filter(c=>c.side===1).map(c=>c.x-c.w/2));
+    assert.ok(east-west >= 110, 'a car can fit between the two rows');
+    assert.equal(crossings.filter(c=>c.x===road.x && c.w===road.w).length,2);
+    for (const side of [-1,1]) {
+      const bays = row.filter(c=>c.side===side).sort((a,b)=>a.y-b.y);
+      for (let j=1;j<bays.length;j++) assert.ok(bays[j].y-bays[j-1].y >= (bays[j].d+bays[j-1].d)/2+80);
+    }
+  }
+});
+
+test('club dialogue reacts to actual introductions and reports and awards the card just once', () => {
+  const source=readFileSync(new URL('../game.js',import.meta.url),'utf8');
+  const rewards=[], lines=[];
+  const scope={window:{ParkingSurvey:parking},state:{region:'berlin',lang:'en'},jwd:{met:new Set()},
+    localStorage:{getItem(){},setItem(){}},addEventListener(){},document:{addEventListener(){}},
+    updateHud(){},toast(){},addGermanness:amount=>rewards.push(amount),openDialogue:(...args)=>lines.push(args)};
+  vm.runInNewContext(source.slice(source.indexOf('const parkingSurvey='),source.indexOf('const canvas=')),scope);
+  const [dietmar,gisela,,ute]=parking.residents;
+  const talk=person=>{scope.talkParkingResident(person);return lines.pop()};
+  const initial=talk(dietmar);
+  assert.doesNotMatch(initial[1][0],/Heiko/);
+  scope.jwd.met.add('jwd-swabian');
+  assert.match(talk(dietmar)[1][0],/Schwabingen/);
+  scope.jwd.met.add('jwd-parent');
+  const welcome=talk(dietmar);
+  assert.match(welcome[1][0],/Heiko/);
+  assert.match(welcome[5][0],/Heiko/);
+  assert.equal(welcome[8],dietmar);
+  assert.equal(scope.parkingWaypoint().id,dietmar.id);
+  welcome[3]();
+  for(const station of parking.stations.slice(0,2)){
+    scope.useParkingStation(station);
+    const stamp=lines.pop();
+    assert.equal(stamp[4],'narrator');
+    stamp[3]();
+  }
+  const chairman=cars.find(c=>c.plate==='BAR VK 1');
+  scope.recordParkingAction('measure',chairman.id);
+  assert.match(talk(ute)[1][0],/Vorsitzend/);
+  scope.recordParkingAction('report',chairman.id);
+  assert.match(talk(ute)[1][0],/bike lane/);
+  for(const c of cars.filter(c=>c.gapCm>limit).slice(0,4)){
+    scope.recordParkingAction('measure',c.id);
+    scope.recordParkingAction('report',c.id);
+  }
+  scope.useParkingStation(parking.stations[2]);
+  const review=lines.pop();
+  assert.match(review[1][0],/befangen/);
+  review[3]();
+  const graduate=talk(gisela)[3];
+  assert.deepEqual(rewards,[]);
+  graduate();
+  graduate();
+  assert.deepEqual(rewards,[1]);
+  assert.equal(talk(gisela)[3],undefined);
+});
 
 test('measurement and membership depend on the club paperwork in order', () => {
   const fresh = progressFromSave();

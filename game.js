@@ -2,9 +2,10 @@
 "use strict";
 const parkingSurvey=window.ParkingSurvey;
 const parkingStationCopy={
- A0:{de:"Ihre Anwesenheit ist vorläufig nicht auszuschließen. Bitte weiter zum Eichaltar E31.",en:"Your presence cannot provisionally be ruled out. Proceed to calibration station E31."},
- E31:{de:"Ihr Zollstock ist vereidigt. Messen Sie vom Gehweg aus und melden Sie fünf Wagen mit mehr als 30 Zentimetern Abstand.",en:"Your folding ruler has taken its oath. Measure from the sidewalk and report five cars parked more than 30 centimetres from the curb."},
- C5:{de:"Die Prüfung wurde ungeprüft geprüft. Frau Durchschlag wartet am Vereinsheim.",en:"The review has been reviewed without inspection. Mrs Durchschlag is waiting at the clubhouse."}
+ A0:{de:"Ihre freiwillige Mitarbeit ist ab sofort Pflicht. Weiter zum Eichaltar E31.",en:"Your voluntary service is now compulsory. Proceed to calibration altar E31."},
+ E31:{de:"Null ist ganz links. Messen Sie vom Gehweg aus. Melden Sie fünf verschiedene Autos mit mehr als 30 Zentimetern Abstand zum Bordstein.",en:"Zero is on the far left. Measure from the sidewalk. Report five different cars parked more than 30 centimetres from the curb."},
+ C5:{de:"Vollständig. Aus Datenschutzgründen steht Ihr Name erst auf Seite zwei. Den Ausweis gibt’s bei Gisela.",en:"Complete. For privacy reasons your name only appears on page two. Collect your card from Gisela."},
+ recusal:{de:"Der Vorsitzende erklärt sich für befangen. Sein Stellvertreter übernimmt. Der fährt den Wagen dienstags. Ausweis bei Gisela.",en:"The chairman has recused himself. His deputy takes over. He drives the car on Tuesdays. Collect your card from Gisela."}
 };
 let parkingProgress=parkingSurvey.progressFromSave(),parkingMeasurement=null;
 try{
@@ -12,10 +13,11 @@ try{
 }catch{}
 function recordParkingAction(type,id){
  const next=parkingSurvey.applyAction(parkingProgress,{type,id});
- if(next===parkingProgress)return;
+ if(next===parkingProgress)return false;
  parkingProgress=next;
  try{localStorage.setItem(parkingSurvey.saveKey,JSON.stringify(next))}catch{}
  updateHud();
+ return true;
 }
 function inParkingDistrict(){return inRect(player.x,player.y,parkingSurvey.bounds)}
 function parkingCopy(de,en){return state.lang==="en"?en:de}
@@ -42,9 +44,9 @@ function parkingMission(){
   patrol:parkingCopy("Miss die Autos vom Gehweg aus. Melde Abstände über 30 cm.","Measure the cars from the sidewalk. Report gaps over 30 cm."),
   C5:parkingCopy("Lass die Meldungen an C5 prüfen.","Have the reports reviewed at C5."),
   return:parkingCopy("Hol den Mitgliedsausweis bei Gisela ab.","Collect your membership card from Gisela."),
-  member:parkingCopy("Mitgliedsausweis erteilt.","Membership card issued.")
+  member:parkingCopy("Mitglied auf Lebenszeit. Austritt nur persönlich.","Member for life. Resign in person only.")
  };
- return {title:parkingCopy("KLEIN-KORINTHEN · PARKERHEBUNG","KLEIN-KORINTHEN · PARKING SURVEY"),text:dest[step]+" "+parkingProgressText(),target:"parking-survey"};
+ return {title:parkingCopy("KLEIN-KORINTHEN · PARKERHEBUNG","KLEIN-KORINTHEN · PARKING SURVEY"),objective:dest[step],text:dest[step]+" "+parkingProgressText(),target:"parking-survey"};
 }
 function parkingWaypoint(){
  const step=parkingSurvey.phase(parkingProgress);
@@ -57,44 +59,72 @@ function parkingWaypoint(){
  }
  return parkingSurvey.stations.find(desk=>desk.id===step);
 }
-function parkingDialogue(speaker,de,en,done){
- openDialogue(speaker,[de],"§",done,"",[en]);
-}
+function chairmanReported(){return parkingProgress.reports.includes("kk-10")}
 function talkParkingResident(resident){
  const step=parkingSurvey.phase(parkingProgress);
+ const say=(berlin,de,en,done)=>openDialogue(resident.name,[state.region==="berlin"?berlin:de],"§",done,"",[en],false,false,resident);
  if(resident.surveyRole==="dietmar"&&step==="arrival"){
-  parkingDialogue(resident.name,"Sie wollen dazugehören? Fünf ordentlich dokumentierte Parkverfehlungen genügen. Laut Vereinssatzung sind bis zu 30 Zentimeter erlaubt. Beantragen Sie zuerst an A0 die Berechtigung und eichen Sie den Zollstock an E31.","Want to belong? Five properly documented parking offences will do. Club rules allow up to 30 centimetres. Start with permission at A0 and calibrate your ruler at E31.",()=>recordParkingAction("join"));
+  const join=()=>recordParkingAction("join");
+  if(jwd.met.has("jwd-parent")){
+   say("Sie kennen Heiko? Dann kennen Sie seinen kleinen Zettel. Wir sind die Rückseite. Fünf Meldungen, bitte. First stop, A0.",
+    "Sie kennen Heiko? Dann kennen Sie seinen kleinen Zettel. Wir sind die Rückseite. Fünf Meldungen, bitte. Zuerst zu A0.",
+    "You know Heiko? Then you’ve seen his little note. We’re on the back. Five reports, please. First stop, A0.",join);
+  }else if(jwd.met.has("jwd-swabian")){
+   say("Frau Schwabingen hat Sie recommended. Sie hätten beim Kehren schon mal aus dem Fenster geguckt. Fünf Meldungen. Erst zu A0.",
+    "Frau Schwabingen hat Sie empfohlen. Sie hätten beim Kehren schon mal aus dem Fenster geschaut. Fünf Meldungen. Erst zu A0.",
+    "Mrs Schwabingen recommended you. She says you once watched someone sweep from your window. Five reports. Start at A0.",join);
+  }else{
+   say("Meet the neighbors? Zum Kennenlernen reicht ein Guten Tag. Für die Aufnahme brauchen Sie fünf Meldungen. Erst mal zu A0.",
+    "Nachbarn kennenlernen? Dazu reicht ein Guten Tag. Für die Aufnahme brauchen Sie fünf Meldungen. Erst mal zu A0.",
+    "Meeting the neighbors? A hello will do. To join, you need five reports. Start at A0.",join);
+  }
   return;
  }
  if(resident.surveyRole==="gisela"&&step==="return"){
-  parkingDialogue(resident.name,"Fünf Meldungen, keine Freunde. Sie sind angekommen. Hier ist Ihr Mitgliedsausweis.","Five reports, no friends. You have arrived. Here is your membership card.",()=>{
-   recordParkingAction("graduate");
-   toast(parkingCopy("MITGLIEDSAUSWEIS · KLEIN-KORINTHEN","KLEIN-KORINTHEN · MEMBERSHIP CARD"));
-  });
+  say("Ihr Ausweis. Ab jetzt sind wir per du. Beschwerden bitte weiterhin in der Sie-Form. Club policy.",
+   "Ihr Ausweis. Ab jetzt sind wir per du. Beschwerden bitte weiterhin in der Sie-Form. Vereinssatzung.",
+   "Your card. We’re on first-name terms now. Complaints must still use formal address. Club policy.",()=>{
+    if(recordParkingAction("graduate"))addGermanness(1,parkingCopy("MITGLIEDSAUSWEIS","MEMBERSHIP CARD"));
+   });
   return;
  }
  if(resident.surveyRole==="ronny"){
-  parkingDialogue(resident.name,"Ich stehe nicht zu weit weg. Die Straße ist zu schmal.","I'm not parked too far away. The road is too narrow.");
+  say("Ick steh hier seit dreiundneunzig. Der Bordstein kam achtundneunzig. Who hat hier wen zujeparkt?",
+   "Ich stehe hier seit dreiundneunzig. Der Bordstein kam achtundneunzig. Wer hat hier wen zugeparkt?",
+   "I’ve been here since ’93. The curb arrived in ’98. Who blocked whom in?");
  }else if(resident.surveyRole==="ute"){
-  parkingDialogue(resident.name,"Der schwarze Geländewagen gehört dem Vorsitzenden. Er testet unsere Unabhängigkeit. Seit Ostern.","The black SUV belongs to the chairman. He's testing our independence. Since Easter.");
+  if(chairmanReported()){
+   say("Seit Ihrer Meldung will er die Lücke als bike lane ausweisen lassen. Beide Richtungen.",
+    "Seit Ihrer Meldung will er die Lücke als Radweg ausweisen lassen. Beide Richtungen.",
+    "Since your report he’s applied to have the gap designated a bike lane. Two-way.");
+  }else{
+   say("Der schwarze Wagen, BAR VK 1, gehört dem Vorsitzenden. Der hat eine special permission. Vom Vorsitzenden.",
+    "Der schwarze Wagen, BAR VK 1, gehört dem Vorsitzenden. Der hat eine Sondergenehmigung. Vom Vorsitzenden.",
+    "The black SUV, BAR VK 1, belongs to the chairman. He has special permission. From the chairman.");
+  }
+ }else if(step==="member"){
+  say("Die nächste Mitgliederversammlung ist cancelled. Die Anwesenheitsliste liegt trotzdem aus.",
+   "Die nächste Mitgliederversammlung fällt aus. Die Anwesenheitsliste liegt trotzdem aus.",
+   "The next club meeting is canceled. The attendance sheet is still out.");
  }else{
   toast(parkingMission().text);
  }
 }
 function useParkingStation(station){
- const step=parkingSurvey.phase(parkingProgress),copy=parkingStationCopy[station.id];
+ const step=parkingSurvey.phase(parkingProgress),copy=parkingStationCopy[station.id==="C5"&&chairmanReported()?"recusal":station.id];
  if(step===station.id){
-  parkingDialogue(station.label,copy.de,copy.en,()=>recordParkingAction("stamp",station.id));
+  openDialogue(station.label,[copy.de],"§",()=>recordParkingAction("stamp",station.id),"narrator",[copy.en]);
  }else{
   toast(parkingProgress.permits.includes(station.id)?parkingCopy("STEMPEL BEREITS ERTEILT","STAMP ALREADY ISSUED"):parkingMission().text);
  }
 }
 function parkingCarLabel(car){
  if(parkingMeasurement?.car===car)return parkingCopy("MESSEN · STILLHALTEN","MEASURING · HOLD STILL");
- if(!parkingProgress.permits.includes("E31"))return parkingCopy("ZOLLSTOCK AN E31 EICHEN","CALIBRATE RULER AT E31");
+ if(!parkingProgress.permits.includes("E31"))return parkingMission().objective;
  if(!parkingProgress.measured.includes(car.id))return parkingCopy("MESSEN","MEASURE")+" · "+car.plate;
  const reading=car.plate+" · "+car.gapCm+" cm";
  if(parkingProgress.reports.includes(car.id))return reading+parkingCopy(" · GEMELDET"," · REPORTED");
+ if(car.gapCm===parkingSurvey.limit)return reading+parkingCopy(" · LEIDER KORREKT"," · REGRETTABLY LEGAL");
  return reading+(car.gapCm>parkingSurvey.limit?parkingCopy(" · MELDEN"," · REPORT"):parkingCopy(" · VEREINSKONFORM"," · WITHIN CLUB LIMIT"));
 }
 function useParkingCar(car){
@@ -2944,7 +2974,7 @@ function getNeighborDialogue(){
  const mediaTime=paused?state.neighborSpeechTime||0:clock,mouthOpen=item?.clip?.mouthEnergy==null?undefined:recordedMouthOpening(item.clip,mediaTime);
  return{id:state.characterSpeaker.id,active:true,speaking,line:state.dialogueData.lines[state.dialogueData.i]||"",lineIndex:state.dialogueData.i,cueId:state.dialogueData.jwdCueId||null,cueTarget:state.dialogueData.jwdCueTarget||null,captionTime:state.dialogueData.lineAge||0,mediaTime,mediaDuration:owned?item.subtitleDuration||0:0,cueToken:state.dialogueVoiceToken,paused:!!paused,lineComplete:!!state.dialogueData.lineComplete,awaitingSpeech:!!(state.voiceOn&&!state.dialogueData.captionFallback&&!state.dialogueData.lineComplete&&!speaking),mouthOpen:speaking?mouthOpen:0};
 }
-window.Germany3DBridge={get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
+window.Germany3DBridge={get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,inParkingDistrict,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
 const forms={
 a38:{code:"A38/1",title:"Passierschein A38 zur Beantragung eines weiteren Antrags",subtitle:"Bitte vollständig ausfüllen. Unvollständige Vollständigkeit gilt als unvollständig.",fields:[["text","VOLLSTÄNDIGER NAME"],["text","GEBURTSORT IN HEUTIGEN GEMEINDEGRENZEN"],["select","MELDESTATUS",["gemeldet","noch nicht gemeldet","gefühltermaßen gemeldet"]],["text","AKTENZEICHEN, FALLS BEREITS VORHANDEN"],["check","Ich bestätige, dass ich dieses Formular freiwillig unfreiwillig ausfülle."]]},
 wohnung:{code:"WGB-88",title:"Wohnungsgeberbestätigung zur Bestätigung einer Wohnung",subtitle:"Bestätigen Sie, dass Ihre Wohnung tatsächlich eine Wohnung ist.",fields:[["text","ANSCHRIFT"],["text","WOHNUNGSGEBENDER WOHNUNGSGEBER"],["select","ART DER ÜBERLASSUNG",["vermietet","untervermietet","mysteriös überlassen"]],["text","TATSÄCHLICHES DATUM DER TATSACHE DES EINZUGS"],["check","Ich bestätige das Vorhandensein von Wänden und mindestens einer Tür."]]},
@@ -4249,7 +4279,7 @@ function cityInteractionTarget(){
  if(dist(player.x,player.y,kiesingerMemorial.x,kiesingerMemorial.y+195)<96)return{kind:"memorial",object:kiesingerMemorial};
  const building=buildings.find(b=>b.interactive!==false&&dist(player.x,player.y,b.doorX,b.doorY)<112);
  if(building)return{kind:"building",object:building};
- const npc=npcs.find(n=>!n.jwdRole&&!n.arrested&&!n.lawPending&&dist(player.x,player.y,n.x,n.y)<92);
+ const npc=npcs.find(n=>!n.jwdRole&&!n.surveyRole&&!n.arrested&&!n.lawPending&&dist(player.x,player.y,n.x,n.y)<92);
  if(npc)return{kind:"npc",object:npc};
  const prop=props.find(p=>p.id&&p.interactive!==false&&dist(player.x,player.y,p.x,p.y)<96);
  if(prop)return{kind:"prop",object:prop};
