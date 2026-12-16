@@ -680,8 +680,8 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
           for(let i=0;i<4;i++)box(i%2?0x622d29:0x9f4b39,-1.34+.296*i,2.382,1.013,.292,.044,.616,.455);
           box(0x705543,0,2.156,1.406,3.226,.074,.071,0,0,.021);
           box(steel,1.305,1.27,1.377,.075,1.81,.067);
-          cylinder(green,1.311,.358,1.391,.135,.617,.135);
-          for(const y of [.137,.494,.673])cylinder(ink,1.311,y,1.391,.141,.034,.141);
+          cylinder(green,1.311,.358,1.386,.135,.617,.135);
+          for(const y of [.137,.494,.673])cylinder(ink,1.311,y,1.386,.141,.034,.141);
           box(wood,.718,.884,1.432,1,.195,.187);
           for(let i=0;i<5;i++){
             const x=.32+i*.195;

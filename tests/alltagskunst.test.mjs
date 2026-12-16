@@ -208,6 +208,27 @@ test('all solid beds and allotment sheds fit their grass and keep doors and path
   const {props,buildings,walkways,roads,grassAreas,trees,policeGarden,policePath,schreber}=layout;
   const beds=props.filter(p=>p.asset==='beet'),sheds=props.filter(p=>p.asset==='gartenlaube');
   assert.equal(beds.length,42);assert.equal(sheds.length,10);
+  // Match the loader's uniform fit before adding the local shed details.
+  // A barrel can clear the wall but still project past the collision rectangle.
+  const file=readFileSync(new URL('../assets/models/city-kit/garden-shed.glb',import.meta.url));
+  const glb=JSON.parse(file.subarray(20,20+file.readUInt32LE(12)).toString());
+  const bounds=new T.Box3(),shed=new T.Group();
+  for(const primitive of glb.meshes[0].primitives){
+    const {min,max}=glb.accessors[primitive.attributes.POSITION];
+    bounds.expandByPoint(new T.Vector3(...min));bounds.expandByPoint(new T.Vector3(...max));
+  }
+  const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+  art.dress(shed,'garden-shed');
+  for(const {id,collisionRect:r,h} of sheds){
+    const fit=Math.min(r.w/size.x,h/size.y,r.h/size.z);
+    shed.scale.setScalar(fit);shed.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);
+    const box=new T.Box3().setFromObject(shed,true);
+    for(const side of ['min','max']){
+      assert.ok(Math.abs(box[side].x)<=r.w/2+.01,id+' width');
+      assert.ok(Math.abs(box[side].z)<=r.h/2+.01,id+' depth');
+    }
+    assert.ok(box.min.y>=-.01&&box.max.y<=h+.01,id+' height');
+  }
   const inside=(r,p)=>p.x>=r.x&&p.x+p.w<=r.x+r.w&&p.y>=r.y&&p.y+p.h<=r.y+r.h;
   for(const r of [...window.JwdGardens.lots,policeGarden,schreber])assert.ok(beds.some(p=>inside(r,p.collisionRect)));
   const distance=(r,x,y)=>Math.hypot(Math.max(0,r.x-x,x-r.x-r.w),Math.max(0,r.y-y,y-r.y-r.h));
