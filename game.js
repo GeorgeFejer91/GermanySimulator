@@ -154,6 +154,11 @@ const WURST_TYPES=Object.freeze({
 });
 const WURST_IDS=Object.keys(WURST_TYPES);
 const state={neighborLevel:false,started:false,modal:false,dialogue:false,wanted:0,offence:"AKTENLAGE: UNAUFFÄLLIG",wantedCooldown:0,policeContactCooldown:0,policeAccountCents:10000,finesPaidCents:0,runTimer:0,runWarned:false,roadTimer:0,roadWarned:false,jayCooldown:0,grassTimer:0,grassWarned:false,gardenCooldown:0,evasionTimer:0,pettyAuditTimer:16,mission:0,forms:0,pfand:0,germanness:0,wurstBadges:new Set(),lawUnlocked:false,lawCooldown:0,ampelClock:0,ampelWait:0,ampelWaitLight:null,crossingRun:null,wasOnRoad:false,crossRewardAt:-9,quizTimer:9,quizApproach:null,quizApproachQuestion:null,quizBag:[],quizCharacter:null,day:1,minutes:480,stadtbild:0,citizen:false,gameOver:false,lowEnergyRemarked:false,rule:0,ruleTimer:0,lang:"de",voiceOn:true,subtitlesOn:false,region:"berlin",regionCooldown:0};
+const campaign=window.GermanyCampaign, paper=window.CampaignPaper;
+const chapter=document.documentElement.dataset.directLevel||new URLSearchParams(location.search).get("geheim");
+if(campaign&&(!chapter||['city','neighbors','nachbarn'].includes(chapter))){
+ state.campaign=campaign.create();state.minutes=360;
+}
 const HUD_REFRESH_SECONDS=.1;
 let police=[],policeVehicles=[],policeHelicopters=[],particles=[],width=innerWidth,height=innerHeight,dpr=1,last=performance.now(),nextFrameAt=last,frameInterval=250,hudRefreshTimer=0;
 const horizontalRoads=[{x:RAIL_GUTTER,y:820+RAIL_GUTTER,w:CITY.w,h:260},{x:RAIL_GUTTER,y:2000+RAIL_GUTTER,w:CITY.w,h:240},{x:RAIL_GUTTER,y:3000+RAIL_GUTTER,w:CITY.w,h:220}];
@@ -2515,17 +2520,29 @@ const jwdCopy={
 };
 
 function currentMission(){
+ if(state.campaign&&(!jwd.tour||jwd.tour.phase==="play")){
+  const key=campaign.due(state,jwd);
+  if(jwd.tour?.phase==='play')return {title:'DIE FUGEN SIND LAVA',text:'Insel '+(jwd.tour.island+1)+'/3 · '+(jwd.tour.island===2?'Jetzt rechts! ':'Auf den Platten bleiben. ')+'E zum Aufhören.',target:'jwd-tour'};
+  if(key==='close')return {title:'FEIERABEND BEANTRAGEN',text:'Zu Hause in JWD mit E den Tag abschließen oder bis 22 Uhr bleiben.',target:'jwd-home'};
+  if(key==='home')return {title:'WOHNUNG ZUGEWIESEN',text:'JWD · Am südwestlichen Stadtrand in den Leuchtkreis vor der Haustür treten.',target:'jwd-home'};
+  if(key==='wohnung')return {...missions[1],text:campaign.reference(state.campaign)+' · Die Hausverwaltung bestreitet den Eingang. Klären Sie den Einzug.'};
+  if(key==='a38')return {...missions[0],text:'Meldebestätigung erteilt. A38 beim Bürgeramt abgeben.'};
+ }
+
  if(jwd.tour){const t=jwd.tour,stop=t.script.stops[t.stop],leader=stop?.leader==='child'?jwd.child:t.actor,english=state.lang==='en';return{title:t.script.title[english?'en':'de'],text:(english?`Follow ${leader?.name||t.actor.name}. `:`Folge ${leader?.name||t.actor.name}. `)+(t.phase==='ready'?(english?'Stand in the halo to listen. ':'Stell dich zum Zuhören in den Leuchtkreis. '):(english?'Stay close; your guide waits for you. ':'Bleib in der Nähe; dein Nachbar wartet auf dich. '))+(english?`Stop ${Math.max(1,t.stop+1)}/${t.script.stops.length} · ${jwd.met.size}/3 introductions.`:`Station ${Math.max(1,t.stop+1)}/${t.script.stops.length} · ${jwd.met.size}/3 Nachbarn.`),target:'jwd-tour'}};
  if(jwd.allocated&&state.mission>0&&(!jwd.visited||jwd.met.size<3))return{title:state.lang==="en"?"MEET YOUR 3 NEXT-DOOR NEIGHBORS":"LERNE DEINE 3 NACHBARN KENNEN",text:!jwd.visited?(state.lang==="en"?"Meet your 3 next-door neighbors. First follow the sausage home on Berlin's southwest edge, then stand in the ground halo.":"Lerne deine 3 Nachbarn kennen. Folge der Wurst zuerst zu deinem Haus am südwestlichen Berliner Kartenrand. Stell dich in den Leuchtkreis."):(state.lang==="en"?`Meet Mrs Schwabingen, Heiko and Inga Maaslos: ${jwd.met.size}/3 neighbors. Follow the ground halo.`:`Lerne Frau Schwabingen, Heiko und Inga Maaslos kennen: ${jwd.met.size}/3 Nachbarn. Folge dem Leuchtkreis am Boden.`),target:jwd.visited?"jwd-neighbors":"jwd-home"};
  return missions[Math.min(state.mission,missions.length-1)];
 }
 function allocateJwdHome(){if(jwd.allocated)return;jwd.allocated=true;updateHud()}
-function beginJwdVisit(){setNeighborLevelActive(true);if(jwd.atHome)return;jwd.atHome=true;jwd.visit++;jwd.exitPending=true;jwd.gardenCooldown=0}
+function beginJwdVisit(){if(!state.campaign||state.day>1)setNeighborLevelActive(true);if(jwd.atHome)return;jwd.atHome=true;jwd.visit++;jwd.exitPending=true;jwd.gardenCooldown=0}
 function visitJwdHome(){
+ if(state.campaign&&jwd.allocated&&state.mission===0){toast('ERST PASSIERSCHEIN A38 ABGEBEN');return}
+ if(state.campaign&&jwd.visited){campaignHome();return}
  if(!jwd.allocated){openDialogue("WOHNUNGSZUWEISUNG",jwdCopy.locked.de,"38");return}
  beginJwdVisit();jwd.visited=true;openDialogue("DEIN ZUHAUSE · JWD",jwdCopy.home.de,"38",updateHud,"",jwdCopy.home.en,false,true);updateHud();
 }
 function talkJwdNeighbor(n,departure=false){
+ if(state.campaign&&state.day===1&&jwd.visited){toast('NACHBARSCHAFTSDIENST · AB TAG 2');return}
  if(!n||!jwdVoice(n))return;
  if(jwd.tour){const t=jwd.tour;if(n===t.actor||n===jwd.child){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'FOLLOW YOUR GUIDE · STAY CLOSE':'FOLGE DEINEM NACHBARN · BLEIB IN DER NÄHE')}else toast(state.lang==='en'?'FINISH THIS TOUR FIRST':'ERST DIESEN RUNDGANG BEENDEN');return}
  if(n.jwdRole==='child'){state.characterSpeaker=n;openDialogue(n.name,['Ich habe jetzt Freizeit. Papa nennt das noch Pilotphase.'],'!',null,jwdVoice(n),['I have free time now. Dad still calls it a pilot phase.']);return}
@@ -2551,6 +2568,8 @@ function getNeighborStandingSpot(){
  if(inParkingDistrict()&&!jwd.tour)return null;
  if(!state.started||state.gameOver||state.modal||window.GermanyHUD?.paused||!jwd.allocated||state.mission<1)return null;
  const t=jwd.tour,stop=t?.script.stops[t.stop];
+ if(state.campaign&&state.day===1&&jwd.visited)return null;
+ if(t?.phase==='play')return {...t.islands[t.island],radius:24,actorId:'hartmut-island'};
  const listening=t&&['ready','dialogue','child-arrive','settle'].includes(t.phase);
  const actor=t?(listening?(stop?.lines[t.line]?.speaker==='child'?jwd.child:t.actor):t.leader||t.actor):jwd.visited?nextJwdNeighbor():null;
  const home=buildings.find(b=>b.id==='jwd-home');
@@ -2655,6 +2674,7 @@ function beginSchwabingenBird(t,cue,target){
  if(cue!=='schwabingen-hedge-season'&&scene.releaseAt===null)scene.releaseAt=Math.max(2.1,scene.age);
 }
 function finishJwdTourStop(t){
+ if(state.campaign&&t.introducing&&campaignEncounter(t))return;
  const scene=t.actor.jwdBirdScene;
  if(scene?.attempt===t.id&&scene.releaseAt!==null&&scene.phase!=='done'){
   t.phase='cleanup';t.actor.jwdGesture=null;t.actor.jwdMoving=0;t.actor.jwdRoute=jwdPath(t.actor,scene.approach);t.actor.jwdProgress=null;
@@ -2703,6 +2723,7 @@ function cancelJwdTour(){
 function updateJwdTour(dt){
  const t=jwd.tour;if(!t)return;
  if(dist(player.x,player.y,t.actor.x,t.actor.y)>850){cancelJwdTour();return}
+ if(t.phase==='play'){playIslands(t);return}
  updateSchwabingenBird(t,dt);if(jwd.tour!==t||t.phase==='cleanup')return;
  const stop=t.script.stops[t.stop];if(!stop)return;
  t.age+=dt;
@@ -2772,7 +2793,7 @@ function updateJwdNeighbors(dt,distance){
  if(distance>650){jwd.atHome=false;jwd.exitPending=false;if(jwd.visitor){returnJwdNeighbor(jwd.visitor);jwd.visitor=null}}
  if(distance>1000)return false;const residents=npcs.filter(n=>jwdGardens.stations[n.id]);
  jwd.gardenCooldown=Math.max(0,jwd.gardenCooldown-dt);
- if(!jwd.tour&&jwd.visited&&jwd.atHome&&!jwd.visitor&&distance<420&&(jwd.exitPending||jwd.gardenCooldown===0)){
+ if((!state.campaign||state.day>1)&&!jwd.tour&&jwd.visited&&jwd.atHome&&!jwd.visitor&&distance<420&&(jwd.exitPending||jwd.gardenCooldown===0)){
   const available=residents.filter(n=>!window.JwdStory||window.JwdStory.tours[n.jwdRole].some(script=>!jwd.completedTours.has(script.id)));
   const n=nextJwdNeighbor(available)||available[jwd.complaint%available.length];
   if(n){jwd.visitor=n;n.jwdWorking=false;n.jwdRoute=[...jwdCrossRoute(n),{x:jwdGardens.gate.x,y:jwdGardens.crossY},jwdGardens.gate]}
@@ -2842,7 +2863,30 @@ function updateJwdPunishment(dt,exitAttempt=false){
  },line.voiceId,[line.en],false,true,p.actor,{locked:true,punishmentId:p.id});
  dialogue=state.dialogueData;updateHud();return true;
 }
+function pavementOrder(n){
+ const f=state.campaign;
+ if(!f||state.neighborLevel||f.incident||f.order?.until>f.elapsed&&f.order.day===state.day)return;
+ // Only a signed note at the edge of a public plot authorizes that plot.
+ const patch=grassAreas.findIndex(r=>!r.privateGarden&&signedRectDistance(player.x,player.y,r)<=86&&signedRectDistance(n.x,n.y,r)<=98);
+ if(patch<0)return;
+ const note=campaign.order(f,state.day,n.name,patch);
+ toast(note.speaker+' · '+note.ref+' · GEHWEG FREI! AUF DEN RASEN NEBENAN!');
+ fileChanged();
+}
+function contestGrass(officer){
+ const f=state.campaign,receipt=f.incident;
+ documentChoice('Rasenverstoß · '+receipt.ref,receipt.speaker+' hat Sie vom Gehweg auf diesen Rasen geschickt. Die Grünflächenaufsicht bestreitet die Zuständigkeit.',
+  {accept:'Verantwortung übernehmen',contest:'Weisung vorlegen'},answer=>{
+   const credit=campaign.settle(f,answer==='contest');
+   if(!credit){policeContact(officer);return}
+   state.wanted=Math.max(0,state.wanted-credit);
+   if(!state.wanted){clearPoliceEncounter();state.offence='WEISUNG OHNE BEFUGNIS BEFOLGT'}
+   else {state.policeContactCooldown=2;state.offence='WEITERER VERSTOSS OFFEN';syncPoliceResponse()}
+   documentChoice('Widerspruch stattgegeben',f.objection+(state.wanted?' Der andere Verstoß bleibt bestehen.':''),{ok:'Zur Kenntnis nehmen'},()=>{});
+  },'Polizei · Anhörung');
+}
 function clearPoliceEncounter(){
+ if(state.campaign)state.campaign.incident=null;
  state.policeContactCooldown=OFFENSE_TIMING.policeContactCooldown;
  state.wanted=state.wantedCooldown=0;
  state.runTimer=state.roadTimer=state.grassTimer=state.evasionTimer=0;
@@ -2852,6 +2896,7 @@ function clearPoliceEncounter(){
 function policeContact(officer=null){
  if(state.neighborLevel||state.modal||state.dialogue||state.wanted<1||state.policeContactCooldown>0)return;
  if(state.wanted>=3){arrestPlayer();return}
+ if(state.campaign?.incident){contestGrass(officer);return}
  const fine=state.wanted===2,en=state.lang==='en';clearPoliceEncounter();
  if(officer){officer.encounter=true;officer.gesture=fine?'ticket':'warning';police.push(officer)}
  state.offence=fine?'VERWARNUNGSGELD · 35 €':'MÜNDLICHE VERWARNUNG';
@@ -2900,7 +2945,8 @@ function jwdLaneDetour(thief,tx,ty,listener=null){
 function updateJwd(dt){
  if(jwd.punishment)return updateJwdPunishment(dt,false);
  const home=buildings.find(b=>b.id==="jwd-home"),distance=dist(player.x,player.y,home.doorX,home.doorY);
- if(jwd.allocated&&distance<1200)setNeighborLevelActive(true);
+ if(state.campaign&&state.day===1&&jwd.visited)setNeighborLevelActive(false);
+ else if(jwd.allocated&&distance<1200&&(!state.campaign||state.day>1&&state.mission>0))setNeighborLevelActive(true);
  else if(jwd.met.size>=3&&!jwd.tour)setNeighborLevelActive(false);
  if(jwd.allocated&&state.mission>0&&!jwd.tour&&!state.dialogue&&(!jwd.visited||jwd.met.size<3)){
   const spot=getNeighborStandingSpot();if(jwd.arrivalActorId!==spot?.actorId){jwd.arrivalAge=0;jwd.arrivalActorId=spot?.actorId}jwd.arrivalAge=atNeighborStandingSpot()?(jwd.arrivalAge||0)+dt:0;
@@ -2920,10 +2966,11 @@ function getMissionWaypoint(){
  if(jwd.punishment||!state.started||state.modal||state.dialogue&&!state.dialogueData?.roaming||state.gameOver||window.GermanyHUD?.paused||window.BuergeramtLevel?.active||state.mission>=missions.length)return null;
  if(!jwd.tour&&inParkingDistrict())return parkingWaypoint();
  const mission=currentMission();
+ if(jwd.tour?.phase==='play')return {id:'hartmut-island',...jwd.tour.islands[jwd.tour.island]};
  if(mission.target==='jwd-tour'){const t=jwd.tour,n=t.leader||t.actor;return{id:n.id,x:n.x,y:n.y,guide:true}}
  if(mission.target==="jwd-neighbors"){const n=nextJwdNeighbor();return n?{id:n.id,x:n.x,y:n.y}:null}
  if(mission.target==="stadtbild"){
-  const remaining=normObjects.filter(o=>!o.fixed);
+  const remaining=normObjects.filter(o=>!o.fixed&&!o.resolved);
   if(remaining.length){const next=remaining.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<=Math.hypot(b.x-player.x,b.y-player.y)?a:b);return{id:"stadtbild-"+next.type,x:next.x,y:next.y}}
  }
  const office=buildings.find(b=>b.id===mission.target);
@@ -2944,7 +2991,7 @@ function getNeighborDialogue(){
  const mediaTime=paused?state.neighborSpeechTime||0:clock,mouthOpen=item?.clip?.mouthEnergy==null?undefined:recordedMouthOpening(item.clip,mediaTime);
  return{id:state.characterSpeaker.id,active:true,speaking,line:state.dialogueData.lines[state.dialogueData.i]||"",lineIndex:state.dialogueData.i,cueId:state.dialogueData.jwdCueId||null,cueTarget:state.dialogueData.jwdCueTarget||null,captionTime:state.dialogueData.lineAge||0,mediaTime,mediaDuration:owned?item.subtitleDuration||0:0,cueToken:state.dialogueVoiceToken,paused:!!paused,lineComplete:!!state.dialogueData.lineComplete,awaitingSpeech:!!(state.voiceOn&&!state.dialogueData.captionFallback&&!state.dialogueData.lineComplete&&!speaking),mouthOpen:speaking?mouthOpen:0};
 }
-window.Germany3DBridge={setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
+window.Germany3DBridge={getCampaignView:()=>({day:state.day,minutes:state.minutes,desk:state.campaign?.desk||null,enforcements:state.campaign?.removals.length||0}),setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
 const forms={
 a38:{code:"A38/1",title:"Passierschein A38 zur Beantragung eines weiteren Antrags",subtitle:"Bitte vollständig ausfüllen. Unvollständige Vollständigkeit gilt als unvollständig.",fields:[["text","VOLLSTÄNDIGER NAME"],["text","GEBURTSORT IN HEUTIGEN GEMEINDEGRENZEN"],["select","MELDESTATUS",["gemeldet","noch nicht gemeldet","gefühltermaßen gemeldet"]],["text","AKTENZEICHEN, FALLS BEREITS VORHANDEN"],["check","Ich bestätige, dass ich dieses Formular freiwillig unfreiwillig ausfülle."]]},
 wohnung:{code:"WGB-88",title:"Wohnungsgeberbestätigung zur Bestätigung einer Wohnung",subtitle:"Bestätigen Sie, dass Ihre Wohnung tatsächlich eine Wohnung ist.",fields:[["text","ANSCHRIFT"],["text","WOHNUNGSGEBENDER WOHNUNGSGEBER"],["select","ART DER ÜBERLASSUNG",["vermietet","untervermietet","mysteriös überlassen"]],["text","TATSÄCHLICHES DATUM DER TATSACHE DES EINZUGS"],["check","Ich bestätige das Vorhandensein von Wänden und mindestens einer Tür."]]},
@@ -3226,13 +3273,13 @@ addSubtitlePool(railLawQuotes,audioTextLibrary.pools.railLaw);addSubtitlePool(la
 for(const entry of Object.values(audioTextLibrary.recordings||{}))if(entry.source&&entry.english)subtitleEnglish.set(entry.source,entry.english);
 let activeAudioText=null,activeStimulus=null,textOnlyBark=null,stimulusTimer=null,stimulusGeneration=0,stimulusSequence=0,nextAmbientAt=0,recordedSpeechSource=null,recordedSpeechGain=null,foregroundBus=null,masterBus=null,subtitleFrame=0;
 function dynamicEnglishSubtitle(text){let match=text?.match(/^Für (.+) brauchen Sie Formular (.+)\. Very important\.$/);if(match)return `For ${englishText.get(match[1])||match[1]}, you need form ${match[2]}. Very important.`;match=text?.match(/^Für (.+) benötigen Sie Formular (.+)\.$/);if(match)return `For ${englishText.get(match[1])||match[1]}, you need form ${match[2]}.`;return ""}
-function englishSubtitle(item){const recording=item.recording&&audioTextLibrary.recordings?.[item.recording];return item.subtitle||recording?.english||subtitleEnglish.get(item.text)||dynamicEnglishSubtitle(item.text)||item.text||""}
+function englishSubtitle(item){const recording=item.recording&&audioTextLibrary.recordings?.[item.recording];return item.subtitle||recording?.english||subtitleEnglish.get(item.text)||dynamicEnglishSubtitle(item.text)||window.CampaignCaptions?.english(item.text)||item.text||""}
 function clearSubtitle(){cancelAnimationFrame(subtitleFrame);subtitleFrame=0;const box=document.getElementById("english-subtitle");box.hidden=true;box.textContent="";document.getElementById("app").classList.remove("subtitles-visible")}
 function setSubtitle(text){const box=document.getElementById("english-subtitle");if(box.textContent!==text)box.textContent=text;if(box.hidden===!!text)box.hidden=!text;document.getElementById("app").classList.toggle("subtitles-visible",!!text)}
 function startSubtitle(item,elapsed=0){
  if(!item||activeStimulus!==item&&textOnlyBark!==item)return;
  clearSubtitle();if(item.hideCaption)return;
- const recording=audioTextLibrary.recordings?.[item.recording],originalCues=item.subtitleMode==="recorded"?(state.subtitlesOn?(item.cues||recording?.cues):(item.sourceCues||recording?.sourceCues)):null,full=state.subtitlesOn?(originalCues?.[0]?.[2]||englishSubtitle(item)):(item.text||recording?.source||""),layout=window.GermanySubtitleLayout,speaker=item.captionSpeaker||"";
+ const recording=audioTextLibrary.recordings?.[item.recording],originalCues=item.subtitleMode==="recorded"||item.family==="train"?(state.subtitlesOn?(item.cues||recording?.cues):(item.sourceCues||recording?.sourceCues)):null,full=state.subtitlesOn?(originalCues?.[0]?.[2]||englishSubtitle(item)):(item.text||recording?.source||""),layout=window.GermanySubtitleLayout,speaker=item.captionSpeaker||"";
  document.getElementById("english-subtitle").lang=state.subtitlesOn?"en":"de";
  setSubtitle(full); // The visible box supplies Pretext with its real width and two-line height.
  if(originalCues?.length||item.subtitleDuration){
@@ -3274,6 +3321,7 @@ function playTrafficHorn(car,aggressive=false){const now=performance.now();if(no
 function nextVariant(pool,values){let state=stimulusBags.get(pool);if(!state||state.values!==values||!state.bag.length){const bag=values.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(state?.last!==undefined&&bag.length>1&&bag.at(-1)===state.last)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];state={values,bag,last:state?.last};stimulusBags.set(pool,state)}state.last=state.bag.pop();return state.last}
 function rememberVariant(pool,values,value){let state=stimulusBags.get(pool);if(!state||state.values!==values)state={values,bag:values.slice(),last:undefined};state.bag=state.bag.filter(item=>item!==value);state.last=value;stimulusBags.set(pool,state)}
 function setNeighborLevelActive(active){
+ if(active&&state.campaign&&(state.day===1||state.wanted))return;
  if(!active&&state.neighborLevel&&(jwd.met.size<3||jwd.tour))return;
  if(state.neighborLevel===active)return;
  state.neighborLevel=active;
@@ -3300,7 +3348,7 @@ function setNeighborLevelActive(active){
  releaseMusicBus();
  if(musicOn)startMusic();updateHud();
 }
-function neighborActivityActive(){return state.neighborLevel||!!jwd.tour||state.dialogue&&!!state.characterSpeaker?.jwdRole||jwd.allocated&&state.mission>0&&jwd.met.size<3&&player.x>=jwdLane.x-120&&player.x<=jwdLane.x+jwdLane.w+120&&player.y>=jwdLane.y-120&&player.y<=jwdLane.y+jwdLane.h+120}
+function neighborActivityActive(){return state.neighborLevel||!!jwd.tour||state.dialogue&&!!state.characterSpeaker?.jwdRole||(!state.campaign||state.day>1)&&jwd.allocated&&state.mission>0&&jwd.met.size<3&&player.x>=jwdLane.x-120&&player.x<=jwdLane.x+jwdLane.w+120&&player.y>=jwdLane.y-120&&player.y<=jwdLane.y+jwdLane.h+120}
 function citySpeechAllowed(family){return family==="dialogue"||!neighborActivityActive()}
 function speechActorCurrent(item){
  const actor=item.actor,binding=speechCatalog.productionVoices?.[item.actorVoiceId],policeActor=item.family==="police"&&police.includes(actor)&&!("id" in actor)&&!actor.pickupCar&&actor.voiceId==="polizei-heinrich-wachtmeister"&&item.actorId===null,npcActor=npcs.includes(actor)&&typeof actor.id==="string"&&actor.id===item.actorId;
@@ -3343,7 +3391,9 @@ function syncLockedDialogueAudioFocus(a=audio){
 }
 function finishStimulus(item,generation){if(generation!==stimulusGeneration||activeStimulus!==item)return;if(item.actor)item.actorSpeechStatus=item.subtitleMode==="recorded"&&item.speechStarted?"finished":"cancelled";recordedSpeechSource=null;recordedSpeechGain=null;clearTimeout(item.loadingTimer);item.distanceGain?.disconnect();clearSubtitle();if(item.done)item.done(item);if(generation!==stimulusGeneration||activeStimulus!==item)return;if(item.ambient)nextAmbientAt=performance.now()+AUDIO_MIX.AMBIENT_GAP_MS;activeStimulus=null;clearTimeout(stimulusTimer);stimulusTimer=setTimeout(()=>{for(let i=stimulusQueue.length-1;i>=0;i--)if(!stimulusEligible(stimulusQueue[i]))stimulusQueue.splice(i,1);if(stimulusQueue.length)pumpStimuli();else setAudioText()},AUDIO_MIX.REQUIRED_GAP_MS)}
 
-function playCaptionStimulus(item,generation){const duration=Math.max(3200,Math.min(16000,item.text.length*42)),started=performance.now();item.subtitleMode="silent";item.subtitleDuration=duration/1000;item.subtitleElapsed=()=>(performance.now()-started)/1000;item.start?.(item);startSubtitle(item);stimulusTimer=setTimeout(()=>finishStimulus(item,generation),duration)}
+function playCaptionStimulus(item,generation){
+ const train=item.family==='train'&&audioTextLibrary.recordings?.[item.recording];
+ const duration=train?Math.max(3200,(train.cues?.at(-1)?.[1]||train.duration||item.text.length*.042)*1000):Math.max(3200,Math.min(16000,item.text.length*42)),started=performance.now();item.subtitleMode="silent";item.subtitleDuration=duration/1000;item.subtitleElapsed=()=>(performance.now()-started)/1000;item.start?.(item);startSubtitle(item);stimulusTimer=setTimeout(()=>finishStimulus(item,generation),duration)}
 function officialComputerVoice(voices,preferredNames){
  const localVoices=voices.filter(voice=>voice.localService);
  for(const available of [localVoices,voices])for(const name of preferredNames){const voice=available.find(voice=>new RegExp("\\b"+name+"\\b","i").test(voice.name));if(voice)return voice}
@@ -3371,7 +3421,7 @@ function playSyntheticStimulus(item,generation){
  u.onend=finish;u.onerror=event=>{if(finished||!current()){finish();return}if(!officialSpeech&&!started&&u.voice&&["voice-unavailable","language-unavailable","network","synthesis-failed"].includes(event.error)){const fallback=new SpeechSynthesisUtterance(text);Object.assign(fallback,{lang:u.lang,rate:u.rate,pitch:u.pitch,volume:u.volume,onstart:u.onstart,onboundary:u.onboundary,onend:finish,onerror:finish});try{speechSynthesis.speak(fallback);arm(4000);return}catch{}}finish()};arm(4000);
  try{if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.speak(u)}catch{finish()}
 }
-function playRecordedStimulus(item,generation){let loading=true;const sources=[],gains=[];item.loadingTimer=setTimeout(()=>{loading=false;if(generation!==stimulusGeneration||activeStimulus!==item)return;if(item.text&&stimulusEligible(item))playCaptionStimulus(item,generation);else finishStimulus(item,generation)},8000);const paths=item.recordingSequence||[item.recording];Promise.all(paths.map(path=>{try{return prepareRecording(path)}catch(error){return Promise.reject(error)}})).then(async buffers=>{if(generation!==stimulusGeneration||activeStimulus!==item)return;if(!stimulusEligible(item)){finishStimulus(item,generation);return}const a=ensureAudio();if(a.state==="suspended"&&!a.jwdLecturePaused)await a.resume();if(generation!==stimulusGeneration||activeStimulus!==item)return;if(!stimulusEligible(item)){finishStimulus(item,generation);return}if(!loading)return;clearTimeout(item.loadingTimer);const t=a.currentTime,gap=buffers.length>1?.08:0;if(item.family==="train"){item.distanceGain=a.createGain();item.distanceGain.gain.value=trainAnnouncementVolume(item);item.distanceGain.connect(foregroundOutput())}let offset=0;item.recordingSegments=[];for(const [index,buffer] of buffers.entries()){item.recordingSegments.push({path:paths[index],start:offset,end:offset+buffer.duration});const source=a.createBufferSource();sources.push(source);const gain=a.createGain();gains.push(gain);const when=t+offset,ramp=Math.min(AUDIO_MIX.ATTACK_SECONDS,buffer.duration/3);source.audioClass=AUDIO_CLASS.TEXT;source.buffer=buffer;gain.gain.setValueAtTime(.0001,when);gain.gain.linearRampToValueAtTime(AUDIO_MIX.FOREGROUND,when+ramp);if(buffer.duration>ramp*2){gain.gain.setValueAtTime(AUDIO_MIX.FOREGROUND,when+buffer.duration-ramp);gain.gain.linearRampToValueAtTime(.0001,when+buffer.duration)}source.connect(gain).connect(item.distanceGain||foregroundOutput());offset+=buffer.duration+gap}recordedSpeechSource=sources.length===1?sources[0]:sources;recordedSpeechGain=gains.length===1?gains[0]:gains;item.speechStarted=true;item.subtitleMode="recorded";if(item.actor)item.actorSpeechStatus="playing";item.subtitleDuration=offset-gap;item.subtitleElapsed=()=>a.currentTime-t;sources.at(-1).onended=()=>finishStimulus(item,generation);offset=0;buffers.forEach((buffer,index)=>{sources[index].start(t+offset);offset+=buffer.duration+gap});loading=false;item.start?.(item);startSubtitle(item);syncLockedDialogueAudioFocus(a)}).catch(()=>{if(!loading)return;loading=false;clearTimeout(item.loadingTimer);for(const source of sources){source.onended=null;try{source.stop()}catch{}try{source.disconnect()}catch{}}for(const gain of gains)try{gain.disconnect()}catch{}if(generation!==stimulusGeneration||activeStimulus!==item)return;recordedSpeechSource=null;recordedSpeechGain=null;try{item.distanceGain?.disconnect()}catch{}item.speechStarted=false;if(item.actor)item.actorSpeechStatus="queued";if(!stimulusEligible(item)){finishStimulus(item,generation);return}if(item.text)playSyntheticStimulus(item,generation);else finishStimulus(item,generation)})}
+function playRecordedStimulus(item,generation){let loading=true;const sources=[],gains=[];item.loadingTimer=setTimeout(()=>{loading=false;if(generation!==stimulusGeneration||activeStimulus!==item)return;if(item.text&&stimulusEligible(item))playCaptionStimulus(item,generation);else finishStimulus(item,generation)},8000);const paths=item.recordingSequence||[item.recording];Promise.all(paths.map(path=>{try{return prepareRecording(path)}catch(error){return Promise.reject(error)}})).then(async buffers=>{if(generation!==stimulusGeneration||activeStimulus!==item)return;if(!stimulusEligible(item)){finishStimulus(item,generation);return}const a=ensureAudio();if(a.state==="suspended"&&!a.jwdLecturePaused)await a.resume();if(generation!==stimulusGeneration||activeStimulus!==item)return;if(!stimulusEligible(item)){finishStimulus(item,generation);return}if(!loading)return;clearTimeout(item.loadingTimer);const t=a.currentTime,gap=buffers.length>1?.08:0;if(item.family==="train"){item.distanceGain=a.createGain();item.distanceGain.gain.value=trainAnnouncementVolume(item);item.distanceGain.connect(foregroundOutput())}let offset=0;item.recordingSegments=[];for(const [index,buffer] of buffers.entries()){item.recordingSegments.push({path:paths[index],start:offset,end:offset+buffer.duration});const source=a.createBufferSource();sources.push(source);const gain=a.createGain();gains.push(gain);const when=t+offset,ramp=Math.min(AUDIO_MIX.ATTACK_SECONDS,buffer.duration/3);source.audioClass=AUDIO_CLASS.TEXT;source.buffer=buffer;gain.gain.setValueAtTime(.0001,when);gain.gain.linearRampToValueAtTime(AUDIO_MIX.FOREGROUND,when+ramp);if(buffer.duration>ramp*2){gain.gain.setValueAtTime(AUDIO_MIX.FOREGROUND,when+buffer.duration-ramp);gain.gain.linearRampToValueAtTime(.0001,when+buffer.duration)}source.connect(gain).connect(item.distanceGain||foregroundOutput());offset+=buffer.duration+gap}recordedSpeechSource=sources.length===1?sources[0]:sources;recordedSpeechGain=gains.length===1?gains[0]:gains;item.speechStarted=true;item.subtitleMode="recorded";if(item.actor)item.actorSpeechStatus="playing";item.subtitleDuration=offset-gap;item.subtitleElapsed=()=>a.currentTime-t;sources.at(-1).onended=()=>finishStimulus(item,generation);offset=0;buffers.forEach((buffer,index)=>{sources[index].start(t+offset);offset+=buffer.duration+gap});loading=false;item.start?.(item);startSubtitle(item);syncLockedDialogueAudioFocus(a)}).catch(()=>{if(!loading)return;loading=false;clearTimeout(item.loadingTimer);for(const source of sources){source.onended=null;try{source.stop()}catch{}try{source.disconnect()}catch{}}for(const gain of gains)try{gain.disconnect()}catch{}if(generation!==stimulusGeneration||activeStimulus!==item)return;recordedSpeechSource=null;recordedSpeechGain=null;try{item.distanceGain?.disconnect()}catch{}item.speechStarted=false;if(item.actor)item.actorSpeechStatus="queued";if(!stimulusEligible(item)){finishStimulus(item,generation);return}if(item.text&&item.family==='train')playCaptionStimulus(item,generation);else if(item.text)playSyntheticStimulus(item,generation);else finishStimulus(item,generation)})}
 function pumpStimuli(){if(activeStimulus||!state.voiceOn)return;clearTimeout(stimulusTimer);if(stimulusQueue.length&&window.BuergeramtLevel?.active&&(window.BuergeramtLevel.audioTextBusy||window.BuergeramtLevel.subtitleBusy)){stimulusTimer=setTimeout(pumpStimuli,40);return}for(let i=stimulusQueue.length-1;i>=0;i--)if(!stimulusEligible(stimulusQueue[i]))stimulusQueue.splice(i,1);const index=chooseStimulusIndex(stimulusQueue,stimulusLastServed);if(index<0){if(stimulusQueue.length){const wait=Math.max(1,nextAmbientAt-performance.now());stimulusTimer=setTimeout(pumpStimuli,wait)}else setAudioText();return}const item=stimulusQueue.splice(index,1)[0],generation=stimulusGeneration;activeStimulus=item;stimulusLastServed.set(item.family,++stimulusSequence);setAudioText(item.family,item.priority);if(item.recording||item.recordingSequence)playRecordedStimulus(item,generation);else playSyntheticStimulus(item,generation)}
 function speak(text,{urgent=false,masculine=false,voiceKey="",candidateVoiceId="",candidateSegments=null,start,done,lang="de-DE",family="dialogue",priority=STIMULUS_PRIORITY.CRITICAL,ambient=false,isEligible,subtitle,captionOnly=false,captionSpeaker="",cueToken,actor=null}={}){if(!state.voiceOn){showWorldBark(captionSpeaker||voiceKey,text,urgent,"","",{family,start,done,subtitle,cueToken,actor});return}const id=candidateVoiceId||voiceKey,recording=speechCatalog.candidateClip?.(id,text),recordingSequence=recording?null:speechCatalog.candidateSequence?.(id,candidateSegments);queueStimulus({family,priority,ambient,isEligible,text,recording,recordingSequence,clip:speechCatalog.recordings?.[recording],urgent,masculine,voiceKey,candidateVoiceId:id,start,done,lang,subtitle,captionOnly,captionSpeaker,cueToken,actor})}
 function speakRecorded(text,recording,{urgent=false,masculine=false,voiceKey="",candidateVoiceId="",start,done,family="dialogue",priority=STIMULUS_PRIORITY.CRITICAL,ambient=false,isEligible,subtitle,captionOnly=false,captionSpeaker="",hideCaption=false,cueToken,actor=null}={}){if(!state.voiceOn){if(hideCaption){start?.();done?.()}else showWorldBark(captionSpeaker||voiceKey,text,urgent,"","",{family,start,done,subtitle,cueToken,actor});return}queueStimulus({family,priority,ambient,isEligible,text,recording,urgent,masculine,voiceKey,candidateVoiceId,start,done,subtitle,captionOnly,captionSpeaker,hideCaption,cueToken,actor,clip:speechCatalog.recordings?.[recording]})}
@@ -3403,7 +3453,8 @@ function requestTrainAnnouncement(distance,recording="",priority=STIMULUS_PRIORI
  if(track?!playerOnRailTrack():!station||trainAudioStation!==station||trainStationSeconds<TRAIN_ENTRY_SECONDS)return false;
  if(hasStimulusFamily("train"))return false;
  const pool=track?[TRAIN_PLAYER_OBSTRUCTION_AUDIO]:TRAIN_PLATFORM_AUDIO,selected=track?TRAIN_PLAYER_OBSTRUCTION_AUDIO:recording&&pool.includes(recording)?recording:nextVariant("train:platform",pool),origin=track?{x:player.x,y:player.y,w:0,h:0}:station;
- return queueStimulus({family:"train",zone,priority,ambient:priority===STIMULUS_PRIORITY.AMBIENT,isEligible:eligible,origin,recording:selected,start:()=>{trainIdleSeconds=0},done:()=>{trainIdleSeconds=0;trainAnnouncementNextAt=performance.now()+(AUDIO_MIX.TRAIN_GAP_MS??6500)}})
+ const transcript=window.GermanySimulatorAudioText?.recordings?.[selected];
+ return queueStimulus({family:"train",zone,priority,text:transcript?.source,subtitle:transcript?.english||transcript?.cues?.map(c=>c[2]).join(" "),ambient:priority===STIMULUS_PRIORITY.AMBIENT,isEligible:eligible,origin,recording:selected,start:()=>{trainIdleSeconds=0},done:()=>{trainIdleSeconds=0;trainAnnouncementNextAt=performance.now()+(AUDIO_MIX.TRAIN_GAP_MS??6500)}})
 }
 function updateTrainAnnouncement(dt=0){
  const allowed=trainAudioContextAllowed(),station=allowed?stationAtPlayer():null,audioStation=allowed?stationAudioAtPlayer():null,moved=Math.hypot(player.x-trainIdleX,player.y-trainIdleY)>.01,input=keys.ArrowRight||keys.KeyD||keys.ArrowLeft||keys.KeyA||keys.ArrowUp||keys.KeyW||keys.ArrowDown||keys.KeyS;
@@ -3692,10 +3743,12 @@ function useLawPower(){
  const target=lawPowerTarget();if(!target){toast("KEINE ZUSTÄNDIGE PERSON DIREKT VOR IHNEN");return}
  const car=responseSpawn("car",0),pickup=nearestDrivingRoad(target.x,target.y);if(!car||!pickup){toast("STREIFENWAGEN WARTET AUF FREIE ZUFAHRT");return}
  const road=pickup.road;if(road.w>road.h)pickup.x=clamp(pickup.x+car.entryDir*90,road.x+103,road.x+road.w-103);else pickup.y=clamp(pickup.y+(Math.sign(target.y-horizontalRoads[car.roadIndex].y)||1)*90,road.y+103,road.y+road.h-103);
- const quote=nextLawPowerLine(),recording=speechClip(`law-${String(lastLawPowerLine+1).padStart(2,"0")}`).recording+"?v=20261012-short";state.lawCooldown=14;state.wanted=0;state.wantedCooldown=0;state.offence="ZUSTÄNDIGKEIT ERFOLGREICH UMGELENKT";syncPoliceResponse();
+ const quote=nextLawPowerLine(),recording=speechClip(`law-${String(lastLawPowerLine+1).padStart(2,"0")}`).recording+"?v=20261012-short";state.lawCooldown=14;
+ if(state.campaign){state.campaign.incident=null;state.campaign.authorized++;fileChanged()}
+ state.wanted=0;state.wantedCooldown=0;state.offence="ZUSTÄNDIGKEIT ERFOLGREICH UMGELENKT";syncPoliceResponse();
  clearPoliceActors();target.lawPending=true;if(state.quizApproach===target){state.quizApproach=null;state.quizApproachQuestion=null}
  car.lawPickup={target,routeBounds:target.routeBounds,vx:target.vx,vy:target.vy,returnPath:[],parking:pickup,phase:"approach",officer:null};policeVehicles.push(car);
- hideWorldBark();speakRecorded(quote,recording,{family:"law",candidateVoiceId:player.voiceId,urgent:true,hideCaption:true});toast("§-MACHT AKTIV · "+target.name+" WIRD ABGEHOLT");updateHud();
+ hideWorldBark();speakRecorded(quote,recording,{family:"law",candidateVoiceId:player.voiceId,urgent:true,captionSpeaker:"ICH"});toast("§-MACHT AKTIV · "+target.name+" WIRD ABGEHOLT");updateHud();
 }
 function nextCitizenshipQuestion(){
  const question=peekCitizenshipQuestion();state.quizBag.pop();return question;
@@ -3855,7 +3908,9 @@ function updateLawPickup(car,dt){
   walkPickupActor(p,front,95,dt,14);
   walkPickupActor(n,rear,85,dt,13);
   const last=pickup.returnPath.at(-1);if(dist(n.x,n.y,last.x,last.y)>=8)pickup.returnPath.push({x:n.x,y:n.y});
-  if(dist(n.x,n.y,rear.x,rear.y)<9&&dist(p.x,p.y,n.x,n.y)<170){npcs.splice(npcs.indexOf(n),1);car.passengerName=n.name;pickup.phase="return";pickup.boardingTime=.65}
+  if(dist(n.x,n.y,rear.x,rear.y)<9&&dist(p.x,p.y,n.x,n.y)<170){npcs.splice(npcs.indexOf(n),1);
+   if(state.campaign){state.campaign.removals.push({name:n.name,id:n.id,day:state.day});fileChanged()}
+   car.passengerName=n.name;pickup.phase="return";pickup.boardingTime=.65}
  }else if(pickup.phase==="return"){
   pickup.boardingTime-=dt;const door=policeCarDoor(car,pickup.side,-pickup.personAlong);if(pickup.boardingTime>0||walkPickupActor(p,door,95,dt,14)>9)return;
   removePoliceActor(p);pickup.officer=null;pickup.phase="depart";retirePoliceVehicle(car);toast(car.passengerName+" · IM STREIFENWAGEN ABGEFÜHRT")
@@ -3893,14 +3948,18 @@ function updatePoliceResponse(dt){
  }
 }
 function updateHud(){
+ if(state.campaign){
+  const clock=state.day+'/3 · '+campaign.time(state.minutes),day=document.getElementById('day');
+  if(day.textContent!==clock)day.textContent=clock;
+ }
  const activeParking=!jwd.tour&&inParkingDistrict();
- const signature=JSON.stringify([state.neighborLevel,state.wanted,state.offence,state.lang,state.mission,jwd.allocated,jwd.visited,jwd.met.size,activeParking?parkingProgress:null,jwd.tour?.id,jwd.tour?.stop,jwd.tour?.phase,state.stadtbild,Math.round(player.energy),state.forms,state.pfand,state.day,state.rule,state.germanness,state.lawUnlocked,Math.ceil(state.lawCooldown),[...state.wurstBadges]]);if(updateHud.previous===signature)return;updateHud.previous=signature;
+ const signature=JSON.stringify([state.campaign?.revision,jwd.tour?.island,state.neighborLevel,state.wanted,state.offence,state.lang,state.mission,jwd.allocated,jwd.visited,jwd.met.size,activeParking?parkingProgress:null,jwd.tour?.id,jwd.tour?.stop,jwd.tour?.phase,state.stadtbild,Math.round(player.energy),state.forms,state.pfand,state.day,state.rule,state.germanness,state.lawUnlocked,Math.ceil(state.lawCooldown),[...state.wurstBadges]]);if(updateHud.previous===signature)return;updateHud.previous=signature;
  document.getElementById("app").classList.toggle("neighbor-level",state.neighborLevel);
  const stars=document.getElementById("stars"),wantedBox=document.querySelector(".wanted");stars.innerHTML="";wantedBox.classList.toggle("hot",state.wanted>0);
  for(let i=0;i<5;i++){const s=document.createElement("span");s.className="star"+(i<state.wanted?" active":"");s.textContent="★";stars.appendChild(s)}
  document.getElementById("offence").textContent=state.lang==="en"?(state.wanted?"ACTIVE VIOLATION FILE":"FILE STATUS: UNREMARKABLE"):state.offence;
  const m=activeParking?parkingMission():currentMission(),frac=state.mission/missions.length+(state.mission===5?state.stadtbild/3/missions.length:0);document.getElementById("mission-title").textContent=localize(m.title);document.getElementById("mission-text").textContent=localize(m.text);document.getElementById("mission-progress").style.width=Math.min(100,frac*100)+"%";
- document.getElementById("energy").textContent=Math.round(player.energy);document.getElementById("forms").textContent=state.forms;document.getElementById("pfand").textContent=state.pfand;document.getElementById("day").textContent=state.day+"/3";
+ document.getElementById("energy").textContent=Math.round(player.energy);document.getElementById("forms").textContent=state.forms;document.getElementById("pfand").textContent=state.pfand;if(state.campaign)paper.file(state,jwd);else document.getElementById("day").textContent=state.day+"/3";
  const r=rules[state.rule%rules.length];document.getElementById("rule-id").textContent=r[0];document.getElementById("rule-text").textContent=localize(r[1]);
  const fill=document.getElementById("germanness-fill"),power=document.getElementById("law-power"),lawButton=document.getElementById("law-action"),germannessPercent=state.germanness/GERMANNESS_MAX*100;fill.style.height=germannessPercent+"%";fill.style.setProperty("--germanness",germannessPercent+"%");fill.style.filter="grayscale("+(100-germannessPercent)+"%) saturate("+(.25+germannessPercent*.0075)+")";fill.parentElement.setAttribute("aria-valuenow",state.germanness);document.getElementById("germanness-value").textContent=state.germanness+"/"+GERMANNESS_MAX;power.textContent=state.lawUnlocked?(state.lawCooldown>0?"§ IN BEARBEITUNG · "+Math.ceil(state.lawCooldown)+"s":"§ / Q · GESETZ ZITIEREN"):"§-MACHT AB "+LAW_POWER_THRESHOLD+"/"+GERMANNESS_MAX;lawButton.disabled=state.neighborLevel||!state.lawUnlocked;lawButton.title=power.textContent;renderWurstBadges();
 }
@@ -3930,10 +3989,14 @@ function speakDialogueLine(line,start){
 function renderDialogue(){const d=state.dialogueData,line=d.lines[d.i],borderMan=d.speaker.startsWith("FRIEDRICH MERZ"),memorial=d.portrait==="DEK"||d.portrait==="GP",welcome=d.portrait==="DE",dialogue=document.getElementById("dialogue"),newLine=d.renderedLineIndex!==d.i;if(newLine){d.renderedLineIndex=d.i;d.lineAge=0;d.lineComplete=false;d.captionFallback=false}document.getElementById("dialogue-next").hidden=d.automatic;document.getElementById("dialogue-speak").hidden=d.automatic;dialogue.classList.toggle("automatic",!!d.automatic);dialogue.classList.toggle("locked",!!d.locked);dialogue.classList.toggle("memorial",memorial);dialogue.classList.toggle("welcome",welcome);if(newLine||!d.neighborTicket)dialogue.hidden=d.roaming||state.voiceOn&&!welcome&&!d.captionFallback&&!d.locked;document.getElementById("speaker").textContent=d.speaker;document.getElementById("portrait").textContent=d.portrait;document.getElementById("dialogue-text").textContent=line;document.getElementById("dialogue-next").textContent=d.actionLabel|| (welcome?(state.lang==="en"?"NEXT":"WEITER"):d.i===d.lines.length-1?(state.lang==="en"?"UNDERSTOOD":"VERSTANDEN"):(state.lang==="en"?"CONTINUE":"WEITER"));document.getElementById("voice-state").textContent=state.voiceOn?(memorial?(d.portrait==="GP"?"KOSTENTAFEL · BAU + WACHSCHUTZ":"HISTORISCHER TEXT · DEUTSCH"):borderMan?"COMPUTERSTIMME · MÄNNLICH · NUR DEUTSCH":state.region==="berlin"?"COMPUTERSTIMME · DENG-LISCH":"COMPUTERSTIMME · NUR DEUTSCH"):(state.lang==="en"?"VOICE OFF":"STIMME AUS");if(memorial)dialogue.scrollTop=0;if(welcome)document.querySelector(".dialogue-copy").scrollTop=0;speakDialogueLine(line,()=>{if(!d.roaming)dialogue.hidden=false})}
 function nextDialogue(fromClock=false){if(!state.dialogue)return;const locked=state.dialogueData;if(locked?.locked&&(!fromClock||!((locked.lineComplete||!state.voiceOn||locked.captionFallback)&&locked.lineAge>=dialogueReadingSeconds(locked))))return;if(state.dialogueData?.portrait==="DE")window.GermanyHUD?.stopWelcomeFax?.();if(state.dialogueVoiceBusy){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;stopSpeech();setDialogueVoiceBusy(false)}else if(textOnlyBark&&textOnlyBark.cueToken===state.dialogueVoiceToken){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;hideWorldBark()}const d=state.dialogueData;d.i++;if(d.i<d.lines.length){renderDialogue();return}document.getElementById("dialogue").hidden=true;state.dialogue=false;state.modal=false;if(state.characterSpeaker){requestCharacterReaction(state.characterSpeaker,"review");state.characterSpeaker=null}if(d.done)d.done()}document.getElementById("dialogue-next").onclick=nextDialogue;
 document.getElementById("dialogue-speak").onclick=()=>{if(state.dialogue&&!state.dialogueVoiceBusy)speakDialogueLine(state.dialogueData.lines[state.dialogueData.i])};
-function showForm(type){if(state.gameOver||missions[state.mission]?.form!==type)return;state.activeForm={type,mission:state.mission};const def=forms[type],en=formEnglish[type];state.modal=true;document.getElementById("form-modal").hidden=false;document.getElementById("form-code").textContent=def.code;document.getElementById("form-title").textContent=state.lang==="en"&&en?en[0]:def.title;document.getElementById("form-subtitle").textContent=state.lang==="en"&&en?en[1]+" Official field labels remain in German, naturally.":def.subtitle;document.getElementById("form-error").textContent="";const wrap=document.getElementById("form-fields");wrap.innerHTML="";for(const f of def.fields){if(f[0]==="check"){const lab=document.createElement("label");lab.className="check";const inp=document.createElement("input");inp.type="checkbox";inp.required=true;const span=document.createElement("span");span.textContent=f[1];lab.append(inp,span);wrap.append(lab);continue}const lab=document.createElement("label");lab.className="field";const title=document.createElement("span");title.textContent=f[1];lab.append(title);if(f[0]==="select"){const sel=document.createElement("select");sel.required=true;const empty=document.createElement("option");empty.value="";empty.textContent=state.lang==="en"?"PLEASE SELECT / BITTE AUSWÄHLEN":"BITTE AUSWÄHLEN";sel.append(empty);for(const o of f[2]){const op=document.createElement("option");op.value=o;op.textContent=o;sel.append(op)}lab.append(sel)}else{const inp=document.createElement("input");inp.required=true;inp.autocomplete="off";lab.append(inp)}wrap.append(lab)}document.getElementById("bureaucracy-form").dataset.type=type}
+function showForm(type,annex=null){if(state.gameOver||missions[state.mission]?.form!==type)return;state.activeForm={type,mission:state.mission,annex};const def=forms[type],en=formEnglish[type];state.modal=true;document.getElementById("form-modal").hidden=false;document.getElementById("form-code").textContent=def.code;document.getElementById("form-title").textContent=state.lang==="en"&&en?en[0]:def.title;document.getElementById("form-subtitle").textContent=state.lang==="en"&&en?en[1]+" Official field labels remain in German, naturally.":def.subtitle;document.getElementById("form-error").textContent="";const wrap=document.getElementById("form-fields");wrap.innerHTML="";for(const f of def.fields){if(f[0]==="check"){const lab=document.createElement("label");lab.className="check";const inp=document.createElement("input");inp.type="checkbox";inp.required=true;const span=document.createElement("span");span.textContent=f[1];lab.append(inp,span);wrap.append(lab);continue}const lab=document.createElement("label");lab.className="field";const title=document.createElement("span");title.textContent=f[1];lab.append(title);if(f[0]==="select"){const sel=document.createElement("select");sel.required=true;const empty=document.createElement("option");empty.value="";empty.textContent=state.lang==="en"?"PLEASE SELECT / BITTE AUSWÄHLEN":"BITTE AUSWÄHLEN";sel.append(empty);for(const o of f[2]){const op=document.createElement("option");op.value=o;op.textContent=o;sel.append(op)}lab.append(sel)}else{const inp=document.createElement("input");inp.required=true;inp.autocomplete="off";lab.append(inp)}wrap.append(lab)}document.getElementById("bureaucracy-form").dataset.type=type}
 let anmeldungAwarded=false;try{anmeldungAwarded=localStorage.getItem("germany-anmeldung-v1")==="1"}catch{}
 function renderAnmeldungBadge(){const badge=document.getElementById("anmeldung-badge"),medal=document.getElementById("anmeldung-medal");badge.hidden=medal.hidden=!anmeldungAwarded;badge.textContent=state.lang==="en"?"✓ ANMELDUNG COMPLETED":"✓ ANMELDUNG ABGESCHLOSSEN";medal.title=state.lang==="en"?"Form A38 award · officially registered":"Formular A38 Auszeichnung · amtlich gemeldet"}
-function awardAnmeldung(){if(jwd.allocated)return;allocateJwdHome();addGermanness(3,"ANMELDUNG · AMTLICH GEMELDET");anmeldungAwarded=true;try{localStorage.setItem("germany-anmeldung-v1","1")}catch{}renderAnmeldungBadge();toast(state.lang==="en"?"ANMELDUNG COMPLETED · HOME ALLOCATED IN JWD":"ANMELDUNG ABGESCHLOSSEN · HAUS IN JWD ZUGEWIESEN")}
+function awardAnmeldung(result){if(jwd.allocated)return;result??={};
+ if(state.campaign)Object.assign(state.campaign,{ticket:true,displayName:result.name||"Antragsteller",housing:result.housing||'presented',detours:result.detours||0,
+  call:({'silenced':'stumm','declined':'abgelehnt','missed':'verpasst','hung-up':'aufgelegt','answered-hidden':'weggelegt','explained':'Abbruch erklärt','corrected':'Abbruch berichtigt'})[result.callDisposition]||'stumm',
+  interruptedCalls:result.interruptedCalls||0});
+ allocateJwdHome();addGermanness(3,"ANMELDUNG · AMTLICH GEMELDET");anmeldungAwarded=true;try{localStorage.setItem("germany-anmeldung-v1","1")}catch{}renderAnmeldungBadge();toast(state.lang==="en"?"ANMELDUNG COMPLETED · HOME ALLOCATED IN JWD":"ANMELDUNG ABGESCHLOSSEN · HAUS IN JWD ZUGEWIESEN")}
 renderAnmeldungBadge();
 function anmeldungNeighborhoodMonologue(){openDialogue("INNERER MONOLOG",["Ja, jetzt bin ich officially gemeldet! Dann schauen wir mal, wie meine neighborhood eigentlich so ist. Vielleicht sind meine Nachbarn ja nett!"],"DE",updateHud,"",["Yeah, now that I am officially registered, let us see what my neighborhood is actually like. Maybe my neighbors are nice!"])}
 function showAmtDirectResult(title,copy){const card=document.getElementById("amt-direct-result");document.getElementById("amt-direct-result-title").textContent=title;document.getElementById("amt-direct-result-copy").textContent=copy;document.getElementById("amt-direct-reset").hidden=true;card.hidden=false;state.modal=true}
@@ -3966,10 +4029,10 @@ function enterIndoorBuilding(b,enter){
  if(window.Germany3D?.enterBuilding){if(!window.Germany3D.enterBuilding(b.id,ready)){indoorVisit=null;state.modal=false}}
  else ready();
 }
-function leaveIndoorBuilding(){
- state.activeForm=null;const visit=indoorVisit;if(!visit)return;indoorVisit=null;
+function leaveIndoorBuilding(done){
+ state.activeForm=null;const visit=indoorVisit;if(!visit){done?.();return}indoorVisit=null;
  const onReturn=()=>{const b=visit.building,x=b.doorX,y=b.doorY+35,clear=!responderBlocked(x,y,player.r,player,null,null);
-  player.x=clear?x:visit.x;player.y=clear?y:visit.y;notifyStreetDiscontinuity(player,"indoor-return");player.vx=player.vy=0;clearInput();state.modal=false;};
+  player.x=clear?x:visit.x;player.y=clear?y:visit.y;notifyStreetDiscontinuity(player,"indoor-return");player.vx=player.vy=0;clearInput();state.modal=false;done?.();};
  if(!window.Germany3D?.leaveBuilding?.(visit.building.id,{mode:'voluntary',onReturn}))onReturn();
 }
 function buildingDialogue(b,lines,avatar,done){
@@ -3998,13 +4061,14 @@ function cancelAmtAppointment(outcome){
  window.Germany3D?.leaveAmtDirectMode?.();
  wanted(5,outcome.reason==="kripo"?"KRIMINALPOLIZEI · VORGANG ESKALIERT":"BÜRGERAMT · TELEFONISCHE RUHESTÖRUNG");
 }
-document.getElementById("bureaucracy-form").onsubmit=e=>{e.preventDefault();const type=e.currentTarget.dataset.type,active=state.activeForm;if(state.gameOver||document.getElementById("form-modal").hidden||!active||active.type!==type||active.mission!==state.mission||missions[state.mission]?.form!==type)return;if(!e.currentTarget.reportValidity()){document.getElementById("form-error").textContent=state.lang==="en"?"PROCEDURE INCOMPLETE. NATURALLY.":"VORGANG UNVOLLSTÄNDIG. NATÜRLICH.";uiTone(130,.14,"square",.04);return}state.activeForm=null;leaveIndoorBuilding();document.getElementById("form-modal").hidden=true;state.modal=false;state.forms++;state.mission++;uiTone(95,.08,"square",.05);setTimeout(()=>uiTone(70,.1,"square",.045),70);toast(state.lang==="en"?"FORM "+forms[type].code+" SUCCESSFULLY MOVED TO ANOTHER PILE":"FORMULAR "+forms[type].code+" ERFOLGREICH IN EINEN ANDEREN STAPEL GELEGT");if(type==="citizenship"){state.citizen=true;endGame(true)}if(type==="a38"){if(directBuergeramt)showAmtDirectResult("ANMELDUNG ABGESCHLOSSEN","Meldebestätigung erhalten. Ihr Abzeichen ist in der Spielakte gespeichert. Formular A38 ist ebenfalls entgegengenommen.");else if(jwd.allocated)anmeldungNeighborhoodMonologue()}updateHud()};
+document.getElementById("bureaucracy-form").onsubmit=e=>{e.preventDefault();const type=e.currentTarget.dataset.type,active=state.activeForm;if(state.gameOver||document.getElementById("form-modal").hidden||!active||active.type!==type||active.mission!==state.mission||missions[state.mission]?.form!==type)return;if(!e.currentTarget.reportValidity()){document.getElementById("form-error").textContent=state.lang==="en"?"PROCEDURE INCOMPLETE. NATURALLY.":"VORGANG UNVOLLSTÄNDIG. NATÜRLICH.";uiTone(130,.14,"square",.04);return}if(state.campaign&&!campaign.commitForm(state,jwd,active))return;state.activeForm=null;document.getElementById("form-modal").hidden=true;state.modal=false;state.forms++;state.mission++;if(type==='citizenship'&&state.campaign){state.modal=true;leaveIndoorBuilding(takeDesk);return;}leaveIndoorBuilding();uiTone(95,.08,"square",.05);setTimeout(()=>uiTone(70,.1,"square",.045),70);toast(state.lang==="en"?"FORM "+forms[type].code+" SUCCESSFULLY MOVED TO ANOTHER PILE":"FORMULAR "+forms[type].code+" ERFOLGREICH IN EINEN ANDEREN STAPEL GELEGT");if(type==="citizenship"){state.citizen=true;endGame(true)}if(type==="a38"){if(directBuergeramt)showAmtDirectResult("ANMELDUNG ABGESCHLOSSEN","Meldebestätigung erhalten. Ihr Abzeichen ist in der Spielakte gespeichert. Formular A38 ist ebenfalls entgegengenommen.");else if(jwd.allocated)anmeldungNeighborhoodMonologue()}updateHud()};
 function bureaucrat(b,m){
+ if(state.campaign&&state.mission===0&&jwd.allocated){showForm('a38');return}
  if(b.id==="buergeramt"&&state.mission===0)window.BuergeramtLevel.requestFullscreen();
  if(b.id==="buergeramt"&&state.mission===0&&window.Germany3D?.officeAssetsReady===false){window.Germany3D.prepareOfficeAssets();pendingOfficeEntry=()=>bureaucrat(b,m);state.modal=true;toast("AMT WIRD VORBEREITET …");return}
- if(b.id==="buergeramt"&&state.mission===0){stopSpeech(false);state.modal=true;clearInput();const enter=()=>window.BuergeramtLevel.open({voiceOn:()=>state.voiceOn,subtitlesOn:()=>state.subtitlesOn,cityAudioBusy:stimulusBusy,cityAudioActive:audioTextActive,music:setAmtMusicMuted,onClose:returnFromAmt,onCancel:cancelAmtAppointment,onRegistration:awardAnmeldung,onForm:()=>{returnFromAmt();showForm(m.form)}});if(window.Germany3D?.enterBuergeramt)window.Germany3D.enterBuergeramt(enter);else enter();return}
+ if(b.id==="buergeramt"&&state.mission===0){stopSpeech(false);state.modal=true;clearInput();const enter=()=>window.BuergeramtLevel.open({voiceOn:()=>state.voiceOn,subtitlesOn:()=>state.subtitlesOn,cityAudioBusy:stimulusBusy,cityAudioActive:audioTextActive,music:setAmtMusicMuted,onClose:returnFromAmt,onCancel:cancelAmtAppointment,onAdmission:()=>{if(state.campaign){state.campaign.ticket=true;fileChanged()}},onRegistration:awardAnmeldung,onForm:()=>{returnFromAmt();showForm(m.form)}});if(window.Germany3D?.enterBuergeramt)window.Germany3D.enterBuergeramt(enter);else enter();return}
  const lines=state.region==="berlin"?["Guten Tag, hello. Bitte waiten Sie, bis Ihr Warten systemseitig confirmed wurde.","Für "+m.title+" brauchen Sie Formular "+forms[m.form].code+". Very important.","Bitte every field ausfüllen. Auch die Felder, die später erst relevant werden."]:[ "Guten Tag. Bitte warten Sie, bis Ihr Warten verwaltungsintern erfasst wurde.","Für "+m.title+" benötigen Sie Formular "+forms[m.form].code+".","Füllen Sie jedes Feld aus. Auch die Felder, deren Zweck sich erst nach der Abgabe ergibt."];
- enterIndoorBuilding(b,()=>{const visit=indoorVisit;openDialogue(b.name,lines,"§",()=>{if(indoorVisit===visit)showForm(m.form)},"narrator")});
+ enterIndoorBuilding(b,()=>{const visit=indoorVisit;openDialogue(b.name,lines,"§",()=>{if(indoorVisit===visit){if(state.campaign)prepareAnnex(m.form);else showForm(m.form)}},"narrator")});
 }
 function microInteract(p){
  if(p.asset==="jwd-car"){openDialogue("LAMINIERTER HINWEIS · "+p.owner,jwdCopy.carNote.de,"!",null,"narrator");return}
@@ -4030,8 +4094,14 @@ function enterJobcenter(b){
  if(!opened){state.modal=false;setAmtMusicMuted(false)}
 }
 function interactBuilding(b,m){
+ if(state.campaign&&missions.some(task=>task.target===b.id)&&b.id!==m.target){
+  documentChoice('Antrag zurückgestellt','Ihr nächster Vorgang: '+m.title+'. '+m.text,{ok:'Zurück'},()=>{},b.name+' · Eingangsstelle');return
+ }
  if(b.id===m.target){
   if(state.mission!==5){bureaucrat(b,m);return}
+  if(state.campaign?.inspections.hedge==='exception'&&state.stadtbild>=3){
+   documentChoice('Stadtbild · Abgenommen','Eine Tonne, zwei Stühle, eine Abweichung mit Bestandsschutz. Frau Schwabingen hat den Bescheid eingerahmt.',{ok:'Stempel B abholen'},()=>{state.mission++});return
+  }
   if(state.stadtbild>=3)buildingDialogue(b,["Ausgezeichnet. Die Mülltonne steht wieder parallel zur gefühlten Bordsteinkante.","Die Stadt ist nun statistisch 14 Prozent weniger individuell.","Stempel B: optische Unbedenklichkeit."],"✓",()=>{state.mission++;updateHud()});
   else buildingDialogue(b,["Gemäß Gestaltungsvorschrift DIN 0815 ist das Stadtbild zu normieren.","Richten Sie die Mülltonne, die Stühle und die Hecke aus.","Individuelle Abweichungen bitte vor ihrer Entstehung genehmigen lassen."],"FM",()=>toast("3 STADTBILD-ABWEICHUNGEN MARKIERT"));
  }else if(b.id==='imbiss')buildingDialogue(b,["Bratwurst +35 Energie. Currywurst +50 Verwaltungsmut.","Senf ist kein gültiges Aktenzeichen."],"🌭");
@@ -4048,11 +4118,13 @@ function cityInteractionTarget(){
  if(dist(player.x,player.y,kiesingerMemorial.x,kiesingerMemorial.y+195)<96)return{kind:"memorial",object:kiesingerMemorial};
  const building=buildings.find(b=>b.interactive!==false&&dist(player.x,player.y,b.doorX,b.doorY)<112);
  if(building)return{kind:"building",object:building};
+ // An adjacent passing citizen cannot take over an active inspection.
+ const norm=normObjects.find(o=>!o.fixed&&!o.resolved&&dist(player.x,player.y,o.x,o.y)<92);
+ if(norm&&state.mission===5)return{kind:"norm",object:norm};
  const npc=npcs.find(n=>!n.jwdRole&&!n.arrested&&!n.lawPending&&dist(player.x,player.y,n.x,n.y)<92);
  if(npc)return{kind:"npc",object:npc};
  const prop=props.find(p=>p.id&&p.interactive!==false&&dist(player.x,player.y,p.x,p.y)<96);
  if(prop)return{kind:"prop",object:prop};
- const norm=normObjects.find(o=>!o.fixed&&dist(player.x,player.y,o.x,o.y)<92);
  return norm?{kind:"norm",object:norm}:null;
 }
 function openDenkmalPlaque(){
@@ -4062,7 +4134,10 @@ function openDenkmalPlaque(){
  const subtitles=profiles.flatMap(profile=>profile.lines.map((line,lineIndex)=>profile.subtitles?.[lineIndex]??subtitleEnglish.get(line)));
  openDialogue("DENKMAL · ERINNERUNGSTAFEL",lines,"DEK",undefined,"",subtitles);
 }
-function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue();return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="parking-resident"){talkParkingResident(target.object);return}if(target?.kind==="parking-station"){useParkingStation(target.object);return}if(target?.kind==="parking-car"){useParkingCar(target.object);return}if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="npc"){const n=target.object;
+function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue();return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}
+if(jwd.tour?.phase==='play'){finishIslands(jwd.tour,false);return}
+if(state.campaign&&atCampaignDoor()){campaignHome();return}
+if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="parking-resident"){talkParkingResident(target.object);return}if(target?.kind==="parking-station"){useParkingStation(target.object);return}if(target?.kind==="parking-car"){useParkingCar(target.object);return}if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="npc"){const n=target.object;
  if(n.jwdRole){talkJwdNeighbor(n);return}
  if(requestCharacterReaction(n,["working","waiting"]))state.characterSpeaker=n;
  if(n.special){n.dialogueNearby=true;n.barkAt=performance.now()+8000}
@@ -4083,15 +4158,22 @@ function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state
    openDialogue(n.name,rows?rows.map(row=>row.text):[worldNpcLine(n.line),worldNpcLine((n.line+3)%npcLines.length)],"!",()=>innerMonologue("lost",.55),n.voiceId,rows?.map(row=>row.english),false,false,n);
  }
  return
-}if(target?.kind==="prop"){microInteract(target.object);return}if(target?.kind==="norm"){const o=target.object;if(state.mission===5){o.fixed=true;state.stadtbild++;toast("STADTBILD NORMIERT · "+o.label);updateHud()}else{toast("DAS IST NOCH NICHT IHR VORGANG");innerMonologue("wrongTask")};return}toast("HIER IST NIEMAND ZUSTÄNDIG");innerMonologue("lost")}
+}if(target?.kind==="prop"){microInteract(target.object);return}if(target?.kind==="norm"){const o=target.object;if(state.mission===5){if(state.campaign){inspectStreet(o);return}o.fixed=true;state.stadtbild++;toast("STADTBILD NORMIERT · "+o.label);updateHud()}else{toast("DAS IST NOCH NICHT IHR VORGANG");innerMonologue("wrongTask")};return}toast("HIER IST NIEMAND ZUSTÄNDIG");innerMonologue("lost")}
 function collect(){for(const p of pickups){if(p.taken||dist(player.x,player.y,p.x,p.y)>34)continue;p.taken=true;uiTone(p.type==="pfand"?660:880,.1,"square",.04);if(p.type==="pfand"){state.pfand++;addGermanness(1,"PFAND +1 · VERMÖGEN WIEDER LIQUID")}else if(p.wurstType&&!state.wurstBadges.has(p.wurstType)){state.wurstBadges.add(p.wurstType);if(state.wurstBadges.size===Math.ceil(WURST_IDS.length/2))queueWurstSong();player.energy=clamp(player.energy+p.value,0,100);announceWurst(WURST_TYPES[p.wurstType]);addGermanness(1,"EXTRA WURST · "+p.short);particles.push({x:p.x,y:p.y,t:1.4,text:"EXTRA WURST! + "+p.short})}else{player.energy=clamp(player.energy+p.value,0,100);toast(p.label+" +"+p.value+" ENERGIE");particles.push({x:p.x,y:p.y,t:1,text:"+ "+p.label})}updateHud()}}
-function endGame(win){
+function endGame(win,result=null){
+ if(state.gameOver)return;
  state.gameOver=true;state.modal=true;
  document.getElementById("end-modal").hidden=false;
  const en=state.lang==="en";
  document.getElementById("end-kicker").textContent=win?(en?"ADMINISTRATIVE PROCEDURE COMPLETED":"VERWALTUNGSVORGANG ABGESCHLOSSEN"):(en?"DEADLINE EXPIRED":"FRIST ABGELAUFEN");
  document.getElementById("end-title").textContent=win?(en?"CITIZENSHIP: PROVISIONALLY SUCCESSFUL":"EINBÜRGERUNG: VORLÄUFIG ERFOLGREICH"):(en?"FILE CLOSED: PLEASE QUEUE AGAIN":"VORGANG GESCHLOSSEN: BITTE NEU ANSTELLEN");
  document.getElementById("end-copy").textContent=win?(en?"You have completed enough forms, survived the rules, and demonstrated a suspicious amount of patience. Confirmation of your confirmation will arrive by post.":"Sie haben genügend Formulare ausgefüllt, Regeln überlebt und verdächtig viel Geduld nachgewiesen. Die Bestätigung Ihrer Bestätigung erhalten Sie auf dem Postweg."):(en?"The three-day deadline has expired. Your file was closed for failing to be complete in time. Please join the queue again.":"Die Drei-Tage-Frist ist abgelaufen. Ihr Vorgang wurde wegen fehlender rechtzeitiger Vollständigkeit geschlossen. Bitte stellen Sie sich erneut an.");
+ if(result){
+  document.getElementById("end-kicker").textContent=win?'DE-1A · AKTE GESCHLOSSEN':'FRIST ABGELAUFEN';
+  document.getElementById("end-title").textContent=result.title;
+  document.getElementById("end-copy").textContent=[result.copy,result.callback].filter(Boolean).join(" ");
+  paper.conclusion(result,state.campaign);
+ }
  document.getElementById("restart").textContent=en?"ANOTHER PROCEDURE":"NOCH EIN VORGANG";
 }document.getElementById("restart").onclick=()=>location.reload();
 function update(dt){try{syncLockedDialogueAudioFocus();updateCitySimulation(dt)}finally{finishStreetSimulationTick(dt)}}
@@ -4100,15 +4182,17 @@ function updateCitySimulation(dt){
  if(state.started&&!state.gameOver)updateJwdPerformance(dt);
  if(state.started&&state.modal&&!state.gameOver)for(const n of npcs){if(window.Germany3D?.hasStreetReaction?.(n))continue;const m=npcSpriteAtlases[n.spriteKind]?.tourist;if(!m?.interactions)continue;if(n===state.quizNpc||n===state.characterSpeaker){if(!n.characterInteraction&&!n.interactionRequest)requestCharacterReaction(n,"waiting")}if(n.touristTurn&&n.interactionRequest)TouristAnimations.advance(n,0,dt,m);else updateCharacterReaction(n,dt)}
  if(!state.started||state.modal){parkingMeasurement=null;updateTrainAnnouncement(0);return}
- state.minutes+=dt*2;
- if(state.minutes>=1440){state.minutes-=1440;state.day++;if(state.day>3&&!state.citizen){endGame(false);return}innerMonologue("deadline")}
+ if(state.campaign){
+  if(window.BuergeramtLevel?.active||document.hidden||state.gameOver||state.campaign.desk)return;
+  if(!state.dialogue&&!jwd.punishment&&cityClock(dt))return;
+ }
 
  let sx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),fy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
  const mag=Math.hypot(sx,fy);if(mag>1){sx/=mag;fy/=mag}
  if(jwd.punishment&&(jwd.punishment.phase!=='waiting'||mag>.08)){player.vx=player.vy=0;updateJwdPunishment(dt,mag>.08);return}
  const sprint=!!(keys.KeyR||keys.ShiftLeft||keys.ShiftRight);
  const speed=146*(keys.KeyR?2:sprint?1.58:1)*(player.energy<25?.84:1),px=player.x,py=player.y,bumped=movePlayerGround(sx*speed*dt,-fy*speed*dt);
- if(bumped){bumped.pause=Math.max(bumped.pause||0,.48);pedestrianBark(bumped,playerSurface())}
+ if(bumped){bumped.pause=Math.max(bumped.pause||0,.48);const surface=playerSurface();if(pedestrianBark(bumped,surface)&&surface==='sidewalk'&&!bumped.wisdomId)pavementOrder(bumped)}
  updateParkingMeasurement(dt,mag>.05);
  const frameVx=(player.x-px)/Math.max(dt,.001),frameVy=(player.y-py)/Math.max(dt,.001),velocityBlend=Math.min(1,dt*12);player.vx+=(frameVx-player.vx)*velocityBlend;player.vy+=(frameVy-player.vy)*velocityBlend;if(player.x!==px||player.y!==py)player.facing=Math.atan2(player.x-px,player.y-py);
  updateTrainAnnouncement(dt);
@@ -4148,7 +4232,12 @@ function updateCitySimulation(dt){
    state.grassTimer+=dt;
    if(state.grassTimer>OFFENSE_TIMING.warn&&!state.grassWarned){softWarn(state.lang==="en"?"YOU ARE TOUCHING ADMINISTRATIVELY SENSITIVE GRASS":"SIE BERÜHREN VERWALTUNGSRELEVANTEN RASEN");surfaceComplaint("grass");state.grassWarned=true}
    const triggerAt=stationGrass?OFFENSE_TIMING.stationGrass:OFFENSE_TIMING.grass;
-   if(state.grassTimer>triggerAt&&state.gardenCooldown===0){state.gardenCooldown=stationGrass?OFFENSE_TIMING.stationGrassCooldown:OFFENSE_TIMING.grassCooldown;escalate(pick(violationPools.grass),stationGrass?2:1,stationGrass);state.grassTimer=0;state.grassWarned=false}
+   if(state.grassTimer>triggerAt&&state.gardenCooldown===0){state.gardenCooldown=stationGrass?OFFENSE_TIMING.stationGrassCooldown:OFFENSE_TIMING.grassCooldown;const previous=state.wanted;
+    escalate(pick(violationPools.grass),stationGrass?2:1,stationGrass);
+    if(state.campaign&&!stationGrass&&state.wanted===previous+1){
+     const patch=state.campaign.order?.patch,r=grassAreas[patch];
+     if(r&&inRect(player.x,player.y,r)&&campaign.linkOffense(state.campaign,state.day,patch))fileChanged();
+    }state.grassTimer=0;state.grassWarned=false}
  }else{
    state.grassTimer=0;state.grassWarned=false
  }
@@ -4157,7 +4246,9 @@ function updateCitySimulation(dt){
  if(state.pettyAuditTimer<=0){
    state.pettyAuditTimer=OFFENSE_TIMING.auditMin+Math.random()*OFFENSE_TIMING.auditRange;
    const nearBorder=Math.abs(player.y-BORDER_Y)<260,auditChance=(sprint||nearBorder||onCrossing(player.x,player.y))?0.62:0.32;
-   if(mag>.08&&!roadViolation&&!grass&&Math.random()<auditChance){escalate(pick(violationPools.audit),1,false);if(state.wanted>=2)policeBark(true)}
+   if(mag>.08&&!roadViolation&&!grass&&Math.random()<auditChance){const reason=pick(violationPools.audit);
+    if(state.campaign){state.campaign.audit=reason;fileChanged()}
+    escalate('STICHPROBE · '+reason,1,false);if(state.wanted>=2)policeBark(true)}
  }
 
  const policeClose=police.some(p=>dist(player.x,player.y,p.x,p.y)<360);
@@ -4167,7 +4258,7 @@ function updateCitySimulation(dt){
  }else state.evasionTimer=Math.max(0,state.evasionTimer-dt*2);
 
  state.wantedCooldown=Math.max(0,state.wantedCooldown-dt);
- if(state.wanted>0&&state.wantedCooldown===0){state.wanted--;state.wantedCooldown=10;if(state.wanted===0)state.offence="AKTENLAGE: VORLÄUFIG UNAUFFÄLLIG";syncPoliceResponse()}
+ if(state.wanted>0&&state.wantedCooldown===0){state.wanted--;if(state.campaign)state.campaign.incident=null;state.wantedCooldown=10;if(state.wanted===0)state.offence="AKTENLAGE: VORLÄUFIG UNAUFFÄLLIG";syncPoliceResponse()}
 
  }
  updatePoliceResponse(dt);
@@ -4504,7 +4595,12 @@ function drawPlayer(){
  ctx.fillStyle="#d3cbbb";ctx.beginPath();ctx.arc(0,-39,8,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#eee9dd";ctx.font="900 8px Arial";ctx.textAlign="center";ctx.fillText(state.lang==="en"?"YOU":"SIE",0,18);ctx.restore();
 }
-function nearestInteract(){if(window.Germany3D?.levelTransition?.active){document.getElementById("interact-hint").hidden=true;return}const spot=getNeighborStandingSpot();if(spot&&!jwd.tour){const e=document.getElementById('interact-hint');e.hidden=!!state.dialogue;e.textContent=state.lang==='en'?'STAND IN THE GROUND HALO':'STELL DICH IN DEN LEUCHTKREIS';return}if(jwd.tour){const t=jwd.tour,n=t.leader||t.actor,near=dist(player.x,player.y,n.x,n.y)<108,english=state.lang==='en',e=document.getElementById('interact-hint'),text=t.phase==='child-arrive'&&!t.summoned?(english?'KEEP THE DOORWAY CLEAR · HARTMUT IS COMING':'TÜR FREIHALTEN · HARTMUT KOMMT'):t.waitingForGuide?(english?'LEAVE ROOM FOR HEIKO TO JOIN YOU':'PLATZ MACHEN · HEIKO KOMMT NACH'):t.pathBlocked?(english?'GIVE YOUR GUIDE ROOM TO PASS':'PLATZ MACHEN · DEIN NACHBAR MÖCHTE DURCH'):t.phase==='ready'&&near?(english?'STAND IN THE HALO · LISTEN':'IN DEN LEUCHTKREIS STELLEN · ZUHÖREN'):t.waiting?(english?'YOUR GUIDE IS WAITING · CATCH UP':'DEIN NACHBAR WARTET · KOMM NÄHER'):(english?'FOLLOW · ':'FOLGE · ')+n.name;e.hidden=!!state.dialogue&&!state.dialogueData?.roaming;if(e.textContent!==text)e.textContent=text;return}let label="";
+function nearestInteract(){
+ if(state.campaign&&!state.modal&&!state.dialogue&&!window.Germany3D?.levelTransition?.active&&(jwd.tour?.phase==='play'||atCampaignDoor())){
+  const hint=document.getElementById('interact-hint');hint.hidden=false;
+  hint.textContent=jwd.tour?'E · SPIEL VERLASSEN':state.campaign.promise==='pending'?'E · FESTDIENST':'E · FEIERABEND BEANTRAGEN';return;
+ }
+ if(window.Germany3D?.levelTransition?.active){document.getElementById("interact-hint").hidden=true;return}const spot=getNeighborStandingSpot();if(spot&&!jwd.tour){const e=document.getElementById('interact-hint');e.hidden=!!state.dialogue;e.textContent=state.lang==='en'?'STAND IN THE GROUND HALO':'STELL DICH IN DEN LEUCHTKREIS';return}if(jwd.tour){const t=jwd.tour,n=t.leader||t.actor,near=dist(player.x,player.y,n.x,n.y)<108,english=state.lang==='en',e=document.getElementById('interact-hint'),text=t.phase==='child-arrive'&&!t.summoned?(english?'KEEP THE DOORWAY CLEAR · HARTMUT IS COMING':'TÜR FREIHALTEN · HARTMUT KOMMT'):t.waitingForGuide?(english?'LEAVE ROOM FOR HEIKO TO JOIN YOU':'PLATZ MACHEN · HEIKO KOMMT NACH'):t.pathBlocked?(english?'GIVE YOUR GUIDE ROOM TO PASS':'PLATZ MACHEN · DEIN NACHBAR MÖCHTE DURCH'):t.phase==='ready'&&near?(english?'STAND IN THE HALO · LISTEN':'IN DEN LEUCHTKREIS STELLEN · ZUHÖREN'):t.waiting?(english?'YOUR GUIDE IS WAITING · CATCH UP':'DEIN NACHBAR WARTET · KOMM NÄHER'):(english?'FOLLOW · ':'FOLGE · ')+n.name;e.hidden=!!state.dialogue&&!state.dialogueData?.roaming;if(e.textContent!==text)e.textContent=text;return}let label="";
  if(!state.modal&&!state.dialogue&&!window.GermanyHUD?.paused){
   const target=cityInteractionTarget(),n=target?.object;
   if(target?.kind==="parking-car")label=parkingCarLabel(n);
@@ -4516,7 +4612,7 @@ function nearestInteract(){if(window.Germany3D?.levelTransition?.active){documen
   else if(target?.kind==="building")label=n.name;
   else if(target?.kind==="npc"&&(!n.jwdRole||jwdVoice(n)))label=n.jwdRole?n.name:n.special==="borderPourer"||n.special==="alice"?(state.region==="berlin"?"SATIRE STATEMENT LISTENING":"SATIRISCHE ERKLÄRUNG ANHÖREN"):(state.region==="berlin"?"COMPLAINT LISTENING":"BESCHWERDE ANHÖREN");
   else if(target?.kind==="prop")label=n.label;
-  else if(target?.kind==="norm")label="AUSRICHTEN";
+  else if(target?.kind==="norm")label=state.campaign?"PRÜFEN":"AUSRICHTEN";
  }
  const e=document.getElementById("interact-hint");if(e.hidden!==!label)e.hidden=!label;const text=label?"E · "+label:"";if(e.textContent!==text)e.textContent=text
 }
@@ -4916,7 +5012,7 @@ function prepareHumorName(input){
  input.addEventListener("change",prepare);
 }
 function renderHumorRequirements(page){const english=humorFormLanguage==="en",wrap=document.getElementById("humor-requirements");wrap.innerHTML="";for(const field of humorNameFields(page)){if(field.type==="signature"){wrap.append(createHumorSignature(field.label,english));continue}const label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");input.type=field.type==="check"?"checkbox":field.type;input.required=field.key!=="name";if(field.minLength)input.minLength=field.minLength;if(field.key==="name")prepareHumorName(input);span.textContent=field.label;label.className=field.type==="check"?"check":"humor-signature";if(field.type==="check")label.append(input,span);else label.append(span,input);wrap.append(label)}const actions=document.createElement("div"),buttons=[];actions.className="humor-actions";page.buttons.forEach((text,index)=>{const button=document.createElement("button");button.type="button";button.textContent=(index+1)+" · "+text;button.disabled=index!==0;button.onclick=()=>{if(index!==humorActionStep)return;button.disabled=true;button.classList.add("stamped");button.textContent=(english?"STAMPED":"ABGESTEMPELT")+" · "+text;humorActionStep++;if(buttons[index+1])buttons[index+1].disabled=false;uiTone(92,.07,"square",.025);updateHumorContinue()};buttons.push(button);actions.append(button)});wrap.append(actions)}
-function readHumorPage(){stopSpeech();setMusicDucked(true);const english=humorFormLanguage==="en",page=activeHumorPage(),spoken=page.title+". "+page.text,chunks=spoken.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[spoken],englishPage=humorPagesEnglish[humorPageIndex],englishSpoken=englishPage.title+". "+englishPage.text,englishChunks=englishSpoken.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[englishSpoken];humorReadComplete=false;humorAudio.className="humor-audio reading";document.getElementById("humor-audio-status").textContent=english?"SHEET "+(humorPageIndex+1)+" IS BEING READ IN FULL":"BLATT "+(humorPageIndex+1)+" WIRD VOLLSTÄNDIG VORGELESEN";updateHumorContinue();chunks.forEach((chunk,index)=>speak(chunk.trim(),{voiceKey:"HUM-01/DE READING OFFICE",candidateVoiceId:"narrator",lang:english?"en-US":"de-DE",subtitle:(englishChunks[index]||englishSpoken).trim(),start:()=>document.getElementById("humor-audio-status").textContent=chunk.trim(),done:()=>{if(index<chunks.length-1){document.getElementById("humor-audio-status").textContent="";return}setMusicDucked(false);humorReadComplete=true;humorAudio.className="humor-audio complete";document.getElementById("humor-audio-status").textContent=english?"FULL READING COMPLETED":"VORLESUNG VOLLSTÄNDIG BEENDET";updateHumorContinue()}}))}
+function readHumorPage(){stopSpeech();setMusicDucked(true);const english=humorFormLanguage==="en",page=activeHumorPage(),spoken=page.title+". "+page.text,chunks=spoken.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[spoken],englishPage=humorPagesEnglish[humorPageIndex],englishSpoken=englishPage.title+". "+englishPage.text,englishChunks=englishSpoken.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[englishSpoken];humorReadComplete=false;humorAudio.className="humor-audio reading";document.getElementById("humor-audio-status").textContent=english?"SHEET "+(humorPageIndex+1)+" IS BEING READ IN FULL":"BLATT "+(humorPageIndex+1)+" WIRD VOLLSTÄNDIG VORGELESEN";updateHumorContinue();const silent=!state.voiceOn,read=(chunk,index)=>speak(chunk.trim(),{voiceKey:"HUM-01/DE READING OFFICE",candidateVoiceId:"narrator",lang:english?"en-US":"de-DE",subtitle:(englishChunks[index]||englishSpoken).trim(),start:()=>document.getElementById("humor-audio-status").textContent=chunk.trim(),done:()=>{if(index<chunks.length-1){document.getElementById("humor-audio-status").textContent="";if(silent)read(chunks[index+1],index+1);return}setMusicDucked(false);humorReadComplete=true;humorAudio.className="humor-audio complete";document.getElementById("humor-audio-status").textContent=english?"FULL READING COMPLETED":"VORLESUNG VOLLSTÄNDIG BEENDET";updateHumorContinue()}});if(silent)read(chunks[0],0);else chunks.forEach(read)}
 function renderHumorPage(startReading=true){if(startReading)stopSpeech();const english=humorFormLanguage==="en",page=activeHumorPage();humorActionStep=0;humorForm.lang=english?"en":"de";document.getElementById("humor-authority-name").textContent=english?"CENTRAL OFFICE FOR HUMOR MATTERS":"ZENTRALE PRÜFSTELLE FÜR HUMORANGELEGENHEITEN";document.getElementById("humor-authority-office").textContent=english?"Division H · Forms and Non-Laughter":"Referat H · Formblattwesen und Nichtlachen";document.getElementById("humor-file-label").textContent=english?"FILE REFERENCE":"AKTENZEICHEN";document.getElementById("humor-status-label").textContent=english?"PROCESSING STATUS":"BEARBEITUNGSSTAND";document.getElementById("humor-file-status").textContent=english?"PROVISIONAL":"VORLÄUFIG";document.querySelector("#humor-modal .paper-head span:first-child").textContent=english?"FORM HUM-01/DE · GENERAL HUMOR COMPETENCE":"FORMULAR HUM-01/DE · ALLGEMEINE HUMORKOMPETENZ";document.getElementById("humor-page-label").textContent=(english?"SHEET ":"BLATT ")+(humorPageIndex+1)+(english?" OF ":" VON ")+humorPages.length;document.getElementById("humor-title").textContent=page.title;document.getElementById("humor-readout").textContent=page.text;renderHumorRequirements(page);humorForm.scrollTop=0;humorReadComplete=false;updateHumorContinue();if(startReading)readHumorPage();else{humorAudio.className="humor-audio scolding";document.getElementById("humor-audio-status").textContent=english?"READING FOLLOWS THE OFFICIAL REPRIMAND":"VORLESUNG FOLGT NACH DER AMTLICHEN RÜGE"}}
 function openHumorWelcome(){const pages=state.region==="berlin"?[
  ["Welcome in Berlin. Hier reden wir erstmal practical Denglisch.","Your mission ist simple: become German citizen in drei Behördentagen."],
@@ -4924,10 +5020,11 @@ function openHumorWelcome(){const pages=state.region==="berlin"?[
 ]:[
  ["Willkommen in Deutschland.","Ihr Ziel: Werden Sie innerhalb von drei völlig fiktiven Behördentagen deutscher Staatsbürger.","Dazu benötigen Sie vor allem Formulare. Sehr viele Formulare."],
  ["Wer länger als zweieinhalb Sekunden auf Rasen oder Straße bleibt, erhält einen Polizeistern. Benutzen Sie den Zebrastreifen.","Berlin liegt hinter der Brandmauer. Sie ist frei überquerbar."]
-],lines=pages.map(page=>page.join(" ")),subtitles=pages.map(page=>page.map(text=>subtitleEnglish.get(text)||text).join(" "));openDialogue(state.region==="berlin"?"WELCOME TO BERLIN":"WILLKOMMEN IN DEUTSCHLAND",lines,"DE",()=>{toast("ERSTER VORGANG · BÜRGERAMT");announceCurrentRule()},"narrator",subtitles);window.GermanyHUD?.welcomeFax?.()}
+],lines=pages.map(page=>page.join(" ")),subtitles=pages.map(page=>page.map(text=>subtitleEnglish.get(text)||text).join(" "));openDialogue(state.region==="berlin"?"WELCOME TO BERLIN":"WILLKOMMEN IN DEUTSCHLAND",lines,"DE",()=>{if(state.campaign)morningOrder();else{toast("ERSTER VORGANG · BÜRGERAMT");announceCurrentRule()}},"narrator",subtitles);window.GermanyHUD?.welcomeFax?.()}
 function finishHumorCertification(openWelcome=true){humorModal.hidden=true;state.started=true;state.modal=false;updateHud();if(openWelcome)openHumorWelcome()}
 let pendingStart=null,pendingOfficeEntry=null,pendingJobcenterEntry=document.documentElement.dataset.directLevel==="jobcenter"||new URLSearchParams(location.search).get("geheim")==="jobcenter",pendingNeighborEntry=document.documentElement.dataset.directLevel==="neighbors"||new URLSearchParams(location.search).get("geheim")==="nachbarn";
 function prepareNeighborsDirect(){
+ if(state.campaign){state.day=2;state.campaign.ticket=true;state.campaign.housing='presented'}
  setNeighborLevelActive(true);
  const entry=jwdGardens.gateAside;
  player.x=entry.x;player.y=entry.y;notifyStreetDiscontinuity(player,"direct-arrival");player.vx=player.vy=0;
@@ -5008,12 +5105,12 @@ try{state.subtitlesOn=localStorage.getItem("germany-simulator-english-subtitles"
 // This preference selects English; subtitles are always enabled in either language.
 function updateSubtitleToggle(){const button=document.getElementById("subtitle-toggle");button.textContent=state.subtitlesOn?"SUBTITLES: ENGLISH":"UNTERTITEL: DEUTSCH";button.lang=state.subtitlesOn?"en":"de";button.setAttribute("aria-pressed",String(state.subtitlesOn));button.setAttribute("aria-label",state.subtitlesOn?"Switch subtitles to German":"Untertitel auf Englisch umstellen");button.title=state.subtitlesOn?"Switch subtitles to German":"Untertitel auf Englisch umstellen"}
 updateSubtitleToggle();
-document.getElementById("subtitle-toggle").onclick=()=>{state.subtitlesOn=!state.subtitlesOn;try{localStorage.setItem("germany-simulator-english-subtitles",state.subtitlesOn?"on":"off")}catch{}updateSubtitleToggle();window.BuergeramtLevel?.refreshSubtitle?.();const caption=activeStimulus||textOnlyBark;if(caption)startSubtitle(caption,caption.subtitleElapsed?.()||0);if(state.subtitlesOn&&!hasStimulusFamily("subtitle-approval"))for(const text of SUBTITLE_APPROVAL_LINES)showWorldBark("UNTERTITELSTELLE",text,false,"","",{family:"subtitle-approval",priority:STIMULUS_PRIORITY.CRITICAL,ambient:false,voiceKey:"SUBTITLE AUTHORITY",candidateVoiceId:"narrator",isEligible:()=>state.subtitlesOn})};
+document.getElementById("subtitle-toggle").onclick=()=>{state.subtitlesOn=!state.subtitlesOn;try{localStorage.setItem("germany-simulator-english-subtitles",state.subtitlesOn?"on":"off")}catch{}updateSubtitleToggle();window.BuergeramtLevel?.refreshSubtitle?.();const caption=activeStimulus||textOnlyBark;if(caption)startSubtitle(caption,caption.subtitleElapsed?.()||0);if(state.subtitlesOn&&state.voiceOn&&!hasStimulusFamily("subtitle-approval"))for(const text of SUBTITLE_APPROVAL_LINES)showWorldBark("UNTERTITELSTELLE",text,false,"","",{family:"subtitle-approval",priority:STIMULUS_PRIORITY.CRITICAL,ambient:false,voiceKey:"SUBTITLE AUTHORITY",candidateVoiceId:"narrator",isEligible:()=>state.subtitlesOn})};
 function refreshActiveSubtitle(){const caption=activeStimulus||textOnlyBark;if(caption)startSubtitle(caption,caption.subtitleElapsed?.()||0)}
 window.addEventListener("resize",refreshActiveSubtitle);
 window.addEventListener("caption-layout-change",refreshActiveSubtitle);
 document.getElementById("voice-toggle").onclick=()=>{state.voiceOn=!state.voiceOn;document.getElementById("voice-toggle").textContent=state.voiceOn?"VOICE ON":"VOICE OFF";if(!state.voiceOn){window.GermanyKnickSpeech?.cancelPreparation();window.BuergeramtLevel?.cancelNameAnnouncement?.();stopSpeech(true);state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;setDialogueVoiceBusy(false)}else if(window.GermanyKnickSpeech?.initialName)window.GermanyKnickSpeech.rememberName(window.GermanyKnickSpeech.initialName)};
- function keydown(e){if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active)return;if(e.code==="Escape"&&indoorVisit){stopSpeech();document.getElementById("dialogue").hidden=true;document.getElementById("form-modal").hidden=true;state.dialogue=false;leaveIndoorBuilding();return;}if(e.defaultPrevented||e.target?.closest?.("input,textarea,select,[contenteditable=\"true\"]"))return;if(state.gameOver)return;if(state.modal){if(window.Germany3D?.jobcenter?.active){if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys[e.code]=true;}else if(state.dialogue&&e.code==="KeyE"&&!e.repeat)interact();return;}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(punishmentExitInput(e.code))return;keys[e.code]=true;if(e.repeat)return;if(e.code==="KeyS"&&!state.started&&!document.getElementById("intro").classList.contains("hidden")){startGame(true);return}if(e.code==="KeyE")interact();if(e.code==="KeyQ"||e.key==="§")useLawPower()}function keyup(e){keys[e.code]=false}function clearInput(){for(const code in keys)keys[code]=false}addEventListener("keydown",keydown);addEventListener("keyup",keyup);addEventListener("blur",clearInput);document.addEventListener("visibilitychange",()=>{last=performance.now();nextFrameAt=last;syncLockedDialogueAudioFocus();if(document.hidden){clearInput();trainStationSeconds=0;trainAudioStation=null;trainIdleSeconds=0;trainIdleStation=null;if(activeStimulus?.family==="train")stopSpeech();stopPoliceChaseLoop()}else pumpAssetLoads()});
+ function keydown(e){if(document.getElementById("campaign-paper")?.open)return;if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active)return;if(e.code==="Escape"&&indoorVisit){stopSpeech();document.getElementById("dialogue").hidden=true;document.getElementById("form-modal").hidden=true;state.dialogue=false;leaveIndoorBuilding();return;}if(e.defaultPrevented||e.target?.closest?.("input,textarea,select,[contenteditable=\"true\"]"))return;if(state.gameOver)return;if(state.modal){if(window.Germany3D?.jobcenter?.active){if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys[e.code]=true;}else if(state.dialogue&&e.code==="KeyE"&&!e.repeat)interact();return;}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(punishmentExitInput(e.code))return;keys[e.code]=true;if(e.repeat)return;if(e.code==="KeyS"&&!state.started&&!document.getElementById("intro").classList.contains("hidden")){startGame(true);return}if(e.code==="KeyE")interact();if(e.code==="KeyQ"||e.key==="§")useLawPower()}function keyup(e){keys[e.code]=false}function clearInput(){for(const code in keys)keys[code]=false}addEventListener("keydown",keydown);addEventListener("keyup",keyup);addEventListener("blur",clearInput);document.addEventListener("visibilitychange",()=>{last=performance.now();nextFrameAt=last;syncLockedDialogueAudioFocus();if(document.hidden){clearInput();trainStationSeconds=0;trainAudioStation=null;trainIdleSeconds=0;trainIdleStation=null;if(activeStimulus?.family==="train")stopSpeech();stopPoliceChaseLoop()}else pumpAssetLoads()});
 document.querySelectorAll(".control-dock [data-key]").forEach(btn=>{const code=btn.dataset.key,down=e=>{e.preventDefault();if(punishmentExitInput(code))return;keys[code]=true;if(code==="KeyE")interact();if(code==="KeyQ")useLawPower()},up=e=>{e.preventDefault();keys[code]=false};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
 
 
@@ -5023,6 +5120,162 @@ appSurface.addEventListener("contextmenu",event=>{if(!editableTarget(event.targe
 appSurface.addEventListener("selectstart",event=>{if(!editableTarget(event.target))event.preventDefault()});
 appSurface.addEventListener("dragstart",event=>{if(!editableTarget(event.target))event.preventDefault()});
 
+// The city owns the only campaign clock. Written decisions freeze it like forms.
+function fileChanged(){
+ state.campaign.revision=(state.campaign.revision||0)+1;updateHud();
+}
+function documentChoice(title,text,options,resolve,ref='GTA-38/BER · Anlage zur Spielakte',desk=false){
+ state.modal=true;clearInput();
+ paper.show(ref,title,text,options,key=>{
+  state.modal=false;clearInput();resolve(key);fileChanged();
+ },desk);
+}
+function morningOrder(){
+ const [theme,quote,author]=campaign.days[state.day];
+ const rows=campaign.list(state,jwd),transfer=rows.filter(x=>x.status==='Übertragen');
+ const translation=state.subtitlesOn?window.CampaignCaptions?.english(quote):null;
+ const copy=[quote,'— '+author+' · frei erfunden',translation,
+  transfer.length?'Übertrag: '+transfer.length+' · '+transfer[0].label:null,
+  ...rows.filter(x=>x.status==='Offen').map(x=>'□ '+x.label)].filter(Boolean).join('\n');
+ documentChoice('Tag '+state.day+' · '+theme,copy,{continue:'Dienst antreten'},()=>{
+  if(state.day===1){toast('ERSTER VORGANG · BÜRGERAMT');announceCurrentRule()}
+ },'Tagesverfügung · 06:00 – 22:00');
+}
+function closeDay(early=false){
+ const f=state.campaign;
+ if(state.day>=3||state.gameOver||f.desk)return;
+ if(f.promise==='pending')f.promise='missed';
+ const transfer=campaign.list(state,jwd).filter(x=>x.status==='Offen'||x.status==='Übertragen');
+ const copy=campaign.evening(f,state.day)+'\n'+(transfer.length?'Übertrag: '+transfer.length+' · '+transfer[0].label:'Alle Tagespflichten erledigt.');
+ documentChoice('Tag '+state.day+' · Dienstschluss',copy,{next:'Tag '+(state.day+1)+' antreten'},()=>{
+  state.day++;state.minutes=360;morningOrder();
+ },(early?'Feierabend genehmigt':'Fristablauf')+' · '+campaign.time(state.minutes));
+}
+function cityClock(dt){
+ const f=state.campaign,before=f.promise;
+ const tick=campaign.tick(state,dt);
+ if(before!==f.promise){fileChanged();toast('INGA · FESTDIENST UNBESETZT')}
+ if(tick==='notice')toast('LETZTE STUNDE · DIENSTSCHLUSS UM 22 UHR');
+ if(tick==='evening'){closeDay();return true}
+ if(tick==='expired'){endGame(false,campaign.ending(f,'deadline'));return true}
+ return false;
+}
+function atCampaignDoor(){
+ if(!jwd.visited||jwd.tour||jwd.punishment||state.gameOver)return false;
+ const home=buildings.find(b=>b.id==='jwd-home');
+ return dist(player.x,player.y,home.doorX,home.doorY)<112&&
+  (state.campaign.promise==='pending'||campaign.due(state,jwd)==='close');
+}
+function campaignHome(){
+ const f=state.campaign,options={};
+ if(f.promise==='pending')options.fulfil=f.choices.watcher==='swap'?'Abbau übernehmen':'Kuchen abgeben und abbauen';
+ if(campaign.due(state,jwd)==='close'&&!state.wanted&&!state.quizApproach&&!policeVehicles.some(v=>v.lawPickup))options.finish='Feierabend beantragen';
+ options.stay='Draußen bleiben';
+ documentChoice('JWD · Eigene Haustür',[
+  f.promise==='pending'?'Inga erwartet den Festdienst vor 17:30 Uhr.':f.promise==='missed'?'Ingas Zettel: „Ich habe Ihren leeren Platz aufgeräumt.“':'',
+  state.wanted?'Offenes Verfahren. Feierabend abgelehnt.':options.finish?'Feierabend beendet den heutigen Dienst.':currentMission().text
+ ].filter(Boolean).join('\n'),options,key=>{
+  if(key==='fulfil'&&campaign.fulfil(f))toast(f.choices.watcher==='swap'?'INGA · TAUSCH SCHRIFTLICH BESTÄTIGT':'INGA · DANKE FÜR DEN KUCHEN!');
+  if(key==='finish'){
+   state.minutes=Math.max(state.minutes,1110);
+   closeDay(true);
+  }
+ });
+}
+function prepareAnnex(type){
+ const spec=paper.annex(state.campaign,type);
+ if(!spec){showForm(type);return}
+ const [title,copy,choices,rejection]=spec;
+ const ask=(correcting=false)=>{
+  const options={...choices,back:'Vorgang zurückstellen'};
+  if(correcting)delete options.wrong;
+  documentChoice(title,(correcting?rejection+'\n':'')+copy,options,key=>{
+   if(key==='back'){leaveIndoorBuilding();return}
+   if(key==='wrong'){ask(true);return}
+   if(type==='steuer'&&key==='dispute'){
+    documentChoice('F-A-19% · Zweitunterschrift','Die Nachprüfung wird zur Prüfung ausgesetzt. Neuer Betrag: 57 €.',{sign:'Beanstandung gegenzeichnen',back:'Zurück'},answer=>{
+     if(answer==='sign')showForm(type,'F-57/W');else ask(true);
+    });return;
+   }
+   showForm(type,key);
+  });
+ };
+ ask();
+}
+function campaignEncounter(t){
+ const encounter=paper.encounters[t.script.stops[t.stop]?.id];
+ if(!encounter||state.campaign.choices[encounter[0]])return false;
+ const [role,copy,answers]=encounter;
+ t.phase='choice';
+ documentChoice(campaign.names[role],copy,Object.fromEntries(Object.entries(answers).map(([id,row])=>[id,row[0]])),key=>{
+  if(jwd.tour!==t)return;
+  if(key==='play'){
+   t.phase='play';t.island=0;
+   t.islands=[{x:1090,y:4600},{x:1090,y:4540},{x:1190,y:4540}];
+  }else{
+   campaign.choose(state.campaign,role,key,state.minutes);
+   finishJwdTourStop(t);
+  }
+  toast(campaign.names[role]+' · '+answers[key][1]);
+ },'JWD · Nachbarschaftsprotokoll');
+ return true;
+}
+function playIslands(t){
+ const point=t.islands[t.island];
+ if(dist(player.x,player.y,point.x,point.y)<=24){
+  if(++t.island===3){finishIslands(t,true);return}
+  uiTone(520+t.island*105,.14,'sine');updateHud();
+ }else if(t.island>0){
+  const from=t.islands[t.island-1];
+  const dx=player.x-clamp(player.x,Math.min(point.x,from.x),Math.max(point.x,from.x));
+  const dy=player.y-clamp(player.y,Math.min(point.y,from.y),Math.max(point.y,from.y));
+  if(Math.hypot(dx,dy)>36){t.island=0;toast('HARTMUT · LAVA! NOCH MAL!');updateHud()}
+ }
+}
+function finishIslands(t,played){
+ if(jwd.tour!==t||t.phase!=='play')return;
+ campaign.choose(state.campaign,'hartmut',played?'played':'left',state.minutes);
+ toast(played?'HARTMUT · DU BIST MORGEN WIEDER DRAN!':'HARTMUT · IMMER MÜSSEN ALLE WEG.');
+ finishJwdTourStop(t);fileChanged();
+}
+function inspectStreet(o){
+ const f=state.campaign;
+ if(o.resolved||state.mission!==5)return;
+ const hedge=o.type==='hedge',options={fix:hedge?'Hecke schneiden':o.type==='chairs'?'Stühle ausrichten':'Tonne drehen'};
+ if(hedge&&(f.choices.swabian==='protect'||['measure','unsigned'].includes(f.choices.parent)))options.exception='Ausnahme mit Beleg eintragen';
+ const note={protect:'„Das Hälmchen darf bleiben. Und meine Hecke?“',report:'„Erst melden Sie mich, jetzt kommen Sie selbst.“',remove:'„Nehmen Sie diesmal die große Schere?“'};
+ documentChoice(o.label,hedge?'Frau Schwabingen · '+note[f.choices.swabian]+(f.choices.parent==='report'?'\nHeikos Anzeige liegt bei.':''):'Einzelprüfung gemäß DIN 0815. Abweichung vor Ort beseitigen.',{...options,later:'Zurückstellen'},answer=>{
+  if(answer==='later'||o.resolved)return;
+  f.inspections[o.type]=answer;o.resolved=true;o.fixed=answer==='fix';state.stadtbild++;
+  toast(o.fixed?'NORMIERT · '+state.stadtbild+'/3':'AUSNAHME · HECKE BLEIBT · '+state.stadtbild+'/3');
+ },'Stadtbildamt · Sichtprüfung');
+}
+function takeDesk(){
+ const f=state.campaign;
+ if(state.gameOver||f.desk)return;
+ state.citizen=true;stopSpeech();clearInput();stopPoliceChaseLoop();
+ f.desk=campaign.desk(f);
+ const name=campaign.names[f.desk.applicant];
+ documentChoice('Vertretung gesucht','Frau Knick hat den Stempel liegen lassen. Bearbeiten Sie einen Antrag, damit Ihre Akte geschlossen werden kann. Wer geht, legt den Stempel ab.',{take:'Stempel aufnehmen'},()=>{
+  for(const ms of [0,200,520,720])setTimeout(()=>{if(!f.desk.decision)uiTone(425,.15,'sine',.04)},ms);
+  const options={cancel:'Termin streichen',admit:'Zulassen'};
+  if(campaign.evidence(f))options.object='Widerspruch';
+  options.leave='Gehen';
+  const defense=state.subtitlesOn?'[Phone ringing] “I am standing right in front of you.”':'[Telefon klingelt] „Ich stehe doch direkt vor Ihnen.“';
+  const record=f.papers.aufenthalt==='Gegenanzeige'?' · Widerspruch liegt bei.':'';
+  documentChoice('Reicht die persönliche Anwesenheit?',name+' · '+defense+record,options,action=>{
+   if(action==='object'){
+    documentChoice('Gegenanzeige',campaign.evidence(f)+' · ABH-404: '+f.papers.aufenthalt,{object:'Als Beweis einreichen'},finish,'DE-1A · Anlage',true);
+   }else finish(action);
+  },'Schalter 3 · Antrag auf Anwesenheit',true);
+ },'DE-1A · Vertretungsverfügung',true);
+ function finish(action){
+  if(f.desk.decision||state.gameOver)return;
+  const result=campaign.ending(f,action);if(!result)return;
+  f.desk.decision=action;uiTone(action==='leave'?225:95,.12,'square',.04);
+  state.modal=true;setTimeout(()=>endGame(true,result),900);
+ }
+}
 function loop(now){if(document.hidden){last=now;nextFrameAt=now;requestAnimationFrame(loop);return}const interval=state.started?(window.BuergeramtLevel?.active?0:1000/60):250;if(interval!==frameInterval){frameInterval=interval;last=now;nextFrameAt=now+(state.started?0:interval)}if(now<nextFrameAt-.5){requestAnimationFrame(loop);return}if(interval)nextFrameAt+=Math.max(1,Math.floor((now+.5-nextFrameAt)/interval)+1)*interval;const dt=state.started?Math.min(.12,Math.max(0,(now-last)/1000)):0;last=now;if(dt){const steps=Math.ceil(dt/.025);for(let i=0;i<steps;i++)update(dt/steps)}window.Germany3DBridge?.refreshStartup?.();window.BuergeramtLevel?.update(dt);window.Germany3D?.update?.(dt);updatePoliceChaseAudio();if(!window.BuergeramtLevel?.active&&!window.Germany3D?.levelTransition?.active&&!window.Germany3D?.indoorLevel&&!window.Germany3D?.jobcenter?.active)draw();window.Germany3D?.sync();requestAnimationFrame(loop)}updateHud();
 if(pendingJobcenterEntry){state.modal=true;document.getElementById("intro").classList.add("hidden")}
 if(pendingNeighborEntry)prepareNeighborsDirect();

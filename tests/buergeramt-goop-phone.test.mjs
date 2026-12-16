@@ -104,7 +104,7 @@ test('the slowest authored cutoff fits its bounded forward window',()=>{
  link.message({type:'police-cutoff',index:-1,stopAtPhoneMs:16021,stopAtUtcMs:null});h.tick(1);assert.equal(h.audio.recordings[0].paused,false);
  link.message({type:'police-cutoff',index:-1,stopAtPhoneMs:14416,stopAtUtcMs:null});h.tick(14394);assert.equal(h.audio.recordings[0].paused,false);h.tick(1);assert.equal(h.audio.recordings[0].paused,true);
  const done=link.sent.find(message=>message.type==='police-done');assert.equal(done.atMs,14416);assert.equal(done.durationMs,14400);
- assert.equal(transport().link.send('police-done',{index:-1,mode:'recording',durationMs:20960,atMs:20976}),true);
+ assert.equal(transport().link.send('police-done',{round:1,index:-1,mode:'recording',durationMs:20960,atMs:20976}),true);
 });
 
 test('the recorded watchdog tolerates 0.5 playback and still terminates a stalled line',()=>{

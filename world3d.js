@@ -13,6 +13,7 @@ import {createPotatoMirror} from './buergeramt-potato-mirror.js?v=20261023-realt
 import {amtWalkDirection,createAmtWalkSpare} from './buergeramt-walk-view.js?v=20261013-smooth-turning';
 import {prepareWithSegments,measureNaturalWidth,measureLineStats} from './assets/vendor/pretext/dist/layout.js';
 import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v=20261020-explicit-update';
+import {createCityDaylight} from './city-daylight.js';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
 import {createNeighborSprite} from './neighbor-sprites.js?v=20261209-schwabingen-adult';
@@ -43,10 +44,11 @@ function showRendererFailure(error){
   const S=.02,H=.038,ox=bridge.WORLD.w*S/2,oz=bridge.WORLD.h*S/2,X=x=>x*S-ox,Z=y=>y*S-oz;
   const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:"default"});renderer.outputColorSpace=T.SRGBColorSpace;
   const jobcenter=createJobcenterEncounter(T,renderer,Object.freeze({getInput:bridge.getInput,clearInput:bridge.clearInput}));
-  const scene=new T.Scene();scene.background=new T.Color(0x77756f);scene.fog=new T.Fog(0x77756f,24,72);
-  const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),initialPlayerX=X(bridge.player.x),initialPlayerZ=Z(bridge.player.y);camera.position.set(initialPlayerX,11.5,initialPlayerZ+14);camera.lookAt(initialPlayerX,1,initialPlayerZ-2.7);scene.add(new T.HemisphereLight(0xe4e0d6,0x454440,2.3));const sun=new T.DirectionalLight(0xf4f1e8,1.4);sun.position.set(-20,30,18);scene.add(sun);
+  const scene=new T.Scene(),daylight=createCityDaylight(T,scene);
+  const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),initialPlayerX=X(bridge.player.x),initialPlayerZ=Z(bridge.player.y);camera.position.set(initialPlayerX,11.5,initialPlayerZ+14);camera.lookAt(initialPlayerX,1,initialPlayerZ-2.7);
   const mat=(c,r=1)=>new T.MeshStandardMaterial({color:c,roughness:r});
   const M={ground:mat(0x89867f),road:mat(0x555552),walk:mat(0xaaa69d),cross:mat(0xd2cdc0),grass:mat(0x68705e),path:mat(0xa9a59b),border:mat(0xb8aa8e),wall:mat(0x3a3935),dark:mat(0x333432),win:mat(0x414544,.55),metal:mat(0x505252,.7),blue:mat(0x1f4d79,.8),skin:mat(0xcabca8),npc:mat(0x55524d),player:mat(0x242424),police:mat(0x303943),merkel:mat(0x77746d)};
+  M.win.name="window-glass";
   // Small, repeatable authoring-free surfaces; UVs stay in world units at junctions.
   function streetTexture(paving){
     const c=document.createElement("canvas");c.width=c.height=256;const ctx=c.getContext("2d");let seed=731;
@@ -540,7 +542,13 @@ function showRendererFailure(error){
     const copies=new Map();
     root.traverse(o=>{
       if(!o.material)return;
-      const copy=m=>{if(copies.has(m))return copies.get(m);const c=m.clone();c.userData.baseOpacity=m.opacity;c.userData.baseTransparent=m.transparent;c.userData.baseDepthWrite=m.depthWrite;copies.set(m,c);slot.materials.add(c);return c};
+      const copy=m=>{
+        if(copies.has(m))return copies.get(m);
+        const c=m.clone();
+        c.userData.baseOpacity=m.opacity;c.userData.baseTransparent=m.transparent;c.userData.baseDepthWrite=m.depthWrite;
+        if(c.name==="window-glass")slot.lightWindow?.(c);
+        copies.set(m,c);slot.materials.add(c);return c;
+      };
       o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);
     });
     // Bounds are a broad phase only: visible solid meshes decide obstruction.
@@ -909,7 +917,9 @@ function showRendererFailure(error){
     const cn=Math.max(2,Math.min(7,Math.floor(w/1.25))),rn=Math.max(2,Math.min(5,Math.floor(h/1.05)));
     for(let r=0;r<rn;r++)for(let c=0;c<cn;c++)box(.48,.31,.04,shop?M.dark:M.win,-w*.41+c*(w*.82/Math.max(1,cn-1)),.9+r*Math.max(.64,(h-1.6)/Math.max(1,rn-1)),d/2+.025,fallback);
     const l=shop?bearingShopSign(w,d):buildingPlacard(b,w,dx,2.23,d/2+.22);g.add(l);g.position.set(X(b.x+b.w/2),0,Z(b.y+b.h/2));world.add(g);
-    const slot={building:b,group:g,fallback,label:l,model:null,materials:new Set(),opacity:1};buildingSlots.push(slot);registerMaterials(g,slot);
+    const slot={building:b,group:g,fallback,label:l,model:null,materials:new Set(),opacity:1};
+    if(["buergeramt","hausverwaltung","finanzamt","stadtbild","auslaender"].includes(b.id))slot.lightWindow=daylight.window;
+    buildingSlots.push(slot);registerMaterials(g,slot);
     if(b.id==="buergeramt")makeBuergeramtDoorGlow(slot,dx,d/2+.12,Math.min(1.3,w*.18));
     const url=buildingModels[b.id]||cityModelUrl("municipal-office");installBuildingModel(slot,b.id==="bundestag"?url+"?v=20260926-city1":url,w,h,d);
   }
@@ -1090,8 +1100,15 @@ function showRendererFailure(error){
   function sheds(r,n){for(let i=0;i<n;i++){const cols=Math.ceil(n/2),g=new T.Group(),fallback=new T.Group();g.add(fallback);box(1.5,1.1,1.15,mat(0x898379),0,.55,0,fallback);const roof=new T.Mesh(new T.ConeGeometry(1.15,.6,4),M.dark);roof.position.y=1.4;roof.rotation.y=Math.PI/4;fallback.add(roof);g.position.set(X(r.x+80+(i%cols)*170),0,Z(r.y+110+Math.floor(i/cols)*220));world.add(g);installCityModel(g,fallback,"garden-shed",{x:1.8,y:1.8,z:1.55})}}
   fence(bridge.policeGarden);sheds(bridge.schreber,4);sheds(bridge.policeGarden,6);
   // Use each road's already-offset coordinates: the old raw-city lamp list missed the rail gutter.
+  const lampGlass=mat(0xb2b1a2,.35);
+  daylight.lamp(lampGlass);
+  function lightStreetlamp(model){
+    model.traverse(node=>{if(node.material?.name==="lamp-glass")daylight.lamp(node.material)});
+  }
   bridge.roads.filter(r=>r.w>r.h).forEach((r,row)=>[700,1450,2800,4050,5200,6750,8300].filter((_,i)=>row===0||i!==1).forEach(x=>{
-    const g=new T.Group(),fallback=new T.Group(),p=new T.Mesh(new T.CylinderGeometry(.04,.05,2.5,8),M.metal);p.position.y=1.25;fallback.add(p);box(.45,.05,.05,M.metal,.12,2.4,0,fallback);g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75});
+    const g=new T.Group(),fallback=new T.Group(),p=new T.Mesh(new T.CylinderGeometry(.04,.05,2.5,8),M.metal);p.position.y=1.25;fallback.add(p);box(.45,.05,.05,M.metal,.12,2.4,0,fallback);
+    box(.22,.075,.16,lampGlass,.24,2.34,0,fallback);
+    g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75},null,lightStreetlamp);
   }));
   (bridge.trees||[]).forEach(({x,y},i)=>{const g=new T.Group(),fallback=new T.Group(),tr=new T.Mesh(new T.CylinderGeometry(.12,.16,1.3,7),mat(0x65594a));tr.position.y=.65;fallback.add(tr);const crown=new T.Mesh(new T.IcosahedronGeometry(.75,1),mat(0x4e5949));crown.position.y=1.7;fallback.add(crown);g.add(fallback);g.position.set(X(x),0,Z(y));g.rotation.y=i*2.39996;world.add(g);installCityModel(g,fallback,"deciduous-tree",{x:1.5,y:3.3,z:1.5})});
   const desktopBillboards={matches:!amtDirectRoute&&matchMedia("(min-width: 700px)").matches};
@@ -1695,11 +1712,13 @@ function showRendererFailure(error){
   ab(1.5,1.57,.58,screen,-4.65,.78,.8);ab(1.14,.72,.025,amber,-4.65,1.18,1.11);
   amtPlate("ANMELDUNG",-4.65,1.68,1.13,1.56,.34);
   ab(14.5,.94,1.12,desk,0, .49,-9.1);ab(14.7,.1,1.21,trim,0,1,-9.03);
-  const plainDeskSupplies=[],amtCounterSigns=[];
+  const plainDeskSupplies=[],amtCounterSigns=[];let monitorThree;
   for(const [i,x] of [-5.8,-1.6,3.9,6.2].entries()){
     ab(.055,1.65,.85,steel,x+1.15,1.83,-9.74);
     amtCounterSigns.push(amtPlate(`SCHALTER ${i+1}`,x,2.65,-10.31,1.82,.39));
-    plainDeskSupplies.push(ab(.6,.37,.09,screen,x-.38,1.24,-9.48));
+    const monitor=ab(.6,.37,.09,screen,x-.38,1.24,-9.48);
+    plainDeskSupplies.push(monitor);
+    if(i===2)monitorThree=monitor;
     plainDeskSupplies.push(ab(.5,.035,.35,paperGrey,x+.36,1.08,-8.78));
     plainDeskSupplies.push(ab(.08,.055,.11,red,x+.39,1.14,-8.79));
     for(let f=0;f<3;f++)plainDeskSupplies.push(ab(.36,.01,.24,paper,x-.35+f*.16,1.055+f*.005,-8.72-f*.1));
@@ -2182,6 +2201,117 @@ function showRendererFailure(error){
       const keep=actor.mesh.material.userData.amtKeep;if(keep)keep.value=0;
     }
   }
+  // The last case borrows Schalter 3 after the episode has closed. Its camera,
+  // props and sitter never become interaction targets or change the queue.
+  let lastCounter=null;
+  function createLastCounter(){
+    const root=new T.Group(),view=new T.PerspectiveCamera(46,1,.04,35);
+    root.position.x=3.9;
+    view.position.set(3.9,1.49,-10.04);
+    view.lookAt(3.9,1.1,-8.51);
+    function part(geometry,material,x,y,z,parent=root){
+      const mesh=new T.Mesh(geometry,material);
+      mesh.position.set(x,y,z);parent.add(mesh);return mesh;
+    }
+    // Keep an open document slot beneath the safety glass.
+    const glass=new T.MeshBasicMaterial({color:0xb5d0ca,transparent:true,opacity:.08,depthWrite:false});
+    for(const side of [-1,1])part(new T.BoxGeometry(.035,1.65,.04),steel,.71*side,1.875,-8.6);
+    part(new T.BoxGeometry(1.38,1.45,.012),glass,0,1.975,-8.6);
+    part(new T.BoxGeometry(1.38,.009,.017),steel,0,1.25,-8.6);
+    part(new T.BoxGeometry(.72,.83,.09),seat,0,1.01,-7.76);
+    const plate=amtLabel("SCHALTER 3",480,96);
+    part(new T.PlaneGeometry(.45,.09),new T.MeshBasicMaterial({map:plate.texture}),.43,1.325,-8.615).rotation.y=Math.PI;
+
+    // The full-size applicant is seated behind the counter. Show just the
+    // upper body, keeping the real chair back behind the painting.
+    const fallback=personFallbackMaterial("adult").map;
+    const portrait=amtPaintMaterial(1.12);
+    portrait.map=fallback;
+    const sitter=part(new T.PlaneGeometry(1,1.12),portrait,0,1.2,-8.07);
+    sitter.rotation.y=Math.PI;
+    const uv=sitter.geometry.attributes.uv;
+    uv.setY(2,.45);uv.setY(3,.45);
+    const photos={
+      swabian:"schwabingen-standing.png?v=20261209-schwabingen-adult",
+      parent:"heiko-standing.png?v=20261209-neighbor-mouth-anchors",
+      watcher:"inga-standing.png?v=20261209-adult-paint"
+    };
+    const textures=new Map();
+    function applicantTexture(id){
+      if(!Object.hasOwn(photos,id)){
+        const actor=amtCharacters.find(actor=>actor.name==="renter");
+        if(!actor.detail&&actor.detailUrl){
+          if(!amtStationaryDetails.has(actor.detailUrl))amtStationaryDetails.set(actor.detailUrl,amtTexture(actor.detailUrl));
+          actor.detail=amtStationaryDetails.get(actor.detailUrl);
+        }
+        return actor.detail;
+      }
+      if(!textures.has(id))textures.set(id,amtTexture("./assets/characters/neighbors/"+photos[id]));
+      return textures.get(id);
+    }
+
+    // A lit phone lies beyond the glass, facing its owner.
+    const phone=new T.Group();root.add(phone);
+    // Center the handset in the document slot. The loaded detail layer
+    // has a full-height in-tray to the applicant's left.
+    phone.position.set(-.035,1.052,-8.507);phone.rotation.y=.08;
+    part(new T.BoxGeometry(.085,.014,.15),rubber,0,.007,0,phone);
+    const glow=new T.MeshBasicMaterial({color:0x9fe0c9});
+    part(new T.BoxGeometry(.076,.002,.131),glow,0,.015,0,phone);
+    for(const side of [-1,1])part(new T.CylinderGeometry(.011,.011,.002,16),side>0?red:seat,.019*side,.017,.041,phone);
+    const folder=part(new T.BoxGeometry(.218,.024,.293),paperGrey,0,1.063,-8.754);
+    const form=amtLabel("DE-1A",320,448,"#efe6cb","#353434",.085);
+    const ink=form.ctx;
+    ink.fillStyle="#efe6cb";ink.fillRect(0,0,320,448);ink.fillStyle="#353434";ink.fillText("DE-1A",160,44);
+    for(let i=0;i<6;i++)ink.fillRect(24,92+i*32,272,2);
+    const sheet=part(new T.PlaneGeometry(.21,.288),new T.MeshBasicMaterial({map:form.texture}),0,1.076,folder.position.z);
+    sheet.rotation.set(-Math.PI/2,0,Math.PI);
+    const impression=new T.MeshBasicMaterial({transparent:true,depthWrite:false});
+    const seal=part(new T.PlaneGeometry(.17,.064),impression,0,1.077,-8.83);
+    seal.rotation.set(-Math.PI/2,0,Math.PI-.09);
+    const marks={};
+    for(const [id,words] of [["admit","ZUGELASSEN"],["cancel","ABGELEHNT"],["object","WIDERSPRUCH"]]){
+      const color=id==="admit"?"#254c68":"#902620";
+      const print=amtLabel(words,384,144,"transparent",color,.32);
+      print.ctx.lineWidth=7;print.ctx.strokeStyle=color;print.ctx.strokeRect(8,8,368,128);
+      marks[id]=print.texture;
+    }
+    const stamp=new T.Group();root.add(stamp);
+    part(new T.BoxGeometry(.132,.012,.077),rubber,0,.006,0,stamp);
+    part(new T.BoxGeometry(.14,.035,.086),red,0,.029,0,stamp);
+    part(new T.CylinderGeometry(.024,.037,.106,20),trim,0,.099,0,stamp);
+    part(new T.SphereGeometry(.052,20,12),red,0,.163,0,stamp).scale.y=.81;
+    let time=0,elapsed=0,choice=null;
+    return function draw(state,dt){
+      if(choice!==state.decision){elapsed=0;choice=state.decision}
+      const step=amtReducedMotion.matches||document.hidden||window.GermanyHUD?.paused?0:Math.min(.1,Math.max(0,dt));
+      time+=step;elapsed+=step;
+      const texture=applicantTexture(state.applicant);
+      portrait.map=texture?.image?texture:fallback;
+      sitter.scale.x=2.036*portrait.map.image.width/portrait.map.image.height;
+      portrait.userData.breath.value=amtReducedMotion.matches?0:Math.sin(time*2.4)*.68;
+      glow.color.setHex(choice?0x2a3639:0x9fe0c9);
+      if(!choice&&!amtReducedMotion.matches)glow.color.multiplyScalar(.75+.25*Math.cos(time*7));
+      const t=amtReducedMotion.matches?1:Math.min(1,elapsed/.8);
+      const filing=Object.hasOwn(marks,choice),reach=filing?Math.sin(t*Math.PI):0;
+      const tilt=choice==="leave"?Math.PI*.5*T.MathUtils.smoothstep(t,0,.62):0;
+      stamp.position.set(.192*(1-reach),1.051+.027*reach+.119*Math.abs(Math.sin(t*Math.PI*2))*(filing?1:0)+.07*Math.sin(tilt),-8.76-.07*reach);
+      stamp.rotation.z=-tilt;
+      seal.visible=filing&&t>=.5;
+      if(seal.visible)impression.map=marks[choice];
+      if(view.aspect!==camera.aspect){view.aspect=camera.aspect;view.updateProjectionMatrix()}
+      const actors=amtActorEnvironment.visible,courier=amtMoving[0].mesh,visible=courier.visible;
+      const fog=amtScene.fog,background=amtScene.background;
+      const monitorVisible=monitorThree.visible;
+      monitorThree.visible=false;amtActorEnvironment.visible=false;courier.visible=false;
+      amtScene.fog=null;amtScene.background=amtDayColor;amtScene.add(root);
+      try{renderer.render(amtScene,view)}
+      finally{
+        amtScene.remove(root);amtScene.fog=fog;amtScene.background=background;
+        monitorThree.visible=monitorVisible;amtActorEnvironment.visible=actors;courier.visible=visible;
+      }
+    };
+  }
   function renderAmt(pullCamera=null){const level=window.BuergeramtLevel;
     if(!level||!level.active&&!document.body.classList.contains("amt-direct-mode")){
       amtFloorEffect.update(null);amtPortraitMelt.update(null);amtLampWear.update(null);amtPotatoMirror.update(null);
@@ -2392,6 +2522,14 @@ function showRendererFailure(error){
     if(buildingLevels.active)return;
     if(amtDirectRoute&&!window.BuergeramtLevel?.active){clearAmtOmenSplat();amtMouthSplat?.dispose();amtMouthSplat=null;amtGaussian.clear();loadAmtImages();return}
     if(renderAmt()){showMissionPointer(false);if(buergeramtDoorGlow){buergeramtDoorGlow.light.intensity=0;buergeramtDoorGlow.lastTime=performance.now()}previousOcclusionTime=performance.now();return}
+    const campaign=bridge.getCampaignView?.();
+    if(campaign?.desk){
+      showMissionPointer(false);quizPortrait.clear();previousOcclusionTime=presentationNow;
+      lastCounter??=createLastCounter();
+      lastCounter(campaign.desk,presentationDt);
+      return;
+    }
+    daylight.sync(campaign?.minutes);
     // Register actual new bodies before the existing admission scan. In particular,
     // police can acquire their own standing lease as soon as their real actor exists.
     const ns=bridge.getNPCs(),ps=bridge.getPolice();

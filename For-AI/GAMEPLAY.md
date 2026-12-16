@@ -31,22 +31,76 @@ Mission order:
 3. Bürgeramt — supplementary sheet.
 4. Finanzamt — tax registration.
 5. Krankenkasse — insurance evidence.
-6. Amt für Stadtbild — align three nonconforming objects.
+6. Amt für Stadtbild — resolve three nonconforming objects and obtain approval.
 7. Ausländerbehörde — residence evidence.
-8. Ausländerbehörde — fictional citizenship application.
+8. Ausländerbehörde — fictional citizenship application and service at the final counter.
+
+### Three administrative days
+
+The campaign starts at 06:00. Free city time advances 1.5 minutes per active
+second. The clock stops during mandatory dialogue, the file, transitions,
+office, forms and final decision. The independent waiting room, phone, speech,
+recovery and fever clocks keep their original owners. Daylight interpolates
+between 06:00 and 07:00, then between 17:30 and 19:00. A final-hour notice
+appears at 21:00. At 22:00 unfinished duties transfer in order. The morning
+paper and Akte show the daily checklist. All three historical quotations are
+fabrications. Parking guidance remains local to its district.
+
+- Day 1 ends at the allocated home after the interview and A38. Withheld
+  evidence generates M-38/N. Ordinary evidence generates M-38/A.
+- Day 2 brings three introductions, a disputed housing account, a replacement
+  reference and a tax reconciliation. Resolve a plant, a clipboard, a turn
+  on Hartmut’s paving stones and a festival commitment. E exits the game of
+  lava. Accepting or swapping duties adds a commitment due at the home before
+  17:30. On either of the first two days, E at home offers early closure once
+  the required tasks are complete and there is no active pursuit or assignment.
+- Day 3 brings the circular insurance demand, street inspection, an objection
+  to a real discrepancy in the file and the citizenship application. A hedge
+  exception counts as resolved while keeping its untrimmed appearance. The
+  final submission reserves the reverse view at Schalter 3. No fourth day
+  opens. A missed deadline returns the player to the queue.
+
+`campaign.js` derives the schedule and verdicts from the existing eight
+mission positions, tour receipts and a per-run record. `campaign-paper.js`
+owns written decisions, the file and annex drafts. A form commits its annex
+only on a valid submission for the current mission. The case history stays
+in memory. The old registration medal remains the only persistent reward.
+
+A signed pavement order covers a specific adjacent public lawn for twelve
+active seconds. A successful objection reverses one linked star and records
+a note. Other offenses remain. Random audits have a separate Stichprobe entry.
+§-Macht clears wanted status on dispatch. Only actual boarding counts as a
+removal, and the missing witness is named later. No mandatory task requires §.
+
+The last applicant repeats the player's defense. Cancelling after a named
+report or completed pickup gives *Der perfekte Deutsche*. Admitting after at
+least two different acts of help and honoring any promise gives *Der gute
+Nachbar*. The four acts are protecting the plant, declining to sign, playing
+Hartmut’s round and honoring Inga's plan. Filing evidence gives *Der
+Staatsfeind*. Leaving gives *Der Mensch*. Other filings receive provisional
+approval. Missing the deadline gives *Der ewige Antragsteller*. The optional
+distortion comparison was isolated to QA. The shipping camera does not bend
+the applicant or shift the desk.
+
+See [the caption audit](CAMPAIGN-CAPTIONS.md) and [the office contract](BUERGERAMT.md).
+Run `node --test tests/campaign*.test.mjs tests/city-daylight.test.mjs tests/buergeramt-campaign.test.mjs`
+and `node tools/playtest-three-days.mjs` for focused checks. The browser
+fixture supplies the interview receipt and introductions and positions the
+player near the doors. The paired and neighborhood tests exercise those
+events separately.
 
 ### JWD home and neighbors
 
 Completing the first registration interview allocates a home through the existing
 `onRegistration` reward. The first receipt in each playthrough grants +3 Germanness and reveals a persistent gold form-shaped A38 medal beside the left HUD. Duplicate receipts grant no extra points. After the A38 form is submitted, a hopeful inner monologue introduces the three-neighbor mission; the mission fax and
 sausage lead to the house at Berlin's southwest edge: JWD, “janz weit draußen”.
-Visit its covered sleeping porch with E, then follow and finish the introductory
+Visit its covered sleeping porch with E. From Day 2 follow and finish the introductory
 walking tours with all three adult neighbors. This detour resumes Anmeldung II without renumbering the eight
 procedures. A previously saved registration badge alone does not allocate a
 house in a new run.
 
 The unlisted `?geheim=nachbarn` URL opens directly at the body-clear paved home
-entrance with the three introductions pending. It supplies this chapter's
+entrance on Day 2 with the three introductions pending. It supplies this chapter's
 registration prerequisites (+3 Germanness, one form, allocated and visited home,
 and the A38 medal) in memory, without saving an earned registration receipt.
 It skips the title, registration interview and monologue. City readiness and

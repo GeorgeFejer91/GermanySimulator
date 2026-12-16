@@ -113,7 +113,9 @@ window.BuergeramtStory=Object.freeze({
   "Meine letzte Warnung! Stellen Sie das Telefon jetzt aus, oder ich beende Ihren Termin!",
   "Jetzt Reichsadler! Raus!"
  ],
- registration:{speaker:"SACHBEARBEITERIN FRAU KNICK",first:"presence",totalSteps:10,nodes:{
+ registration:{
+  milestones:["identity","movein","provider","confirmation","address","registrationSignature","residence","review","final","complete"],
+  speaker:"SACHBEARBEITERIN FRAU KNICK",first:"presence",totalSteps:10,nodes:{
   presence:{step:1,line:"So. Sie wollen eine Anmeldung. Dann bleiben Sie geistig hier, körperlich hier und telefonisch STILL. Ihre Nummer liegt links, Sie stehen rechts. Was soll ich Ihrer Akte als Beweis der Anwesenheit glauben?",choices:[
    {points:1,label:"Die aufgerufene Nummer vorlegen.",reply:"Endlich etwas mit Rand und Ziffern. Ihre Nummer kommt oben auf die Akte. Sie bleiben darunter.",next:"identity",stamp:"Nummer zugeordnet"},
    {label:"Ich stehe doch direkt vor Ihnen.",reply:"Und morgen stehen Sie irgendwo anders. Ihr Gesicht ist kein Ordnungsmerkmal. Legen Sie die Nummer hin!",next:"presenceFix",detour:true}]},
@@ -290,4 +292,12 @@ window.BuergeramtStory=Object.freeze({
    {label:"Ich wollte nur eine Nummer.",reply:"Dann haben Sie die erste Hälfte jedes Verwaltungsvorgangs abgeschlossen."}]}
  ]
 });
+// Authored order defines identity. A truthful refusal or second residence
+// earns its point now, but needs a separate evidentiary chain before stamping.
+for(const [id,node] of Object.entries(window.BuergeramtStory.registration.nodes)){
+ node.choices.forEach((choice,index)=>{
+  choice.id=id+":"+index;
+  choice.outcome=["withheldReport","residenceDetails"].includes(choice.next)?"evidence":choice.detour?"correction":"accepted";
+ });
+}
 })();

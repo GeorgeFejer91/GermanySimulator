@@ -78,7 +78,7 @@ addEventListener('keydown',event=>{
 },true);
 function stopWelcomeFax(){welcomeSound?.cancel();welcomeSound=null}
 function welcomeFax(){stopWelcomeFax();const dialogue=byId('dialogue');if(document.hidden||dialogue.hidden||!dialogue.classList.contains('welcome'))return;welcomeSound=window.Germany3DBridge?.playFaxTransition()||null}
-window.GermanyHUD={get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
+window.GermanyHUD={releaseDialog:()=>modalFocus.sync(null),get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
 
 function sync(){
  queued=false;
@@ -109,7 +109,7 @@ function schedule(){if(queued||document.hidden)return;queued=true;requestAnimati
 
 // Actual, bounded text measurements with the shipped Pretext version. DOM owns
 // wrapping; a long file page scrolls at zoom rather than truncating instructions.
-const fitSelectors=['#end-kicker','#end-title','#end-copy','#restart','#form-modal .paper-head span','#form-title','#form-subtitle','#form-fields .field>span','#form-fields .check>span','#form-error','#bureaucracy-form button','#interact-hint','.dialogue.locked #speaker','.dialogue.locked #dialogue-text','.dialogue.welcome #speaker','.dialogue.welcome #dialogue-text','#humor-requirements .humor-signature>span:not(.humor-signature-pad)','.humor-signature-controls button','.dialogue-actions button','#subtitle-toggle','#city-status button','#energy-warning','.wanted small','#fax-title','#fax-text','.fax-heading>span','#mission-fax button','.file-header h2','.file-header button','.file-tabs button','.file-page button','.mission-body small','#anmeldung-badge','.anmeldung-medal-label','#mission-title','#mission-text','.rule small','#rule-id','#rule-text','.stats span','.germanness>small','#germanness-value','#law-power','.wurst-pass>b','.file-controls dt','.file-controls dd','.file-page>a','#toast','#bark-speaker','#police-bark-text','#violation-law','#violation-title','#violation-text','#city-notices small','#city-notices strong','#city-notices b','#city-notices p','#city-notices em','#city-notices .wurst-alert-body span'];
+const fitSelectors=['#end-imprint strong','#end-imprint span','#campaign-paper small','#campaign-paper h2','#campaign-paper p','#campaign-paper button','#daily-file h3','#daily-file span','#daily-file strong','#end-kicker','#end-title','#end-copy','#restart','#form-modal .paper-head span','#form-title','#form-subtitle','#form-fields .field>span','#form-fields .check>span','#form-error','#bureaucracy-form button','#interact-hint','.dialogue.locked #speaker','.dialogue.locked #dialogue-text','.dialogue.welcome #speaker','.dialogue.welcome #dialogue-text','#humor-requirements .humor-signature>span:not(.humor-signature-pad)','.humor-signature-controls button','.dialogue-actions button','#subtitle-toggle','#city-status button','#energy-warning','.wanted small','#fax-title','#fax-text','.fax-heading>span','#mission-fax button','.file-header h2','.file-header button','.file-tabs button','.file-page button','.mission-body small','#anmeldung-badge','.anmeldung-medal-label','#mission-title','#mission-text','.rule small','#rule-id','#rule-text','.stats span','.germanness>small','#germanness-value','#law-power','.wurst-pass>b','.file-controls dt','.file-controls dd','.file-page>a','#toast','#bark-speaker','#police-bark-text','#violation-law','#violation-title','#violation-text','#city-notices small','#city-notices strong','#city-notices b','#city-notices p','#city-notices em','#city-notices .wurst-alert-body span'];
 function measure(){
  if(typeof setLocale==='function')setLocale(language||'de');
  const pageZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
@@ -117,6 +117,12 @@ function measure(){
  const hintFont=parseFloat(getComputedStyle(byId('interact-hint')).fontSize)||0;
  const compactTour=byId('app').classList.contains('neighbor-tour')&&matchMedia('(pointer:coarse)').matches&&innerWidth>innerHeight&&(innerHeight/pageZoom<260||hintFont>14);
  byId('app').dataset.tourLayout=compactTour?'compact':'normal';
+ const campaignSheet=byId('campaign-paper');
+ if(campaignSheet?.open){
+  campaignSheet.style.setProperty('--paper-width',innerWidth/pageZoom+'px');
+  campaignSheet.style.setProperty('--paper-height',innerHeight/pageZoom+'px');
+  campaignSheet.dataset.compact=String(innerWidth/pageZoom<560);
+ }
  document.body.style.setProperty('--humor-viewport-width',innerWidth/pageZoom+'px');
  document.body.style.setProperty('--humor-viewport-height',innerHeight/pageZoom+'px');
  const layout=innerWidth/pageZoom<Math.max(300,preferred*18)?'stack':'paired';

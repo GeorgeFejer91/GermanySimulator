@@ -102,11 +102,11 @@ test('office subtitles stay on in German or English during the continuous monolo
  const h=harness('host',{cinematics:false});let enabled=false;
  h.config.subtitlesOn=()=>enabled;h.level.replay(h.config);approach(h);h.level.interact();
  const box=h.node('english-subtitle');assert.equal(box.hidden,false);assert.equal(box.lang,'de');
- assert.equal(box.textContent,h.window.BuergeramtStory.presidentPortrait.lines.map(row=>row.line).join(' '));
+ assert.equal(box.textContent,h.window.BuergeramtStory.presidentPortrait.lines.map(row=>row.line).join(' ')+'\n[Wartenummer]');
  enabled=true;h.level.refreshSubtitle();assert.equal(box.hidden,false);
- assert.equal(box.textContent,h.window.BuergeramtStory.presidentPortrait.lines.map(row=>row.english).join(' '));
+ assert.equal(box.textContent,h.window.BuergeramtStory.presidentPortrait.lines.map(row=>row.english).join(' ')+'\n[Queue chime]');
  enabled=false;h.level.refreshSubtitle();assert.equal(box.hidden,false);assert.equal(box.lang,'de');
- assert.equal(box.textContent,h.window.BuergeramtStory.presidentPortrait.lines.map(row=>row.line).join(' '));
+ assert.equal(box.textContent,h.window.BuergeramtStory.presidentPortrait.lines.map(row=>row.line).join(' ')+'\n[Wartenummer]');
  enabled=true;h.elapse(5);h.level.refreshSubtitle();assert.equal(box.hidden,false);
  h.node('amt-leave').click();assert.equal(box.hidden,true);assert.equal(box.textContent,'');
 });
