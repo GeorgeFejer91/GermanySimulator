@@ -33,6 +33,11 @@ try{
    const ids=['germanness-hud','subtitle-toggle','file-toggle','city-status','mission-guide','city-notices','mission-fax','english-subtitle'];
    const boxes=Object.fromEntries(ids.filter(id=>shown(document.getElementById(id))).map(id=>[id,rect(document.getElementById(id))]));
    const dock=document.querySelector('.control-dock');if(shown(dock))boxes.dock=rect(dock);
+   // The empty anchor can be larger than the rendered arrow or reserved when the arrow is hidden.
+   const pointer=Germany3D.inspectAssets().missionPointer;
+   const {left:x,top:y,right,bottom}=pointer.pixelBounds;
+   if(pointer.visible)boxes['mission-guide']={x,y,right,bottom,width:right-x,height:bottom-y};
+   else delete boxes['mission-guide'];
    const noticeIds=[...document.getElementById('city-notices').children].filter(shown).map(el=>el.id);
    const overflow=[...document.querySelectorAll('#anmeldung-medal,.anmeldung-medal-label,#germanness-hud,#subtitle-toggle,#file-toggle,#city-notices button,#city-notices b,#city-notices p,#city-notices strong,#fax-title,#fax-text')].filter(shown).filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.id||el.tagName);
    return{boxes,noticeIds,overflow,hudLayout:document.body.dataset.hudLayout,hudFit:document.body.dataset.hudFit,caption:document.getElementById('english-subtitle').textContent,captionFit:document.getElementById('english-subtitle').dataset.fit,measurements:[...document.querySelectorAll('[data-measurement]')].filter(shown).map(el=>[el.id||el.tagName,el.dataset.measurement,el.dataset.pretextFit]),pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1};
@@ -56,12 +61,25 @@ try{
    assert.deepEqual(errors,[]);await context.close();console.log(name,'reward PASS');continue;
   }
   if(name==='desktop'){
-   await page.evaluate(()=>{__hudTest.state.voiceOn=true;__hudTest.announceCurrentRule()});
+   await page.evaluate(()=>{
+    const speaker=Germany3DBridge.getNPCs().find(n=>n.wisdomId);
+    Object.assign(Germany3DBridge.player,{x:speaker.x+42,y:speaker.y});
+    __hudTest.state.voiceOn=true;
+    if(!__hudTest.announceCurrentRule(speaker,true))throw Error('Missing rule announcement');
+   });
    await page.waitForFunction(()=>document.getElementById('police-bark').classList.contains('caption-only')&&!document.getElementById('english-subtitle').hidden,null,{timeout:15000});
    const recorded=await check('recorded');assert.equal(recorded.noticeIds.includes('police-bark'),false);
    await page.locator('#subtitle-toggle').click();assert.equal(await page.locator('#english-subtitle').getAttribute('lang'),'de');
    await page.locator('#subtitle-toggle').click();await page.evaluate(()=>{__hudTest.stopSpeech();__hudTest.state.voiceOn=false});
   }
+  await page.evaluate(()=>{
+   __hudTest.toast('4560 Halme tot. Die Witwen erkennen Ihre Schuhe wieder.');
+   __hudTest.showWorldBark('RASENWACHE','RASENMORD!',true,'','',{subtitle:'LAWN MURDER!'});
+  });
+  const grass=await check('rasenmord');
+  assert.deepEqual(grass.noticeIds,['toast']);
+  assert.ok(grass.caption.includes('LAWN MURDER!'));
+  await page.evaluate(()=>{__hudTest.stopSpeech();document.getElementById('toast').classList.remove('show')});
   await page.evaluate(()=>__hudTest.showWorldBark('REGEL DES AUGENBLICKS','Schrebergarten-Rasen ist anzuschauen, nicht zu betreten. Zuwiderhandlung löst sofortige Gefahrenabwehr aus.',false));
   let data=await check('speech');assert.equal(data.noticeIds.includes('police-bark'),false);assert.ok(data.caption.includes('REGEL DES AUGENBLICKS'));assert.equal(data.boxes['mission-fax'],undefined,'speech defers mission paper');
   const complete=await page.evaluate(()=>{const source='Allotment-garden lawn is for viewing, not walking. Violations trigger immediate intervention.',speaker='REGEL DES AUGENBLICKS',parts=GermanySubtitleLayout.paginate(source,speaker);return{source,joined:parts.join(' ').replace(speaker+' · ','')}});assert.equal(complete.joined,complete.source,'every sentence survives caption pagination');

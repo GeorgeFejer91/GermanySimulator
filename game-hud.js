@@ -103,14 +103,14 @@ function sync(){
  const modal=['end-modal','humor-modal','form-modal','quiz-modal'].map(byId).find(visible)||
    (state.busy&&visible(byId('dialogue'))?byId('dialogue'):null);
  modalFocus.sync(modal?.querySelector('[role="dialog"]')||modal);
- measure();
+ measure(notice);
 }
 function schedule(){if(queued||document.hidden)return;queued=true;requestAnimationFrame(sync)}
 
 // Actual, bounded text measurements with the shipped Pretext version. DOM owns
 // wrapping; a long file page scrolls at zoom rather than truncating instructions.
 const fitSelectors=['#end-kicker','#end-title','#end-copy','#restart','#form-modal .paper-head span','#form-title','#form-subtitle','#form-fields .field>span','#form-fields .check>span','#form-error','#bureaucracy-form button','#interact-hint','.dialogue.locked #speaker','.dialogue.locked #dialogue-text','.dialogue.welcome #speaker','.dialogue.welcome #dialogue-text','#humor-requirements .humor-signature>span:not(.humor-signature-pad)','.humor-signature-controls button','.dialogue-actions button','#subtitle-toggle','#city-status button','#energy-warning','.wanted small','#fax-title','#fax-text','.fax-heading>span','#mission-fax button','.file-header h2','.file-header button','.file-tabs button','.file-page button','.mission-body small','#anmeldung-badge','.anmeldung-medal-label','#mission-title','#mission-text','.rule small','#rule-id','#rule-text','.stats span','.germanness>small','#germanness-value','#law-power','.wurst-pass>b','.file-controls dt','.file-controls dd','.file-page>a','#toast','#bark-speaker','#police-bark-text','#violation-law','#violation-title','#violation-text','#city-notices small','#city-notices strong','#city-notices b','#city-notices p','#city-notices em','#city-notices .wurst-alert-body span'];
-function measure(){
+function measure(notice){
  if(typeof setLocale==='function')setLocale(language||'de');
  const pageZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
  const preferred=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
@@ -125,14 +125,14 @@ function measure(){
  if(document.body.dataset.hudDepth!==depth)document.body.dataset.hudDepth=depth;
  const guide=byId('mission-guide'),guideZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
  guide.classList.toggle('compact',innerWidth/guideZoom<=1000||matchMedia('(pointer:coarse)').matches);
- guide.classList.toggle('stacked',innerWidth/guideZoom<=Math.max(700,preferred*28));
+ guide.classList.toggle('stacked',depth==='shallow'||innerWidth/guideZoom<=Math.max(700,preferred*28));
  guide.classList.toggle('large-text',innerWidth/guideZoom<=700&&parseFloat(getComputedStyle(document.documentElement).fontSize)>20);
  document.body.style.setProperty('--wegweiser-clearance',guide.hidden?'0px':guide.getBoundingClientRect().bottom/guideZoom+8+'px');
  window.Germany3D?.layoutMissionPointer();
  if(file.open){const viewportZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;file.style.setProperty('--file-viewport-width',innerWidth/viewportZoom+'px');file.style.setProperty('--file-viewport-height',innerHeight/viewportZoom+'px');file.style.setProperty('--file-caption-height',subtitleRail.getBoundingClientRect().height/viewportZoom+'px')}
  // A landscape phone has room alongside the arrow, but often none below it.
  const sideWidth=(innerWidth-guide.getBoundingClientRect().right)/guideZoom-24;
- const besideGuide=!manual&&!guide.hidden&&innerHeight/guideZoom<500&&sideWidth>=Math.max(240,preferred*15)&&visible(byId('toast'))&&!byId('toast').classList.contains('notice-deferred');
+ const besideGuide=!manual&&!guide.hidden&&innerHeight/guideZoom<500&&sideWidth>=Math.max(240,preferred*15)&&notice;
  notices.style.width=besideGuide?Math.min(440,sideWidth)+'px':'';
  notices.style.left=besideGuide?'auto':'';
  if(besideGuide&&document.body.dataset.hudFit==='file')delete document.body.dataset.hudFit;
