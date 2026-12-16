@@ -2,7 +2,15 @@
 
 ## Street conversation camera — 16 December 2026
 
-The city camera change is complete locally on `codex/street-conversation-zoom`
+Follow-up `82d92e5b` on the same local branch slows both directions and keeps
+the current velocity when a conversation changes. The focused run passed 59
+tests, including interruption, rotation, delayed frames and 30/60/120 fps.
+The rebuilt site passed the three geometry profiles and six depth scenarios.
+See `output/zoom/smooth*` for updated traces and `heiko-smooth-camera.mp4`
+for the silent gameplay preview. All three screen profiles returned to 1×.
+Reduced motion stayed at 1×. Physical Android remains open.
+
+The original city camera change was committed locally on `codex/street-conversation-zoom`
 at `1de1d9e5`, based on GermanySimulator main `2c5830fb`. The branch uses the
 street-conversation-zoom worktree linked to GermanySimulator-offline because
 the old primary checkout was unreadable. The runtime tree was clean after the
