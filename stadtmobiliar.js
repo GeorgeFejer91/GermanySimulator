@@ -567,7 +567,7 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
           for(let i=0;i<5;i++){
             const x=.32+i*.195;
             box(green,x,1.047,1.439,.035,.272,.042);
-            oval(i%2?milk:red,x,1.19+i%2*.049,1.443,.101,.116,.108);
+            oval(i%2?milk:red,x,1.19+i%2*.049,1.418,.101,.116,.108);
           }break;
         case 'garden-gnome-placard':
           plate('RUHE!',.38,.70,.153,.466,.226,'#fff2cf','#c41618');break;

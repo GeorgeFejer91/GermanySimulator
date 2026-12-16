@@ -72,8 +72,8 @@
     prop("kk-street-sign","baustelle",1144,4825,72,65,"KLEIN-KORINTHEN"),
     ...stations.map(({id,x,y,label})=>prop("kk-station-"+id,"baustelle",x,y,45,65,label)),
     prop("kk-bench","bench",1454,5000,68,46),
-    {...prop("kk-gnome","jwd-gnome",1072,5480,24,44),d:22,kept:true},
-    {...prop("kk-gnome-2","jwd-gnome",1138,5480,24,44),d:22,kept:true}
+    {...prop("kk-gnome","jwd-gnome",1079,5480,24,44),d:22,kept:true},
+    {...prop("kk-gnome-2","jwd-gnome",1132,5480,24,44),d:22,kept:true}
   ];
 
   const freshProgress=()=>({version:2,stage:"arrival",permits:[],measured:[],reports:[]});

@@ -1,4 +1,4 @@
-import {createStreetArt} from './stadtmobiliar.js?v=20261216-rasen';
+import {createStreetArt} from './stadtmobiliar.js?v=20261216-lauben';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
@@ -424,7 +424,7 @@ function showRendererFailure(error){
     nuclearTransformer:"./assets/models/power-plants/nuclear-transformer.glb",
     nuclearSign:"./assets/models/power-plants/nuclear-warning-sign.glb"
   };
-  const buildingSlots=[],trainSlots=[],cityAssetSlots=[],localModels=new Map();
+  const buildingSlots=[],gardenSlots=[],trainSlots=[],cityAssetSlots=[],localModels=new Map();
   let kiesingerMonument;
   const satireKitEnabled=new URLSearchParams(location.search).get("satireKit")==="1";
   const detailPropLoader=satireKitEnabled
@@ -454,10 +454,12 @@ function showRendererFailure(error){
     slot.group.traverse(node=>{node.updateMatrix();node.matrixAutoUpdate=false});
     slot.group.updateMatrixWorld=staticCityMatrixUpdate;
   }
-  function installCityModel(group,fallback,file,fit,location=null,prepare=null){
+  function installCityModel(group,fallback,file,fit,location=null,prepare=null,occluder=null){
     const slot={file,group,fallback,model:null};cityAssetSlots.push(slot);prepareStaticCitySlot(slot);if(!modelLoader)return;
     return queueCityModel(()=>location?{x:X(location.x),z:Z(location.y)}:{x:group.position.x,z:group.position.z},Math.hypot(fit.x,fit.z)/2,async({signal}={})=>{
-      try{const gltf=await loadLocalModel(file.startsWith("./")?file:cityModelUrl(file),signal);if(signal?.aborted||!gltf)return false;const model=gltf.scene.clone(true);fitResponseModel(model,fit);prepare?.(model);model.name=file;group.add(model);slot.model=model;fallback.visible=false;prepareStaticCitySlot(slot);return true}
+      try{const gltf=await loadLocalModel(file.startsWith("./")?file:cityModelUrl(file),signal);if(signal?.aborted||!gltf)return false;const model=gltf.scene.clone(true);fitResponseModel(model,fit);prepare?.(model);model.name=file;group.add(model);slot.model=model;fallback.visible=false;
+        if(occluder)registerMaterials(model,occluder);
+        prepareStaticCitySlot(slot);return true}
       catch(error){console.warn("Keeping procedural city asset "+file,error);return false}
     },slot);
   }
@@ -1156,18 +1158,27 @@ function showRendererFailure(error){
       g.position.set(X(lot.x+lot.w/2),0,Z(lot.y+lot.h/2));g.name="JWD garden / "+lot.id;g.userData.jwdProp={id:lot.id,asset:"jwd-garden",kept:lot.kept,nonSolidDecoration:true,lot};world.add(g);jwdScenery.push(g);
     }
   }
+  // Garden structures can cover a player's legs without hiding their head.
+  // They use the façade sightlines but never register a door or mission.
+  function gardenStructure(p,group,fallback=null){
+    group.position.set(X(p.x),0,Z(p.y));world.add(group);
+    const slot={id:p.id,group,fallback,materials:new Set(),opacity:1,obstructing:false};
+    registerMaterials(group,slot);gardenSlots.push(slot);
+    return slot;
+  }
   function prop(p){
     const g=new T.Group();
     if(["jwd-car","jwd-hedge","jwd-gnome"].includes(p.asset))jwdGardenProp(p,g);
     else if(p.asset==="beet"){
       const bed=art.lawn(p.x%3===0);bed.scale.set(p.w/82,Math.min(1,p.w/64),1);g.add(bed);
+      gardenStructure(p,g);return;
     }else if(p.asset==="gartenlaube"){
       const fallback=new T.Group();g.add(fallback);
       box(1.5,1.1,1.15,mat(0x898379),0,.55,0,fallback);
       const roof=new T.Mesh(new T.ConeGeometry(1.09,.6,4),M.dark);
       roof.position.y=1.4;roof.rotation.y=Math.PI/4;fallback.add(roof);
-      g.position.set(X(p.x),0,Z(p.y));world.add(g);
-      installCityModel(g,fallback,"garden-shed",{x:p.w*S,y:p.h*S,z:p.d*S},null,detailPropLoader?null:model=>art.dress(model,"garden-shed"));
+      const slot=gardenStructure(p,g,fallback);
+      installCityModel(g,fallback,"garden-shed",{x:p.w*S,y:p.h*S,z:p.d*S},null,detailPropLoader?null:model=>art.dress(model,"garden-shed"),slot);
       return;
     }else if(p.satireId){
       const fallback=new T.Group();g.add(fallback);
@@ -1586,6 +1597,7 @@ function showRendererFailure(error){
     for(const [actor,mesh] of npcMeshes)mesh.userData.atlasMouth?.sync(mesh.userData.grid,actor,null,true);
     if(event.persisted)return;
     for(const mesh of npcMeshes.values())mesh.userData.atlasMouth?.dispose();
+    for(const slot of gardenSlots)for(const m of slot.materials)m.dispose();
     art.dispose();
     streetPaintOwner.retired=true;
     for(const material of personFallbackMaterials.values()){material.map.dispose();material.dispose()}
@@ -1630,9 +1642,9 @@ function showRendererFailure(error){
     }
     return false;
   }
-  function updateBuildingOcclusion(now=performance.now(),paintTargets=null){
+  function updateBuildingOcclusion(now=performance.now(),paintTargets=null,gardens=[]){
     const dt=Math.max(0,(now-previousOcclusionTime)/1000);previousOcclusionTime=now;
-    for(const slot of buildingSlots){
+    function fade(slot){
       slot.obstructing=buildingObstructsPlayer(slot,paintTargets);
       const target=slot.obstructing?.03:1;
       slot.opacity+=(target-slot.opacity)*(1-Math.exp(-(target<slot.opacity?12:8)*dt));
@@ -1644,6 +1656,8 @@ function showRendererFailure(error){
         m.opacity=slot.opacity*m.userData.baseOpacity;m.depthWrite=!faded&&m.userData.baseDepthWrite;
       }
     }
+    for(const slot of buildingSlots)fade(slot);
+    for(const slot of gardens)if(slot.group.visible||slot.opacity<1)fade(slot);
   }
   function updatePowerPlants(){const now=performance.now()*.00016;for(const p of coalSmoke){const t=(now+p.index/coalSmoke.length)%1;p.mesh.position.set(p.x+Math.sin(now*25+p.index)*.52*t,p.y+t*4.5,p.z+Math.cos(now*19+p.index)*.4*t);p.mesh.scale.setScalar(.9+t*1.8);p.mesh.material.opacity=.88*(1-t)}for(const p of coalBelt){const t=(now*4+p.index/coalBelt.length)%1;p.mesh.position.lerpVectors(p.from,p.to,t);p.mesh.rotation.x+=.05;p.mesh.rotation.z+=.04}}
   // The Amt uses the same renderer and canvas as the city, with its own close camera.
@@ -2313,6 +2327,7 @@ function showRendererFailure(error){
   function visibleGroupMatrixUpdate(force){if(this.visible)T.Object3D.prototype.updateMatrixWorld.call(this,force)}
   function updateGroupVisibility(){
     camera.updateMatrixWorld();renderViewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);renderFrustum.setFromProjectionMatrix(renderViewMatrix);
+    for(const slot of gardenSlots)if(!slot.fallback)slot.group.visible=renderFrustum.intersectsBox(slot.viewBounds);
     for(const slot of cityAssetSlots)if(slot.viewBounds)slot.group.visible=renderFrustum.intersectsBox(slot.viewBounds);
     forEachStreetBody((_actor,root)=>{
       const paint=root.userData.personFallback;if(!paint)return;
@@ -2343,7 +2358,7 @@ function showRendererFailure(error){
     leaveAmtDirectMode();syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;
     const px=X(bridge.player.x),pz=Z(bridge.player.y),elevation=bridge.stationElevation(bridge.player.x,bridge.player.y);
     camera.position.set(px,11.5+elevation,pz+14);camera.lookAt(px,1+elevation,pz-2.7);
-    updateGroupVisibility();updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());
+    updateGroupVisibility();updateBuildingOcclusion(undefined,streetPlayerSightlineTargets(),gardenSlots);
   }
   const buildingLevels=createBuildingLevels({THREE:T,renderer,scene,camera,clearInput:()=>bridge.clearInput?.(),mobile:amtMobile,reducedMotion:amtReducedMotion,
     getDoor:id=>buildingSlots.find(slot=>slot.building.id===id)?.door,
@@ -2388,6 +2403,7 @@ function showRendererFailure(error){
   get neighborAssetStatus(){const paint=[...npcMeshes.values()].map(q=>q.userData.neighborPaint).filter(Boolean).map(p=>p.inspect());return {total:paint.length,settled:paint.filter(p=>p.settled).length,failed:paint.filter(p=>p.failed).length}},
   get startupReady(){return startupModelsReady()&&streetStartupPresented()},get startupStatus(){return {total:startupModelJobs.size,pending:[...startupModelJobs].filter(job=>job.state!=="settled").length,active:cityModelActive,failed:[...startupModelJobs].filter(job=>job.failed).length}},
   prepareDirectArrival:prepareLevelExterior,
+  get gardenVisibility(){return gardenSlots.map(s=>({id:s.id,opacity:s.opacity,obstructing:s.obstructing,fallback:!!s.fallback?.visible}))},
   get buildingVisibility(){return buildingSlots.map(slot=>({id:slot.building.id,opacity:slot.opacity,obstructing:!!slot.obstructing}))},
   update(dt){
     if(document.hidden||window.GermanyHUD?.paused){jobcenter.update(0);return}
@@ -2468,7 +2484,7 @@ function showRendererFailure(error){
       const kind=n.special||n.spriteKind,pose=q.userData[kind+"Sprite"]?n:{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip};
       syncAtlasSprite(q,pose,1.21);
     }
-    updateGroupVisibility();updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
+    updateGroupVisibility();updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets(),gardenSlots);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
     if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     syncQuizPortrait(now);
   },layoutMissionPointer,inspectAssets,setAmtQr,get denkmalProfileIndex(){return denkmal?.index??0},get denkmal(){return denkmal?.inspect()??null},get amtLipSplat(){return amtMouthSplat?.inspect()||null},get amtGaussian(){return amtGaussian.inspect()},get amtCinematicReady(){const status=amtOmenSplat?.inspect();return amtOmenSkipped||!!status?.ready||!!status?.failure},get amtOmenSplat(){return {visit:amtOmenVisit,loading:!!amtOmenRequest,skipped:amtOmenSkipped,failure:amtOmenFailure,...(amtOmenSplat?.inspect()||{ready:false,visible:false})}},get amtOmenStaging(){return {isolation:amtIsolation.value,environmentVisible:amtEnvironment.visible}},get amtOffice(){return officeDetail?.inspect()||null},get amtCharacters(){return [...amtCharacters.map(actor=>({name:actor.name,id:actor.animationId??actor.id,...amtSnapshot(actor),frame:actor.frame,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value})),...amtMoving.map(actor=>({name:actor.id,...amtSnapshot(actor),frame:actor.cell,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail||actor.mesh.material.map===actor.walkDetail||actor.mesh.material.map===actor.turnDetail,turnPrepared:!!actor.turnDetail,turnReady:!!actor.turnDetail?.image,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value,tint:actor.mesh.material.color.getHexString(),position:[actor.mesh.position.x,actor.mesh.position.z]}))]}};

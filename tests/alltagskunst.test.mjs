@@ -154,6 +154,10 @@ test('all solid beds and allotment sheds fit their grass and keep doors and path
   const inside=(r,p)=>p.x>=r.x&&p.x+p.w<=r.x+r.w&&p.y>=r.y&&p.y+p.h<=r.y+r.h;
   for(const r of [...window.JwdGardens.lots,policeGarden,schreber])assert.ok(beds.some(p=>inside(r,p.collisionRect)));
   const distance=(r,x,y)=>Math.hypot(Math.max(0,r.x-x,x-r.x-r.w),Math.max(0,r.y-y,y-r.y-r.h));
+  for(const p of survey.props.filter(o=>o.asset==='jwd-gnome')){
+    const radius=vm.runInNewContext('('+slice('function propRadius(p){','// Authored prop dimensions')+')')(p);
+    for(const path of walkways)assert.ok(distance(path,p.x,p.y)>=radius,p.id+' touches a path');
+  }
   for(const p of [...beds,...sheds]){
     const r=p.collisionRect;
     assert.ok([...grassAreas,policeGarden,schreber].some(g=>inside(g,r)),p.id+' fits its lawn');
