@@ -1,5 +1,11 @@
 # Asset and efficiency policy
 
+## Original street miniatures · 16 December 2026
+
+[Alltagskunst](../assets/models/ALLTAGSKUNST.md) records the catalogue, palette, decisions and play checks. `stadtmobiliar.js` authors the indexed street meshes and shared 768 × 768 print atlas in local Three.js. The two moving civilian cars use material detail on BodyPaint only. Keep the optional kits isolated. Use the existing survey and JWD measurements for the parked cars and the simulation rectangles for garden beds and sheds.
+
+Default city-kit attachments use the exported origin offsets. Check each contact face after a re-export. Keep the GLB and fallback materials isolated by owner whenever sightline fading is involved. Garden structures use the building fade without acquiring level doors, and update their bounds when the model replaces the stand-in. [The geometry tests](../tests/alltagskunst.test.mjs) and [the browser scenarios](../tools/playtest-object-consistency.mjs) cover these contracts.
+
 ## Decision
 
 The 2026-10-23 real-time repair keeps station platform boxes at their original

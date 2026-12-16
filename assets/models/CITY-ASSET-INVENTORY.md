@@ -2,7 +2,11 @@
 
 This inventory describes the canonical root game in `game.js`, with visual construction in `world3d.js`. Counts are placed instances, not unique model files. The replacement column records the city-art integration map; it is not a claim that browser or performance checks have passed. Gameplay coordinates, building entrances, collision footprints, pickups and interactions remain owned by the existing simulation.
 
-## Current 3D file inventory (2026-09-29)
+## Current art audit · 16 December 2026
+
+See [Alltagskunst](ALLTAGSKUNST.md) for all 108 GLBs, default and optional status, the procedural street models and the garden survey. The default game now has 13 original parked cars, 42 solid gnome beds, one park bed, ten solid sheds and the regional vehicle finishes. The earlier inventory below documents the original source assets and historical placements.
+
+## 3D file inventory (2026-09-29)
 
 The committed asset set contains **49 GLBs in 11 groups, 10,789,068 bytes**.
 The root renderer references **40 distinct GLBs, 9,272,204 bytes** in total;

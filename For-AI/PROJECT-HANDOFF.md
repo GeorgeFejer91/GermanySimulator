@@ -1,3 +1,14 @@
+## Street art, gardens and quiz feedback · 16 December 2026
+
+**Local delivery** on `codex/amtliche-alltagskunst`, base `2c5830fb`, runtime `84d6f0f3`, verified fixture revision `c7e930fa`. Worktree at `C:/Users/cogpsy-vrlab/.codex/worktrees/amtliche-alltagskunst/GermanySimulator`. No remote change, merge, or deployment. The older primary directory has unavailable cloud placeholders and was left in place.
+
+- [x] Audit the 108 local GLBs, contextual art and procedural props. Implement original street art, vehicle finishes, parked bodies, food and façade details. See [the illustrated audit](../assets/models/ALLTAGSKUNST.md) for all families and colour choices.
+- [x] Cover allotments, police garden, JWD homes, survey houses, public grass verges, eastern bench and the closed park. Keep the hero visible behind the new geometry. Use the existing physics owner for 42 beds and ten sheds.
+- [x] Keep the nine walk-up examiners, all 77 cards and the conversation guards. Add 15 [regional corrections](QUIZ-CHARACTER-DICTIONARY.md#walk-up-corrections) per region with English subtitles. These are currently captioned.
+- [x] Review and repair canopy, lamp, towel and player fit, check garden collisions and test loaded and fallback occlusion. The isolated renderer fixtures now supply the same garden collection as production. Independent physics and camera review found no outstanding defect in the changed cases.
+
+Evidence in local `output/` includes `final-node.log` (277), `depth-node.log` (19), `verified-city/report.json`, `verified-depth/report.json`, `verified-bench/report.json`, `scale.log`, `native.log`, `traffic.log`, `civic.log` and `mobile-check.log`. Prior exploratory logs describe earlier candidates or intentionally blocked GLBs. Desktop and Android emulation are distinct from device evidence. Physical Android, perceived audio quality and the full historical matrix of timed crowd and camera permutations remain unverified. Next release check is a handset pass on the same revision. Keep the wider release checklist below open.
+
 # Current combined release candidate — 19 October 2026
 
 ## Painted sprite depth release — 29 October 2026
