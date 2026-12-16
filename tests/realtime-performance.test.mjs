@@ -143,7 +143,7 @@ test('static prop bounds include loaded and fallback bodies and restore across c
  group.add(model);model.position.set(1,3,0);slot.model=model;fallback.visible=false;prepare(slot);
  assert.ok(slot.viewBounds.containsPoint(new THREE.Vector3(12.5,6,.5)),'a later loaded model refreshes the complete envelope');
  const camera=new THREE.PerspectiveCamera(48,1,.1,100),renderFrustum=new THREE.Frustum(),renderViewMatrix=new THREE.Matrix4();
- const update=new Function('T','camera','renderFrustum','renderViewMatrix','cityAssetSlots',`const forEachStreetBody=()=>{},jwdScenery=[],buildingSlots=[],trainSlots=[];${take(world,'visibleGroupMatrixUpdate')} ${take(world,'updateGroupVisibility')};return updateGroupVisibility`)(THREE,camera,renderFrustum,renderViewMatrix,[slot]);
+ const update=new Function('T','camera','renderFrustum','renderViewMatrix','cityAssetSlots',`const forEachStreetBody=()=>{},jwdScenery=[],gardenSlots=[],buildingSlots=[],trainSlots=[];${take(world,'visibleGroupMatrixUpdate')} ${take(world,'updateGroupVisibility')};return updateGroupVisibility`)(THREE,camera,renderFrustum,renderViewMatrix,[slot]);
  camera.position.set(10,3,12);camera.lookAt(10,3,0);update();assert.ok(group.visible);
  camera.lookAt(10,3,24);update();assert.equal(group.visible,false,'the complete offscreen subtree is culled');
  camera.lookAt(10,3,0);update();assert.ok(group.visible,'returning to the prop restores it');

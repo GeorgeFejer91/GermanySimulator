@@ -123,7 +123,7 @@ try{
     const bounds=new T.Box3().setFromObject(model);check('3d-body-height-'+i,Math.abs(bounds.max.y-(i?1.8:1.5))<1e-6&&bounds.min.y>=0);
    }
    playerMesh=character('npc');const personScene=new T.Scene();personScene.add(playerMesh);playerMesh.rotation.y=1.2;
-   const forEachStreetBody=visit=>visit(bridge.player,playerMesh),cityAssetSlots=[],jwdScenery=[],trainSlots=[];
+   const forEachStreetBody=visit=>visit(bridge.player,playerMesh),cityAssetSlots=[],gardenSlots=[],jwdScenery=[],trainSlots=[];
    const renderFrustum=new T.Frustum(),renderViewMatrix=new T.Matrix4(),trainRenderSphere=new T.Sphere();
    const updateGroupVisibility=eval(`(${visibility.trim()})`);
    camera.position.set(0,11.5,14);camera.lookAt(0,1,-2.7);updateGroupVisibility();
