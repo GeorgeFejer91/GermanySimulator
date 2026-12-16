@@ -1,3 +1,112 @@
+# Three administrative days · 16 December 2026
+
+**Local implementation** on `codex/three-administrative-days`, frozen at
+`d7756d0d` over `2c5830fb` in the attached worktree
+`C:/Users/cogpsy-vrlab/.codex/worktrees/three-administrative-days/GermanySimulator`.
+The original checkout and other work in progress are untouched. No push,
+deployment, external submission, shorter festival cut or release approval.
+Keep the broader release checklist open.
+
+Read [the campaign rules](./GAMEPLAY.md#three-administrative-days),
+[the interview contract](./BUERGERAMT.md#anmeldung-interrogation-and-completion) and [the subtitle inventory](./CAMPAIGN-CAPTIONS.md).
+The full game and direct chapter share the existing office. The campaign
+retains German controls and decisions, the humor certification and the
+explorable wait. Its case history lasts one run. The added decisions use
+printed documents. The applicant's defense appears in the selected caption
+language alongside the final ring.
+
+## Verification on the frozen code
+
+Evidence stays local under `output/three-days/`. The repeatable city check
+is `node tools/playtest-three-days.mjs`. Its interview and completed tour
+records are fixtures. The additional browser runs below played the live tour
+stops, including the three-island round on the cooperative route.
+
+- **PASS** · `node --test --test-concurrency=5 --test-reporter=spec tests/*.test.mjs`
+  passed 2,882 of 2,882 with zero skips (`release.log`). Coverage includes
+  all 104 authored reply edges, corrections, pending calls, ejection,
+  duplicate filings, rollover, interrupted tours, a linked police appeal,
+  completed versus aborted pickups and mutually exclusive endings.
+  Both voice catalogue check commands passed. The audit covers 2,055
+  placements and 1,450 distinct source strings. Private profiles and
+  perceptual sync remain unverified.
+- **PASS** · Two independent Chromium contexts exchanged real WebRTC data
+  over loopback. Manual signaling, simulated phone backgrounding, stepped
+  queue and walking inputs, skipped cinematics and muted playback apply.
+  Answer then hang up returned to presence without silencing the phone.
+  Hiding the phone permitted progress. Ten accepted replies led to A38
+  and direct replay (`pair.log`). The separate full run retained the hang-up
+  and allocated the home before A38 (`clean.log`).
+- **PASS** · Six scripted Chromium runs reached the expected verdicts. Travel
+  was positioned, time advanced at closing and dialogue advanced in script.
+  The runs used the existing S shortcut for HUM-01. Only `clean` used the
+  paired interview. The others supplied registration. Each used the actual
+  home, neighbor decisions, filings and inspections. None used §-Macht.
+
+| Log | Observed cause and effect |
+|---|---|
+| `clean.log` | Paired interview, seven forms and admission led to *Vorläufig erfolgreich*. |
+| `help.log` | Disputed housing, plant protection, unsigned sheet, Hartmut's game, Inga's swap fulfilled and admission led to *Der gute Nachbar*. |
+| `report.log` | Naming Frau Schwabingen and cancelling her appointment late on Day 3 led to *Der perfekte Deutsche*. |
+| `object.log` | Submitting the documented contradiction led to *Der Staatsfeind*. |
+| `leave.log` | Leaving the decision unsigned led to *Der Mensch*. |
+| `deadline.log` | Closing after six forms and before DE-1A led to *Der ewige Antragsteller*. |
+
+## Visual and performance checks
+
+- **PASS** · The desk fitted 320×568, 390×844, 844×390 and 960×640,
+  including 200% CSS zoom at 960×640, with the locked Pretext build and
+  no internal vertical overflow (`city/layout.json`). The office captures
+  include overlapping speech, a call note and the first stamp.
+- **PASS** · The cooperative route also reached *Der gute Nachbar* at
+  320×568, 390×844 and 844×390 using emulated touch taps for the decisions,
+  supplied registration and scripted travel (`mobile-*.log`).
+- **PASS** · A separate detour took Dietmar's parking survey to A0. Returning
+  to the city restored the Bürgeramt waypoint. Triggering an arrest at
+  three stars before registration led to a locked neighbor lecture. After
+  the reading interval the case still needed its ticket and had no home
+  or introductions (`detour.log`).
+- **PASS** · Reviewed sunrise, daytime, sunset and night at a fixed position.
+  A separate QA experiment shifted the desk and distorted the applicant.
+  The misaligned glass and changed expression weakened the scene. The
+  effect stays out of the game. No blind-player result is claimed.
+- **PASS** · `object-hardware/report.json` recorded 51 geometry checks per
+  desktop and emulated Android portrait and landscape profile. The earlier
+  software renderer timed out on the AKW view. The D3D11 run passed.
+  `depth/report.json` passed all six depth scenarios.
+- Two six-second samples per revision at the same city start, 960×640,
+  Intel Iris Xe, Chromium D3D11, gave 350 and 353 sync calls on the base,
+  352 and 353 on the candidate. The 95th percentile between calls was
+  21.8–22.0 ms on the base and 21.4–21.7 ms on the candidate
+  (`timing-game.json`). These figures describe a stationary desktop view.
+
+## Independent reviews
+
+The independent physics reviewer found **PASS** for the affected P1–P4
+island and tour checks and the P6–P7 boarding receipt. Fresh sampling at
+intervals of one world unit or less stayed on clear paving. Actor separation
+was at least 50 units against 29 required. At 30 Hz, 60 Hz and 100 ms steps,
+each completed boarding produced exactly one receipt. All 55 focused tests
+passed. P5 was outside scope because gait is unchanged. The rendered X1
+evidence covers scripted traversal. Continuous unassisted walking and a
+rendered boarding sequence remain unverified.
+
+The independent camera reviewer found **PASS** for C1–C4, C5 at the desk
+and X1 for the supplied profiles. Fresh probes at 60, 30 and 10 Hz confirmed
+that two night blockers faded, siblings and native glass stayed clear and
+the original states returned within a second. All 30 focused tests passed.
+At 320 CSS pixels the physical sign is cropped, and 2× text hides some
+props. The face, phone cue and choices stay visible. A forced portrait load
+failure and a full city scale comparison were outside the rendered checks.
+
+**Next checks** · No physical phones were attached. Repeat QR pairing,
+screen lock, backgrounding, reconnection and overlapping audio on Android
+and iPhone with a desktop host. Listen for line timing and intelligibility.
+Observe first-time players on an unassisted run, especially correction
+feedback, the long wait and recognition at the final counter. The scripted
+runs establish event order. They do not measure natural travel time or
+player understanding.
+
 # Current combined release candidate — 19 October 2026
 
 ## Painted sprite depth release — 29 October 2026
