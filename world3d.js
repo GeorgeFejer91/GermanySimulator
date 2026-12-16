@@ -2328,7 +2328,37 @@ function showRendererFailure(error){
   }
   // Only these owned roots gate updateMatrixWorld; Box3/updateWorldMatrix diagnostics remain available.
   let parkCameraFrame=0,lawPickupCameraFrame=0,neighborTourCameraFrame=0,previousCameraTime=performance.now();
+  let conversationFrame=0;
+  const conversationOffset=new T.Vector3(),cityRotation=new T.Quaternion();
+  function updateConversationCamera(actor,dt,px,pz,elevation,shallow){
+    if(!actor&&!conversationFrame)return;
+    const dx=actor?X(actor.x)-px:0,dz=actor?Z(actor.y)-pz:0;
+    const close=actor&&Math.hypot(dx,dz)<=145*S;
+    if(close){
+      const follow=conversationFrame?1-Math.exp(-10*dt):1;
+      conversationOffset.x+=(dx-conversationOffset.x)*follow;
+      conversationOffset.y+=(bridge.stationElevation(actor.x,actor.y)-elevation-conversationOffset.y)*follow;
+      conversationOffset.z+=(dz-conversationOffset.z)*follow;
+    }
+    conversationFrame=T.MathUtils.clamp(conversationFrame+(close?dt/.55:-dt/.65),0,1);
+    const mix=T.MathUtils.smoothstep(conversationFrame,0,1);
+    if(!mix&&camera.zoom===1)return;
+    // Fit two upright figures above the controls, allowing for depth along the street.
+    const {x,y,z}=conversationOffset;
+    const width=1.35+Math.abs(x),height=2+Math.abs(y)+.6*Math.abs(z);
+    const fit=Math.max(1,Math.min(3.2,12*camera.aspect/width,(shallow?6.8:8)/height));
+    const zoom=1+(fit-1)*mix;
+    if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
+    if(!mix)return;
+    // Keep the eye point and sightlines. Blend back into the live city camera on exit.
+    cityRotation.copy(camera.quaternion);
+    camera.lookAt(px+x/2,elevation+.9+y/2,pz+z/2);
+    camera.rotateX(-Math.atan((shallow ? .11 : .045)/fit));
+    // Compensate for magnification so the pair travels directly to its framing.
+    camera.quaternion.slerp(cityRotation,(1-mix)/zoom);
+  }
   function prepareLevelExterior(){
+    conversationFrame=0;camera.zoom=1;camera.updateProjectionMatrix();
     leaveAmtDirectMode();syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;
     const px=X(bridge.player.x),pz=Z(bridge.player.y),elevation=bridge.stationElevation(bridge.player.x,bridge.player.y);
     camera.position.set(px,11.5+elevation,pz+14);camera.lookAt(px,1+elevation,pz-2.7);
@@ -2446,12 +2476,14 @@ function showRendererFailure(error){
     const parkTarget=park&&bridge.player.y>park.y+park.h-30?Math.max(0,Math.min(1,(440-parkDistance)/250)):0;
     const cameraStep=Math.min(.05,Math.max(0,(now-previousCameraTime)/1000)),pickupInView=innerWidth>innerHeight&&matchMedia("(pointer:coarse)").matches&&vehicles.some(car=>car.lawPickup&&Math.hypot(car.x-bridge.player.x,car.y-bridge.player.y)<500);
     lawPickupCameraFrame+=((pickupInView?1:0)-lawPickupCameraFrame)*(1-Math.exp(-8*cameraStep));
-    const shallowTour=innerWidth>innerHeight&&innerHeight<=500&&matchMedia('(pointer:coarse)').matches&&bridge.getHUDState?.().missionKey?.startsWith('jwd-tour-');
+    const shallowPhone=innerWidth>innerHeight&&innerHeight<=500&&matchMedia('(pointer:coarse)').matches;
+    const shallowTour=shallowPhone&&bridge.getHUDState?.().missionKey?.startsWith('jwd-tour-');
     const tourLift=shallowTour?(document.getElementById('app')?.dataset.tourLayout==='compact'?1.875:1):0;
     neighborTourCameraFrame+=(tourLift-neighborTourCameraFrame)*(1-Math.exp(-8*cameraStep));
     parkCameraFrame+=(parkTarget-parkCameraFrame)*(1-Math.exp(-6*cameraStep));previousCameraTime=now;
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
     if(Math.max(lawPickupCameraFrame,neighborTourCameraFrame)>.001)camera.rotateX(-.16*Math.max(lawPickupCameraFrame,neighborTourCameraFrame));
+    updateConversationCamera(amtReducedMotion.matches?null:bridge.getConversationActor?.(),document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone);
     for(const n of ns){
       const q=npcMeshes.get(n);if(!q?.userData.grid?.groundProjection)continue;
       const kind=n.special||n.spriteKind,pose=q.userData[kind+"Sprite"]?n:{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip};
