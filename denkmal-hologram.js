@@ -163,17 +163,28 @@ function makeBustMaterial(T) {
         float boundary = mix(-0.15, 1.18, reveal);
         float coverage = smoothstep(-0.10, 0.02, boundary - vHeight);
         float scan = 1.0 - smoothstep(0.005, 0.063, abs(vHeight - sweep));
-        float bands = 0.87 + 0.13 * cos(vHeight * 314.16 - max(sweep, 0.0) * 9.0);
+        // Suppress subpixel bands at street distance. Only the moving
+        // reveal edge is dithered. A settled face has continuous depth.
+        float resolution = 1.0 - smoothstep(0.004, 0.010, fwidth(vHeight));
+        float bands = 1.0 + 0.048 * resolution * cos(vHeight * 314.16 - max(sweep, 0.0) * 9.0);
         float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-        if (dither >= coverage * (0.90 + 0.10 * bands)) discard;
+        if (dither >= coverage) discard;
 
         vec3 surface = normalize(vSurfaceNormal);
-        float diffuse = max(dot(surface, normalize(vec3(-0.47, 0.66, 0.58))), 0.0);
-        float rim = pow(1.0 - max(dot(surface, normalize(vTowardCamera)), 0.0), 2.6);
-        float signal = dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * (0.40 + 0.60 * diffuse);
-        float revealGlow = (1.0 - smoothstep(0.005, 0.055, abs(boundary - vHeight))) * 0.32;
-        vec3 lit = mix(vec3(0.012, 0.052, 0.064), vec3(0.40, 0.94, 0.88), signal);
-        lit = lit * bands + vec3(0.11, 0.36, 0.33) * (rim + scan * 0.45 + revealGlow);
+        vec3 eye = normalize(vTowardCamera);
+        vec3 key = normalize(vec3(-0.63, 0.63, 0.46));
+        float diffuse = max(dot(surface, key), 0.0);
+        float rim = pow(1.0 - clamp(dot(surface, eye), 0.0, 1.0), 3.2);
+        float sheen = pow(max(dot(surface, normalize(key + eye)), 0.0), 20.0);
+        float tone = dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        float signal = tone * (0.27 + 1.18 * diffuse + 0.16 * sheen);
+        float revealGlow = 1.0 - smoothstep(0.005, 0.055, abs(boundary - vHeight));
+        vec3 lit = mix(vec3(0.003, 0.018, 0.035), vec3(0.35, 0.93, 0.91), signal);
+        lit += vec3(0.27, 0.12, 0.10) * smoothstep(0.55, 1.0, signal);
+        lit = lit * bands + vec3(0.11, 0.39, 0.42) * (rim * tone + scan * 0.22 + revealGlow * 0.48);
+        // A short pool of projector light anchors the cut shoulders.
+        float foot = 1.0 - smoothstep(0.0, 0.095, vHeight);
+        lit += vec3(0.075, 0.34, 0.32) * foot * foot;
         gl_FragColor = vec4(lit, 1.0);
         #include <colorspace_fragment>
       }
