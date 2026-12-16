@@ -1,3 +1,4 @@
+import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
@@ -46,7 +47,7 @@ function showRendererFailure(error){
   const scene=new T.Scene();scene.background=new T.Color(0x77756f);scene.fog=new T.Fog(0x77756f,24,72);
   const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),initialPlayerX=X(bridge.player.x),initialPlayerZ=Z(bridge.player.y);camera.position.set(initialPlayerX,11.5,initialPlayerZ+14);camera.lookAt(initialPlayerX,1,initialPlayerZ-2.7);scene.add(new T.HemisphereLight(0xe4e0d6,0x454440,2.3));const sun=new T.DirectionalLight(0xf4f1e8,1.4);sun.position.set(-20,30,18);scene.add(sun);
   const mat=(c,r=1)=>new T.MeshStandardMaterial({color:c,roughness:r});
-  const M={ground:mat(0x89867f),road:mat(0x555552),walk:mat(0xaaa69d),cross:mat(0xd2cdc0),grass:mat(0x68705e),path:mat(0xa9a59b),border:mat(0xb8aa8e),wall:mat(0x3a3935),dark:mat(0x333432),win:mat(0x414544,.55),metal:mat(0x505252,.7),blue:mat(0x1f4d79,.8),skin:mat(0xcabca8),npc:mat(0x55524d),player:mat(0x242424),police:mat(0x303943),merkel:mat(0x77746d)};
+  const M={ground:mat(0x89867f),road:mat(0x555552),walk:mat(0xaaa69d),cross:mat(0xd2cdc0),path:mat(0xa9a59b),border:mat(0xb8aa8e),wall:mat(0x3a3935),dark:mat(0x333432),win:mat(0x414544,.55),metal:mat(0x505252,.7),blue:mat(0x1f4d79,.8),skin:mat(0xcabca8),npc:mat(0x55524d),player:mat(0x242424),police:mat(0x303943),merkel:mat(0x77746d)};
   // Small, repeatable authoring-free surfaces; UVs stay in world units at junctions.
   function streetTexture(paving){
     const c=document.createElement("canvas");c.width=c.height=256;const ctx=c.getContext("2d");let seed=731;
@@ -153,7 +154,7 @@ function showRendererFailure(error){
     const mesh=new T.Mesh(geometry,M.road);mesh.name="Vehicle approach / "+road.side+" / "+road.roadIndex;world.add(mesh);
   }
   bridge.roads.forEach(r=>rect({x:r.x-sidewalk,y:r.y-sidewalk,w:r.w+sidewalk*2,h:r.h+sidewalk*2},M.walk,.008));
-  (bridge.grassAreas||[]).forEach(r=>rect(r,M.grass,.011));(bridge.walkways||[]).forEach(r=>rect(r,M.path,.014));
+  (bridge.walkways||[]).forEach(r=>rect(r,M.path,.014));
   const kerbs=[],markings=[],drains=[],grates=[],inside=(r,x,y,pad=0)=>x>=r.x-pad&&x<=r.x+r.w+pad&&y>=r.y-pad&&y<=r.y+r.h+pad;
   bridge.roads.forEach(r=>{
     rect(r,M.road,.015);const horizontal=r.w>r.h,total=horizontal?r.w:r.h;
@@ -171,7 +172,7 @@ function showRendererFailure(error){
     }
   });
   staticBoxes("Road markings",M.cross,markings);staticBoxes("Stone kerbs",M.walk,kerbs);staticBoxes("Storm drains",M.dark,drains);staticBoxes("Drain grilles",M.metal,grates);
-  bridge.crossings.forEach(c=>{const surface=bridge.stationElevation(c.x+c.w/2,c.y+c.h/2);for(let i=0;i<8;i+=2){const h=c.w>c.h,f=(i+1)/8;box(h?c.w*S/8*.72:c.w*S,.025,h?c.h*S:c.h*S/8*.72,M.cross,X(c.x+c.w*(h?f:.5)),surface+.04,Z(c.y+c.h*(h?.5:f)))}});rect(bridge.schreber,M.grass,.02);rect(bridge.policeGarden,M.grass,.021);
+  bridge.crossings.forEach(c=>{const surface=bridge.stationElevation(c.x+c.w/2,c.y+c.h/2);for(let i=0;i<8;i+=2){const h=c.w>c.h,f=(i+1)/8;box(h?c.w*S/8*.72:c.w*S,.025,h?c.h*S:c.h*S/8*.72,M.cross,X(c.x+c.w*(h?f:.5)),surface+.04,Z(c.y+c.h*(h?.5:f)))}});
   const railMaterial=mat(0x343532,.58),sleeperMaterial=mat(0x594f43,.94);
   for(const loop of bridge.railLoops||[]){
     for(const side of [-1,1]){const points=loop.samples.map(p=>new T.Vector3(X(p.x-Math.sin(p.angle)*11*side),.075,Z(p.y+Math.cos(p.angle)*11*side))),curve=new T.CatmullRomCurve3(points,true,"centripetal");world.add(new T.Mesh(new T.TubeGeometry(curve,points.length,.035,4,true),railMaterial))}
@@ -1150,20 +1151,6 @@ function showRendererFailure(error){
     // Retire unused palette entries: every live material belongs to this group.
     const used=new Set();g.traverse(node=>{if(node.material)used.add(node.material)});for(const material of [green,earth,cream,red,dark])if(!used.has(material))material.dispose();
   }
-  function jwdGardenLots(){
-    const gardens=bridge.jwdGardens;if(!gardens)return;
-    const contains=(r,x,y,pad=0)=>x>=r.x-pad&&x<=r.x+r.w+pad&&y>=r.y-pad&&y<=r.y+r.h+pad;
-    for(const lot of gardens.lots){
-      const g=new T.Group(),grass=mat(lot.kept?0x527046:0x77754c),stripe=mat(lot.kept?0x617e4f:0x8a7952),tuft=mat(lot.kept?0x778959:0x6c713d),w=lot.w*S,d=lot.h*S;
-      const ground=new T.Mesh(new T.PlaneGeometry(w,d),grass);ground.rotation.x=-Math.PI/2;ground.position.y=.0116;g.add(ground);
-      const parts=jwdBoxParts(g);for(let i=0;i<7;i++)if(lot.kept)parts("Garden mowing stripe",stripe,0,.0119,-d/2+(i+.5)*d/7,w,.0003,d/14);else parts("Bare neglected lawn patch",stripe,((i*.61)%1-.5)*w*.8,.0119,((i*.37)%1-.5)*d*.84,w*(.08+(i%3)*.045),.0003,d*(.04+(i%2)*.028));parts.finish();
-      const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute([-.08,0,0,0,.3,0,.08,0,0,0,0,-.07,0,.26,0,0,0,.07],3));geometry.computeVertexNormals();tuft.side=T.DoubleSide;
-      const points=[],count=lot.kept?18:110;
-      for(let i=0;i<count;i++){const x=lot.x+8+(lot.w-16)*((i*.6180339887+.13)%1),y=lot.y+8+(lot.h-16)*((i*.754877666+.31)%1);if(gardens.paths.some(path=>contains(path,x,y,6))||gardens.props.some(p=>contains(p.collisionRect,x,y,5)))continue;points.push({x:(x-lot.x-lot.w/2)*S,z:(y-lot.y-lot.h/2)*S,scale:lot.kept?.3:.6+(i%5)*.16})}
-      if(points.length){const plants=new T.InstancedMesh(geometry,tuft,points.length),dummy=new T.Object3D();plants.name=lot.kept?"Low tidy garden planting":"Shaggy uncut lawn";for(const [i,p] of points.entries()){dummy.position.set(p.x,.013,p.z);dummy.rotation.y=i*2.39996;dummy.scale.setScalar(p.scale);dummy.updateMatrix();plants.setMatrixAt(i,dummy.matrix)}plants.computeBoundingBox();plants.computeBoundingSphere();g.add(plants)}else{geometry.dispose();tuft.dispose()}
-      g.position.set(X(lot.x+lot.w/2),0,Z(lot.y+lot.h/2));g.name="JWD garden / "+lot.id;g.userData.jwdProp={id:lot.id,asset:"jwd-garden",kept:lot.kept,nonSolidDecoration:true,lot};world.add(g);jwdScenery.push(g);
-    }
-  }
   function prop(p){
     const g=new T.Group();
     if(["jwd-car","jwd-hedge","jwd-gnome"].includes(p.asset))jwdGardenProp(p,g);
@@ -1232,7 +1219,8 @@ function showRendererFailure(error){
     const asset=propModels[p.asset];if(asset){const fallback=new T.Group();for(const child of [...g.children])if(!child.isSprite)fallback.add(child);g.add(fallback);installCityModel(g,fallback,asset[0],{x:asset[1],y:asset[2],z:asset[3]});for(const child of g.children)if(child.isSprite)child.position.y=asset[2]+.22}
     g.position.set(X(p.x),p.heightOffset||0,Z(p.y));g.rotation.y=(p.turn||0)*Math.PI/2;world.add(g);
   }
-  jwdGardenLots();bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
+  const livingGrass=createLivingGrass(T,world,bridge,S,X,Z,jwdScenery);
+  bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
   function normObject(o){const g=new T.Group(),material=mat(0x6c3d37);if(o.type==="hedge")box(1.35,.72,.55,material,0,.36,0,g);else if(o.type==="chairs"){for(const x of [-.32,.32]){box(.48,.08,.48,material,x,.48,0,g);box(.48,.68,.08,material,x,.78,-.2,g);box(.06,.48,.06,material,x-.16,.24,0,g);box(.06,.48,.06,material,x+.16,.24,0,g)}}else{box(.58,.8,.58,material,0,.4,0,g);box(.66,.09,.66,M.dark,0,.85,0,g)}propLabel(g,o.label,1.18,1.65);g.position.set(X(o.x),0,Z(o.y));g.rotation.y=.08;world.add(g);return{state:o,group:g,material}}
   const normObjectSlots=(bridge.normObjects||[]).map(normObject);
   const surveyTape=new T.Group();
@@ -1576,6 +1564,7 @@ function showRendererFailure(error){
     for(const [actor,mesh] of npcMeshes)mesh.userData.atlasMouth?.sync(mesh.userData.grid,actor,null,true);
     if(event.persisted)return;
     for(const mesh of npcMeshes.values())mesh.userData.atlasMouth?.dispose();
+    livingGrass.dispose();
     streetPaintOwner.retired=true;
     for(const material of personFallbackMaterials.values()){material.map.dispose();material.dispose()}
     personFallbackMaterials.clear();
@@ -2457,7 +2446,9 @@ function showRendererFailure(error){
       const kind=n.special||n.spriteKind,pose=q.userData[kind+"Sprite"]?n:{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip};
       syncAtlasSprite(q,pose,1.21);
     }
-    updateGroupVisibility();updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
+    updateGroupVisibility();
+    livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
+    updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
     if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     syncQuizPortrait(now);
   },layoutMissionPointer,inspectAssets,setAmtQr,get denkmalProfileIndex(){return denkmal?.index??0},get denkmal(){return denkmal?.inspect()??null},get amtLipSplat(){return amtMouthSplat?.inspect()||null},get amtGaussian(){return amtGaussian.inspect()},get amtCinematicReady(){const status=amtOmenSplat?.inspect();return amtOmenSkipped||!!status?.ready||!!status?.failure},get amtOmenSplat(){return {visit:amtOmenVisit,loading:!!amtOmenRequest,skipped:amtOmenSkipped,failure:amtOmenFailure,...(amtOmenSplat?.inspect()||{ready:false,visible:false})}},get amtOmenStaging(){return {isolation:amtIsolation.value,environmentVisible:amtEnvironment.visible}},get amtOffice(){return officeDetail?.inspect()||null},get amtCharacters(){return [...amtCharacters.map(actor=>({name:actor.name,id:actor.animationId??actor.id,...amtSnapshot(actor),frame:actor.frame,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value})),...amtMoving.map(actor=>({name:actor.id,...amtSnapshot(actor),frame:actor.cell,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail||actor.mesh.material.map===actor.walkDetail||actor.mesh.material.map===actor.turnDetail,turnPrepared:!!actor.turnDetail,turnReady:!!actor.turnDetail?.image,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value,tint:actor.mesh.material.color.getHexString(),position:[actor.mesh.position.x,actor.mesh.position.z]}))]}};

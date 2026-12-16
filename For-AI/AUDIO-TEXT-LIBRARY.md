@@ -302,6 +302,10 @@ Wolfgang01 retains its original encoded receipt with `asrLiteralWordExact:false`
 
 The40 new files total4,238,048 encoded bytes/262.50seconds; the largest is129,068bytes, with at most1,536,000bytes for one mono48kHz Float32 decode by container duration. They use the existing lazy recorded-speech loader and16MiB decoded cache. No eager full-cast download or additional playback owner is introduced. Browser resource/playback evidence and perceptual listening are separate acceptance records.
 
+## Rasenwache
+
+A fresh lawn injury can bring up to three nearby pedestrians to the edge of their pavement. Their shared Rasenwache call uses the German browser voice through `showWorldBark`, with “RASENMORD!” on the German rail and “LAWN MURDER!” on the English rail. The call belongs to the group. Individual cast bindings and recorded mouth cues are unchanged. Each turn checks its witness again before delivery, and the world bubble starts with the accepted call or caption fallback. Voice-off keeps the caption. See [city rules](GAMEPLAY.md#systems).
+
 ## Personal ordinary crowd interaction
 
 The nine ordinary crowd identities use the existing `game.js crowdCharacterBarks[voiceId][region]` pairs for both unsolicited personal barks and direct E conversations. `personalCrowdDialogue()` requires two current-region source strings and two English entries from the same voice’s `pools.crowdPersonalized` before the ordinary NPC branch opens them. It keeps the actor object and selected voice on the existing dialogue broker; accepted exact recordings and held-line captions follow current catalog policy. Generic fallback, ambient scheduling, quiz identities, advisers, neighbors and named city dialogue remain separate. This routes existing authored lines and creates no new recordings or profile bindings.

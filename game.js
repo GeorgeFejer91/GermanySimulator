@@ -2944,7 +2944,7 @@ function getNeighborDialogue(){
  const mediaTime=paused?state.neighborSpeechTime||0:clock,mouthOpen=item?.clip?.mouthEnergy==null?undefined:recordedMouthOpening(item.clip,mediaTime);
  return{id:state.characterSpeaker.id,active:true,speaking,line:state.dialogueData.lines[state.dialogueData.i]||"",lineIndex:state.dialogueData.i,cueId:state.dialogueData.jwdCueId||null,cueTarget:state.dialogueData.jwdCueTarget||null,captionTime:state.dialogueData.lineAge||0,mediaTime,mediaDuration:owned?item.subtitleDuration||0:0,cueToken:state.dialogueVoiceToken,paused:!!paused,lineComplete:!!state.dialogueData.lineComplete,awaitingSpeech:!!(state.voiceOn&&!state.dialogueData.captionFallback&&!state.dialogueData.lineComplete&&!speaking),mouthOpen:speaking?mouthOpen:0};
 }
-window.Germany3DBridge={setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
+window.Germany3DBridge={get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
 const forms={
 a38:{code:"A38/1",title:"Passierschein A38 zur Beantragung eines weiteren Antrags",subtitle:"Bitte vollständig ausfüllen. Unvollständige Vollständigkeit gilt als unvollständig.",fields:[["text","VOLLSTÄNDIGER NAME"],["text","GEBURTSORT IN HEUTIGEN GEMEINDEGRENZEN"],["select","MELDESTATUS",["gemeldet","noch nicht gemeldet","gefühltermaßen gemeldet"]],["text","AKTENZEICHEN, FALLS BEREITS VORHANDEN"],["check","Ich bestätige, dass ich dieses Formular freiwillig unfreiwillig ausfülle."]]},
 wohnung:{code:"WGB-88",title:"Wohnungsgeberbestätigung zur Bestätigung einer Wohnung",subtitle:"Bestätigen Sie, dass Ihre Wohnung tatsächlich eine Wohnung ist.",fields:[["text","ANSCHRIFT"],["text","WOHNUNGSGEBENDER WOHNUNGSGEBER"],["select","ART DER ÜBERLASSUNG",["vermietet","untervermietet","mysteriös überlassen"]],["text","TATSÄCHLICHES DATUM DER TATSACHE DES EINZUGS"],["check","Ich bestätige das Vorhandensein von Wänden und mindestens einer Tür."]]},
@@ -3269,6 +3269,21 @@ function playSynthFaxFeed(){
  return {duration:1.08,elapsed:()=>a.state==="running"?a.currentTime-t:(performance.now()-wall)/1000,cancel:()=>{for(const source of sources)try{source.stop()}catch{}out.disconnect()}};
 }
 function playFaxFeed(isCurrent=()=>true){prepareRecording(FAX_FEED_AUDIO).then(buffer=>{if(!isCurrent())return;if(faxFeedSource)try{faxFeedSource.stop()}catch{}const a=ensureAudio(),source=a.createBufferSource(),gain=a.createGain();faxFeedSource=source;source.buffer=buffer;gain.gain.value=1;source.connect(gain).connect(soundEffectOutput());source.onended=()=>{if(faxFeedSource===source)faxFeedSource=null};source.start()}).catch(()=>{if(isCurrent())playSynthFaxFeed()})}
+// A little rising squeal collapses into a wet, low chirp on the effects bus.
+function playGrassCry(){
+ const a=ensureAudio(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+ o.type="triangle";
+ o.frequency.setValueAtTime(810+turf.killed%211,t);
+ o.frequency.exponentialRampToValueAtTime(1460,t+.035);
+ o.frequency.exponentialRampToValueAtTime(94,t+.19);
+ o.frequency.exponentialRampToValueAtTime(43,t+.25);
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(.043,t+.009);
+ g.gain.linearRampToValueAtTime(.017,t+.15);
+ g.gain.linearRampToValueAtTime(.052,t+.19);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.26);
+ o.connect(g).connect(soundEffectOutput());o.start(t);o.stop(t+.27);
+}
 function playSiren(){const a=ensureAudio(),t=a.currentTime;for(let i=0;i<6;i++){const o=a.createOscillator(),g=a.createGain(),st=t+i*.18;o.type="sawtooth";o.frequency.setValueAtTime(i%2?920:620,st);o.frequency.linearRampToValueAtTime(i%2?620:920,st+.17);g.gain.setValueAtTime(.0001,st);g.gain.linearRampToValueAtTime(.065,st+.015);g.gain.exponentialRampToValueAtTime(.0001,st+.18);o.connect(g).connect(soundEffectOutput());o.start(st);o.stop(st+.19)}}
 function playTrafficHorn(car,aggressive=false){const now=performance.now();if(now<(playTrafficHorn.nextAt||0))return;playTrafficHorn.nextAt=now+260;const a=ensureAudio(),out=a.createGain(),panner=a.createStereoPanner?.(),t=a.currentTime;out.gain.value=clamp(.05+(360-dist(player.x,player.y,car.x,car.y))*.00008,.04,.075);if(panner){panner.pan.value=clamp((car.x-player.x)/420,-.75,.75);out.connect(panner).connect(masterOutput())}else out.connect(masterOutput());for(const offset of aggressive?[0,.16,.34]:[0,.19])for(const frequency of [178,224]){const o=a.createOscillator(),g=a.createGain(),start=t+offset,length=aggressive&&offset>.3?.34:.16;o.type="square";o.frequency.value=frequency+(car.kind==="trabant"?-12:8);g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(.42,start+.012);g.gain.setValueAtTime(.42,start+length-.055);g.gain.exponentialRampToValueAtTime(.0001,start+length);o.connect(g).connect(out);o.start(start);o.stop(start+length+.01)}car.honkFlash=aggressive?.9:.72}
 function nextVariant(pool,values){let state=stimulusBags.get(pool);if(!state||state.values!==values||!state.bag.length){const bag=values.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(state?.last!==undefined&&bag.length>1&&bag.at(-1)===state.last)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];state={values,bag,last:state?.last};stimulusBags.set(pool,state)}state.last=state.bag.pop();return state.last}
@@ -3546,6 +3561,180 @@ function pedestrianBark(n,surface="sidewalk"){
 }
 function nearestPedestrian(maxDistance=360){let nearest=null,best=maxDistance;for(const n of npcs){if(n.special)continue;const d=dist(player.x,player.y,n.x,n.y);if(d<best){nearest=n;best=d}}return nearest}
 function surfaceComplaint(surface){const n=nearestPedestrian();if(!pedestrianBark(n,surface)&&surface==="road")jaywalkerBark()}
+const turf=createTurf([...grassAreas,schreber,policeGarden],
+ [...walkways,...roads,...vehicleApproaches,...buildings,...jwdGardens.props.map(p=>p.collisionRect)],
+ (x,y)=>x>=policeGarden.x&&y>=policeGarden.y&&x<=policeGarden.x+policeGarden.w&&y<=policeGarden.y+policeGarden.h&&onPoliceGardenPath(x,y));
+// A cell is a four-blade tuft. A positive stamp records a footfall, a
+// negative stamp is blight. Magnitude is always measured on the city clock.
+function createTurf(rects,paving,onPolicePath){
+ const plots=rects.map(rect=>{
+  const {x,y,w,h}=rect,cols=Math.ceil(w/7),rows=Math.ceil(h/7);
+  const cuts=paving.filter(p=>p.x<=x+w&&p.x+p.w>=x&&p.y<=y+h&&p.y+p.h>=y);
+  const clear=(px,py)=>!cuts.some(p=>px>=p.x&&px<=p.x+p.w&&py>=p.y&&py<=p.y+p.h)&&!onPolicePath(px,py);
+  return {rect,cols,rows,dx:w/cols,dy:h/rows,clear,deaths:new Float32Array(cols*rows),revision:0,front:[],next:[]};
+ });
+ const at=(x,y)=>plots.find(({rect:r})=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
+ let pending=0,elapsed=0;
+ function claim(p,i,j,stamp){
+  const k=j*p.cols+i;
+  if(p.deaths[k]||!p.clear(p.rect.x+(i+.5)*p.dx,p.rect.y+(j+.5)*p.dy))return;
+  p.deaths[k]=stamp;
+  (stamp>0?p.front:p.next).push(k);
+  pending++;
+ }
+ function infect(p,i,j,stamp){
+  if(i>=0&&i<p.cols&&j>=0&&j<p.rows)return claim(p,i,j,stamp);
+  // Probe just over a shared edge. A gap or a corner cannot carry the rot.
+  const x=p.rect.x+Math.max(-.001,Math.min(p.rect.w+.001,(i+.5)*p.dx));
+  const y=p.rect.y+Math.max(-.001,Math.min(p.rect.h+.001,(j+.5)*p.dy));
+  const q=at(x,y);
+  if(q&&q!==p&&q.clear(x,y))claim(q,Math.floor((x-q.rect.x)/q.dx),Math.floor((y-q.rect.y)/q.dy),stamp);
+ }
+ return {plots,time:1,killed:0,nextNotice:0,nextCry:0,nextRally:0,
+  advance(dt){
+   this.time+=dt;
+   if(!pending)return false;
+   elapsed+=dt;
+   const before=this.killed;
+   while(elapsed>=.075&&pending){
+    elapsed-=.075;
+    pending=0;
+    for(const p of plots){
+     for(const k of p.front){
+      const i=k%p.cols,j=Math.floor(k/p.cols);
+      const stamp=-(this.time-elapsed+.3+.10*Math.sin(1.7*i+2.6*j));
+      infect(p,i-1,j,stamp);infect(p,i+1,j,stamp);
+      infect(p,i,j-1,stamp);infect(p,i,j+1,stamp);
+     }
+    }
+    for(const p of plots){
+     if(p.next.length)p.revision++;
+     const empty=p.front;empty.length=0;p.front=p.next;p.next=empty;
+    }
+    this.killed+=4*pending;
+   }
+   if(!pending)elapsed=0;
+   return this.killed!==before;
+  },
+  walk(fromX,fromY,x,y){
+   if(x===fromX&&y===fromY)return false;
+   const plot=at(x,y);
+   if(!plot||!plot.clear(x,y))return false;
+   const {rect,cols,rows,dx,dy,deaths}=plot;
+   const col=Math.floor((x-rect.x)/dx),row=Math.floor((y-rect.y)/dy);
+   if(deaths[row*cols+col])return false;
+   const before=pending;
+   for(let j=Math.max(0,row-5);j<=Math.min(rows-1,row+5);j++){
+    for(let i=Math.max(0,col-5);i<=Math.min(cols-1,col+5);i++){
+     const r2=(rect.x+(i+.5)*dx-x)**2+(rect.y+(j+.5)*dy-y)**2;
+     if(r2<=640+150*Math.sin((j*cols+i)*57.17))claim(plot,i,j,this.time+r2*.00038);
+    }
+   }
+   if(before===pending)return false;
+   this.killed+=4*(pending-before);
+   plot.revision++;
+   return true;
+  }
+ };
+}
+function grassObituary(n,english){
+ const charge=n<500?0:n<2000?1:n<5000?2:3;
+ return english?[
+  `LAWN MURDER · ${n} blades dead. All they wanted was to grow.`,
+  `${n} blades dead. You saved a second. They lost spring.`,
+  `${n} blades dead. The widows can identify your shoes.`,
+  `${n} blades dead. You turned it into a Berlin dog park.`
+ ][charge]:[
+  `RASENMORD · ${n} Halme tot. Sie wollten doch nur wachsen.`,
+  `${n} Halme tot. Sie sparen Sekunden. Sie kosten uns den Frühling.`,
+  `${n} Halme tot. Die Witwen erkennen Ihre Schuhe wieder.`,
+  `${n} Halme tot. Dank Ihnen ist das jetzt eine Berliner Hundewiese.`
+ ][charge];
+}
+const lawnWitnesses=new Map();
+function eligibleWitness(n){
+ return n.crowd&&n.routeBounds&&!n.special&&!n.jwdRole&&!n.surveyRole&&!n.wisdomId&&
+  !n.arrested&&!n.lawPending&&!n.lawRelease&&n!==state.quizApproach;
+}
+function gatherLawnWitnesses(){
+ if(lawnWitnesses.size||neighborActivityActive()||turf.time<turf.nextRally)return;
+ const distance=n=>dist(player.x,player.y,n.x,n.y);
+ const nearby=npcs.filter(n=>eligibleWitness(n)&&distance(n)<=420).sort((a,b)=>distance(a)-distance(b)).slice(0,3);
+ if(!nearby.length)return;
+ turf.nextRally=turf.time+8;
+ for(const [rank,n] of nearby.entries()){
+  movePedestrian.invalidate(n);
+  n.progressWindow=null;n.blockedTimer=0;
+  const side=Math.sign(n.vx?n.x-player.x:n.y-player.y)||1;
+  let offset=side*34;
+  for(const w of lawnWitnesses.values())if(Math.sign(w.offset)===side)offset+=side*46;
+  lawnWitnesses.set(n,{until:turf.time+6.5,callAt:turf.time+.38+rank*2.35,offset});
+ }
+}
+function releaseLawnWitnesses(){
+ for(const [n,w] of lawnWitnesses){
+  if(turf.time<w.until&&eligibleWitness(n)&&npcs.includes(n)&&!neighborActivityActive()&&dist(n.x,n.y,player.x,player.y)<540)continue;
+  lawnWitnesses.delete(n);
+  if(turf.shouting?.actor===n)turf.shouting=null;
+ }
+}
+function approachLawnWitness(n,dt){
+ const witness=lawnWitnesses.get(n),b=n.routeBounds;
+ const current=()=>lawnWitnesses.get(n)===witness&&eligibleWitness(n)&&!state.modal&&!state.gameOver&&
+  !window.GermanyHUD?.paused&&dist(n.x,n.y,player.x,player.y)<460;
+ if(!witness.called&&turf.time>=witness.callAt&&!hasStimulusFamily("rasenmord")&&current()){
+  witness.called=true;
+  // The Rasenwache chorus has its own German browser voice.
+  showWorldBark("RASENWACHE","RASENMORD!",true,"","",{family:"rasenmord",priority:STIMULUS_PRIORITY.NEARBY,
+   ambient:false,subtitle:"LAWN MURDER!",isEligible:current,
+   start:()=>{turf.shouting={actor:n,until:turf.time+1.65}}});
+ }
+ if(updateCharacterReaction(n,dt))return;
+ // Project the moving target onto this walker's own strip of pavement.
+ // Independent offsets let witnesses flank the culprit without piling up.
+ const x=n.x,y=n.y,dx=clamp(player.x+(n.vx?witness.offset:0),b.x+15,b.x+b.w-15)-x,
+  dy=clamp(player.y+(n.vx?0:witness.offset),b.y+15,b.y+b.h-15)-y;
+ const gap=Math.hypot(dx,dy),range=dist(player.x,player.y,x,y),pace=Math.min(86,gap*2.8);
+ const step=Math.min(pace*dt,range-64);
+ const turning=!streetMotionObserver?.ownsMovement?.(n)&&globalThis.TouristAnimations?.isTurning(n);
+ if(gap>4&&step>0&&!turning)moveGroundResponder(n,dx/gap*step,dy/gap*step,13);
+ const moved=dist(x,y,n.x,n.y);
+ if(n.spriteKind){
+  if(moved>.001)orientCrowdSprite(n,n.x-x,n.y-y);
+  else if(turning)orientCrowdSprite(n,dx,dy);
+  advanceSpriteGait(n,moved,npcSpriteAtlases[n.spriteKind],CROWD_GAIT_CYCLE_DISTANCE,dt);
+ }
+ if((gap<=5||range<=65)&&!witness.faced){
+  witness.faced=true;
+  const angle=Math.atan2(player.x-n.x,n.y-player.y);
+  requestCharacterReaction(n,"look",{lookIndex:(Math.round(angle*8/Math.PI)+16)%16});
+ }
+}
+function trampleGrass(dt,px,py){
+ const spreading=turf.advance(dt);
+ const fresh=turf.walk(px,py,player.x,player.y);
+ if(turf.shouting&&turf.time>=turf.shouting.until)turf.shouting=null;
+ if(lawnWitnesses.size)releaseLawnWitnesses();
+ if(fresh)gatherLawnWitnesses();
+ // Announce the first loss, then the settled tally. Never take the live
+ // region back from a newer message just to revise a number.
+ if(fresh||spreading)turf.settleAt=turf.time+.25;
+ const settled=turf.settleAt&&turf.time>=turf.settleAt;
+ if((fresh||settled||spreading&&turf.time>=turf.nextNotice)&&!state.neighborLevel){
+  const update=(settled||spreading&&turf.time>=turf.nextNotice)&&turf.reported!==turf.killed&&document.getElementById("toast").textContent===turf.notice;
+  if((fresh&&turf.time>=turf.nextNotice)||update){
+   turf.reported=turf.killed;
+   turf.notice=grassObituary(turf.killed,state.lang==="en");
+   toast(turf.notice);
+   turf.nextNotice=turf.time+2.3;
+  }
+ }
+ if(settled)turf.settleAt=0;
+ if(fresh&&turf.time>=turf.nextCry){
+  turf.nextCry=turf.time+.32;
+  playGrassCry();
+ }
+}
 function playerSurface(){return onGardenGrass(player.x,player.y)?"grass":onRoad(player.x,player.y)&&!onCrossing(player.x,player.y)?"road":"sidewalk"}
 function politicianDialogue(n){return politicianLines[n.politician]||[]}
 function nextPoliticianLine(n){const lines=politicianDialogue(n);return lines.length?nextVariant("politician:"+n.politician,lines):""}
@@ -4109,6 +4298,7 @@ function updateCitySimulation(dt){
  const sprint=!!(keys.KeyR||keys.ShiftLeft||keys.ShiftRight);
  const speed=146*(keys.KeyR?2:sprint?1.58:1)*(player.energy<25?.84:1),px=player.x,py=player.y,bumped=movePlayerGround(sx*speed*dt,-fy*speed*dt);
  if(bumped){bumped.pause=Math.max(bumped.pause||0,.48);pedestrianBark(bumped,playerSurface())}
+ trampleGrass(dt,px,py);
  updateParkingMeasurement(dt,mag>.05);
  const frameVx=(player.x-px)/Math.max(dt,.001),frameVy=(player.y-py)/Math.max(dt,.001),velocityBlend=Math.min(1,dt*12);player.vx+=(frameVx-player.vx)*velocityBlend;player.vy+=(frameVy-player.vy)*velocityBlend;if(player.x!==px||player.y!==py)player.facing=Math.atan2(player.x-px,player.y-py);
  updateTrainAnnouncement(dt);
@@ -4146,7 +4336,7 @@ function updateCitySimulation(dt){
  const grass=onGardenGrass(player.x,player.y),stationGrass=onPoliceGardenGrass(player.x,player.y);
  if(grass){
    state.grassTimer+=dt;
-   if(state.grassTimer>OFFENSE_TIMING.warn&&!state.grassWarned){softWarn(state.lang==="en"?"YOU ARE TOUCHING ADMINISTRATIVELY SENSITIVE GRASS":"SIE BERÜHREN VERWALTUNGSRELEVANTEN RASEN");surfaceComplaint("grass");state.grassWarned=true}
+   if(state.grassTimer>OFFENSE_TIMING.warn&&!state.grassWarned){if(turf.time>=turf.nextNotice)softWarn(state.lang==="en"?"PLEASE STEP OFF THE LAWN":"BITTE RUNTER VOM RASEN");if(!lawnWitnesses.size)surfaceComplaint("grass");state.grassWarned=true}
    const triggerAt=stationGrass?OFFENSE_TIMING.stationGrass:OFFENSE_TIMING.grass;
    if(state.grassTimer>triggerAt&&state.gardenCooldown===0){state.gardenCooldown=stationGrass?OFFENSE_TIMING.stationGrassCooldown:OFFENSE_TIMING.grassCooldown;escalate(pick(violationPools.grass),stationGrass?2:1,stationGrass);state.grassTimer=0;state.grassWarned=false}
  }else{
@@ -4184,6 +4374,7 @@ function updateCitySimulation(dt){
    if(n.jwdRole||n.surveyRole)continue;
    if(n.lawRelease){updateLawRelease(n,dt);continue}
    if(n.arrested||n.lawPending){if(n.lawPending&&!n.arrested&&n.spriteKind)advanceSpriteGait(n,0,npcSpriteAtlases[n.spriteKind],CROWD_GAIT_CYCLE_DISTANCE,dt);continue}
+   if(lawnWitnesses.has(n)&&eligibleWitness(n)){approachLawnWitness(n,dt);continue}
    const reactionManifest=npcSpriteAtlases[n.spriteKind]?.tourist;
    if(reactionManifest?.interactions){
     const near=dist(player.x,player.y,n.x,n.y)<116;n.reactionCooldown=Math.max(0,(n.reactionCooldown||0)-dt);

@@ -130,6 +130,12 @@ function measure(){
  document.body.style.setProperty('--wegweiser-clearance',guide.hidden?'0px':guide.getBoundingClientRect().bottom/guideZoom+8+'px');
  window.Germany3D?.layoutMissionPointer();
  if(file.open){const viewportZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;file.style.setProperty('--file-viewport-width',innerWidth/viewportZoom+'px');file.style.setProperty('--file-viewport-height',innerHeight/viewportZoom+'px');file.style.setProperty('--file-caption-height',subtitleRail.getBoundingClientRect().height/viewportZoom+'px')}
+ // A landscape phone has room alongside the arrow, but often none below it.
+ const sideWidth=(innerWidth-guide.getBoundingClientRect().right)/guideZoom-24;
+ const besideGuide=!manual&&!guide.hidden&&innerHeight/guideZoom<500&&sideWidth>=Math.max(240,preferred*15)&&visible(byId('toast'))&&!byId('toast').classList.contains('notice-deferred');
+ notices.style.width=besideGuide?Math.min(440,sideWidth)+'px':'';
+ notices.style.left=besideGuide?'auto':'';
+ if(besideGuide&&document.body.dataset.hudFit==='file')delete document.body.dataset.hudFit;
  for(const el of document.querySelectorAll(fitSelectors.join(','))){
   if(!el.getClientRects().length||el.hidden)continue;
   const text=el.textContent.trim();if(!text)continue;
