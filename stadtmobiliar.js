@@ -1,18 +1,21 @@
-// Original miniature street objects. One indexed mesh per assembly. Coordinates
-// are in Three world units, +Y up, +Z front. Printed faces share a local atlas.
-const ink=0x202426, milk=0xfff1d2, red=0xd12c29, gold=0xffbe15, blue=0x1557a0,
-  steel=0x9ca5a3, green=0x347457, wood=0xb8753b, glass=0x294654;
+import {createPatina,enamelWear} from './stadtpatina.js?v=20261216-november';
+
+// One indexed mesh per assembly. Coordinates in Three world units, +Y up,
+// +Z front. Sun-bleached paint, cold reflections and enamel share one atlas.
+const ink=0x191f21, milk=0xf5ebd2, red=0xb43227, gold=0xeaa829, blue=0x265077,
+  steel=0xabadab, green=0x345943, wood=0x995f3e, glass=0xbfc4c1, chalk=0xfffdf5;
 const sides=[-1,1], half=Math.PI/2;
 
 export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   const atlas=canvas(),cells=new Map(),templates=new Map(),liveries=new Map();
-  atlas.width=atlas.height=768;
+  const patina=createPatina(T,canvas);
+  atlas.width=atlas.height=1024;
   const ctx=atlas.getContext('2d');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,768,768);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,1024,1024);patina.populate(ctx);
   const texture=new T.CanvasTexture(atlas);
-  texture.colorSpace=T.SRGBColorSpace;
-  const material=new T.MeshStandardMaterial({map:texture,vertexColors:true,roughness:.72});
-  const plain=[.125,.969];
+  texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+  const material=new T.MeshStandardMaterial({map:texture,vertexColors:true,roughness:.88});
+
   function print(text,bg,fg){
     const key=[text,bg,fg].join('|');
     if(cells.has(key))return cells.get(key);
@@ -23,7 +26,8 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     ctx.strokeStyle=fg;ctx.lineWidth=2;ctx.strokeRect(x+5,y+5,182,38);
     ctx.font='900 30px Arial, sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
     ctx.fillStyle=fg;ctx.fillText(text,x+96,y+25,171);
-    const uv=[[3,45],[189,45],[189,3],[3,3]].map(([u,v])=>[(x+u)/768,1-(y+v)/768]);
+    enamelWear(ctx,x,y,i*37);
+    const uv=[[3,45],[189,45],[189,3],[3,3]].map(([u,v])=>[(x+u)/1024,1-(y+v)/1024]);
     cells.set(key,uv);texture.needsUpdate=true;
     return uv;
   }
@@ -33,25 +37,29 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   function assembly(name){
     const pos=[],rgb=[],uv=[],indices=[];
     const v=new T.Vector3(),m=new T.Matrix4(),rotation=new T.Quaternion(),up=new T.Vector3(0,1,0);
-    function vertex(c,x,y,z,tex=plain){
+    const coat=name.startsWith('Hans-Peter')||name.startsWith('Hände')||name.startsWith('Schwarz');
+    const clay=name.startsWith('Gartenzwerg')||name.startsWith('Rasenaufsicht')||name.startsWith('Imbiss');
+    const skin=c=>c===glass?'glass':c===wood||c===chalk?'wood':c===milk?'paper':coat?'cloth':clay?'clay':'iron';
+    function vertex(c,x,y,z,tex){
       if(!colors.has(c))colors.set(c,new T.Color(c));
       const {r,g,b}=colors.get(c);
       pos.push(x,y,z);rgb.push(r,g,b);uv.push(...tex);
     }
     function add(geo,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
-      const offset=pos.length/3,attr=geo.attributes.position;
+      const offset=pos.length/3,attr=geo.attributes.position,t=geo.attributes.uv,kind=skin(c);
       if(rx?.isQuaternion)rotation.copy(rx);
       else rotation.setFromEuler(new T.Euler(rx,ry,rz,'YXZ'));
       m.compose(new T.Vector3(x,y,z),rotation,new T.Vector3(w,h,d));
       for(let i=0;i<attr.count;i++){
         v.fromBufferAttribute(attr,i).applyMatrix4(m);
-        vertex(c,v.x,v.y,v.z);
+        vertex(c,v.x,v.y,v.z,patina.paintUV(kind,t.getX(i),t.getY(i)));
       }
       for(const i of geo.index.array)indices.push(i+offset);
     }
     function quad(c,a,b,d,e,tex){
       const i=pos.length/3;
-      [a,b,d,e].forEach((p,j)=>vertex(c,...p,tex?.[j]));
+      const kind=c===glass?'glass':'lacquer';
+      [a,b,d,e].forEach((p,j)=>vertex(c,...p,tex?.[j]||patina.paintUV(kind,j===1||j===2?1:0,j<2?0:1)));
       indices.push(i,i+1,i+2,i,i+2,i+3);
     }
     function plate(text,x,y,z,w,h,bg='#fff1cc',fg='#212628',ry=0,rx=0){
@@ -100,9 +108,10 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     const roof=h*(estate?.81:van?.83:compact?.84:suv?.94:.985);
     const belt=roof*(van?.55:ev?.53:.58);
     const front=(compact?.405:.477)*d,back=-(compact?.405:.475)*d;
-    const nose=front-(compact?.16:van?.115:.205)*d;
+    const nose=front-(compact?.174:van?.037:.205)*d;
     const tail=back+(estate||suv||van?.016:compact?.04:ev?.09:.18)*d;
-    const rake=(van?.065:ev?.16:.108)*d;
+    const rake=(van?.046:ev?.16:compact?.087:.108)*d;
+    const round=compact||body==='saloon';
     function ring(width,y,rear,fore,cut){
       return [[-width+cut,y,fore],[width-cut,y,fore],[width,y,fore-cut],[width,y,rear+cut],
         [width-cut,y,rear],[-width+cut,y,rear],[-width,y,rear+cut],[-width,y,fore-cut]];
@@ -148,13 +157,35 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
           box(ink,x*.465,radius+Math.sin(a)*(radius+.037),dz*axle+Math.cos(a)*(radius+.037),.026,.144,.038,-a);
         }
       }
+      // One second-hand door, a rub strip and the blistering seam beneath it.
+      // Keep every repair inboard of the actual measured tyre edge.
+      const a=postZ+.014,b=Math.min(axle-.16,nose-.114);
+      if(!ev&&!suv&&s===1){
+        const patch=van?0x997137:compact?0x746e60:0x566064;
+        quad(patch,[x*.463,.36,b],[x*.463,.36,a],[x*.463,belt-.12,a],[x*.463,belt-.12,b]);
+        box(ink,x*.464,(belt+.24)/2,b,.011,belt-.48,.012);
+      }
       box(ink,x*.463,.335,0,.014,.078,axle*1.41);
+      box(ink,x*.465,belt-.234,0,.018,.042,axle*1.53);
+      if(!ev)for(let i=0;i<6;i++){
+        const z=(-.62+.219*i)*axle,y=.36+.013*(i%3);
+        box(i%2?0x904123:0x633427,x*.468,y,z,.012,.048+.007*i,.112+.031*(i%3),i%2?.13:-.09);
+      }
       box(steel,x*.467,belt-.16,postZ+.12,.026,.037,.18);
       box(ink,x*.464,(belt+.194)/2,postZ,.012,belt-.482,.015);
       box(steel,x*.464,belt-.125,0,.014,.025,front-back-1.11);
       if(!compact)box(steel,x*.467,belt-.16,postZ-.43,.026,.037,.18);
       box(paint,x*.446,belt+.066,nose-.135,w*.10,.105,.15);
-      box(milk,x*.288,belt-.19,front+.008,.32,ev?.056:.115,.035);
+      if(round){
+        box(ink,x*.283,belt-.19,front+.012,.438,.218,.048);
+        for(const [offset,r] of [[.33,.102],[.22,.082]]){
+          cylinder(steel,x*offset,belt-.19,front+.035,r,.034,r,half);
+          cylinder(offset===.22&&compact?gold:milk,x*offset,belt-.19,front+.054,r*.79,.01,r*.79,half);
+        }
+      }else{
+        box(ink,x*.29,belt-.19,front+.007,.373,ev?.073:.179,.028);
+        box(milk,x*.288,belt-.19,front+.022,.32,ev?.056:.129,.024);
+      }
       box(gold,x*.394,belt-.19,front-.026,.055,.11,.08);
       box(red,x*.29,belt-.18,back-.006,.31,estate?.22:.11,.035);
       box(ink,0,.305,s>0?front:back,w*.74,.08,.048);
@@ -164,11 +195,13 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       box(blue,-s*.304,.41,z+s*.048,.048,.132,.007);
     }
     if(!ev){
-      box(ink,0,belt-.19,front+.009,w*.35,.144,.035);
+      box(ink,0,belt-.19,front+.009,w*.35,round?.218:.167,.035);
       for(const y of [-.04,0,.04])box(steel,0,belt-.19+y,front+.03,w*.34,.012,.01);
     }
     // Parkscheibe and the actual laminated warning lie on the raked windscreen.
     const slope=Math.atan2(rake,roof-.055-belt);
+    // The sweep stops short of the immaculate laminated note.
+    for(const s of sides)rod(ink,.011,[s*.29-.072,belt+.016,nose+.007],[s*.29+.166,belt+.049,nose-.049*Math.tan(slope)+.017]);
     box(blue,-.29,belt+.108,nose-.10*Math.tan(slope)+.015,.205,.211,.018,-slope);
     cylinder(milk,-.29,belt+.121,nose-.10*Math.tan(slope)+.031,.066,.015,.066,half-slope);
     if(!p.plate)plate(ev?'VORFAHRT':'FINGER WEG',.24,belt+.13,nose-.13*Math.tan(slope)+.029,.44,.17,'#fff6bb','#9c1917',0,-slope);
@@ -177,7 +210,17 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       for(const x of sides)box(ink,x*.49,roof+.03,mid,.05,.06,top[0][2]-top[5][2]);
       if(estate){
         for(const z of [-.42,.42])box(steel,0,roof+.06,mid+z,1.18,.047,.07);
-        box(0xc97428,0,roof+.165,mid,.89,.169,1.24);
+        // A battered hard case and rolled beach mat jammed into the roof cage.
+        box(0xab6431,0,roof+.165,mid,.89,.169,1.24);
+        box(0x56372e,0,roof+.147,mid,.908,.023,1.252);
+        for(const x of sides){
+          box(steel,x*.607,roof+.122,mid,.026,.041,1.53);
+          for(const z of sides)box(0x54382d,x*.424,roof+.167,mid+.592*z,.064,.175,.064);
+        }
+        cylinder(0x48776d,-.532,roof+.167,mid,.096,1.34,.096,half);
+        for(const z of [-.61,-.48,.48,.61])cylinder(milk,-.532,roof+.167,mid+z,.098,.061,.098,half);
+        for(const z of sides)box(ink,.481,roof+.17,mid+z*.098,.065,.037,.035);
+        box(ink,.503,roof+.17,mid,.026,.039,.217);
         for(const z of [-.42,.42])box(ink,0,roof+.17,mid+z,.91,.18,.07);
         plate('RÜGEN',0,roof+.263,mid,.69,.27,'#f8eaca','#235277',0,-half);
       }
@@ -189,11 +232,20 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       box(ink,0,roof+.065,mid,1.03,.13,.61);
       box(milk,0,roof+.11,mid,1,.095,.56);
       box(ink,0,roof+.16,mid+.06,.74,.018,.052);
+      for(let i=0;i<4;i++)box(milk,0,roof+.046+i*.016,mid-.566,.658,.014,.897,0,(i-1)*.056);
       box(milk,0,roof+.20,mid-.20,.63,.018,.52,.16);
+      box(milk,0,roof+.18,mid-.689,.63,.018,.519,-.257);
+      box(red,.069,roof+.197,mid-.73,.346,.019,.121,-.257,.13);
       for(let i=0;i<4;i++)box(ink,0,roof+.244-i*.012,mid-.36+i*.076,.46,.01,.02,.16);
       for(const s of sides){
-        box(paint,s*w*.396,roof*.753,mid-.38,.075,roof*.41,1.88);
-        plate('EILFAX',s*(w*.396+.04),roof*.755,mid-.38,1.78,.44,'#ffd12c','#1d252d',s*half);
+        // Blunt cab, ribbed rear vents, a sliding cargo door and a very long fax.
+        box(paint,s*w*.399,roof*.753,mid-.38,.061,roof*.412,2.34);
+        for(let i=0;i<5;i++)box(ink,s*w*.432,roof*.731+i*.043,mid-1.42,.022,.021,.181);
+        box(steel,s*w*.465,belt-.303,mid-.33,.033,.036,2.53);
+        box(ink,s*w*.464,belt*.666,mid-1.28,.018,belt*.55,.022);
+        box(ink,s*.486,roof+.117,mid-.056,.156,.154,.53);
+        for(let i=0;i<5;i++)box(i===3?red:steel,s*.485,roof+.196,mid-.24+i*.091,.096,.027,.046);
+        plate('EILFAX',s*(w*.399+.034),roof*.755,mid-.38,1.78,.44,'#ffd12c','#1d252d',s*half);
       }
     }
     const mesh=finish();mesh.userData={body,plate:registration};
@@ -225,6 +277,9 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       x.textAlign='center';x.textBaseline='middle';x.fillStyle='#201e1c';
       x.font=berlin?'900 35px Georgia':'900 18px Arial';
       x.fillText(berlin?'§':'601',71,y+1);
+      x.globalCompositeOperation='multiply';
+      x.drawImage(patina.surface('lacquer').image,0,0,128,256);
+      x.globalCompositeOperation='source-over';
       const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;liveries.set(key,map);
     }
     paint.map=liveries.get(key);paint.color.setHex(0xffffff);
@@ -312,9 +367,11 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     for(let i=-1;i<=1;i++)oval(white,x+.073*i,.419+Math.abs(i)*.041,z+.112,.063,.118,.053,0,0,i*.22);
     for(const s of sides){
       oval(ink,x+s*.062,.641,z+.118,.016,.026,.015);
-      oval(white,x+s*.07,.677,z+.113,.053,.016,.022,0,0,s*.21);
+      oval(white,x+s*.07,.669,z+.123,.065,.019,.027,0,0,s*.36);
+      box(0x75462f,x+s*.065,.655,z+.139,.089,.009,.009,0,0,s*.32);
       oval(white,x+s*.057,.536,z+.146,.076,.031,.034,0,0,s*-.34);
     }
+    box(ink,x,.492,z+.159,.091,.012,.016,0,0,.115);
     oval(0xfa8058,x,.59,z+.144,.064,.057,.058);
     oval(red,x,.743,z,.197,.062,.159);
     add(new T.CylinderGeometry(.065,.181,.254,10),red,x+.038,.856,z,.99,1,.8,0,0,-.31);
@@ -340,15 +397,19 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   function lawn(blueCoat){
     return repeated(blueCoat?'Wachtmeister':'Vereinswart',()=>{
       const parts=assembly('Rasenaufsicht / Rasen betreten verboten');
-      const {box,add,plate,oval,finish}=parts,white=0xfffdf5;
+      const {box,add,plate,oval,finish}=parts,white=chalk;
       box(0x664332,0,.03,0,1.64,.06,.48);
       for(const y of [.122,.364])box(0xd4dedb,0,y,-.188,1.64,.073,.065);
       const point=new T.ConeGeometry(1,1,4);
       for(let i=-4;i<=4;i++){
-        const x=i*.186,h=.43+.006*i*i;
-        box(white,x,h/2,-.133,.128,h,.052);
-        add(point,white,x,h+.048,-.133,.091,.096,.037,0,Math.PI/4);
+        const x=i*.186,h=i===1?.348:.43+.006*i*i,lean=i===1?-.115:Math.sin(i*3.67)*.044;
+        box(white,x,h/2+.011,-.133,.128,h-.022,.052,0,0,lean);
+        if(i!==1)add(point,white,x-lean*h/2,h+.048,-.133,.091,.096,.037,0,Math.PI/4,lean);
+        box(0x603829,x,.135,-.105,.02,.021,.011);
       }
+      // The order still applies even though the first repair has failed.
+      box(wood,.169,.278,-.088,.379,.076,.026,0,0,-.165);
+      for(const s of sides)box(steel,.169+s*.145,.278-s*.024,-.071,.024,.021,.012);
       watchman(parts,-.508,.035,blueCoat?blue:green);
       box(wood,.262,.44,-.055,.084,.88,.072);
       box(red,.262,.862,-.049,1.07,.551,.072);
@@ -396,12 +457,20 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         box(ink,-.515,.693,0,.44,.03,.245);
         box(gold,-.541,.826,0,.418,.247,.25);
         box(ink,-.541,.956,0,.426,.018,.261);
+        // A loose chain, tied parcel and undelivered letters.
+        rod(ink,.008,[-.464,.302,.062],[-.059,.213,.062]);
+        rod(ink,.008,[-.464,.365,.062],[-.062,.381,.062]);
+        for(let i=0;i<4;i++)box(milk,-.526,.976+i*.016,0,.367,.014,.245,0,.09*i-.136);
+        box(0xb38959,-.583,1.121,0,.278,.176,.224,0,.104);
+        for(const x of [-.674,-.499])box(ink,x,1.09,0,.019,.247,.305);
+        box(red,-.755,.716,0,.04,.073,.193);
         for(const s of sides)plate('EILPOST',-.541,.829,s*.127,.407,.128,'#ffcb13','#26201a',s>0?0:Math.PI);
       }else if(type==='ordner'){
         box(ink,0,.059,0,.617,.118,.414);
         for(const [i,c] of [gold,red,ink].entries()){
           const y=.18+.163*i;
           box(milk,0,y,0,.47,.12,.333);
+          for(let j=0;j<5;j++)box(j===i?0xb7c5b9:milk,(j%2-.5)*.069,y-.044+j*.021,-.015,.605,.012,.306,0,(j-2)*.064);
           for(const s of sides)box(c,0,y+.069*s,0,.568,.021,.373);
           box(c,0,y,.181,.566,.15,.035);
           plate(['ANLAGE','ANTRAG','ABLEHNUNG'][i],-.047,y,.201,.397,.115);
@@ -412,13 +481,23 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         cylinder(ink,0,.72,0,.055,.16,.055);oval(red,0,.819,0,.13,.075,.09);
       }else if(type==='wartemarke'){
         cylinder(ink,0,.05,0,.32,.1,.32);cylinder(steel,0,.368,0,.075,.68,.075);
-        box(ink,0,.933,0,.635,.688,.404);
-        box(red,0,.93,.028,.589,.619,.425);
-        plate('BITTE ZIEHEN',0,1.135,.245,.556,.142);
-        cylinder(gold,0,.975,.259,.087,.07,.087,half);
-        box(ink,0,.819,.248,.42,.044,.044);
-        box(milk,0,.744,.313,.288,.208,.02,-.64);
-        plate('A 404',0,.741,.334,.27,.112,'#fff9ee','#991818',0,-.64);
+        // A wall-mounted Bakelite ticket snail on an obsolete steel pedestal.
+        box(ink,0,1.04,-.103,.412,.53,.161);
+        cylinder(ink,0,.973,.024,.326,.168,.326,half);
+        cylinder(red,0,.973,.123,.305,.126,.305,half);
+        cylinder(0x7d2521,0,.982,.192,.192,.027,.192,half);
+        cylinder(gold,0,.982,.212,.079,.029,.079,half);
+        box(red,0,.792,.149,.521,.148,.207);
+        box(ink,0,.779,.258,.425,.046,.023);
+        box(ink,0,1.156,.201,.514,.139,.028);
+        plate('BITTE ZIEHEN',0,1.156,.218,.513,.129);
+        for(let i=0;i<6;i++){
+          const a=i%2?.485:-.485,y=.723-.112*i;
+          box(milk,0,y,.307,.234,.128,.012,a);
+          if(i)for(const x of [-.066,-.02,.026,.072])box(ink,x,y+.012,.322,.032,.006,.009,a);
+        }
+        plate('A 404',0,.721,.319,.228,.103,'#fff9ee','#991818',0,-.485);
+        for(let i=0;i<3;i++)box(milk,.036*i,.107+i*.007,.245,.242,.009,.245,0,.45*i);
         box(ink,0,1.467,0,.866,.312,.219);
         plate('A 003',0,1.466,.115,.831,.265,'#1c2526','#ffad25');
         box(steel,0,1.292,0,.122,.062,.105);
@@ -427,6 +506,23 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         box(0x172b52,0,1.384,0,1.323,.645,.136);
         plate('RE 1   + 90',0,1.52,.071,1.254,.271,'#11284b','#ffca55');
         plate('WIE GEPLANT',0,1.247,.071,1.254,.208,'#11284b','#fffff6');
+        box(ink,0,1.506,.076,1.262,.009,.008);
+        // The minute hand has slipped to the bottom of the case.
+        const cy=.797;
+        cylinder(ink,0,cy,0,.286,.122,.286,half);
+        cylinder(milk,0,cy,.062,.254,.024,.254,half);
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6;
+          box(ink,.21*Math.sin(a),cy+.21*Math.cos(a),.077,.018,i%3?.041:.08,.012,0,0,-a);
+        }
+        box(ink,-.063,cy+.027,.094,.164,.031,.011,0,0,-.41);
+        box(ink,.017,cy-.156,.088,.178,.018,.009,0,0,-.23);
+        box(red,0,cy+.084,.107,.016,.221,.013);
+        cylinder(red,0,cy,.113,.029,.025,.029,half);
+        for(const s of sides){
+          box(ink,s*.46,.043,0,.181,.086,.311);
+          for(let i=0;i<3;i++)box(i%2?red:milk,s*.46,.27+i*.061,0,.063,.062,.071);
+        }
       }else if(type==='baustelle'||type==='kk-street-sign'){
         for(const s of sides){
           box(ink,s*.466,.061,0,.2,.122,.438);
@@ -459,6 +555,8 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         box(ink,0,.155,0,.55,.135,.44);
         box(gold,0,.836,0,.657,.078,.558);
         box(ink,0,.906,-.166,.35,.077,.077);
+        for(let i=0;i<3;i++)box(i===1?0x99acaa:milk,.19-i*.043,.804+i*.009,.197,.193,.011,.274,0,.38*i-.4);
+        for(const s of sides)box(steel,s*.292,.762,0,.026,.048,.464);
         for(const s of sides)box(ink,s*.213,.47,.258,.029,.504,.031);
         plate('RESTZWEIFEL',0,.563,.27,.386,.168);
       }else if(type==='hedge'){
@@ -473,7 +571,8 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
             box(steel,x+s*.185,.695,-.174,.032,.542,.032);
           }
           box(wood,x,.52,0,.465,.05,.428);
-          for(let i=0;i<3;i++)box(wood,x,.731+i*.099,-.164,.454,.076,.05);
+          for(let i=0;i<3;i++)box(wood,x,.731+i*.099,-.164,.454,.076,.05,0,0,x>0&&i===2?.114:0);
+          box(steel,x,.277,.181,.384,.023,.024,0,0,x>0?.086:0);
           plate(x<0?'SITZ 1':'SITZ 1a',x,.816,-.134,.364,.103);
         }
       }else{
@@ -507,6 +606,7 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   // Attach at the original Blender coordinates, after fitting. These mounts
   // belong to the default GLBs only. Preview kits have their own dimensions.
   function dress(model,file){
+    patina.weather(model);
     const type=file.split('/').pop().split('.')[0];
     const colors={
       'coffee-machine':{'painted-metal':0x903322,'off-white':0xebc787},
@@ -535,11 +635,22 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
           plate('NUR BAR',0,1.966,.465,.963,.205,'#ffe185','#612416');
           plate('0,50 €',-.08,1.598,.523,.414,.17,'#112929','#bbffb3');break;
         case 'fax-kiosk':
+          // Two repair forms taped over the previous repair.
+          for(const s of sides){
+            box(milk,s*.544,1.588,.464,.206,.341,.021,0,0,.063*s);
+            for(let i=0;i<4;i++)box(i===0?red:ink,s*.544,1.684-.052*i,.478,.133,.012,.007,0,0,.063*s);
+          }
           box(gold,0,2.296,.483,1.4,.344,.108);
           plate('DIGITALAMT',0,2.298,.54,1.36,.317,'#ffcb13','#171817');
           box(milk,0,.919,.52,.52,.558,.025,-.104);
           for(let i=0;i<6;i++)box(ink,0,1.081-i*.057,.52+i*.006,.35,.017,.014);
-          box(red,.105,.812,.551,.176,.09,.015,0,0,.22);break;
+          box(red,.105,.812,.551,.176,.09,.015,0,0,.22);
+          for(let i=0;i<4;i++){
+            const angle=i%2?.28:-.28;
+            box(milk,0,.572-.157*i,.568,.516,.166,.021,angle);
+            for(const x of sides)box(ink,x*.228,.572-.157*i,.584,.016,.018,.007,angle);
+          }
+          break;
         case 'bicycle-rack':
           // A perfectly locked wheel. The rest of the bicycle is gone.
           add(new T.TorusGeometry(.288,.032,6,24),ink,-.456,.32,0,1,1,1);
@@ -563,6 +674,14 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
           break;
         case 'garden-shed':
           plate('RUHEZEIT',-.48,1.282,1.372,.753,.229);
+          box(wood,-.476,.774,1.37,.891,.128,.045,0,0,.485);
+          for(const s of sides)box(steel,-.476+s*.315,.774+s*.169,1.401,.037,.036,.018);
+          // A replacement row of tiles, flaking gutter and plastic rain barrel.
+          for(let i=0;i<4;i++)box(i%2?0x622d29:0x9f4b39,-1.34+.296*i,2.382,1.013,.292,.044,.616,.455);
+          box(0x705543,0,2.156,1.406,3.226,.074,.071,0,0,.021);
+          box(steel,1.305,1.27,1.377,.075,1.81,.067);
+          cylinder(green,1.311,.358,1.391,.135,.617,.135);
+          for(const y of [.137,.494,.673])cylinder(ink,1.311,y,1.391,.141,.034,.141);
           box(wood,.718,.884,1.432,1,.195,.187);
           for(let i=0;i<5;i++){
             const x=.32+i*.195;
@@ -617,11 +736,14 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     oval(skin,0,1.252,.218,.048,.048,.057);
     box(ink,0,1.311,.223,.118,.015,.017);
     box(hair,0,1.194,.197,.115,.029,.028);
+    box(0x743c32,0,1.164,.18,.082,.011,.012,0,0,.097);
     for(const s of sides){
       oval(skin,.2*s,1.278,0,.034,.056,.031);
       box(ink,s*.085,1.309,.212,.133,.105,.026,0,s*.23);
       box(0xc0d7cd,s*.089,1.31,.226,.103,.071,.02,0,s*.23);
       oval(ink,s*.078,1.313,.24,.013,.022,.008);
+      box(0x674936,s*.078,1.327,.241,.091,.016,.01,0,s*.217,s*.099);
+      box(0x805444,s*.092,1.25,.198,.067,.012,.012,0,s*.33,s*.099);
       box(ink,.189*s,1.31,.104,.016,.024,.195,0,-s*.32);
       rod(leather,.027,[s*.113,.668,-.215],[s*.158,1.081,-.121]);
       box(0x456176,s*.12,.934,.161,.064,.276,.021,0,0,-s*.46);
@@ -646,13 +768,34 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   // Architectural details use the four authored façade grids. They enter the
   // same per-building material registry as the walls, including obstruction fade.
   function facade(model,family,id){
+    patina.weather(model,true);
     const accent=({sparkasse:red,post:gold,polizei:blue,finanzamt:green,krankenkasse:0x31818b,
       auslaender:0x825c48,ordnungsamt:blue,terminamt:gold,faxamt:gold,laermamt:red,
       buergeramt:0x912820,formulararchiv:0x667344,imbiss:red,spaeti:green})[id]||0x364f67;
     const details=repeated(family+accent,()=>{
       const {box,oval,finish}=assembly('Amtsfassade / '+family);
+      function noticeboard(x,y,z){
+        box(ink,x,y,z,1.02,1.21,.059);
+        box(wood,x,y,z+.035,.966,1.147,.021);
+        for(let i=0;i<5;i++){
+          const a=x+(i%2?.18:-.18)+i*.014,b=y+.283-Math.floor(i/2)*.279;
+          box(i===1?0xdeb365:milk,a,b,z+.064+i*.016,.377,.467,.015,0,0,(i-1)*.067);
+          for(let line=0;line<4;line++)box(line===0?red:ink,a,b+.13-line*.062,z+.074+i*.016,.249,.023,.005,0,0,(i-1)*.067);
+          box(red,a,b+.192,z+.083+i*.016,.039,.037,.011);
+        }
+      }
+      function repair(x,y,z){
+        for(const s of sides){
+          box(wood,x,y,z+s*.023,1.634,.192,.041,0,0,s*.369);
+          for(const end of sides)box(steel,x+end*.603,y+s*end*.233,z+s*.023+.026,.059,.055,.014);
+        }
+      }
       if(family==='municipal-office'){
-        // A filing cabinet writ large: labelled tabs and identical venetian blinds.
+        // A filing cabinet writ large. The blinds have given up.
+        repair(5,3.6,4.217);
+        noticeboard(-2.011,1.391,4.169);
+        box(0x604836,5.876,3.741,4.181,.119,7.263,.114);
+        for(const y of [.61,2.58,4.83,6.51])box(steel,5.876,y,4.2,.227,.098,.126);
         for(const [row,y] of [2.55,4.8,7.22].entries()){
           box(accent,0,y,4.14,12.12,.117,.037);
           box(ink,-5.012,y-.185,4.163,1.325,.257,.069);
@@ -661,19 +804,24 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         }
         for(const x of [-3,-1,1,3,5]){
           const slats=x===1?6:x===-3?4:2;
-          for(let i=0;i<slats;i++)box(0xb7b19d,x,6.51-i*.115,4.153,1.27,.087,.06,.22);
+          for(let i=0;i<slats;i++)box(0xb7b19d,x,6.51-i*.115,4.153,1.27,.087,.06,.22,0,x===1&&i>2?-.052*i:0);
         }
         for(const [i,c] of [ink,red,gold].entries())box(c,0,2.411-i*.056,4.981,3.094,.056,.021);
       }else if(family==='berlin-block'){
+        noticeboard(1.132,1.471,4.108);
+        repair(-2.45,6.09,4.207);
         for(const x of [-4.9,0,4.9]){
           box(green,x,4.321,4.192,1.31,.201,.135);
           for(let i=-2;i<=2;i++)oval(i%2?red:milk,x+i*.241,4.528,4.183,.144,.142,.118);
         }
       }else if(family==='brick-utility'){
+        repair(-3.7,2.39,3.707);noticeboard(1.948,1.5,3.565);
         for(let i=-5;i<=5;i++)box(i%2?milk:accent,i*.302,3.158,4.426,.303,.156,.036);
         for(const x of [-4.84,4.84])for(let i=0;i<6;i++)box(i%2?ink:gold,x,.648+i*.216,3.674,.235,.215,.029);
       }else{
-        for(let i=-8;i<=8;i++)box(i%2?milk:accent,i*.474,2.883,3.084,.474,.265,.042);
+        noticeboard(-1.106,1.447,2.67);
+        for(let i=-8;i<=8;i++)box(i%2?milk:accent,i*.474,i===6?2.799:2.883,3.084,.474,.265,.042,0,0,i===6?.19:0);
+        for(let i=0;i<5;i++)box(steel,2.551,2.451-i*.137,2.695,2.366,.122,.04,0,0,-.045*i);
       }
       return finish();
     });
@@ -683,7 +831,7 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   function dispose(){
     for(const map of liveries.values())map.dispose();
     for(const mesh of templates.values())mesh?.geometry.dispose();
-    material.dispose();texture.dispose();
+    material.dispose();texture.dispose();patina.dispose();
   }
-  return {parkedCar,enamel,streetProp,lawn,gnome,snack,dress,outfit,facade,dispose};
+  return {surface:patina.surface,weather:patina.weather,parkedCar,enamel,streetProp,lawn,gnome,snack,dress,outfit,facade,dispose};
 }

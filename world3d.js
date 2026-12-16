@@ -1,4 +1,4 @@
-import {createStreetArt} from './stadtmobiliar.js?v=20261216-lauben';
+import {createStreetArt} from './stadtmobiliar.js?v=20261216-november';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
@@ -44,22 +44,17 @@ function showRendererFailure(error){
   const S=.02,H=.038,ox=bridge.WORLD.w*S/2,oz=bridge.WORLD.h*S/2,X=x=>x*S-ox,Z=y=>y*S-oz;
   const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:"default"});renderer.outputColorSpace=T.SRGBColorSpace;
   const jobcenter=createJobcenterEncounter(T,renderer,Object.freeze({getInput:bridge.getInput,clearInput:bridge.clearInput}));
-  const scene=new T.Scene();scene.background=new T.Color(0x77756f);scene.fog=new T.Fog(0x77756f,24,72);
-  const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),initialPlayerX=X(bridge.player.x),initialPlayerZ=Z(bridge.player.y);camera.position.set(initialPlayerX,11.5,initialPlayerZ+14);camera.lookAt(initialPlayerX,1,initialPlayerZ-2.7);scene.add(new T.HemisphereLight(0xe4e0d6,0x454440,2.3));const sun=new T.DirectionalLight(0xf4f1e8,1.4);sun.position.set(-20,30,18);scene.add(sun);
+  const scene=new T.Scene();scene.background=new T.Color(0x606a6b);scene.fog=new T.Fog(0x606a6b,18,62);
+  const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,150),initialPlayerX=X(bridge.player.x),initialPlayerZ=Z(bridge.player.y);camera.position.set(initialPlayerX,11.5,initialPlayerZ+14);camera.lookAt(initialPlayerX,1,initialPlayerZ-2.7);scene.add(new T.HemisphereLight(0xd3dadf,0x383330,1.9));const sun=new T.DirectionalLight(0xffdfb8,1.55);sun.position.set(-20,25,11);scene.add(sun);
   const art=createStreetArt(T);
   const mat=(c,r=1)=>new T.MeshStandardMaterial({color:c,roughness:r});
   const M={ground:mat(0x89867f),road:mat(0x555552),walk:mat(0xaaa69d),cross:mat(0xd2cdc0),grass:mat(0x68705e),path:mat(0xa9a59b),border:mat(0xb8aa8e),wall:mat(0x3a3935),dark:mat(0x333432),win:mat(0x414544,.55),metal:mat(0x505252,.7),blue:mat(0x1f4d79,.8),skin:mat(0xcabca8),npc:mat(0x55524d),player:mat(0x273b4d),police:mat(0x303943),merkel:mat(0x77746d)};
-  // Small, repeatable authoring-free surfaces; UVs stay in world units at junctions.
-  function streetTexture(paving){
-    const c=document.createElement("canvas");c.width=c.height=256;const ctx=c.getContext("2d");let seed=731;
-    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    ctx.fillStyle=paving?"#b8b5ac":"#a3a3a0";ctx.fillRect(0,0,256,256);
-    for(let i=0;i<6500;i++){const v=Math.floor((paving?145:115)+random()*75);ctx.fillStyle=`rgba(${v},${v},${v},.27)`;ctx.fillRect(random()*256,random()*256,1+random()*2,1+random()*2)}
-    if(paving){ctx.strokeStyle="#8d8c86";ctx.lineWidth=2;for(let y=0;y<=256;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(256,y);ctx.stroke();for(let x=(y/64%2)*64;x<=256;x+=128){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+64);ctx.stroke()}}}
-    const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tx;
+  // Match world-space UVs across junctions and sloped rail approaches.
+  for(const [m,kind,tile] of [[M.ground,"yard",8],[M.road,"asphalt",8.5],[M.walk,"paving",4.2],[M.path,"paving",4.2],[M.grass,"grass",5.5]]){
+    m.color.setHex(0xffffff);m.map=art.surface(kind);m.userData.tileSize=tile;
   }
-  M.road.map=streetTexture(false);M.road.userData.tileSize=2;
-  M.walk.map=M.path.map=streetTexture(true);M.walk.userData.tileSize=M.path.userData.tileSize=1.6;
+  M.win.map=art.surface("glass");M.win.color.setHex(0xb9c2bd);
+  M.metal.map=art.surface("iron");M.cross.map=art.surface("paper");
   const world=new T.Group();scene.add(world);
   const neighborHalo=new T.Group();neighborHalo.name="Neighbor standing halo";neighborHalo.visible=false;world.add(neighborHalo);
   for(const [inner,outer,color,opacity] of [[.26,.82,0xffcf33,.17],[.31,.39,0x151515,.58],[.39,.47,0xe32b30,.58],[.47,.55,0xffcf33,.58]]){
@@ -693,6 +688,7 @@ function showRendererFailure(error){
       slot.entrance={x:model.position.x,y:model.position.y+(landmark?5.4*sy:0),z:model.position.z+entranceZ*sz+.10};
       if(landmark){const apron=box(w,.07,d,M.walk,0,.035,0,slot.group);apron.userData.occlusionDecoration=true}
       if(family)art.facade(model,family,slot.building.id);
+      else if(url.includes('/german-props/'))art.weather(model,true);
       slot.group.add(model);slot.model=model;slot.fallback.visible=false;registerMaterials(model,slot);
       if(slot.building.id==="buergeramt"&&buergeramtDoorGlow){
         // Authored municipal-office glass entrance, before its metal handles/trim.
@@ -807,7 +803,9 @@ function showRendererFailure(error){
   function residentialBuilding(b){
     const g=new T.Group(),fallback=new T.Group(),w=b.w*S,d=b.h*S,home=b.id==="jwd-home",villa=b.variant==="villa",landhaus=b.variant==="landhaus",storeys=Math.max(1,Math.min(3,b.storeys||(villa?2:1))),wallHeight=b.storeys?2.65+(storeys-1)*2.4:villa?Math.min(4.4,Math.max(3.35,b.hgt*H*.67)):landhaus?2.75:2.65,roofHeight=b.storeys?Math.min(w*.44,Math.max(.9,b.hgt*H-wallHeight)):Math.max(.9,b.hgt*H-wallHeight);
     const stucco={"jwd-fink":0xd9c8a0,"jwd-kranz":0xb2c4ba,"jwd-villa-linde":0xd6cdb7,"jwd-villa-wald":0xbdc9bb,"jwd-landhaus":0xcbad91};
-    const plaster=mat(home?0xaaa18b:b.wallColor??stucco[b.id]??0xd2c5ae),roof=mat(home?0x514d42:b.roofColor??(b.id==="jwd-villa-linde"?0x62646a:landhaus?0x705444:0x884f3c)),trim=mat(home?0x655e4e:0xe7dfc9),hedge=mat(0x455b38),wood=mat(landhaus?0x526350:0x75604b),glass=mat(0x526967,.6),linen=mat(0xc7baa2);
+    const plaster=mat(home?0xaaa18b:b.wallColor??stucco[b.id]??0xd2c5ae),roof=mat(home?0x514d42:b.roofColor??(b.id==="jwd-villa-linde"?0x62646a:landhaus?0x705444:0x884f3c)),trim=mat(home?0x655e4e:0xe7dfc9),hedge=mat(0x455b38),wood=mat(landhaus?0x526350:0x75604b),glass=mat(0xcbd6cf,.6),linen=mat(0xc7baa2);
+    plaster.map=art.surface("plaster");roof.map=art.surface("iron");wood.map=art.surface("wood");
+    glass.map=art.surface("glass");linen.map=art.surface("cloth");trim.map=art.surface("wood");
     const owned=[plaster,roof,trim,hedge,wood,glass,linen],unit=new T.BoxGeometry(1,1,1);
     const part=(name,x,y,z,sx,sy,sz,material)=>{const mesh=new T.Mesh(unit,material);mesh.name=name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);fallback.add(mesh);return mesh};
     g.name=b.name||b.id;g.userData.jwdArchitecture={storeys,wallHeight,roofHeight};g.add(fallback);
@@ -910,6 +908,7 @@ function showRendererFailure(error){
       for(const material of built.materials)material.dispose();return;
     }
     const g=new T.Group(),fallback=new T.Group(),w=b.w*S,d=b.h*S,h=Math.max(2.8,b.hgt*H),shop=b.id==="krugers-kugellager",cols=[0x65645f,0x706f69,0x5c5d59,0x7a7871],bm=mat(shop?0xe8dac3:cols[i%cols.length],.98);
+    bm.map=art.surface("plaster");
     g.add(fallback);box(w,h,d,bm,0,h/2,0,fallback);box(w*1.03,.16,d*1.03,mat(shop?0xf36b17:0x89877f),0,h+.08,0,fallback);
     const dx=(b.doorX-(b.x+b.w/2))*S;box(Math.min(1.3,w*.18),1.7,.1,M.dark,dx,.85,d/2+.06,fallback);
     if(shop){box(w*.98,.6,.12,mat(0xd72b67),0,2.10,d/2+.08,fallback);box(w*.98,.11,.64,mat(0xffe2b5),0,1.80,d/2+.30,fallback)}
@@ -1130,6 +1129,7 @@ function showRendererFailure(error){
   }
   function jwdGardenProp(p,g){
     const w=p.w*S,d=p.d*S,h=p.h*S,part=jwdBoxParts(g),green=mat(p.kept?0x385c30:0x667044),earth=mat(0x6d553b);
+    green.map=art.surface("cloth");earth.map=art.surface("wood");
     const sphere=(name,material,x,y,z,sx,sy,sz)=>{const mesh=new T.Mesh(new T.SphereGeometry(1,9,6),material);mesh.name=name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);g.add(mesh);return mesh};
     if(p.asset==="jwd-car"){
       g.add(art.parkedCar(p,S));
@@ -1148,7 +1148,8 @@ function showRendererFailure(error){
     const gardens=bridge.jwdGardens;if(!gardens)return;
     const contains=(r,x,y,pad=0)=>x>=r.x-pad&&x<=r.x+r.w+pad&&y>=r.y-pad&&y<=r.y+r.h+pad;
     for(const lot of gardens.lots){
-      const g=new T.Group(),grass=mat(lot.kept?0x527046:0x77754c),stripe=mat(lot.kept?0x617e4f:0x8a7952),tuft=mat(lot.kept?0x778959:0x6c713d),w=lot.w*S,d=lot.h*S;
+      const g=new T.Group(),grass=mat(lot.kept?0xe4ffe5:0xffe4ad),stripe=mat(lot.kept?0xbbd8c0:0xc2a274),tuft=mat(lot.kept?0x778959:0x6c713d),w=lot.w*S,d=lot.h*S;
+      grass.map=art.surface("grass");stripe.map=art.surface(lot.kept?"grass":"yard");
       const ground=new T.Mesh(new T.PlaneGeometry(w,d),grass);ground.rotation.x=-Math.PI/2;ground.position.y=.0116;g.add(ground);
       const parts=jwdBoxParts(g);for(let i=0;i<7;i++)if(lot.kept)parts("Garden mowing stripe",stripe,0,.0119,-d/2+(i+.5)*d/7,w,.0003,d/14);else parts("Bare neglected lawn patch",stripe,((i*.61)%1-.5)*w*.8,.0119,((i*.37)%1-.5)*d*.84,w*(.08+(i%3)*.045),.0003,d*(.04+(i%2)*.028));parts.finish();
       const geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.Float32BufferAttribute([-.08,0,0,0,.3,0,.08,0,0,0,0,-.07,0,.26,0,0,0,.07],3));geometry.computeVertexNormals();tuft.side=T.DoubleSide;
@@ -1202,6 +1203,7 @@ function showRendererFailure(error){
       if(art)cityTexture(art.src,()=>({x:g.position.x,z:g.position.z}),Math.hypot(bw,.12)/2,loaded=>{loaded.colorSpace=T.SRGBColorSpace;loaded.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());material.map.dispose();material.map=loaded;material.needsUpdate=true});
     }else if(p.asset==="dumpster-fire"){
       const steel=mat(0x394542),rim=mat(0x1f2826),soot=mat(0x171918),cardboard=mat(0x9b7850),paper=mat(0xcac5b8),bag=mat(0x292a26);
+      steel.map=art.surface("iron");cardboard.map=art.surface("wood");paper.map=art.surface("paper");
       box(3.2,.13,1.9,steel,0,.19,0,g);
       box(3,.08,1.7,soot,0,.74,0,g);
       for(const x of [-1.55,1.55])box(.12,1.32,1.9,steel,x,.91,0,g);
@@ -1248,6 +1250,7 @@ function showRendererFailure(error){
   function normObject(o){
     const g=new T.Group(),material=mat(0x6c3d37);
     g.add(art.streetProp({asset:o.type}));
+    material.map=art.surface(o.type==="chairs"?"wood":o.type==="hedge"?"cloth":"iron");
     // Retain the mission's red-to-green correction and physical straightening.
     if(o.type==="hedge")box(1.25,.126,.52,material,0,.33,0,g);
     else if(o.type==="chairs")for(const x of [-.29,.29])box(.47,.092,.441,material,x,.455,0,g);
@@ -1256,6 +1259,33 @@ function showRendererFailure(error){
     return {state:o,group:g,material};
   }
   const normObjectSlots=(bridge.normObjects||[]).map(normObject);
+  // One flat contact wash beneath stationary street furniture. It sits on the
+  // paving outside the solid and obstruction groups, never on a raised platform.
+  function groundContacts(){
+    const spots=[];
+    for(const p of bridge.props){
+      if(p.stationFixture||p.heightOffset||p.satireId)continue;
+      const model=propModels[p.asset],rect=p.collisionRect;
+      const w=rect?.w*S||model?.[1]||Math.max(.5,(p.w||44)*S);
+      const d=rect?.h*S||model?.[3]||Math.max(.3,(p.d||25)*S);
+      const turn=!rect&&p.turn%2;
+      spots.push([p.x,p.y,turn?d:w,turn?w:d]);
+    }
+    for(const p of bridge.trees||[])spots.push([p.x,p.y,.74,.62]);
+    for(const p of bridge.normObjects||[])spots.push([p.x,p.y,p.type==="bin"?.61:1.1,.55]);
+    for(const b of bridge.buildings)spots.push([b.x+b.w/2,b.y+b.h/2,b.w*S,b.h*S]);
+    const mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),
+      new T.MeshBasicMaterial({map:art.surface("contact"),transparent:true,opacity:.81,depthWrite:false}),spots.length);
+    mesh.name="Ground / contact wash";mesh.renderOrder=-2;
+    const transform=new T.Matrix4();
+    spots.forEach(([x,y,w,d],i)=>{
+      transform.makeScale(w*1.52+.78,1,d*1.51+.74).setPosition(X(x)+.09,.025,Z(y)-.065);
+      mesh.setMatrixAt(i,transform);
+    });
+    world.add(mesh);
+    return mesh;
+  }
+  const contacts=groundContacts();
   const surveyTape=new T.Group();
   surveyTape.name="Klein-Korinthen curb measurement";
   const tapeMaterial=new T.MeshBasicMaterial({color:0xffd544});
@@ -1598,6 +1628,7 @@ function showRendererFailure(error){
     if(event.persisted)return;
     for(const mesh of npcMeshes.values())mesh.userData.atlasMouth?.dispose();
     for(const slot of gardenSlots)for(const m of slot.materials)m.dispose();
+    contacts.dispose();contacts.geometry.dispose();contacts.material.dispose();
     art.dispose();
     streetPaintOwner.retired=true;
     for(const material of personFallbackMaterials.values()){material.map.dispose();material.dispose()}

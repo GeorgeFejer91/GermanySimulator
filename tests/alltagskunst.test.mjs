@@ -9,10 +9,15 @@ import {createStreetArt} from '../stadtmobiliar.js';
 
 const window={};
 vm.runInNewContext(readFileSync(new URL('../jwd-gardens.js',import.meta.url),'utf8'),{window});
-const art=createStreetArt(T,()=>({getContext:()=>({fillRect(){},fillText(){},strokeRect(){}})}));
+const testCanvas=()=>({getContext:()=>({
+  fillRect(){},strokeRect(){},fillText(){},arc(){},beginPath(){},fill(){},scale(){},
+  moveTo(){},lineTo(){},closePath(){},drawImage(){},createRadialGradient:()=>({addColorStop(){}})
+})});
+const art=createStreetArt(T,testCanvas);
 function inspect(mesh){
   const g=mesh.geometry;
   assert.ok(g.index.count/3<4000,mesh.name);
+  assert.ok(g.attributes.uv.array.every(v=>v>=0&&v<=1),mesh.name+' UV outside the atlas');
   for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
   return new T.Box3().setFromObject(mesh,true);
 }
@@ -84,7 +89,7 @@ test('satchel, comb-over, hands and shoes preserve body height and articulated j
 });
 
 test('paint projection reuses UVs, respects original positions and separates regional finishes',()=>{
-  const kit=createStreetArt(T,()=>({getContext:()=>({fillRect(){},fillText(){},arc(){},beginPath(){},fill(){}})}));
+  const kit=createStreetArt(T,testCanvas);
   const geometry=new T.BoxGeometry(1,1,2),original=geometry.attributes.position.array.slice();
   geometry.deleteAttribute('uv');
   const paint=kind=>{
@@ -99,6 +104,58 @@ test('paint projection reuses UVs, respects original positions and separates reg
   assert.ok(uv.array.every(x=>x>=0&&x<=1));
   assert.deepEqual(original,geometry.attributes.position.array);
   kit.dispose();
+});
+
+test('bare shop and municipal windows reflect the same sky without touching authored maps or UVs',()=>{
+  const kit=createStreetArt(T,testCanvas);
+  const mesh=name=>{
+    const obj=new T.Mesh(new T.BoxGeometry(1,2,3),new T.MeshStandardMaterial());
+    obj.material.name=name;obj.geometry.deleteAttribute('uv');return obj;
+  };
+  for(const [name,kind] of [['glass','glass'],['window-glass','glass'],['concrete','plaster'],['slate','iron'],['pale-wood','wood'],['towel-red','cloth']]){
+    const obj=mesh(name),copy=obj.clone(),other=mesh(name);
+    copy.material=obj.material.clone();other.material=obj.material;
+    const points=obj.geometry.attributes.position.array.slice();
+    kit.weather(obj,true);
+    const uv=obj.geometry.attributes.uv;
+    for(const node of [copy,other,obj]){
+      kit.weather(node,true);
+      assert.equal(node.material.map,kit.surface(kind),name);
+      assert.ok(node.geometry.attributes.uv.array.every(Number.isFinite));
+      assert.deepEqual(node.geometry.attributes.position.array,points);
+    }
+    assert.equal(obj.geometry.attributes.uv,uv);
+  }
+  const textured=mesh('glass'),mapped=mesh('wood'),light=mesh('lamp-glass');
+  const authored=textured.material.map=new T.Texture();
+  mapped.geometry=new T.BoxGeometry();
+  for(const node of [textured,mapped,light])kit.weather(node,true);
+  assert.equal(textured.material.map,authored);
+  assert.equal(mapped.material.map,null);assert.equal(light.material.map,null);
+  kit.dispose();
+});
+
+test('street paint is cached and released and the print and brush regions never overlap',()=>{
+  const kit=createStreetArt(T,testCanvas);
+  const released=[],kinds=['asphalt','paving','yard','grass','contact','glass','wood','plaster','iron','cloth','paper','lacquer','clay'];
+  for(const name of kinds){
+    const map=kit.surface(name);
+    assert.equal(map,kit.surface(name));
+    assert.equal(map.colorSpace,T.SRGBColorSpace);
+    map.addEventListener('dispose',()=>released.push(name));
+  }
+  const mesh=kit.lawn(true),uv=mesh.geometry.attributes.uv;
+  assert.equal(mesh.material.map.image.width,1024);
+  const swatch=i=>uv.getX(i)>.75||uv.getY(i)<.25;
+  let prints=0;
+  for(let i=0;i<mesh.geometry.index.count;i+=3){
+    const tri=[0,1,2].map(n=>swatch(mesh.geometry.index.getX(i+n)));
+    assert.ok(tri.every(v=>v===tri[0]));
+    if(!tri[0])prints++;
+  }
+  assert.equal(prints,8,'two lines, both faces, two triangles per line');
+  kit.dispose();
+  assert.deepEqual(released.sort(),kinds.sort());
 });
 
 test('garden watchmen, upright and fallen dwarves share print and collision bounds',()=>{
