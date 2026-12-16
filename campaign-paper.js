@@ -31,13 +31,57 @@ globalThis.CampaignPaper=(()=>{
   window.GermanyHUD?.releaseDialog?.();
   sheet.showModal();sheet.scrollTop=0;window.GermanyHUD?.refresh();
  }
- function file(s,h){
+ function renderBoard(s,h,local){
+  const board=byId('task-board'),tally=byId('task-count');
+  if(board.hidden){
+   board.hidden=tally.hidden=false;byId('daily-tab').textContent='Verlauf';
+   for(const [id,label] of [['file-label','LISTE'],['mission-tab','Laufzettel']]){
+    const el=byId(id);el.dataset.de=el.dataset.en=el.textContent=label;
+   }
+  }
+  const {next,rows,done,extra}=C.board(s,h);
+  const count=done+'/'+rows.length;
+  tally.textContent=count;
+  tally.setAttribute('aria-label',done+' von '+rows.length+' Aufgaben erledigt');
+  byId('task-day').textContent='Tag '+s.day+' · '+C.days[s.day][0];
+  const stamp=byId('task-stamp');
+  stamp.dataset.complete=String(done===rows.length);
+  stamp.textContent=done===rows.length?'Erledigt':count+' erledigt';
+  const district=byId('survey-board');
+  district.hidden=!local;
+  if(local){
+   byId('survey-stamp').textContent=local.done+'/'+local.rows.length+' erledigt';
+   renderTasks(byId('survey-rows'),local.rows,local.next);
+  }
+  renderTasks(byId('task-rows'),rows,local?null:next);
+  const note=byId('task-extra');
+  note.hidden=!extra;note.textContent=extra;
+  note.dataset.state=s.campaign.promise||'';
+ }
+ function renderTasks(lines,rows,next){
+  lines.replaceChildren();
+  for(const task of rows){
+   const item=document.createElement('li'),label=document.createElement('span');
+   item.dataset.task=task.key;
+   item.dataset.state=task.done?'done':next===task.key?'current':'later';
+   if(task.key===next)item.setAttribute('aria-current','step');
+   label.textContent=task.label;
+   if(task.done)label.setAttribute('aria-label',task.label+' · erledigt');
+   item.append(label);
+   const detail=[task.carried?'Übertrag von Tag '+task.day:'',task.detail].filter(Boolean).join(' · ');
+   if(detail){
+    const note=document.createElement('small');note.textContent=detail;item.append(note);
+   }
+   lines.append(item);
+  }
+ }
+ function file(s,h,local=null){
   const tab=byId('daily-tab'),page=byId('daily-file'),f=s.campaign;
-  tab.hidden=false;tab.textContent='Tag '+s.day+' · Akte';
+  tab.hidden=false;
   const list=C.list(s,h),history=C.history(f);
-  const key=JSON.stringify([s.day,s.stadtbild,h.met.size,list,history]);
+  const key=JSON.stringify([s.day,s.stadtbild,[...h.met],list,history,local]);
   if(page.dataset.signature===key)return;
-  page.dataset.signature=key;
+  page.dataset.signature=key;renderBoard(s,h,local);
   const section=(title,rows)=>{
    if(!rows.length)return;
    const header=document.createElement('h3');header.textContent=title;page.append(header);
@@ -100,7 +144,7 @@ globalThis.CampaignPaper=(()=>{
  function conclusion(result,f){
   const panel=byId('end-imprint'),name=f.displayName||'Antragsteller';
   const label={
-   deadline:['Wartenummer','A 038','GTA-38/BER'],
+   deadline:['Wartenummer','A 038',f.housing?C.reference(f):'GTA-38/BER'],
    leave:['','○  ·  ○  ·  ○',''],
    cancel:result.title==='Der perfekte Deutsche'?['Schalter 3',name,'Nächster bitte!']:['Postausgang','DE-1A','Vorläufig'],
    admit:result.title==='Der gute Nachbar'?['JWD · Klingel 38',name,'Nebenan · Familie Maaslos']:['Postausgang','DE-1A','Vorläufig'],

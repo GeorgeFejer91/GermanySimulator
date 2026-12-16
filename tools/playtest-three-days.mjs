@@ -27,6 +27,18 @@ try{
   for(let n=0;city.state.dialogue&&n<16;n++)city.nextDialogue(true);
  });
  const waitCity=()=>check(()=>!city.state.modal&&!city.state.dialogue&&!Germany3D.levelTransition?.active);
+ const board=async(label,count,next)=>{
+  await waitCity();
+  await page.locator('#file-toggle').click();
+  await check(()=>GermanyHUD.paused&&document.getElementById('case-file').open);
+  assert.equal(await page.locator('#task-count').textContent(),count);
+  assert.equal(await page.locator('#task-rows [data-state="done"]').count(),parseInt(count));
+  assert.deepEqual(await page.locator('#task-rows [aria-current="step"]').evaluateAll(els=>els.map(el=>el.dataset.task)),next?[next]:[]);
+  await shot(label);
+  assert.ok(await page.locator('#task-rows li span').evaluateAll(nodes=>nodes.every(el=>el.dataset.measurement==='pretext-0.0.9'&&el.scrollWidth<=el.clientWidth+1)));
+  await page.keyboard.press('Escape');
+  await check(()=>!GermanyHUD.paused);
+ };
  const submit=async()=>{
   await check(()=>!document.getElementById('form-modal').hidden);
   await page.evaluate(()=>{
@@ -74,9 +86,21 @@ try{
   await page.keyboard.press('m');await check(()=>GermanyHUD.paused);
   assert.ok(await page.evaluate(()=>{const t=city.state.minutes;city.updateCitySimulation(2);return city.state.minutes===t}));
   await page.locator('[data-file-page="tage"]').click();await shot('file');await page.keyboard.press('m');
+  await check(()=>!GermanyHUD.paused);await board('board-start','0/4','ticket');
   await page.evaluate(()=>{city.awardAnmeldung({name:'Erika Muster',housing:'withheld',detours:3,callDisposition:'corrected'});city.showForm('a38')});
+  await page.locator('#form-defer').click();
+  await board('board-a38','2/4','a38');
+  await page.evaluate(()=>{
+   const c=city,b=c.buildings.find(o=>o.id==='buergeramt');
+   Object.assign(c.player,{x:b.doorX,y:b.doorY+45});c.interact();
+  });
   await submit();await clear();await home();await clear();
   assert.equal(await page.evaluate(()=>city.jwd.visited),true);
+  await board('board-close','4/4',null);
+  await home();await press('board');await check(()=>GermanyHUD.paused);
+  assert.equal(await page.locator('#task-stamp').textContent(),'Erledigt');
+  await page.locator('#file-close').click();await check(()=>!GermanyHUD.paused);
+  assert.equal(await page.evaluate(()=>city.state.day),1);
   await home();await press('finish');await shot('early-close');await press('next');await press('continue');await waitCity();
   await page.evaluate(()=>{
    const c=city;
@@ -86,6 +110,7 @@ try{
    }
    c.updateHud();
   });
+  await board('board-swap','1/4','wohnung');
   await home();await press('fulfil');
   await office('hausverwaltung','dispute');await office('buergeramt','WGB-88/W');await office('finanzamt','F-64');
   await waitCity();await page.evaluate(()=>{city.state.minutes=1319.999});
@@ -102,6 +127,7 @@ try{
    assert.equal(target,'stadtbild-'+type);
    await press(type==='hedge'?'exception':'fix');
   }
+  await board('board-checks','1/5','stadtbild');
   await office('stadtbild');await office('auslaender','Gegenanzeige');await office('auslaender','dienst');
   await press('take');await page.waitForTimeout(1100);
   for(const [width,height,zoom] of [[960,640,1],[320,568,1],[844,390,1],[390,844,1],[960,640,2]]){
@@ -119,7 +145,10 @@ try{
   await page.evaluate(()=>document.documentElement.style.zoom='1');
   await press('admit');await check(()=>city.state.gameOver);await shot('admit');
   assert.equal(await page.locator('#end-title').textContent(),'Der gute Nachbar');
-  assert.deepEqual(errors,[]);console.log('PASS · supplied interview and tours, seven actual form receipts, three inspections, final desk');
+  await page.locator('#restart').click();
+  await check(()=>window.Germany3D?.startupReady&&window.city&&!document.body.classList.contains('preloading')&&!city.state.gameOver);
+  assert.deepEqual(await page.evaluate(()=>[city.state.day,city.state.mission,city.state.forms,city.jwd.met.size,city.state.campaign.desk,city.state.campaign.housing]),[1,0,0,0,null,null]);
+  assert.deepEqual(errors,[]);console.log('PASS · supplied interview and tours, seven actual form receipts, three inspections, final desk, checklist, form deferral and replay');
  }catch(e){
   await shot('failure');
   console.error(await page.evaluate(()=>[window.city?.state.mission,window.city?.state.day,window.city?.currentMission(),document.body.innerText.slice(0,480)]));

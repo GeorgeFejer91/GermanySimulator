@@ -1,3 +1,71 @@
+# Full-game continuity and mission boards · 16 December 2026
+
+This local update continues `ce988424` on `codex/three-administrative-days`.
+Use the attached worktree listed below. No deployment or festival cut.
+The earlier campaign report below remains the baseline for the world and
+story. This pass changed task selection, bookkeeping, forms and the HUD.
+There were no changes to world placement, movement, camera or animation,
+so no fresh world reviewers were used for this pass.
+
+## Playing and resuming a task
+
+- Start at the root for Day 1. `/?geheim=nachbarn` starts the neighborhood
+  chapter on Day 2. Read [Mission boards](./GAMEPLAY.md#mission-boards).
+- **M** or **Liste** pauses city play on the current sheet. The JWD home
+  door offers **Aushang lesen** without ending the day. **Akte** and
+  **Verlauf** lead to the full records. Compact screens omit automatic
+  reminder paper and audio. The counter remains visible.
+- The checklist reads the same receipts that advance the case. Each morning
+  retains the keys of unfinished tasks. Completing one crosses it off on
+  today's list. Its check survives until tomorrow. Three street checks
+  still require the office stamp. Inga's timed promise and the local parking
+  survey never grant daily credit. Parking membership restores the main route.
+- Losing the ticket before certification restores the admission task.
+  **Zurückstellen** or Escape leaves an unfiled form, discards unsubmitted
+  fields and preserves prior receipts. Revisiting A38 keeps the certificate
+  and housing result. A stale cancellation cannot affect the replacement.
+  Expired pavement orders no longer follow the player into later incidents.
+  The deadline receipt and dismissal carry the same case reference.
+- Case progress lasts for the run. Replay clears it. The pre-existing
+  registration medal and parking survey have separate persistent storage.
+
+## Checks for this update
+
+Local evidence is under `output/three-days/`.
+
+- `node --test --test-concurrency=5 --test-reporter=spec tests/*.test.mjs`
+  passed 2,894 of 2,894 with zero skips (`full-game-final.log`). Two voice
+  export checks in an earlier run rejected a mid-run change to the JWD
+  door options. Both passed on the unchanged game in the final run.
+- The focused suite passed 122 of 122 (`board-regression.log`). Twelve new
+  tests in `tests/campaign-continuity.test.mjs` include 34 combinations
+  of overnight breaks on one itinerary. Each reached the final desk with
+  seven valid filings and the original housing choice.
+- `node tools/playtest-three-days.mjs` passed with supplied interview and
+  tour records. It deferred and reopened A38, used the JWD noticeboard,
+  filed seven forms, inspected three sites, reached *Der gute Nachbar*
+  and restarted with a clean case (`board-play.log`).
+- Before adding the JWD door shortcut, the paired Chromium run used two
+  contexts, manual WebRTC signaling over loopback, an early hang-up,
+  simulated phone backgrounding and ten accepted replies. It played the
+  tour stops, filed seven forms and reached *Vorläufig erfolgreich*
+  (`board-paired.log`). The long runs used the S shortcut, muted playback,
+  scripted placement and time advancement. A separate normal start passed
+  both HUM-01 sheets, both briefings, the morning notice, the first list
+  and movement after closing it (`humor.log`). The direct neighborhood
+  link opened on the Day 2 sheet (`live.log`).
+- Emulated touch exercised the file, the parking survey through membership,
+  two missed evenings, 13 duties on the final sheet and the deadline ending
+  *Der ewige Antragsteller* (`touch.log`). Checked visible labels with
+  Pretext 0.0.9 from 320×568 to 1920×1080, including landscape, enlarged
+  spacing and 200% CSS zoom at 960×640. No horizontal overflow was observed.
+  Long documents scroll vertically. See `board-final/` for captures.
+
+Physical phone pairing via QR, real device backgrounding, listening for
+subtitle sync and an unaided first-time playthrough remain release checks.
+A PC loopback preview cannot serve a separate handset. No external service
+was published. The earlier six-ending browser matrix is recorded below.
+
 # Three administrative days · 16 December 2026
 
 **Local implementation** on `codex/three-administrative-days`, frozen at

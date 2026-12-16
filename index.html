@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="./buergeramt.css?v=20261216-registration">
   <link rel="stylesheet" href="./game-hud.css?v=20261216-registration">
   <link rel="stylesheet" href="./cursor.css?v=20261029-prussian-hand">
-  <link rel="stylesheet" href="./campaign.css">
+  <link rel="stylesheet" href="./campaign.css?v=20261216-laufzettel">
 </head>
 <body class="preloading">
 <section id="preload" aria-label="Spiel wird geladen" aria-busy="true">
@@ -50,7 +50,7 @@
   </aside>
   <nav id="city-status" class="city-status" aria-label="Spielakte" hidden>
     <aside id="germanness-hud" class="hud germanness" aria-label="Germanness"><span id="anmeldung-medal" class="anmeldung-medal" hidden role="img" aria-label="Form A38 Auszeichnung · Anmeldung"><i aria-hidden="true"></i><span class="anmeldung-medal-label" aria-hidden="true">A38<br>AUSZEICHNUNG</span></span><small>GERMANNESS</small><div class="germanness-meter" role="progressbar" aria-label="Germanness" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><i id="germanness-fill"></i></div><output id="germanness-value">0/15</output><span id="law-power">§-MACHT AB 9/15</span></aside>
-    <button id="file-toggle" type="button" aria-haspopup="dialog" aria-controls="case-file" aria-expanded="false"><span data-de="AKTE" data-en="FILE">AKTE</span> <kbd>M</kbd> <span class="file-day"><span data-de="TAG" data-en="DAY">TAG</span> <b id="day">1/3</b></span></button>
+    <button id="file-toggle" type="button" aria-haspopup="dialog" aria-controls="case-file" aria-expanded="false"><span id="file-label" data-de="AKTE" data-en="FILE">AKTE</span> <kbd>M</kbd> <span id="task-count" hidden></span> <span class="file-day"><span data-de="TAG" data-en="DAY">TAG</span> <b id="day">1/3</b></span></button>
     <span id="energy-warning" hidden></span>
     <div class="wanted"><small>POLIZEI</small><div id="stars"></div><em id="offence" hidden></em></div>
     <span id="sensor-state" hidden>KEYBOARD / TOUCH</span>
@@ -69,9 +69,19 @@
   </dialog>
   <dialog id="case-file" class="fax-paper case-file" aria-labelledby="file-title">
     <div class="file-header"><h2 id="file-title" data-de="IHRE SPIELAKTE" data-en="YOUR GAME FILE">IHRE SPIELAKTE</h2><button id="file-close" type="button" data-de="ZURÜCK" data-en="BACK">ZURÜCK</button></div>
-    <nav class="file-tabs" aria-label="Aktenblätter"><button type="button" data-file-page="mission" aria-pressed="true" data-de="Auftrag" data-en="Mission">Auftrag</button><button type="button" data-file-page="tage" aria-pressed="false" id="daily-tab" hidden>Tagesakte</button><button type="button" data-file-page="status" aria-pressed="false" data-de="Stand" data-en="Status">Stand</button><button type="button" data-file-page="collection" aria-pressed="false" data-de="Sammlung" data-en="Collection">Sammlung</button><button type="button" data-file-page="controls" aria-pressed="false" data-de="Bedienung" data-en="Controls">Bedienung</button></nav>
+    <nav class="file-tabs" aria-label="Aktenblätter"><button type="button" id="mission-tab" data-file-page="mission" aria-pressed="true" data-de="Auftrag" data-en="Mission">Auftrag</button><button type="button" data-file-page="tage" aria-pressed="false" id="daily-tab" hidden>Tagesakte</button><button type="button" data-file-page="status" aria-pressed="false" data-de="Stand" data-en="Status">Stand</button><button type="button" data-file-page="collection" aria-pressed="false" data-de="Sammlung" data-en="Collection">Sammlung</button><button type="button" data-file-page="controls" aria-pressed="false" data-de="Bedienung" data-en="Controls">Bedienung</button></nav>
     <div class="file-page" data-page="tage" hidden><section id="daily-file" lang="de"></section></div>
-    <div class="file-page" data-page="mission"><aside class="hud mission" aria-labelledby="mission-title"><div class="mission-head"><span>BUNDESAMT FÜR VORGANGSWESEN</span><span>AZ. GTA-38/BER</span></div><div class="mission-body"><small>ARBEITSAUFTRAG</small><b id="mission-title">ANMELDUNG I</b><p id="mission-text"></p></div><div class="progress"><i id="mission-progress"></i></div></aside><aside class="hud rule"><small>REGEL DES AUGENBLICKS</small><b id="rule-id">§17.3b</b><p id="rule-text"></p></aside></div>
+    <div class="file-page" data-page="mission">
+      <section id="survey-board" class="task-sheet" lang="de" aria-labelledby="survey-day" hidden>
+        <header><h3 id="survey-day">Klein-Korinthen · Freiwillig</h3><strong id="survey-stamp"></strong></header>
+        <ol id="survey-rows" class="task-lines"></ol>
+      </section>
+      <section id="task-board" class="task-sheet" lang="de" aria-labelledby="task-day" hidden>
+        <header><h3 id="task-day"></h3><strong id="task-stamp"></strong></header>
+        <ol id="task-rows" class="task-lines"></ol>
+        <p id="task-extra" hidden></p>
+      </section>
+      <aside class="hud mission" aria-labelledby="mission-title"><div class="mission-head"><span>BUNDESAMT FÜR VORGANGSWESEN</span><span>AZ. GTA-38/BER</span></div><div class="mission-body"><small>ARBEITSAUFTRAG</small><b id="mission-title">ANMELDUNG I</b><p id="mission-text"></p></div><div class="progress"><i id="mission-progress"></i></div></aside><aside class="hud rule"><small>REGEL DES AUGENBLICKS</small><b id="rule-id">§17.3b</b><p id="rule-text"></p></aside></div>
     <div class="file-page" data-page="status" hidden><aside class="hud stats"><span>ENERGIE <b id="energy">100</b></span><span>FORMULARE <b id="forms">0</b></span><span>PFAND <b id="pfand">0</b></span></aside></div>
     <div class="file-page" data-page="collection" hidden><p id="anmeldung-badge" class="anmeldung-badge" role="status" hidden>✓ ANMELDUNG ABGESCHLOSSEN</p><div class="wurst-pass"><b>EXTRA WURST <output id="wurst-count">0/9</output></b><div id="wurst-badges" class="wurst-badges" role="list" aria-label="Collected sausage badges"></div></div></div>
     <div class="file-page" data-page="controls" hidden>
@@ -97,7 +107,7 @@
   <div id="interact-hint" class="interact-hint" hidden>INTERAGIEREN · E</div>
   <section id="dialogue" class="dialogue" aria-labelledby="speaker" hidden><div id="portrait" class="portrait">§</div><div class="dialogue-copy" tabindex="0"><small id="speaker">SACHBEARBEITUNG</small><p id="dialogue-text"></p><span id="voice-state" class="voice-state">SPRECHENDE BEHÖRDE</span></div><div class="dialogue-actions"><button id="dialogue-speak" type="button" aria-label="Repeat spoken dialogue">🔊</button><button id="dialogue-next" type="button">WEITER</button></div></section>
   <div class="welcome-fax-machine" aria-hidden="true"></div>
-  <section id="form-modal" class="modal" hidden><form id="bureaucracy-form" role="dialog" aria-modal="true" aria-labelledby="form-title" class="paper"><div class="paper-head"><span>BUNDESREPUBLIK · SPIELFORMULAR</span><span id="form-code">A38</span></div><h2 id="form-title">Antrag auf Antragstellung</h2><p id="form-subtitle"></p><div id="form-fields" class="form-fields"></div><div class="paper-actions"><span id="form-error"></span><button type="submit">EINREICHEN</button></div></form></section>
+  <section id="form-modal" class="modal" hidden><form id="bureaucracy-form" role="dialog" aria-modal="true" aria-labelledby="form-title" class="paper"><div class="paper-head"><span>BUNDESREPUBLIK · SPIELFORMULAR</span><span id="form-code">A38</span></div><h2 id="form-title">Antrag auf Antragstellung</h2><p id="form-subtitle"></p><div id="form-fields" class="form-fields"></div><div class="paper-actions"><span id="form-error"></span><button type="button" id="form-defer" hidden>ZURÜCKSTELLEN</button><button type="submit">EINREICHEN</button></div></form></section>
   <section id="amt-level" class="amt-level" hidden role="region" aria-labelledby="amt-title"><div class="amt-room" aria-hidden="true"><div class="amt-back-wall"><div class="amt-clock">12:00</div><div class="amt-sign">BÜRGERAMT <span id="amt-room-counter">AUFRUF</span></div><div class="amt-window"><div class="amt-clerk">§</div></div><div class="amt-floor"></div></div></div><div class="amt-sheet"><header><span>ANMELDUNG · VORGANG 1/8</span><button id="amt-exit" type="button">AMT VERLASSEN</button></header><small id="amt-status" role="status"></small><h2 id="amt-title"><span id="amt-speaker"></span></h2><p id="amt-line"></p><div id="amt-actions" class="amt-actions"></div></div></section>
   <div id="amt-walk-hud" class="amt-walk-hud" hidden><div class="amt-walk-top"><b id="amt-objective">BÜRGERAMT · EINGANG</b><button id="amt-leave" type="button">AMT VERLASSEN</button><a id="amt-compact-reset" href="?geheim=buergeramt">NEU STARTEN</a></div><div class="amt-reticle" aria-hidden="true">+</div><div class="amt-walk-bottom"><span>↑↓ / WASD · GEHEN &nbsp; ←→ · DREHEN &nbsp; MAUS · BLICK &nbsp; E · INTERAGIEREN</span><strong id="amt-nearby">ZUR EINGANGSTÜR</strong></div><div id="amt-ambient" class="amt-ambient" aria-live="polite" tabindex="0"></div>
     <div id="amt-look-zone" class="amt-look-zone" role="group" tabindex="0" aria-label="Blick: Pfeil links/rechts drehen, Maus oder Touchpad bewegen, mit Maus oder Finger ziehen. Aktionen: doppelt tippen." aria-keyshortcuts="ArrowLeft ArrowRight"></div>
@@ -158,10 +168,10 @@
 <script src="./building-catalogue.js?v=20261020-shared-catalogue"></script>
 <script src="./asset-queue.js?v=20261020-bounded-assets"></script>
 <script src="./parking-survey.js?v=20261209-klein-korinthen"></script>
-<script src="./campaign.js"></script>
-<script src="./campaign-paper.js"></script>
-<script src="./game.js?v=20261216-registration"></script>
-<script type="module" src="./game-hud.js?v=20261216-registration"></script>
+<script src="./campaign.js?v=20261216-laufzettel"></script>
+<script src="./campaign-paper.js?v=20261216-laufzettel"></script>
+<script src="./game.js?v=20261216-laufzettel"></script>
+<script type="module" src="./game-hud.js?v=20261216-laufzettel"></script>
 <script type="module" src="./subtitle-layout.js?v=20261019-complete-development"></script>
 <script type="module" src="./quiz-layout.js?v=20261019-complete-development"></script>
 <script type="module" src="./world3d.js?v=20261216-registration"></script>

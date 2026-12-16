@@ -10,6 +10,12 @@ for(const id of ['law-unlock-prompt','wurst-alert','border-alert'])notices.appen
 const meter=byId('germanness-hud'),meterAnchor=document.createComment('Germanness HUD position');meter.before(meterAnchor);
 const alerts=['toast','police-bark','violation-alert','wurst-alert','law-unlock-prompt','border-alert','dialogue','quiz-modal','form-modal','humor-modal','end-modal'];
 const cache=new Map();
+const archive=byId('daily-tab'),archiveAnchor=document.createComment('second case-file tab');
+archive.before(archiveAnchor);
+function slimBoard(){
+ const zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+ return !byId('task-board').hidden&&(innerWidth/zoom<=740||innerHeight/zoom<=540);
+}
 const modalFocus=createModalFocus(byId('app'),{onChange:modal=>{if(modal)window.Germany3DBridge?.clearInput()},restoreTarget:()=>toggle});
 let pending=true,mission='',timer=0,reminderAt=0,queued=false,manual=false,language='';
 let motion=0,motionTimer=0,sound=null,departing=false,mask=null,kernel=null;
@@ -59,18 +65,32 @@ function showFax(){
  transitionFax(true,()=>arm(expire,FAX_READ_MS));
 }
 function expire(){if(fax.contains(document.activeElement)){arm(expire,3000);return}hideFax(true,()=>{reminder(true);schedule()})}
-function page(name){for(const el of file.querySelectorAll('[data-page]'))el.hidden=el.dataset.page!==name;for(const el of file.querySelectorAll('[data-file-page]'))el.setAttribute('aria-pressed',String(el.dataset.filePage===name));measure()}
+function page(name){
+ const changed=file.dataset.page!==name;
+ file.dataset.page=name;
+ for(const el of file.querySelectorAll('[data-page]')){
+  el.hidden=el.dataset.page!==name;
+  if(!el.hidden&&changed)el.scrollTop=0;
+ }
+ for(const el of file.querySelectorAll('[data-file-page]'))el.setAttribute('aria-pressed',String(el.dataset.filePage===name));
+ if(changed)file.scrollTop=0;
+ measure();
+}
 function openFile(){
- if(!active())return;
+ if(!active()||manual||file.open)return;
  hideFax();pending=false;manual=true;window.Germany3DBridge.clearInput();
  file.append(notices);file.querySelector('.file-header').append(meter);byId('file-close').before(subtitles);file.append(subtitleRail);
- file.showModal();toggle.setAttribute('aria-expanded','true');page('mission');file.scrollTop=0;byId('file-close').focus({preventScroll:true});schedule();
+ file.showModal();toggle.setAttribute('aria-expanded','true');file.dataset.page='';page('mission');file.scrollTop=0;byId('file-close').focus({preventScroll:true});schedule();
 }
 function closeFile(){file.close()}
 file.addEventListener('close',()=>{manual=false;noticeAnchor.after(notices);meterAnchor.after(meter);subtitleAnchor.after(subtitles);captionAnchor.after(subtitleRail);toggle.setAttribute('aria-expanded','false');window.Germany3DBridge.clearInput();if(!rail.hidden)toggle.focus({preventScroll:true});if(!document.hidden)reminder(true);schedule()});
 byId('file-close').onclick=closeFile;toggle.onclick=openFile;
 byId('fax-dismiss').onclick=()=>{pending=false;hideFax(true,()=>reminder(true));toggle.focus({preventScroll:true})};
-for(const el of file.querySelectorAll('[data-file-page]'))el.onclick=()=>page(el.dataset.filePage);
+for(const el of file.querySelectorAll('[data-file-page]'))el.onclick=()=>{
+ const slip=file.classList.contains('slip');
+ page(el.dataset.filePage);
+ if(slip!==file.classList.contains('slip'))byId('file-close').focus({preventScroll:true});
+};
 addEventListener('keydown',event=>{
  if(event.repeat||event.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;
  if(event.code==='KeyM'&&(active()||manual)){event.preventDefault();event.stopImmediatePropagation();if(manual)closeFile();else openFile()}
@@ -78,7 +98,7 @@ addEventListener('keydown',event=>{
 },true);
 function stopWelcomeFax(){welcomeSound?.cancel();welcomeSound=null}
 function welcomeFax(){stopWelcomeFax();const dialogue=byId('dialogue');if(document.hidden||dialogue.hidden||!dialogue.classList.contains('welcome'))return;welcomeSound=window.Germany3DBridge?.playFaxTransition()||null}
-window.GermanyHUD={releaseDialog:()=>modalFocus.sync(null),get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
+window.GermanyHUD={openList:openFile,releaseDialog:()=>modalFocus.sync(null),get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
 
 function sync(){
  queued=false;
@@ -89,13 +109,18 @@ function sync(){
  byId('app').classList.toggle('neighbor-tour',!!state.missionKey?.startsWith('jwd-tour-'));
  const lang=state.lang==='en'?'en':'de';
  if(language!==lang){language=lang;if(typeof setLocale==='function')setLocale(lang);cache.clear();for(const el of document.querySelectorAll('[data-de]'))setText(el,el.dataset[lang]);byId('fax-dismiss').setAttribute('aria-label',lang==='en'?'Hide mission':'Auftrag ausblenden')}
+ byId('app').classList.toggle('has-board',!byId('task-board').hidden);
  const notice=noticeOrder.find(id=>visible(byId(id))&&!byId(id).classList.contains('caption-only'));
  for(const id of noticeOrder)byId(id).classList.toggle('notice-deferred',id!==notice);
  setHidden(byId('energy-warning'),state.energy>35);setText(byId('energy-warning'),(lang==='en'?'ENERGY ':'ENERGIE ')+state.energy);
  const objective=byId('mission-title').textContent+'\n'+byId('mission-text').textContent;
  const next=state.missionKey==='jwd-tour-halo'?state.missionKey+'\n'+objective:state.missionKey||objective;
  if(next!==mission){mission=next;pending=true;hideFax()}
- if(!active()||!quiet()||manual){if(!fax.hidden||motion||motionTimer){hideFax();if(!pending)reminder(true)}if(!active()){clearTimeout(timer);timer=0}}
+ // On small views the counter itself announces the new list. Suppress
+ // the fax motor as well as the paper when the playfield cannot fit it.
+ const slim=slimBoard();
+ if(slim&&pending&&!manual&&active()&&quiet())setText(byId('mission-announcement'),objective);
+ if(!active()||!quiet()||manual||slim){if(!fax.hidden||motion||motionTimer){hideFax();if(!pending)reminder(true)}if(!active()){clearTimeout(timer);timer=0}}
  else if(pending)showFax();
  else if(!timer&&!motion&&!motionTimer&&!departing)reminder();
  // Speech remains visible inside the file; an actual game modal takes ownership.
@@ -109,7 +134,7 @@ function schedule(){if(queued||document.hidden)return;queued=true;requestAnimati
 
 // Actual, bounded text measurements with the shipped Pretext version. DOM owns
 // wrapping; a long file page scrolls at zoom rather than truncating instructions.
-const fitSelectors=['#end-imprint strong','#end-imprint span','#campaign-paper small','#campaign-paper h2','#campaign-paper p','#campaign-paper button','#daily-file h3','#daily-file span','#daily-file strong','#end-kicker','#end-title','#end-copy','#restart','#form-modal .paper-head span','#form-title','#form-subtitle','#form-fields .field>span','#form-fields .check>span','#form-error','#bureaucracy-form button','#interact-hint','.dialogue.locked #speaker','.dialogue.locked #dialogue-text','.dialogue.welcome #speaker','.dialogue.welcome #dialogue-text','#humor-requirements .humor-signature>span:not(.humor-signature-pad)','.humor-signature-controls button','.dialogue-actions button','#subtitle-toggle','#city-status button','#energy-warning','.wanted small','#fax-title','#fax-text','.fax-heading>span','#mission-fax button','.file-header h2','.file-header button','.file-tabs button','.file-page button','.mission-body small','#anmeldung-badge','.anmeldung-medal-label','#mission-title','#mission-text','.rule small','#rule-id','#rule-text','.stats span','.germanness>small','#germanness-value','#law-power','.wurst-pass>b','.file-controls dt','.file-controls dd','.file-page>a','#toast','#bark-speaker','#police-bark-text','#violation-law','#violation-title','#violation-text','#city-notices small','#city-notices strong','#city-notices b','#city-notices p','#city-notices em','#city-notices .wurst-alert-body span'];
+const fitSelectors=['#daily-tab','.task-sheet h3','.task-sheet strong','.task-lines span','.task-lines small','#task-extra','#task-count','#file-label','#day','#end-imprint strong','#end-imprint span','#campaign-paper small','#campaign-paper h2','#campaign-paper p','#campaign-paper button','#daily-file h3','#daily-file span','#daily-file strong','#end-kicker','#end-title','#end-copy','#restart','#form-modal .paper-head span','#form-title','#form-subtitle','#form-fields .field>span','#form-fields .check>span','#form-error','#bureaucracy-form button','#interact-hint','.dialogue.locked #speaker','.dialogue.locked #dialogue-text','.dialogue.welcome #speaker','.dialogue.welcome #dialogue-text','#humor-requirements .humor-signature>span:not(.humor-signature-pad)','.humor-signature-controls button','.dialogue-actions button','#subtitle-toggle','#city-status button','#energy-warning','.wanted small','#fax-title','#fax-text','.fax-heading>span','#mission-fax button','.file-header h2','.file-header button','.file-tabs button','.file-page button','.mission-body small','#anmeldung-badge','.anmeldung-medal-label','#mission-title','#mission-text','.rule small','#rule-id','#rule-text','.stats span','.germanness>small','#germanness-value','#law-power','.wurst-pass>b','.file-controls dt','.file-controls dd','.file-page>a','#toast','#bark-speaker','#police-bark-text','#violation-law','#violation-title','#violation-text','#city-notices small','#city-notices strong','#city-notices b','#city-notices p','#city-notices em','#city-notices .wurst-alert-body span'];
 function measure(){
  if(typeof setLocale==='function')setLocale(language||'de');
  const pageZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
@@ -135,6 +160,14 @@ function measure(){
  guide.classList.toggle('large-text',innerWidth/guideZoom<=700&&parseFloat(getComputedStyle(document.documentElement).fontSize)>20);
  document.body.style.setProperty('--wegweiser-clearance',guide.hidden?'0px':guide.getBoundingClientRect().bottom/guideZoom+8+'px');
  window.Germany3D?.layoutMissionPointer();
+ if(file.open&&!byId('task-board').hidden){
+  const slip=file.dataset.page==='mission'&&slimBoard();
+  if(slip!==file.classList.contains('slip')){
+   file.classList.toggle('slip',slip);
+   if(slip)subtitles.before(archive);else archiveAnchor.after(archive);
+   setText(archive,slip?'Akte':'Verlauf');
+  }
+ }
  if(file.open){const viewportZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;file.style.setProperty('--file-viewport-width',innerWidth/viewportZoom+'px');file.style.setProperty('--file-viewport-height',innerHeight/viewportZoom+'px');file.style.setProperty('--file-caption-height',subtitleRail.getBoundingClientRect().height/viewportZoom+'px')}
  for(const el of document.querySelectorAll(fitSelectors.join(','))){
   if(!el.getClientRects().length||el.hidden)continue;

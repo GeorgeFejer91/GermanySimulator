@@ -41,3 +41,79 @@ body:has(#campaign-paper.desk[open],#end-modal:not([hidden])) :is(#germanness-hu
 #campaign-paper[data-compact="true"].desk small{display:none}
 #campaign-paper[data-compact="true"].desk #paper-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 #campaign-paper[data-compact="true"] button{padding:5px}
+
+/* The checklist lives on the inside cover of the existing case file. */
+.has-board{--ink:#203f68;--pencil:#396752;--stamp:#923a2c;--rule:#aba28b}
+.task-sheet{font:1rem/1.35 "Courier New",monospace;color:#2d2b24;margin:0 0 1rem;overflow-wrap:break-word}
+.task-sheet header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:3px double #817865;padding:3px 4px 9px 0}
+:is(#task-day,#survey-day){flex:1 1 13rem;margin:0;min-width:0;font:700 1.15rem/1.22 "Courier New",monospace}
+:is(#task-stamp,#survey-stamp){flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;display:block;padding:3px 7px;border:3px double currentColor;color:var(--stamp);font:700 .875rem/1.25 "Courier New",monospace;letter-spacing:.02em;transform:rotate(-2deg)}
+:is(#task-stamp,#survey-stamp)[data-complete="true"]{color:var(--pencil)}
+.task-lines{padding:0;margin:0;list-style:none}
+.task-lines li{display:grid;grid-template-columns:1.75rem minmax(0,1fr);align-items:baseline;column-gap:6px;padding:8px 4px;border-bottom:1px dotted var(--rule);position:relative}
+.task-lines li:before{content:"";grid-column:1;grid-row:1;align-self:start;justify-self:center;width:.9rem;height:.9rem;margin-top:.14rem;border:1.5px solid #716955}
+.task-lines li span,.task-lines li small{grid-column:2;min-width:0}
+.task-lines small{font:.875rem/1.35 "Courier New",monospace;margin-top:3px;color:#625439}
+.task-lines [data-state="current"]{color:var(--ink);font-weight:bold;background:#e4d6aa59;box-shadow:inset 3px 0 var(--ink)}
+.task-lines [data-state="current"]:before{border:2px solid currentColor}
+.task-lines [data-state="done"] span,#task-extra[data-state="kept"]{text-decoration:line-through solid var(--pencil) 1.5px;color:#5a594e}
+.task-lines [data-state="done"]:after{content:"";grid-column:1;grid-row:1;justify-self:center;align-self:start;width:1.12rem;height:.43rem;border:solid var(--pencil);border-width:0 0 3px 3px;transform:translate(.15rem,.12rem) rotate(-52deg)}
+#task-extra{font:700 .9375rem/1.4 "Courier New",monospace;margin:8px 0 0;color:var(--ink)}
+#task-extra[data-state="missed"]{color:var(--stamp)}
+#task-count:not([hidden]){display:inline-block;color:var(--ink);margin-left:.3em}
+#task-count:before{content:"";display:inline-block;margin:0 .34em .22em 0;transform:rotate(-48deg);width:.84em;height:.38em;border-left:2px solid;border-bottom:2px solid}
+.has-board #file-toggle{padding:6px 9px}
+.has-board #file-toggle .file-day{margin-left:4px;padding-left:8px;border-left:1px solid var(--rule)}
+.has-board #city-status #germanness-hud{gap:2px 6px;padding:5px 9px;max-width:260px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "meter meter" "law law"}
+.has-board #city-status .germanness-meter{height:7px}
+.has-board #city-status #anmeldung-medal{display:none}
+.has-board .case-file[open]{gap:10px;height:min(690px,calc(var(--file-viewport-height,100dvh) - var(--file-caption-height,0px) - 24px))}
+.has-board .case-file .file-header{gap:7px}
+.has-board .file-header #germanness-hud{margin-top:0;padding:4px 8px;display:grid;gap:2px 8px;grid-template-columns:auto minmax(2rem,1fr) auto;grid-template-areas:"label meter value" "law law law";align-items:center}
+.has-board .file-header #germanness-hud:has(.anmeldung-medal:not([hidden])){grid-template-columns:auto auto minmax(2rem,1fr) auto;grid-template-areas:"medal label meter value" "medal law law law"}
+.has-board .file-header #germanness-hud .germanness-meter{margin:0;height:9px}
+.has-board .file-header #germanness-hud #law-power{margin:0}
+.has-board .file-header #germanness-hud .anmeldung-medal{width:5.7rem;min-height:3rem;padding:6px}
+.has-board .file-header .anmeldung-medal i{display:none}
+.has-board .mission-fax{width:min(300px,calc(100vw - 24px));padding:5px 12px 10px}
+.has-board .mission-fax h2{margin:6px 0;font-size:1rem}
+.has-board .mission-fax p{margin:0;font-size:.9375rem}
+@media(max-width:740px),(max-height:520px){
+ .has-board #file-toggle{padding:4px 7px}
+ .has-board .file-header #germanness-hud:has(.anmeldung-medal:not([hidden])),.has-board .file-header #germanness-hud{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "meter meter" "law law"}
+ .has-board .file-header #anmeldung-medal{display:none}
+ .has-board .file-header h2{font-size:1rem;flex:1 1 6rem}
+ .has-board .file-tabs{gap:3px}
+ .has-board .file-tabs button{padding:6px}
+ .task-sheet header{align-items:flex-start}
+ .task-lines li{padding-block:7px}
+}
+@media(max-width:480px),(pointer:coarse){
+ .has-board #file-toggle kbd{display:none}
+}
+@media(max-width:380px){
+ .has-board #city-status #germanness-hud{grid-template-areas:"label label" "meter value" "law law"}
+}
+#app.has-board[data-tour-layout="compact"].neighbor-tour #file-toggle #task-count{display:none}
+
+.has-board:has(#case-file[open]) #city-status{visibility:hidden}
+/* A short sheet opens straight to the list. Akte restores the full file. */
+#case-file.slip[open]{grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:9px 10px}
+#case-file.slip #file-title,#case-file.slip .file-tabs,#case-file.slip #germanness-hud{display:none}
+#case-file.slip .file-header{gap:4px;padding-bottom:6px}
+#case-file.slip .file-header button{min-width:0;margin:0;padding:5px 7px}
+#case-file.slip #subtitle-toggle{margin-left:auto;max-width:48%}
+#case-file.slip :is(#task-day,#survey-day){font-size:1rem}
+#case-file.slip .task-sheet header{padding-bottom:6px;gap:4px}
+#case-file.slip .task-lines li{padding-block:6px}
+#case-file.slip :is(#task-stamp,#survey-stamp){padding:1px 5px}
+#case-file.slip .task-sheet{margin-bottom:10px}
+#case-file.slip .task-sheet header{align-items:center}
+@media (max-height:460px) and (orientation:landscape){
+ #case-file.slip .task-lines li{padding-block:4px}
+ #case-file.slip :is(#task-day,#survey-day){flex:1}
+}
+
+#bureaucracy-form #form-defer{background:transparent;color:#41392c;border:1px solid currentColor}
+#bureaucracy-form #form-defer:hover,#bureaucracy-form #form-defer:focus-visible{background:#40382a;color:#fff9eb}
+#survey-board{padding-bottom:.75rem;border-bottom:1px dashed var(--rule)}

@@ -156,7 +156,11 @@ const WURST_IDS=Object.keys(WURST_TYPES);
 const state={neighborLevel:false,started:false,modal:false,dialogue:false,wanted:0,offence:"AKTENLAGE: UNAUFFÄLLIG",wantedCooldown:0,policeContactCooldown:0,policeAccountCents:10000,finesPaidCents:0,runTimer:0,runWarned:false,roadTimer:0,roadWarned:false,jayCooldown:0,grassTimer:0,grassWarned:false,gardenCooldown:0,evasionTimer:0,pettyAuditTimer:16,mission:0,forms:0,pfand:0,germanness:0,wurstBadges:new Set(),lawUnlocked:false,lawCooldown:0,ampelClock:0,ampelWait:0,ampelWaitLight:null,crossingRun:null,wasOnRoad:false,crossRewardAt:-9,quizTimer:9,quizApproach:null,quizApproachQuestion:null,quizBag:[],quizCharacter:null,day:1,minutes:480,stadtbild:0,citizen:false,gameOver:false,lowEnergyRemarked:false,rule:0,ruleTimer:0,lang:"de",voiceOn:true,subtitlesOn:false,region:"berlin",regionCooldown:0};
 const campaign=window.GermanyCampaign, paper=window.CampaignPaper;
 const chapter=document.documentElement.dataset.directLevel||new URLSearchParams(location.search).get("geheim");
-if(campaign&&(!chapter||['city','neighbors','nachbarn'].includes(chapter))){
+// The root game ignores unrelated query values. Named office previews
+// still own their own starting form and do not inherit campaign history.
+const fullGame=document.documentElement.dataset.directLevel?
+ ['city','neighbors'].includes(chapter):!['buergeramt','jobcenter'].includes(chapter);
+if(campaign&&fullGame){
  state.campaign=campaign.create();state.minutes=360;
 }
 const HUD_REFRESH_SECONDS=.1;
@@ -2526,6 +2530,8 @@ function currentMission(){
   if(key==='close')return {title:'FEIERABEND BEANTRAGEN',text:'Zu Hause in JWD mit E den Tag abschließen oder bis 22 Uhr bleiben.',target:'jwd-home'};
   if(key==='home')return {title:'WOHNUNG ZUGEWIESEN',text:'JWD · Am südwestlichen Stadtrand in den Leuchtkreis vor der Haustür treten.',target:'jwd-home'};
   if(key==='wohnung')return {...missions[1],text:campaign.reference(state.campaign)+' · Die Hausverwaltung bestreitet den Eingang. Klären Sie den Einzug.'};
+  if(key==='stadtbild'&&state.stadtbild>=3)return {...missions[5],text:'Alle drei Abweichungen sind geprüft. Im Amt für Stadtbild Stempel B abholen.'};
+  if(key==='registration')return {...missions[0],text:'Mit der aufgerufenen Nummer die Anmeldung am Schalter abschließen.'};
   if(key==='a38')return {...missions[0],text:'Meldebestätigung erteilt. A38 beim Bürgeramt abgeben.'};
  }
 
@@ -2964,7 +2970,7 @@ function updateJwd(dt){
 }
 function getMissionWaypoint(){
  if(jwd.punishment||!state.started||state.modal||state.dialogue&&!state.dialogueData?.roaming||state.gameOver||window.GermanyHUD?.paused||window.BuergeramtLevel?.active||state.mission>=missions.length)return null;
- if(!jwd.tour&&inParkingDistrict())return parkingWaypoint();
+ if(!jwd.tour&&inParkingDistrict()){const local=parkingWaypoint();if(local)return local}
  const mission=currentMission();
  if(jwd.tour?.phase==='play')return {id:'hartmut-island',...jwd.tour.islands[jwd.tour.island]};
  if(mission.target==='jwd-tour'){const t=jwd.tour,n=t.leader||t.actor;return{id:n.id,x:n.x,y:n.y,guide:true}}
@@ -3949,17 +3955,17 @@ function updatePoliceResponse(dt){
 }
 function updateHud(){
  if(state.campaign){
-  const clock=state.day+'/3 · '+campaign.time(state.minutes),day=document.getElementById('day');
+  const clock=state.day+' · '+campaign.time(state.minutes),day=document.getElementById('day');
   if(day.textContent!==clock)day.textContent=clock;
  }
- const activeParking=!jwd.tour&&inParkingDistrict();
+ const activeParking=!jwd.tour&&inParkingDistrict()&&parkingSurvey.phase(parkingProgress)!=='member';
  const signature=JSON.stringify([state.campaign?.revision,jwd.tour?.island,state.neighborLevel,state.wanted,state.offence,state.lang,state.mission,jwd.allocated,jwd.visited,jwd.met.size,activeParking?parkingProgress:null,jwd.tour?.id,jwd.tour?.stop,jwd.tour?.phase,state.stadtbild,Math.round(player.energy),state.forms,state.pfand,state.day,state.rule,state.germanness,state.lawUnlocked,Math.ceil(state.lawCooldown),[...state.wurstBadges]]);if(updateHud.previous===signature)return;updateHud.previous=signature;
  document.getElementById("app").classList.toggle("neighbor-level",state.neighborLevel);
  const stars=document.getElementById("stars"),wantedBox=document.querySelector(".wanted");stars.innerHTML="";wantedBox.classList.toggle("hot",state.wanted>0);
  for(let i=0;i<5;i++){const s=document.createElement("span");s.className="star"+(i<state.wanted?" active":"");s.textContent="★";stars.appendChild(s)}
  document.getElementById("offence").textContent=state.lang==="en"?(state.wanted?"ACTIVE VIOLATION FILE":"FILE STATUS: UNREMARKABLE"):state.offence;
  const m=activeParking?parkingMission():currentMission(),frac=state.mission/missions.length+(state.mission===5?state.stadtbild/3/missions.length:0);document.getElementById("mission-title").textContent=localize(m.title);document.getElementById("mission-text").textContent=localize(m.text);document.getElementById("mission-progress").style.width=Math.min(100,frac*100)+"%";
- document.getElementById("energy").textContent=Math.round(player.energy);document.getElementById("forms").textContent=state.forms;document.getElementById("pfand").textContent=state.pfand;if(state.campaign)paper.file(state,jwd);else document.getElementById("day").textContent=state.day+"/3";
+ document.getElementById("energy").textContent=Math.round(player.energy);document.getElementById("forms").textContent=state.forms;document.getElementById("pfand").textContent=state.pfand;if(state.campaign)paper.file(state,jwd,activeParking?campaign.survey(parkingSurvey,parkingProgress):null);else document.getElementById("day").textContent=state.day+"/3";
  const r=rules[state.rule%rules.length];document.getElementById("rule-id").textContent=r[0];document.getElementById("rule-text").textContent=localize(r[1]);
  const fill=document.getElementById("germanness-fill"),power=document.getElementById("law-power"),lawButton=document.getElementById("law-action"),germannessPercent=state.germanness/GERMANNESS_MAX*100;fill.style.height=germannessPercent+"%";fill.style.setProperty("--germanness",germannessPercent+"%");fill.style.filter="grayscale("+(100-germannessPercent)+"%) saturate("+(.25+germannessPercent*.0075)+")";fill.parentElement.setAttribute("aria-valuenow",state.germanness);document.getElementById("germanness-value").textContent=state.germanness+"/"+GERMANNESS_MAX;power.textContent=state.lawUnlocked?(state.lawCooldown>0?"§ IN BEARBEITUNG · "+Math.ceil(state.lawCooldown)+"s":"§ / Q · GESETZ ZITIEREN"):"§-MACHT AB "+LAW_POWER_THRESHOLD+"/"+GERMANNESS_MAX;lawButton.disabled=state.neighborLevel||!state.lawUnlocked;lawButton.title=power.textContent;renderWurstBadges();
 }
@@ -3989,7 +3995,18 @@ function speakDialogueLine(line,start){
 function renderDialogue(){const d=state.dialogueData,line=d.lines[d.i],borderMan=d.speaker.startsWith("FRIEDRICH MERZ"),memorial=d.portrait==="DEK"||d.portrait==="GP",welcome=d.portrait==="DE",dialogue=document.getElementById("dialogue"),newLine=d.renderedLineIndex!==d.i;if(newLine){d.renderedLineIndex=d.i;d.lineAge=0;d.lineComplete=false;d.captionFallback=false}document.getElementById("dialogue-next").hidden=d.automatic;document.getElementById("dialogue-speak").hidden=d.automatic;dialogue.classList.toggle("automatic",!!d.automatic);dialogue.classList.toggle("locked",!!d.locked);dialogue.classList.toggle("memorial",memorial);dialogue.classList.toggle("welcome",welcome);if(newLine||!d.neighborTicket)dialogue.hidden=d.roaming||state.voiceOn&&!welcome&&!d.captionFallback&&!d.locked;document.getElementById("speaker").textContent=d.speaker;document.getElementById("portrait").textContent=d.portrait;document.getElementById("dialogue-text").textContent=line;document.getElementById("dialogue-next").textContent=d.actionLabel|| (welcome?(state.lang==="en"?"NEXT":"WEITER"):d.i===d.lines.length-1?(state.lang==="en"?"UNDERSTOOD":"VERSTANDEN"):(state.lang==="en"?"CONTINUE":"WEITER"));document.getElementById("voice-state").textContent=state.voiceOn?(memorial?(d.portrait==="GP"?"KOSTENTAFEL · BAU + WACHSCHUTZ":"HISTORISCHER TEXT · DEUTSCH"):borderMan?"COMPUTERSTIMME · MÄNNLICH · NUR DEUTSCH":state.region==="berlin"?"COMPUTERSTIMME · DENG-LISCH":"COMPUTERSTIMME · NUR DEUTSCH"):(state.lang==="en"?"VOICE OFF":"STIMME AUS");if(memorial)dialogue.scrollTop=0;if(welcome)document.querySelector(".dialogue-copy").scrollTop=0;speakDialogueLine(line,()=>{if(!d.roaming)dialogue.hidden=false})}
 function nextDialogue(fromClock=false){if(!state.dialogue)return;const locked=state.dialogueData;if(locked?.locked&&(!fromClock||!((locked.lineComplete||!state.voiceOn||locked.captionFallback)&&locked.lineAge>=dialogueReadingSeconds(locked))))return;if(state.dialogueData?.portrait==="DE")window.GermanyHUD?.stopWelcomeFax?.();if(state.dialogueVoiceBusy){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;stopSpeech();setDialogueVoiceBusy(false)}else if(textOnlyBark&&textOnlyBark.cueToken===state.dialogueVoiceToken){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;hideWorldBark()}const d=state.dialogueData;d.i++;if(d.i<d.lines.length){renderDialogue();return}document.getElementById("dialogue").hidden=true;state.dialogue=false;state.modal=false;if(state.characterSpeaker){requestCharacterReaction(state.characterSpeaker,"review");state.characterSpeaker=null}if(d.done)d.done()}document.getElementById("dialogue-next").onclick=nextDialogue;
 document.getElementById("dialogue-speak").onclick=()=>{if(state.dialogue&&!state.dialogueVoiceBusy)speakDialogueLine(state.dialogueData.lines[state.dialogueData.i])};
-function showForm(type,annex=null){if(state.gameOver||missions[state.mission]?.form!==type)return;state.activeForm={type,mission:state.mission,annex};const def=forms[type],en=formEnglish[type];state.modal=true;document.getElementById("form-modal").hidden=false;document.getElementById("form-code").textContent=def.code;document.getElementById("form-title").textContent=state.lang==="en"&&en?en[0]:def.title;document.getElementById("form-subtitle").textContent=state.lang==="en"&&en?en[1]+" Official field labels remain in German, naturally.":def.subtitle;document.getElementById("form-error").textContent="";const wrap=document.getElementById("form-fields");wrap.innerHTML="";for(const f of def.fields){if(f[0]==="check"){const lab=document.createElement("label");lab.className="check";const inp=document.createElement("input");inp.type="checkbox";inp.required=true;const span=document.createElement("span");span.textContent=f[1];lab.append(inp,span);wrap.append(lab);continue}const lab=document.createElement("label");lab.className="field";const title=document.createElement("span");title.textContent=f[1];lab.append(title);if(f[0]==="select"){const sel=document.createElement("select");sel.required=true;const empty=document.createElement("option");empty.value="";empty.textContent=state.lang==="en"?"PLEASE SELECT / BITTE AUSWÄHLEN":"BITTE AUSWÄHLEN";sel.append(empty);for(const o of f[2]){const op=document.createElement("option");op.value=o;op.textContent=o;sel.append(op)}lab.append(sel)}else{const inp=document.createElement("input");inp.required=true;inp.autocomplete="off";lab.append(inp)}wrap.append(lab)}document.getElementById("bureaucracy-form").dataset.type=type}
+function showForm(type,annex=null){if(state.gameOver||missions[state.mission]?.form!==type)return;state.activeForm={type,mission:state.mission,annex};
+ if(state.campaign){
+  const receipt=state.activeForm,defer=document.getElementById('form-defer');
+  defer.hidden=false;
+  defer.onclick=()=>{
+   if(state.gameOver||state.activeForm!==receipt)return;
+   state.activeForm=null;state.modal=false;
+   document.getElementById('form-modal').hidden=true;
+   leaveIndoorBuilding();updateHud();
+  };
+ }
+ const def=forms[type],en=formEnglish[type];state.modal=true;document.getElementById("form-modal").hidden=false;document.getElementById("form-code").textContent=def.code;document.getElementById("form-title").textContent=state.lang==="en"&&en?en[0]:def.title;document.getElementById("form-subtitle").textContent=state.lang==="en"&&en?en[1]+" Official field labels remain in German, naturally.":def.subtitle;document.getElementById("form-error").textContent="";const wrap=document.getElementById("form-fields");wrap.innerHTML="";for(const f of def.fields){if(f[0]==="check"){const lab=document.createElement("label");lab.className="check";const inp=document.createElement("input");inp.type="checkbox";inp.required=true;const span=document.createElement("span");span.textContent=f[1];lab.append(inp,span);wrap.append(lab);continue}const lab=document.createElement("label");lab.className="field";const title=document.createElement("span");title.textContent=f[1];lab.append(title);if(f[0]==="select"){const sel=document.createElement("select");sel.required=true;const empty=document.createElement("option");empty.value="";empty.textContent=state.lang==="en"?"PLEASE SELECT / BITTE AUSWÄHLEN":"BITTE AUSWÄHLEN";sel.append(empty);for(const o of f[2]){const op=document.createElement("option");op.value=o;op.textContent=o;sel.append(op)}lab.append(sel)}else{const inp=document.createElement("input");inp.required=true;inp.autocomplete="off";lab.append(inp)}wrap.append(lab)}document.getElementById("bureaucracy-form").dataset.type=type}
 let anmeldungAwarded=false;try{anmeldungAwarded=localStorage.getItem("germany-anmeldung-v1")==="1"}catch{}
 function renderAnmeldungBadge(){const badge=document.getElementById("anmeldung-badge"),medal=document.getElementById("anmeldung-medal");badge.hidden=medal.hidden=!anmeldungAwarded;badge.textContent=state.lang==="en"?"✓ ANMELDUNG COMPLETED":"✓ ANMELDUNG ABGESCHLOSSEN";medal.title=state.lang==="en"?"Form A38 award · officially registered":"Formular A38 Auszeichnung · amtlich gemeldet"}
 function awardAnmeldung(result){if(jwd.allocated)return;result??={};
@@ -4014,6 +4031,7 @@ function amtExitPosition(){
  return null;
 }
 function returnFromAmt(){
+ if(state.campaign&&!jwd.allocated&&state.campaign.ticket){state.campaign.ticket=false;fileChanged()}
  const exit=amtExitPosition();if(exit){player.x=exit.x;player.y=exit.y;notifyStreetDiscontinuity(player,"building-exit")}
  player.vx=player.vy=0;player.facing=Math.PI;clearInput();state.modal=false;
  document.body.classList.remove('amt-direct-mode');
@@ -4046,6 +4064,7 @@ function buildingDialogue(b,lines,avatar,done){
  });
 }
 function cancelAmtAppointment(outcome){
+ if(state.campaign&&!jwd.allocated&&state.campaign.ticket){state.campaign.ticket=false;fileChanged()}
  if(outcome?.reason!=="kripo"&&outcome?.reason!=="ringing"){
   if(document.body.classList.contains("amt-direct-mode"))showAmtDirectResult("TERMIN ANNULLIERT","Ihre Nummer ist ungültig. Ziehen Sie für einen neuen Versuch eine neue Nummer.");
   else{state.modal=false;toast("TERMIN ANNULLIERT · NEUE NUMMER ZIEHEN")}
@@ -4600,7 +4619,7 @@ function nearestInteract(){
   const hint=document.getElementById('interact-hint');hint.hidden=false;
   hint.textContent=jwd.tour?'E · SPIEL VERLASSEN':state.campaign.promise==='pending'?'E · FESTDIENST':'E · FEIERABEND BEANTRAGEN';return;
  }
- if(window.Germany3D?.levelTransition?.active){document.getElementById("interact-hint").hidden=true;return}const spot=getNeighborStandingSpot();if(spot&&!jwd.tour){const e=document.getElementById('interact-hint');e.hidden=!!state.dialogue;e.textContent=state.lang==='en'?'STAND IN THE GROUND HALO':'STELL DICH IN DEN LEUCHTKREIS';return}if(jwd.tour){const t=jwd.tour,n=t.leader||t.actor,near=dist(player.x,player.y,n.x,n.y)<108,english=state.lang==='en',e=document.getElementById('interact-hint'),text=t.phase==='child-arrive'&&!t.summoned?(english?'KEEP THE DOORWAY CLEAR · HARTMUT IS COMING':'TÜR FREIHALTEN · HARTMUT KOMMT'):t.waitingForGuide?(english?'LEAVE ROOM FOR HEIKO TO JOIN YOU':'PLATZ MACHEN · HEIKO KOMMT NACH'):t.pathBlocked?(english?'GIVE YOUR GUIDE ROOM TO PASS':'PLATZ MACHEN · DEIN NACHBAR MÖCHTE DURCH'):t.phase==='ready'&&near?(english?'STAND IN THE HALO · LISTEN':'IN DEN LEUCHTKREIS STELLEN · ZUHÖREN'):t.waiting?(english?'YOUR GUIDE IS WAITING · CATCH UP':'DEIN NACHBAR WARTET · KOMM NÄHER'):(english?'FOLLOW · ':'FOLGE · ')+n.name;e.hidden=!!state.dialogue&&!state.dialogueData?.roaming;if(e.textContent!==text)e.textContent=text;return}let label="";
+ if(window.Germany3D?.levelTransition?.active){document.getElementById("interact-hint").hidden=true;return}const spot=getNeighborStandingSpot();if(spot&&!jwd.tour&&(!state.campaign||dist(player.x,player.y,spot.x,spot.y)<185)){const e=document.getElementById('interact-hint');e.hidden=!!state.dialogue;e.textContent=state.lang==='en'?'STAND IN THE GROUND HALO':'STELL DICH IN DEN LEUCHTKREIS';return}if(jwd.tour){const t=jwd.tour,n=t.leader||t.actor,near=dist(player.x,player.y,n.x,n.y)<108,english=state.lang==='en',e=document.getElementById('interact-hint'),text=t.phase==='child-arrive'&&!t.summoned?(english?'KEEP THE DOORWAY CLEAR · HARTMUT IS COMING':'TÜR FREIHALTEN · HARTMUT KOMMT'):t.waitingForGuide?(english?'LEAVE ROOM FOR HEIKO TO JOIN YOU':'PLATZ MACHEN · HEIKO KOMMT NACH'):t.pathBlocked?(english?'GIVE YOUR GUIDE ROOM TO PASS':'PLATZ MACHEN · DEIN NACHBAR MÖCHTE DURCH'):t.phase==='ready'&&near?(english?'STAND IN THE HALO · LISTEN':'IN DEN LEUCHTKREIS STELLEN · ZUHÖREN'):t.waiting?(english?'YOUR GUIDE IS WAITING · CATCH UP':'DEIN NACHBAR WARTET · KOMM NÄHER'):(english?'FOLLOW · ':'FOLGE · ')+n.name;e.hidden=!!state.dialogue&&!state.dialogueData?.roaming;if(e.textContent!==text)e.textContent=text;return}let label="";
  if(!state.modal&&!state.dialogue&&!window.GermanyHUD?.paused){
   const target=cityInteractionTarget(),n=target?.object;
   if(target?.kind==="parking-car")label=parkingCarLabel(n);
@@ -5110,7 +5129,7 @@ function refreshActiveSubtitle(){const caption=activeStimulus||textOnlyBark;if(c
 window.addEventListener("resize",refreshActiveSubtitle);
 window.addEventListener("caption-layout-change",refreshActiveSubtitle);
 document.getElementById("voice-toggle").onclick=()=>{state.voiceOn=!state.voiceOn;document.getElementById("voice-toggle").textContent=state.voiceOn?"VOICE ON":"VOICE OFF";if(!state.voiceOn){window.GermanyKnickSpeech?.cancelPreparation();window.BuergeramtLevel?.cancelNameAnnouncement?.();stopSpeech(true);state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;setDialogueVoiceBusy(false)}else if(window.GermanyKnickSpeech?.initialName)window.GermanyKnickSpeech.rememberName(window.GermanyKnickSpeech.initialName)};
- function keydown(e){if(document.getElementById("campaign-paper")?.open)return;if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active)return;if(e.code==="Escape"&&indoorVisit){stopSpeech();document.getElementById("dialogue").hidden=true;document.getElementById("form-modal").hidden=true;state.dialogue=false;leaveIndoorBuilding();return;}if(e.defaultPrevented||e.target?.closest?.("input,textarea,select,[contenteditable=\"true\"]"))return;if(state.gameOver)return;if(state.modal){if(window.Germany3D?.jobcenter?.active){if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys[e.code]=true;}else if(state.dialogue&&e.code==="KeyE"&&!e.repeat)interact();return;}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(punishmentExitInput(e.code))return;keys[e.code]=true;if(e.repeat)return;if(e.code==="KeyS"&&!state.started&&!document.getElementById("intro").classList.contains("hidden")){startGame(true);return}if(e.code==="KeyE")interact();if(e.code==="KeyQ"||e.key==="§")useLawPower()}function keyup(e){keys[e.code]=false}function clearInput(){for(const code in keys)keys[code]=false}addEventListener("keydown",keydown);addEventListener("keyup",keyup);addEventListener("blur",clearInput);document.addEventListener("visibilitychange",()=>{last=performance.now();nextFrameAt=last;syncLockedDialogueAudioFocus();if(document.hidden){clearInput();trainStationSeconds=0;trainAudioStation=null;trainIdleSeconds=0;trainIdleStation=null;if(activeStimulus?.family==="train")stopSpeech();stopPoliceChaseLoop()}else pumpAssetLoads()});
+ function keydown(e){if(document.getElementById("campaign-paper")?.open)return;if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active)return;if(e.code==="Escape"&&state.campaign&&state.activeForm){document.getElementById("form-defer").click();return}if(e.code==="Escape"&&indoorVisit){stopSpeech();document.getElementById("dialogue").hidden=true;document.getElementById("form-modal").hidden=true;state.dialogue=false;leaveIndoorBuilding();return;}if(e.defaultPrevented||e.target?.closest?.("input,textarea,select,[contenteditable=\"true\"]"))return;if(state.gameOver)return;if(state.modal){if(window.Germany3D?.jobcenter?.active){if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys[e.code]=true;}else if(state.dialogue&&e.code==="KeyE"&&!e.repeat)interact();return;}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(punishmentExitInput(e.code))return;keys[e.code]=true;if(e.repeat)return;if(e.code==="KeyS"&&!state.started&&!document.getElementById("intro").classList.contains("hidden")){startGame(true);return}if(e.code==="KeyE")interact();if(e.code==="KeyQ"||e.key==="§")useLawPower()}function keyup(e){keys[e.code]=false}function clearInput(){for(const code in keys)keys[code]=false}addEventListener("keydown",keydown);addEventListener("keyup",keyup);addEventListener("blur",clearInput);document.addEventListener("visibilitychange",()=>{last=performance.now();nextFrameAt=last;syncLockedDialogueAudioFocus();if(document.hidden){clearInput();trainStationSeconds=0;trainAudioStation=null;trainIdleSeconds=0;trainIdleStation=null;if(activeStimulus?.family==="train")stopSpeech();stopPoliceChaseLoop()}else pumpAssetLoads()});
 document.querySelectorAll(".control-dock [data-key]").forEach(btn=>{const code=btn.dataset.key,down=e=>{e.preventDefault();if(punishmentExitInput(code))return;keys[code]=true;if(code==="KeyE")interact();if(code==="KeyQ")useLawPower()},up=e=>{e.preventDefault();keys[code]=false};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
 
 
@@ -5148,6 +5167,8 @@ function closeDay(early=false){
  const transfer=campaign.list(state,jwd).filter(x=>x.status==='Offen'||x.status==='Übertragen');
  const copy=campaign.evening(f,state.day)+'\n'+(transfer.length?'Übertrag: '+transfer.length+' · '+transfer[0].label:'Alle Tagespflichten erledigt.');
  documentChoice('Tag '+state.day+' · Dienstschluss',copy,{next:'Tag '+(state.day+1)+' antreten'},()=>{
+  f.carry=transfer.map(task=>task.key);
+  f.order=null;
   state.day++;state.minutes=360;morningOrder();
  },(early?'Feierabend genehmigt':'Fristablauf')+' · '+campaign.time(state.minutes));
 }
@@ -5170,11 +5191,13 @@ function campaignHome(){
  const f=state.campaign,options={};
  if(f.promise==='pending')options.fulfil=f.choices.watcher==='swap'?'Abbau übernehmen':'Kuchen abgeben und abbauen';
  if(campaign.due(state,jwd)==='close'&&!state.wanted&&!state.quizApproach&&!policeVehicles.some(v=>v.lawPickup))options.finish='Feierabend beantragen';
+ if(window.GermanyHUD?.openList)options.board='Aushang lesen';
  options.stay='Draußen bleiben';
  documentChoice('JWD · Eigene Haustür',[
   f.promise==='pending'?'Inga erwartet den Festdienst vor 17:30 Uhr.':f.promise==='missed'?'Ingas Zettel: „Ich habe Ihren leeren Platz aufgeräumt.“':'',
   state.wanted?'Offenes Verfahren. Feierabend abgelehnt.':options.finish?'Feierabend beendet den heutigen Dienst.':currentMission().text
  ].filter(Boolean).join('\n'),options,key=>{
+  if(key==='board'){window.GermanyHUD.openList();return}
   if(key==='fulfil'&&campaign.fulfil(f))toast(f.choices.watcher==='swap'?'INGA · TAUSCH SCHRIFTLICH BESTÄTIGT':'INGA · DANKE FÜR DEN KUCHEN!');
   if(key==='finish'){
    state.minutes=Math.max(state.minutes,1110);

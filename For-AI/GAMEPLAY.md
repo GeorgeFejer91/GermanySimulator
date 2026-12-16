@@ -64,7 +64,7 @@ fabrications. Parking guidance remains local to its district.
 mission positions, tour receipts and a per-run record. `campaign-paper.js`
 owns written decisions, the file and annex drafts. A form commits its annex
 only on a valid submission for the current mission. The case history stays
-in memory. The old registration medal remains the only persistent reward.
+in memory. The registration medal persists across runs. The parking survey keeps its separate saved progress.
 
 A signed pavement order covers a specific adjacent public lawn for twelve
 active seconds. A successful objection reverses one linked star and records
@@ -327,9 +327,48 @@ to a body-clear point outside. Ordinary office dialogue and forms use a shared
 indoor room; outdoor JWD, street conversations and Stadtbild work keep their city
 flow. Every structure has a visible door, including procedural fallbacks.
 
-Keep the **Germanness** gauge, numeric 0–15 score and law-power threshold salient and continuously visible during city play. Hide the city rail throughout the Bürgeramt episode, including direct entry, and restore it on returning to the city without changing progression. It is the player's ongoing progression goal. Use a compact horizontal Schwarz-Rot-Gold rail at the top-left and the subtitle language control at the top-right, with matching safe-area margins and top alignment. The **Akte / M** tab and current day sit below. At extreme text enlargement, reflow the toggle beside the file tab below the full-width meter; preserve readable type. Move that same gauge into the opened file header so every file page retains it. Police status appears only while wanted; energy becomes an edge warning at 35 or below. Full energy, forms, Pfand, the sausage collection, the current rule, controls and audio/subtitle settings belong in the opened file. Its Mission, Status, Collection and Controls pages keep the ordinary small-screen view readable; long documents and enlarged text have a vertical reading fallback rather than ellipses. Opening the file pauses city simulation and releases held movement input; M, Escape or Back returns to play. A committed speech notice remains visible inside the file.
+Keep the **Germanness** gauge, numeric 0–15 score and law-power threshold salient and continuously visible during city play. Hide the city rail throughout the Bürgeramt episode, including direct entry, and restore it on returning to the city without changing progression. It is the player's ongoing progression goal. Use a compact horizontal Schwarz-Rot-Gold rail at the top-left and the subtitle language control at the top-right, with matching safe-area margins and top alignment. The compact **Liste / M** button shows the checked count, current day and clock below it during the campaign. The earlier **Akte** button remains on standalone chapters without a campaign. At extreme text enlargement, reflow the toggle beside the file tab below the full-width meter; preserve readable type. Move that same gauge into the opened file header. On the compact checklist, keep the full gauge and A38 medal in the detailed file or collection so the tasks have space. Police status appears only while wanted; energy becomes an edge warning at 35 or below. Full energy, forms, Pfand, the sausage collection, the current rule, controls and audio/subtitle settings belong in the opened file. Its Laufzettel, Verlauf, Stand, Sammlung and Bedienung pages keep the ordinary small-screen view readable; long documents and enlarged text have a vertical reading fallback rather than ellipses. Opening the file pauses city simulation and releases held movement input; M, Escape or Back returns to play. A committed speech notice remains visible inside the file.
 
-The mission arrives as a small fax when its title/instruction changes. Give it 12 readable seconds after its 1.08-second arrival, then retract it for 150 seconds before the next quiet reminder. Incidental pointer hover never pins it; keyboard focus may extend reading, and M/tap always opens the complete instruction. Defer new instructions during dialogue, warnings, other modals, the office or a hidden page. Interrupting a displayed reminder starts the 150-second gap instead of replaying it after each bark. The complete DOM paper and text assemble/dissolve through screen-space 2D Gaussian alpha splats on both arrival and departure. The existing synthesized fax motor, roller clicks and paper noise begin with each transition and supply its Web Audio clock; priority interruptions cancel both immediately. Reduced motion or unsupported masks use immediate appearance/removal with the same bounded cue. This is a HUD effect, not a 3D reconstruction, and must not load Spark or the omen renderer.
+#### Mission boards
+
+Press M or tap **Liste** to open the current **Laufzettel**. At the JWD home
+door, **Aushang lesen** opens that same sheet. Reading it never ends the day
+or takes on a commitment. The blue row identifies the current step. Accepted
+tasks receive a check and a strike through the text. The stamp and city count
+show completed duties on today's sheet. Inga's promise has its own note and
+deadline. The first page always opens at the top. **Verlauf** retains the
+longer file history and the other days.
+
+When the available window is at most 740 CSS pixels wide or 540 high, the
+campaign skips the reminder paper and its motor sound. The small sheet keeps
+Akte, subtitles and Zurück at the top. Akte goes to the full file, including
+the other tabs. The long version remains readable by scrolling, including
+a two-day backlog and enlarged text.
+
+The morning transfer stores the keys of unfinished tasks, never a copy of
+their status. Their rows stay on the new sheet after completion. The next
+morning takes only unfinished ones forward. `GermanyCampaign.board` reads
+the same receipts as `due`. Individual adult introductions and Stadtbild
+checks are partial progress. The third inspection redirects the player to
+the city office for Stempel B. The last row waits for the actual desk decision.
+
+Inside Klein-Korinthen an optional six-step list precedes the daily sheet.
+Survey permits, measured cars and reports come from `ParkingSurvey`. Its
+membership never increases the daily tally. On leaving the area or obtaining
+the card, the daily route takes over again. The saved membership survives a
+campaign replay just like the existing medal.
+
+Leaving the Bürgeramt before certification invalidates its counter admission.
+After certification the player may defer A38 with **Zurückstellen** or Escape
+and return to the same office. The housing record and reward survive.
+A deferred form loses its unsubmitted entries, consumes no receipt and cannot
+cancel a later attempt. The standalone Bürgeramt retains its self-contained
+result and replay. A campaign deadline reprints the same case reference in
+the ticket and the dismissal.
+
+#### Fax reminders
+
+On larger screens the mission arrives as a small fax when its title/instruction changes. Give it 12 readable seconds after its 1.08-second arrival, then retract it for 150 seconds before the next quiet reminder. Incidental pointer hover never pins it; keyboard focus may extend reading, and M/tap always opens the complete instruction. Defer new instructions during dialogue, warnings, other modals, the office or a hidden page. Interrupting a displayed reminder starts the 150-second gap instead of replaying it after each bark. The complete DOM paper and text assemble/dissolve through screen-space 2D Gaussian alpha splats on both arrival and departure. The existing synthesized fax motor, roller clicks and paper noise begin with each transition and supply its Web Audio clock; priority interruptions cancel both immediately. Reduced motion or unsupported masks use immediate appearance/removal with the same bounded cue. This is a HUD effect, not a 3D reconstruction, and must not load Spark or the omen renderer.
 
 Short city notices use one edge slot below the measured top controls and above the touch dock/caption strip. Show at most one notice, prioritizing enforcement, law unlock, a collection reward, region change, then ordinary status. Event owners retain their text and lifetime; lower-priority notices can reappear only while their original event remains active. The slot uses at most 34% of viewport height, with vertical reading for long notices. If no readable slot remains, move reading to the paused file instead of covering controls. Mission paper is deferred during speech and notices. Keep the full-width controls footer, persistent logo, mission card, rule card and sausage collection meter out of the ordinary playfield. The title screen retains the Grand Theft Amt identity. The Bürgeramt episode retains its own HUD without the Germanness gauge.
 

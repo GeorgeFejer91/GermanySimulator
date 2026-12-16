@@ -7,21 +7,21 @@ globalThis.GermanyCampaign=(()=>{
   ['Zuständigkeit übernehmen','„In unserem Kopf sitzt ein Polizist, und der muss befördert werden!“','Immanuel Kant']];
  const tasks=[
   [1,'ticket','Nummer ziehen und am Schalter erscheinen', (s,h)=>s.campaign.ticket||h.allocated],
-  [1,'registration','Meldebestätigung erhalten', (s,h)=>h.allocated],
+  [1,'registration','Frau Knick die Anwesenheit nachweisen', (s,h)=>h.allocated],
   [1,'a38','Passierschein A38 abgeben',s=>s.mission>=1],
   [1,'home','Wohnung in JWD beziehen',(s,h)=>h.visited],
   [2,'neighbors','Drei Nachbarn kennenlernen',(s,h)=>h.met.size>=3],
-  [2,'wohnung','WGB-88 · Einzug klären',s=>s.mission>=2],
-  [2,'ergaenzung','ANM-E17 · Aktenzeichen abgleichen',s=>s.mission>=3],
-  [2,'steuer','F-A-19% · Beträge prüfen',s=>s.mission>=4],
-  [3,'versicherung','KV-100 · Nachweis nachweisen',s=>s.mission>=5],
+  [2,'wohnung','Hausverwaltung · Einzug klären',s=>s.mission>=2],
+  [2,'ergaenzung','Bürgeramt · Ersatzblatt einreichen',s=>s.mission>=3],
+  [2,'steuer','Finanzamt · Beträge prüfen',s=>s.mission>=4],
+  [3,'versicherung','Krankenkasse · Nachweis nachweisen',s=>s.mission>=5],
   [3,'stadtbild','Drei Abweichungen prüfen und abnehmen lassen',s=>s.mission>=6],
-  [3,'aufenthalt','ABH-404 · Widerspruch aufklären',s=>s.mission>=7],
+  [3,'aufenthalt','Ausländerbehörde · Widerspruch aufklären',s=>s.mission>=7],
   [3,'citizenship','DE-1A · Einbürgerung beantragen',s=>s.mission>=8],
   [3,'desk','Einen Antrag bearbeiten',s=>!!s.campaign.desk?.decision]];
  const names={swabian:'Frau Schwabingen',parent:'Heiko',watcher:'Inga Maaslos',hartmut:'Hartmut',konrad:'Konrad'};
  function create(){
-  return {elapsed:0,notified:0,ticket:false,housing:null,detours:0,call:'',papers:{},choices:{},promise:null,
+  return {elapsed:0,notified:0,carry:[],ticket:false,housing:null,detours:0,call:'',papers:{},choices:{},promise:null,
    inspections:{},authorized:0,removals:[],order:null,incident:null,objection:null,audit:null,serial:0,desk:null};
  }
  function list(s,h){
@@ -30,6 +30,41 @@ globalThis.GermanyCampaign=(()=>{
  }
  function due(s,h){
   return tasks.find(([day,,,done])=>day<=s.day&&!done(s,h))?.[1]||'close';
+ }
+ // Only the membership of the morning's carryover is frozen. Every tick
+ // mark comes from a live receipt, including tasks finished after a deadline.
+ function board(s,h){
+  const f=s.campaign,next=due(s,h);
+  const rows=list(s,h).filter(r=>r.day===s.day||r.status==='Übertragen'||f.carry.includes(r.key));
+  for(const row of rows){
+   row.carried=row.day<s.day;
+   row.done=row.status==='Erledigt';
+   if(row.key==='neighbors'){
+    const met=['swabian','parent','watcher'].filter(role=>h.met.has('jwd-'+role));
+    row.detail=h.met.size+'/3'+(met.length?' · Erledigt: '+met.map(role=>names[role]).join(', '):'');
+   }
+   if(row.key==='stadtbild'){
+    const left=[['bin','Tonne'],['chairs','Stühle'],['hedge','Hecke']].filter(([key])=>!f.inspections[key]);
+    row.detail=s.stadtbild<3?s.stadtbild+'/3 · Noch offen: '+left.map(([,label])=>label).join(', '):
+     row.done?'Stempel B erhalten':'3/3 · Stempel B im Amt abholen';
+   }
+  }
+  const extra={pending:'Inga · '+(f.choices.watcher==='swap'?'Abbau übernehmen':'Kuchen und Abbau')+' · an der Haustür vor 17:30 Uhr',
+   kept:'Inga · Festdienst erledigt',missed:'Inga · Festdienst verpasst'}[f.promise]||'';
+  return {next,rows,done:rows.filter(r=>r.done).length,extra};
+ }
+ function survey(rules,progress){
+  const next=rules.phase(progress),total=rules.requiredReports;
+  const items=[
+   ['arrival','Bei Dietmar im Verein vorsprechen'],
+   ['A0','Antragsberechtigung an A0 beantragen'],
+   ['E31','Zollstock an E31 eichen'],
+   ['patrol','Falschparker melden',Math.min(total,progress.reports.length)+'/'+total+' · '+progress.measured.length+' Wagen vermessen'],
+   ['C5','Meldungen an C5 prüfen lassen'],
+   ['return','Mitgliedsausweis bei Gisela abholen']
+  ];
+  const done=next==='member'?items.length:items.findIndex(([key])=>key===next);
+  return {next,done,rows:items.map(([key,label,detail],i)=>({key,label,detail,done:i<done}))};
  }
  function commitForm(s,h,active){
   if(active.mission!==s.mission||due(s,h)!==active.type)return false;
@@ -42,6 +77,7 @@ globalThis.GermanyCampaign=(()=>{
  function tick(s,dt){
   if(s.mission>=8)return null;
   const f=s.campaign;f.elapsed+=dt;
+  if(f.order&&f.elapsed>f.order.until){f.order=null;f.revision=(f.revision||0)+1}
   s.minutes=Math.min(1320,s.minutes+dt*1.5);
   if(s.minutes>=1050&&f.promise==='pending')f.promise='missed';
   if(s.minutes>=1320)return s.day<3?'evening':'expired';
@@ -134,5 +170,5 @@ globalThis.GermanyCampaign=(()=>{
   else return null;
   return {title,copy,action,callback:action==='deadline'?null:callback(f)};
  }
- return {days,names,create,list,due,commitForm,time,tick,choose,fulfil,helped,reports,order,linkOffense,settle,reference,receipt,housingNote,service,evening,evidence,history,desk,ending};
+ return {days,names,create,list,due,board,survey,commitForm,time,tick,choose,fulfil,helped,reports,order,linkOffense,settle,reference,receipt,housingNote,service,evening,evidence,history,desk,ending};
 })();
