@@ -267,17 +267,18 @@ test('adapter only samples simulation state and binds pivot and UVs with depth-p
   adapter.dispose();assert.equal(texture.disposals,1);assert.equal(host.children.length,1);assert.equal(body.visible,true);
 });
 
-test('street paint stays upright at its ground pivot through camera pitch, roll, yaw and host rotation',async()=>{
+test('street paint turns toward the eye around its sole, independent of aim, roll and host rotation',async()=>{
   for(const standing of [false,true])for(const yaw of [0,.73,-2.4])for(const hostYaw of [0,1.1]){
     const n=standing?standingSetup():setup(),f=rendererFixture(),host=f.host();
     host.position.set(2,.4,-3);host.rotation.y=hostYaw;
-    f.camera.rotation.set(-.56,yaw,.22,'YXZ');
+    f.camera.position.set(2+10*Math.sin(yaw),6,-3+10*Math.cos(yaw));
+    f.camera.rotation.set(-.56,yaw+.7,.22,'YXZ');
     const adapter=createStreetCharacterSprite(f.T,n,host,f.queueAsset,f.camera);
     const task=f.queue[0].task();await Promise.resolve();f.finish(0,...(standing?[128,160]:[1024,1280]));await task;
     const mesh=host.children[1],scale=1.6/136,root=host.position.clone();
     const geometry=mesh.geometry.parameters,uv=Array.from(mesh.geometry.attributes.uv.array);
     for(const pitch of [-.56,-.9,0]){
-      f.camera.rotation.set(pitch,yaw,.22,'YXZ');adapter.sync();host.updateMatrixWorld(true);
+      f.camera.rotation.set(pitch,yaw+.7,.22,'YXZ');adapter.sync();host.updateMatrixWorld(true);
       const worldUp=new THREE.Vector3(0,1,0).transformDirection(mesh.matrixWorld);
       assert.ok(worldUp.distanceTo(new THREE.Vector3(0,1,0))<1e-10,'paint must not lean into a facade above a clear root');
       const sourcePivot=new THREE.Vector3((60-64)*scale,(80-150)*scale,0).applyMatrix4(mesh.matrixWorld);

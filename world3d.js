@@ -1,4 +1,4 @@
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261216-sprite-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
 import {createStreetPortraitDisplay} from './street-character-portrait.js';
@@ -15,11 +15,11 @@ import {prepareWithSegments,measureNaturalWidth,measureLineStats} from './assets
 import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v=20261020-explicit-update';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261209-schwabingen-adult';
-import {createBillboardGroundProjector} from './billboard-ground.js?v=20261019-complete-development';
-import {installSpriteDepth} from './sprite-depth.js?v=20261029-foot-depth';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261216-sprite-facing';
+import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
+import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js';
-import {loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261209-door-height';
+import {loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261216-sprite-facing';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -1363,27 +1363,14 @@ function showRendererFailure(error){
   }
   function npcAppearance(n){return n.jwdRole?jwdCharacter(n):npcSprite(n)||character(n.special||n.politician?"npc":"adult")}
   function syncAtlasSprite(q,o,height){
-    if(q.userData.streetFallbackHeight){
-      const yaw=q.rotation.setFromQuaternion(camera.quaternion,'YXZ').y;
-      q.quaternion.setFromAxisAngle(T.Object3D.DEFAULT_UP,yaw);
-      q.position.set(X(o.x),bridge.stationElevation(o.x,o.y)+q.userData.plantedHeight,Z(o.y));
-      return;
-    }
+    const ground=bridge.stationElevation(o.x,o.y),p=q.userData.plantedHeight;
+    atlasDepthFoot.set(X(o.x),ground,Z(o.y));
+    q.quaternion.copy(citySpriteFacing(camera,atlasDepthFoot,!q.userData.adultStreet&&!q.userData.streetFallbackHeight));
+    q.position.set(0,p??height,0).applyQuaternion(q.quaternion).add(atlasDepthFoot);
+    if(q.userData.streetFallbackHeight)return;
     const source=bridge.getNpcSpriteCanvas?.(o.spriteKind||o.special);if(source&&q.material.map.image!==source){q.material.map.image=source;q.material.map.needsUpdate=true}
     const grid=q.userData.grid,frame=o.spriteFrame||0,row=o.spriteRow||0,flip=!!o.spriteFlip;
     if(frame!==q.userData.spriteFrame||row!==q.userData.spriteRow||flip!==q.userData.spriteFlip){const uv=q.geometry.attributes.uv,base=q.userData.baseUv,u0=frame/grid.cols,v0=1-(row+1)/grid.rows;for(let i=0;i<uv.count;i++){const bx=base[i*2],by=base[i*2+1];uv.setXY(i,u0+(flip?1-bx:bx)/grid.cols,v0+by/grid.rows)}uv.needsUpdate=true;q.userData.spriteFrame=frame;q.userData.spriteRow=row;q.userData.spriteFlip=flip}
-    const ground=bridge.stationElevation(o.x,o.y),p=q.userData.plantedHeight,r=camera.quaternion;q.quaternion.copy(r);
-    if(q.userData.adultStreet){
-      const yaw=q.rotation.setFromQuaternion(r,'YXZ').y;
-      q.quaternion.setFromAxisAngle(T.Object3D.DEFAULT_UP,yaw);
-      q.position.set(X(o.x),ground+p,Z(o.y));
-    }else if(p!=null)q.position.set(X(o.x)+2*(r.x*r.y-r.z*r.w)*p,ground+(1-2*(r.x*r.x+r.z*r.z))*p,Z(o.y)+2*(r.y*r.z+r.x*r.w)*p);else q.position.set(X(o.x),height+ground,Z(o.y))
-    if(p==null){
-      q.updateWorldMatrix(true,false);atlasDepthFoot.set(X(o.x),ground,Z(o.y));q.worldToLocal(atlasDepthFoot);
-      const anchors=q.geometry.attributes.spriteDepthFoot;
-      for(let i=0;i<anchors.count;i++)anchors.setXYZ(i,atlasDepthFoot.x,atlasDepthFoot.y,atlasDepthFoot.z);
-      anchors.needsUpdate=true;
-    }
     if(grid.groundProjection)projectBillboardFeet(q,camera,ground+.012);
     q.userData.atlasMouth?.sync(grid,o,bridge.getStreetSpeech?.(o),bridge.getHUDState?.()?.paused===true);
   }
@@ -2305,10 +2292,7 @@ function showRendererFailure(error){
     for(const slot of cityAssetSlots)if(slot.viewBounds)slot.group.visible=renderFrustum.intersectsBox(slot.viewBounds);
     forEachStreetBody((_actor,root)=>{
       const paint=root.userData.personFallback;if(!paint)return;
-      if(paint.userData.streetFallbackHeight){
-        const yaw=paint.rotation.setFromQuaternion(camera.quaternion,'YXZ').y;
-        paint.quaternion.copy(root.quaternion).invert();paint.rotateY(yaw);
-      }else paint.quaternion.copy(root.quaternion).invert().multiply(camera.quaternion);
+      paint.quaternion.copy(root.quaternion).invert().multiply(citySpriteFacing(camera,root.position,!paint.userData.streetFallbackHeight));
       const pivot=paint.geometry.parameters.height*(184/192-.5);
       paint.position.set(0,pivot,0).applyQuaternion(paint.quaternion);
     });
@@ -2440,42 +2424,8 @@ function showRendererFailure(error){
     for(const actor of ps)if(!policeMeshes.has(actor)){const root=character("police");syncChar(root,actor,.04);scene.add(root);policeMeshes.set(actor,root);actor.policeVariant??=policeVisualSequence++%2?"female":"male";policePaint.attach(actor,root,{tier:policeTier(bridge.getHUDState?.().wanted||1),variant:actor.policeVariant});freshStreetBodies=true}
     prepareNearbyAssets(freshStreetBodies);
 
-    syncNeighborHalo();
-    syncSurveyTape();
-    updateMissionPointer();
-    if(!syncStreetPaint(playerMesh,bridge.player,presentationDt)){syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;}
-    for(const slot of trainSlots){for(let i=0;i<slot.cars.length;i++){const car=slot.train.cars[i],group=slot.cars[i].group,jolt=Math.sin(performance.now()*.04+i)*slot.train.bump*.1;group.position.set(X(car.x),.07+jolt,Z(car.y));group.rotation.y=Math.PI/2-car.angle}for(let i=0;i<slot.gangways.length;i++){const a=slot.train.cars[i],b=slot.train.cars[i+1],ax=X(a.x),az=Z(a.y),bx=X(b.x),bz=Z(b.y),mesh=slot.gangways[i],length=Math.hypot(bx-ax,bz-az);mesh.position.set((ax+bx)/2,.54,(az+bz)/2);mesh.rotation.y=Math.atan2(bx-ax,bz-az);mesh.scale.z=Math.max(.18,length-4.64)}}
-    const streetNow=performance.now()/1000;
-    ns.forEach(n=>{
-      let q=npcMeshes.get(n),kind=n.special||n.spriteKind;
-      if(kind&&!q?.userData[kind+"Sprite"]&&!q?.userData.streetPaintView?.paint.inspect().loaded){const sprite=npcSprite(n);if(sprite){if(q){if(q.userData.streetPaintView){sprite.userData.streetPaintView=q.userData.streetPaintView;delete q.userData.streetPaintView}retireNpcMesh(q)}q=sprite;scene.add(q);npcMeshes.set(n,q)}}
-      if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
-      if(syncStreetPaint(q,n,presentationDt))return;
-      if(q.userData.grid?.groundProjection)return;
-      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches)}
-      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n);
-      else if(q.userData.merkelSprite)syncMerkel(q,n);
-      else if(q.userData.bayernSprite)syncBayern(q,n);
-      else if(q.userData.aliceSprite)syncAlice(q,n);
-      else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"])syncAtlasSprite(q,n,1.21);
-      else if(q.userData.grid)syncAtlasSprite(q,{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip},1.21);
-      else syncChar(q,n);
-    });
-    for(const [n,q] of npcMeshes)if(!ns.includes(n)){retireNpcMesh(q);npcMeshes.delete(n)}
-    ps.forEach(p=>{const q=policeMeshes.get(p);const distance=Math.hypot(p.x-(q.userData.policeX??p.x),p.y-(q.userData.policeY??p.y));q.userData.policeX=p.x;q.userData.policeY=p.y;syncChar(q,p,.04);policePaint.update(p,{distance,dt:document.hidden||window.GermanyHUD?.paused?0:presentationDt,tier:policeTier(p.encounter?1:bridge.getHUDState?.().wanted||1),facing:p.facing??q.rotation.y,talking:!!p.encounter,gesture:p.gesture,reducedMotion:amtReducedMotion.matches})});for(const [p,q] of policeMeshes)if(!ps.includes(p)){policePaint.detach(p);retireNpcMesh(q);policeMeshes.delete(p)}
-    const traffic=bridge.getTrafficCars?.()||[];traffic.forEach(car=>{let slot=trafficCarMeshes.get(car);if(!slot){slot=makeTrafficCarSlot(car);trafficCarMeshes.set(car,slot)}const sink=car.vortexSink||0,crush=car.vortexCrush||0,scale=Math.max(.055,1-sink*.93),impact=car.vortexImpact||0;if(impact&&impact!==slot.vortexImpact){slot.vortexImpact=impact;strikeWirtschaftswunder(impact)}slot.group.visible=car.vortexPhase!=="swallowed";slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07-sink*.72,Z(car.y));syncVehicleScale(slot,scale,crush);slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car)-sink*1.18,Math.PI/2-car.angle,Math.sin((car.vortexSpin||0)*1.7)*sink*.62);syncVehicleWheels(slot)});for(const [car,slot] of trafficCarMeshes)if(!traffic.includes(car)){removeVehicleSlot(slot);trafficCarMeshes.delete(car)}
-    const vehicles=bridge.getPoliceVehicles?.()||[];vehicles.forEach(car=>{let slot=policeVehicleMeshes.get(car);if(!slot){slot=makePoliceCarSlot(car);policeVehicleMeshes.set(car,slot)}slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07,Z(car.y));slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car),Math.PI/2-car.angle,0);syncVehicleWheels(slot)});for(const [car,slot] of policeVehicleMeshes)if(!vehicles.includes(car)){removeVehicleSlot(slot);policeVehicleMeshes.delete(car)}
-    const helicopters=bridge.getPoliceHelicopters?.()||[];helicopters.forEach(helicopter=>{let slot=policeHelicopterMeshes.get(helicopter);if(!slot){slot=makePoliceHelicopterSlot(helicopter);policeHelicopterMeshes.set(helicopter,slot)}slot.group.position.set(X(helicopter.x),6.8+Math.sin(performance.now()*.003+helicopter.phase)*.18,Z(helicopter.y));slot.group.rotation.y=Math.PI/2-helicopter.angle;slot.rotor.rotation.y=helicopter.rotor;slot.beam.visible=helicopter.spotlight});for(const [helicopter,slot] of policeHelicopterMeshes)if(!helicopters.includes(helicopter)){slot.retired=true;world.remove(slot.group);policeHelicopterMeshes.delete(helicopter)}
-    bridge.pickups.forEach(p=>{const q=pickupMeshes.get(p);q.visible=!p.taken;if(q.visible){q.position.set(X(p.x),.2,Z(p.y));q.rotation.y+=.012}});
-    for(const slot of normObjectSlots){slot.material.color.setHex(slot.state.fixed?0x3f5b43:0x6c3d37);const target=slot.state.fixed?0:.08;slot.group.rotation.y+=(target-slot.group.rotation.y)*.18}
-    for(const slot of trafficLightSlots){slot.red.color.setHex(slot.light.green?0x4b2725:0xdf332c);slot.green.color.setHex(slot.light.green?0x36c469:0x284b31)}
-    const fireNow=performance.now(),firePixelScale=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));updateFire(fireNow,firePixelScale);
-    for(const {fallback,particleLayers,glow,embers,emberPositions} of dumpsterFlames){
-      fallback.scale.y=.98+Math.sin(fireNow*.009)*.06;glow.intensity=3.2+Math.sin(fireNow*.017)*.65;
-      for(const layer of particleLayers){layer.material.uniforms.uTime.value=fireNow*.001;layer.material.uniforms.uPixelScale.value=firePixelScale}
-      for(let i=0;i<24;i++){const rise=(fireNow*.00028+i*.618033)%1,j=i*3;emberPositions[j]=Math.sin(i*19.3)*1.25+Math.sin(fireNow*.002+i)*.18;emberPositions[j+1]=1.5+rise*2.6;emberPositions[j+2]=Math.cos(i*8.1)*.54}embers.geometry.attributes.position.needsUpdate=true;
-    }
-    updatePowerPlants();
+    // Resolve the current eye before any painted body or attached prop is posed.
+    const vehicles=bridge.getPoliceVehicles?.()||[];
     const px=X(bridge.player.x),pz=Z(bridge.player.y),now=performance.now(),memorial=bridge.kiesingerMemorial;
     const plaqueDistance=memorial?Math.hypot(bridge.player.x-memorial.x,bridge.player.y-memorial.y-195):Infinity;
     const frame=memorial&&bridge.player.y>memorial.y+100?Math.max(0,Math.min(1,(370-plaqueDistance)/190))*Math.min(1,kiesingerMonument?.scale.y||1):0;
@@ -2494,11 +2444,42 @@ function showRendererFailure(error){
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
     if(Math.max(lawPickupCameraFrame,neighborTourCameraFrame)>.001)camera.rotateX(-.16*Math.max(lawPickupCameraFrame,neighborTourCameraFrame));
     updateConversationCamera(amtReducedMotion.matches?null:bridge.getConversationActor?.(),document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone);
-    for(const n of ns){
-      const q=npcMeshes.get(n);if(!q?.userData.grid?.groundProjection)continue;
-      const kind=n.special||n.spriteKind,pose=q.userData[kind+"Sprite"]?n:{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip};
-      syncAtlasSprite(q,pose,1.21);
+
+    syncNeighborHalo();
+    syncSurveyTape();
+    updateMissionPointer();
+    if(!syncStreetPaint(playerMesh,bridge.player,presentationDt)){syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;}
+    for(const slot of trainSlots){for(let i=0;i<slot.cars.length;i++){const car=slot.train.cars[i],group=slot.cars[i].group,jolt=Math.sin(performance.now()*.04+i)*slot.train.bump*.1;group.position.set(X(car.x),.07+jolt,Z(car.y));group.rotation.y=Math.PI/2-car.angle}for(let i=0;i<slot.gangways.length;i++){const a=slot.train.cars[i],b=slot.train.cars[i+1],ax=X(a.x),az=Z(a.y),bx=X(b.x),bz=Z(b.y),mesh=slot.gangways[i],length=Math.hypot(bx-ax,bz-az);mesh.position.set((ax+bx)/2,.54,(az+bz)/2);mesh.rotation.y=Math.atan2(bx-ax,bz-az);mesh.scale.z=Math.max(.18,length-4.64)}}
+    const streetNow=performance.now()/1000;
+    ns.forEach(n=>{
+      let q=npcMeshes.get(n),kind=n.special||n.spriteKind;
+      if(kind&&!q?.userData[kind+"Sprite"]&&!q?.userData.streetPaintView?.paint.inspect().loaded){const sprite=npcSprite(n);if(sprite){if(q){if(q.userData.streetPaintView){sprite.userData.streetPaintView=q.userData.streetPaintView;delete q.userData.streetPaintView}retireNpcMesh(q)}q=sprite;scene.add(q);npcMeshes.set(n,q)}}
+      if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
+      if(syncStreetPaint(q,n,presentationDt))return;
+      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches)}
+      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n);
+      else if(q.userData.merkelSprite)syncMerkel(q,n);
+      else if(q.userData.bayernSprite)syncBayern(q,n);
+      else if(q.userData.aliceSprite)syncAlice(q,n);
+      else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"])syncAtlasSprite(q,n,1.21);
+      else if(q.userData.grid)syncAtlasSprite(q,{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip},1.21);
+      else syncChar(q,n);
+    });
+    for(const [n,q] of npcMeshes)if(!ns.includes(n)){retireNpcMesh(q);npcMeshes.delete(n)}
+    ps.forEach(p=>{const q=policeMeshes.get(p);const distance=Math.hypot(p.x-(q.userData.policeX??p.x),p.y-(q.userData.policeY??p.y));q.userData.policeX=p.x;q.userData.policeY=p.y;syncChar(q,p,.04);policePaint.update(p,{distance,dt:document.hidden||window.GermanyHUD?.paused?0:presentationDt,tier:policeTier(p.encounter?1:bridge.getHUDState?.().wanted||1),facing:p.facing??q.rotation.y,talking:!!p.encounter,gesture:p.gesture,reducedMotion:amtReducedMotion.matches})});for(const [p,q] of policeMeshes)if(!ps.includes(p)){policePaint.detach(p);retireNpcMesh(q);policeMeshes.delete(p)}
+    const traffic=bridge.getTrafficCars?.()||[];traffic.forEach(car=>{let slot=trafficCarMeshes.get(car);if(!slot){slot=makeTrafficCarSlot(car);trafficCarMeshes.set(car,slot)}const sink=car.vortexSink||0,crush=car.vortexCrush||0,scale=Math.max(.055,1-sink*.93),impact=car.vortexImpact||0;if(impact&&impact!==slot.vortexImpact){slot.vortexImpact=impact;strikeWirtschaftswunder(impact)}slot.group.visible=car.vortexPhase!=="swallowed";slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07-sink*.72,Z(car.y));syncVehicleScale(slot,scale,crush);slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car)-sink*1.18,Math.PI/2-car.angle,Math.sin((car.vortexSpin||0)*1.7)*sink*.62);syncVehicleWheels(slot)});for(const [car,slot] of trafficCarMeshes)if(!traffic.includes(car)){removeVehicleSlot(slot);trafficCarMeshes.delete(car)}
+    vehicles.forEach(car=>{let slot=policeVehicleMeshes.get(car);if(!slot){slot=makePoliceCarSlot(car);policeVehicleMeshes.set(car,slot)}slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07,Z(car.y));slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car),Math.PI/2-car.angle,0);syncVehicleWheels(slot)});for(const [car,slot] of policeVehicleMeshes)if(!vehicles.includes(car)){removeVehicleSlot(slot);policeVehicleMeshes.delete(car)}
+    const helicopters=bridge.getPoliceHelicopters?.()||[];helicopters.forEach(helicopter=>{let slot=policeHelicopterMeshes.get(helicopter);if(!slot){slot=makePoliceHelicopterSlot(helicopter);policeHelicopterMeshes.set(helicopter,slot)}slot.group.position.set(X(helicopter.x),6.8+Math.sin(performance.now()*.003+helicopter.phase)*.18,Z(helicopter.y));slot.group.rotation.y=Math.PI/2-helicopter.angle;slot.rotor.rotation.y=helicopter.rotor;slot.beam.visible=helicopter.spotlight});for(const [helicopter,slot] of policeHelicopterMeshes)if(!helicopters.includes(helicopter)){slot.retired=true;world.remove(slot.group);policeHelicopterMeshes.delete(helicopter)}
+    bridge.pickups.forEach(p=>{const q=pickupMeshes.get(p);q.visible=!p.taken;if(q.visible){q.position.set(X(p.x),.2,Z(p.y));q.rotation.y+=.012}});
+    for(const slot of normObjectSlots){slot.material.color.setHex(slot.state.fixed?0x3f5b43:0x6c3d37);const target=slot.state.fixed?0:.08;slot.group.rotation.y+=(target-slot.group.rotation.y)*.18}
+    for(const slot of trafficLightSlots){slot.red.color.setHex(slot.light.green?0x4b2725:0xdf332c);slot.green.color.setHex(slot.light.green?0x36c469:0x284b31)}
+    const fireNow=performance.now(),firePixelScale=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));updateFire(fireNow,firePixelScale);
+    for(const {fallback,particleLayers,glow,embers,emberPositions} of dumpsterFlames){
+      fallback.scale.y=.98+Math.sin(fireNow*.009)*.06;glow.intensity=3.2+Math.sin(fireNow*.017)*.65;
+      for(const layer of particleLayers){layer.material.uniforms.uTime.value=fireNow*.001;layer.material.uniforms.uPixelScale.value=firePixelScale}
+      for(let i=0;i<24;i++){const rise=(fireNow*.00028+i*.618033)%1,j=i*3;emberPositions[j]=Math.sin(i*19.3)*1.25+Math.sin(fireNow*.002+i)*.18;emberPositions[j+1]=1.5+rise*2.6;emberPositions[j+2]=Math.cos(i*8.1)*.54}embers.geometry.attributes.position.needsUpdate=true;
     }
+    updatePowerPlants();
     updateGroupVisibility();updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets());updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
     if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     syncQuizPortrait(now);

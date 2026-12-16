@@ -1,5 +1,7 @@
 import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
 import {ADULT_STREET_HEIGHT} from './street-stature.js';
+import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
+import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 
 export const POLICE_TIERS=Object.freeze(['patrol','protective','riot','heavy']);
 export const POLICE_SPRITE_LAYOUT=Object.freeze({columns:8,rows:7,cellWidth:160,cellHeight:192,pivot:472/614.4,figureWorldHeight:ADULT_STREET_HEIGHT,cycleDistance:28*ADULT_STREET_HEIGHT});
@@ -83,6 +85,7 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     const pose=policeSpriteFrame(state,{...options,cameraYaw});
     if(!state.mesh&&state.resource.texture){
       state.mesh=new T.Mesh(new T.PlaneGeometry(height*160/192,height),new T.MeshBasicMaterial({map:state.resource.texture,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide}));
+      installSpriteDepth(T,state.mesh,[0,-height*(POLICE_SPRITE_LAYOUT.pivot-.5),0]);
       state.mesh.name=`${state.tier}-${state.variant} painted police`;state.mesh.userData.policePaint=true;state.host.add(state.mesh);
     }
     if(!state.mesh)return false;
@@ -90,8 +93,7 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     const uv=state.mesh.geometry.attributes.uv,u=pose.frame/8,v=1-(pose.row+1)/7;
     uv.setXY(0,u,v+1/7);uv.setXY(1,u+1/8,v+1/7);uv.setXY(2,u,v);uv.setXY(3,u+1/8,v);uv.needsUpdate=true;
     if(view){
-      const yaw=state.mesh.rotation.setFromQuaternion(view.quaternion,'YXZ').y;
-      state.mesh.quaternion.copy(state.host.quaternion).invert();state.mesh.rotateY(yaw);
+      state.mesh.quaternion.copy(state.host.quaternion).invert().multiply(citySpriteFacing(view,state.host.position));
       state.mesh.position.set(0,height*(POLICE_SPRITE_LAYOUT.pivot-.5),0).applyQuaternion(state.mesh.quaternion);
     }
     return true;

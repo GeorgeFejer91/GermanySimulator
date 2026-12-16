@@ -1,4 +1,6 @@
 import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261020-bounded-assets';
+import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
+import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261106-horst-adult-v1';
 import {validateStreetMotionDelivery,createStreetMotionDelivery} from './street-motion-delivery.js?v=20261021-compact-motion';
@@ -854,16 +856,18 @@ function acquireTexture(T,id,variant,atlas,signal){
   }},signal);
 }
 
+function faceStreetPaint(sprite,person,host,camera){
+  sprite.quaternion.copy(host.quaternion).invert().multiply(citySpriteFacing(camera,host.position));
+  const scale=person.figureWorldHeight/person.figureHeight;
+  sprite.position.set((person.cell[0]/2-person.pivot[0])*scale,(person.pivot[1]-person.cell[1]/2)*scale,0).applyQuaternion(sprite.quaternion);
+}
 function applyPose(sprite,person,pose,host,camera,standing=false,delivery=null){
   const columns=standing?1:delivery?.grid[0]??person.grid[0],rows=standing?1:delivery?.grid[1]??person.grid[1],slot=standing?0:delivery?.slot??pose.slot;
   const column=slot%columns,row=Math.floor(slot/columns);
   const u0=column/columns,u1=(column+1)/columns,v0=1-(row+1)/rows,v1=1-row/rows;
   const uv=sprite.geometry.attributes.uv;
   uv.setXY(0,u0,v1);uv.setXY(1,u1,v1);uv.setXY(2,u0,v0);uv.setXY(3,u1,v0);uv.needsUpdate=true;
-  const cameraYaw=sprite.rotation.setFromQuaternion(camera.quaternion,'YXZ').y;
-  sprite.quaternion.copy(host.quaternion).invert();sprite.rotateY(cameraYaw);
-  const scale=person.figureWorldHeight/person.figureHeight;
-  sprite.position.set((person.cell[0]/2-person.pivot[0])*scale,(person.pivot[1]-person.cell[1]/2)*scale,0).applyQuaternion(sprite.quaternion);
+  faceStreetPaint(sprite,person,host,camera);
 }
 
 export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
@@ -945,7 +949,11 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
       }
     }else{
       const selection=stage==='motion'?delivery?.pick(pose.slot):null;
-      if(delivery&&stage==='motion'&&!selection){mouth?.sync({texture:sprite.material.map,registration:null,opening:0,speaking:false});return}
+      if(delivery&&stage==='motion'&&!selection){
+        // A pending reaction holds the previous texture cell, never its viewing angle.
+        faceStreetPaint(sprite,person,host,camera);
+        mouth?.sync({texture:sprite.material.map,registration:null,opening:0,speaking:false});return;
+      }
       if(selection)sprite.material.map=selection.image||movementTexture;
       applyPose(sprite,person,pose,host,camera,stage==='standing',selection);syncMouth(pose,selection);
       if(selection&&!selection.image)delivery.releaseUnused();
@@ -1023,8 +1031,9 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
       const scale=person.figureWorldHeight/person.figureHeight;
       initialGeometry=person.motionRig?rigGeometry(T,person):new T.PlaneGeometry(person.cell[0]*scale,person.cell[1]*scale);
       initialMaterial=new T.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});
-      if(person.mouthPaint)mouth=attachStreetCharacterMouth(T,initialMaterial);
       sprite=new T.Mesh(initialGeometry,initialMaterial);initialGeometry=null;initialMaterial=null;
+      if(!person.motionRig)installSpriteDepth(T,sprite,[(person.pivot[0]-person.cell[0]/2)*scale,(person.cell[1]/2-person.pivot[1])*scale,0]);
+      if(person.mouthPaint)mouth=attachStreetCharacterMouth(T,sprite.material);
       if(person.motionRig){sprite.frustumCulled=false;sprite.userData.standingTexture=texture}
       sprite.name=`${person.name||id} painted street character`;sprite.userData.streetPaint=true;host.add(sprite);
       fallback=fallbackByHost.get(host);

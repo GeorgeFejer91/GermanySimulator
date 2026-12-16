@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import * as T from '../assets/vendor/three/0.186.0/build/three.module.min.js';
+import {citySpriteFacing} from '../billboard-ground.js';
 import {installSpriteDepth} from '../sprite-depth.js';
 import {createNeighborSprite} from '../neighbor-sprites.js';
 import {createAtlasCharacterMouth} from '../atlas-character-mouth.js';
@@ -14,7 +15,7 @@ test('procedural fallback depth stays at the simulation sole through pitch and a
   const fit=new Function('T','personFallbackMaterial','installSpriteDepth',`return (${production('fitStreetFallback')})`)(T,()=>material,installSpriteDepth);
   const root=character('npc'),paint=root.userData.personFallback,camera=new T.PerspectiveCamera();
   root.position.set(3,2,4);root.rotation.y=.7;
-  const update=new Function('T','camera','forEachStreetBody','cityAssetSlots','buildingSlots','jwdScenery','trainSlots','renderFrustum','renderViewMatrix','trainRenderSphere',`return (${production('updateGroupVisibility')})`)(T,camera,visit=>visit({},root),[],[],[],[],new T.Frustum(),new T.Matrix4(),new T.Sphere());
+  const update=new Function('citySpriteFacing','T','camera','forEachStreetBody','cityAssetSlots','buildingSlots','jwdScenery','trainSlots','renderFrustum','renderViewMatrix','trainRenderSphere',`return (${production('updateGroupVisibility')})`)(citySpriteFacing,T,camera,visit=>visit({},root),[],[],[],[],new T.Frustum(),new T.Matrix4(),new T.Sphere());
   for(const adult of [false,true]){
     if(adult)fit(root,{figureWorldHeight:2.33});
     for(const yaw of [0,.85,-1.2]){
@@ -48,7 +49,7 @@ test('legacy atlas depth follows simulation feet at tilted camera angles and pla
   const bridge={getNpcSpriteCanvas:()=>({width:32,height:32}),npcSpriteGrids:{legacy:{cols:1,rows:1,frameWidth:32,frameHeight:32}},stationElevation:()=>3};
   const atlas=new Function('T','bridge','atlasTextureCache','atlasMaterialCache','installSpriteDepth',`return (${production('atlasSprite')})`)(T,bridge,new Map(),new Map(),installSpriteDepth);
   const camera=new T.PerspectiveCamera(),mesh=atlas('legacy',2.4);
-  const sync=new Function('bridge','camera','X','Z','atlasDepthFoot','projectBillboardFeet',`return (${production('syncAtlasSprite')})`)(bridge,camera,x=>x,z=>z,new T.Vector3(),()=>{});
+  const sync=new Function('citySpriteFacing','bridge','camera','X','Z','atlasDepthFoot','projectBillboardFeet',`return (${production('syncAtlasSprite')})`)(citySpriteFacing,bridge,camera,x=>x,z=>z,new T.Vector3(),()=>{});
   for(const yaw of [0,.85,-1.2]){
     camera.position.set(Math.sin(yaw)*9,10,Math.cos(yaw)*9);camera.lookAt(0,3,0);camera.updateMatrixWorld();
     sync(mesh,{x:2,y:1},1.2);

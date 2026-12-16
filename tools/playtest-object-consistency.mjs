@@ -63,6 +63,7 @@ try{
   const fixture=await page.evaluate(async ({occlusion,fade,atlas,vehicleView,vehicleScale,personMaterial,personCharacter,personBox,playerTargets,visibility,url})=>{
    const T=await import(url),X=x=>x,Z=y=>y,S=.02;
    const {installSpriteDepth}=await import('./sprite-depth.js');
+   const {citySpriteFacing}=await import('./billboard-ground.js');
    const bridge={player:{x:0,y:0},stationElevation:()=>0};
    const camera=new T.PerspectiveCamera(48,1,.1,100);camera.position.set(0,10,10);
    const buildingSightline=new T.Raycaster(),sightlineTarget=new T.Vector3(),sightlineDirection=new T.Vector3();
@@ -112,7 +113,13 @@ try{
    check('fallback-targets-exist',targets?.length===6);
    const ink=fallback.material.map.image.getContext('2d');
    check('fallback-source-anchors-opaque',fallback.userData.playerOcclusionPixels.every(([x,y])=>ink.getImageData(x,y,1,1).data[3]===255));
-   const head=targets[0].clone();check('fallback-head-is-pitched',Math.abs(head.x)<1e-6&&Math.abs(head.y-1.162)<.003&&Math.abs(head.z+.730)<.003);
+   const head=targets[0].clone(),headHeight=1.5*(184-23)/176;
+   const expectedHead=()=>{
+     const eye=camera.position.clone().sub(playerMesh.position).normalize();
+     const up=new T.Vector3(0,1,0).projectOnPlane(eye).normalize();
+     return playerMesh.position.clone().addScaledVector(up,headHeight);
+   };
+   check('fallback-head-is-pitched',head.distanceTo(expectedHead())<1e-6);
    const blockerPoint=camera.position.clone().lerp(head,.8),headBlocker=slot(blockerPoint.x,blockerPoint.y,blockerPoint.z,.08,.08,.08);
    check('pitched-head-old-rays-miss',!buildingObstructsPlayer(headBlocker));
    check('pitched-head-opaque-blocker-detected',buildingObstructsPlayer(headBlocker,targets));
@@ -123,7 +130,7 @@ try{
    const ownTargets=[new T.Vector3(10,20,30)];playerMesh.userData.streetPaintView={host:{visible:true},paint:{occlusionTargets:()=>ownTargets}};
    check('registered-own-targets-preserved',streetPlayerSightlineTargets()===ownTargets);delete playerMesh.userData.streetPaintView;
    playerMesh.position.set(3,2,4);playerMesh.rotation.y=.7;updateGroupVisibility();const moved=streetPlayerSightlineTargets();
-   check('fallback-targets-use-fresh-parent-transform',moved[0].distanceTo(head.clone().add(new T.Vector3(3,2,4)))<1e-6);
+   check('fallback-targets-use-fresh-parent-transform',moved[0].distanceTo(expectedHead())<1e-6);
    check('collision-root-pose-unchanged',playerMesh.position.equals(new T.Vector3(3,2,4))&&Math.abs(playerMesh.rotation.y-.7)<1e-12);
    for(const model of models){const geometries=new Set();model.traverse(node=>{if(node.geometry)geometries.add(node.geometry)});for(const geometry of geometries)geometry.dispose()}for(const material of Object.values(M))material.dispose();
    // Pixel checks use the actual production sprite material and ordinary depth.

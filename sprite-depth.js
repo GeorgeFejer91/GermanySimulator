@@ -25,20 +25,21 @@ vSpriteDepthFoot=(modelMatrix*vec4(spriteDepthFoot,1.0)).xyz;`);
 varying vec3 vSpriteDepthWorld;
 varying vec3 vSpriteDepthFoot;
 ${shader.fragmentShader}`.replace('#include <logdepthbuf_fragment>',`#include <logdepthbuf_fragment>
-// Camera-back projected onto ground defines the same upright plane for all
-// people in this view, including a reflected view. Near-overhead uses real depth.
-vec3 spriteNormal=vec3(viewMatrix[0][2],0.0,viewMatrix[2][2]);
+// Match this actor's horizontal bearing, even away from the screen centre.
+// Near overhead the upright plane is edge-on, so retain geometric depth.
+vec3 spriteEye=cameraPosition-vSpriteDepthFoot;
+vec3 spriteNormal=vec3(spriteEye.x,0.0,spriteEye.z);
 vec3 spriteRay=vSpriteDepthWorld-cameraPosition;
 float spriteDenominator=dot(spriteRay,spriteNormal);
 gl_FragDepth=gl_FragCoord.z;
-if(dot(spriteNormal,spriteNormal)>0.0001&&abs(spriteDenominator)>0.0001){
+if(dot(spriteNormal,spriteNormal)>0.0001*dot(spriteEye,spriteEye)&&abs(spriteDenominator)>0.000001){
   float spriteDistance=dot(vSpriteDepthFoot-cameraPosition,spriteNormal)/spriteDenominator;
   vec4 spriteClip=projectionMatrix*viewMatrix*vec4(cameraPosition+spriteRay*spriteDistance,1.0);
   if(spriteDistance<=0.0||spriteClip.w<=0.0||abs(spriteClip.z)>spriteClip.w)discard;
   gl_FragDepth=0.5*(spriteClip.z/spriteClip.w)+0.5;
 }`);
   };
-  material.customProgramCacheKey=()=>`${cacheKey}:upright-foot-depth-v1`;
+  material.customProgramCacheKey=()=>`${cacheKey}:upright-foot-depth-v2`;
   material.needsUpdate=true;
   return mesh;
 }

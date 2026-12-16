@@ -1,7 +1,28 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as T from '../assets/vendor/three/0.186.0/build/three.module.min.js';
-import {createBillboardGroundProjector} from '../billboard-ground.js';
+import {citySpriteFacing,createBillboardGroundProjector} from '../billboard-ground.js';
+
+test('city paint faces the eye with at most 45 degrees between its normal and the sightline',()=>{
+ const camera=new T.PerspectiveCamera(48,2,.1,150),foot=new T.Vector3(3,2,-7);
+ camera.rotation.set(-.42,.3,.1,'YXZ');
+ for(const degrees of [0,20,35,44.99,45,45.01,56,67,80,90]){
+  const elevation=degrees*Math.PI/180;
+  for(let i=0;i<24;i++){
+   const yaw=i*Math.PI/12;
+   const sightline=new T.Vector3(Math.sin(yaw)*Math.cos(elevation),Math.sin(elevation),Math.cos(yaw)*Math.cos(elevation));
+   camera.position.copy(foot).addScaledVector(sightline,12);
+   for(const full of [false,true]){
+    const r=citySpriteFacing(camera,foot,full);
+    const normal=new T.Vector3(0,0,1).applyQuaternion(r);
+    assert.ok(normal.dot(sightline)>=Math.SQRT1_2-1e-10);
+    if(degrees<90)assert.ok(normal.clone().setY(0).normalize().distanceTo(sightline.clone().setY(0).normalize())<1e-9);
+    if(full)assert.ok(normal.distanceTo(sightline)<1e-9);
+    if(!full&&degrees<=45)assert.ok(Math.abs(normal.y)<1e-10);
+   }
+  }
+ }
+});
 
 test('painted feet project to pavement without changing their camera silhouette',()=>{
  const project=createBillboardGroundProjector(T),camera=new T.PerspectiveCamera(48,1.6,.1,150);
