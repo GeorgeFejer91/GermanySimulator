@@ -1,5 +1,42 @@
 # Current combined release candidate — 19 October 2026
 
+## Living lawns and Rasenmord witnesses — 16 December 2026
+
+Scoped successor to `2c5830fb` on `codex/living-grass`. See [city rules](GAMEPLAY.md#systems)
+and [Rasenwache](AUDIO-TEXT-LIBRARY.md#rasenwache). The player’s first step on
+green turf starts the blight. Edge-connected tufts carry it to the rest of the
+lawn. A nearby walker can approach within their pavement and call out. The
+existing public-lawn timers continue to own police escalation. No new art or
+recorded speech assets are required.
+
+The initial physics review found that an approaching walker could turn in place
+at a bollard. `5b169172` routes that walker through the existing checked detour.
+The 602 focused Node checks pass, including six new obstacle cases. The camera
+and physics reviews use the same frozen revision. The prior rendering revision
+passed 51 object checks per profile and all six cold startup and input benchmarks
+on desktop and Android emulation. The new grass increases visible geometry.
+All nine measured inputs per run registered and startup stayed below 16.44 MB.
+
+Silent Chromium playtests on the revised movement cover desktop, Android
+portrait and landscape emulation and reduced motion. A leftward crossing of
+the Finanzamt lawn killed all 4,560 blades there. Other plots stayed green.
+Two witnesses approached and delivered separate calls. Pause stopped the crowd
+and the spread. Retracing the dead lawn did not raise the tally. The packaged
+site produced 31 routes plus aliases and showed the English call on
+desktop and both emulated phone orientations. See local `output/grass-playtest.md`, `output/review`
+and `output/packaged`. Physical Android, perceptual listening and the full
+mission chain were not run.
+
+The HUD-only follow-up `b22b01b4` fits the active notice beside the guide on
+short screens. The HUD fixture puts a real rule speaker in range and checks
+the rendered guide bounds instead of its empty CSS anchor. All 51 browser
+cases pass across five sizes, including the witness and lawn notice together.
+The revised package repeated the three crossings and pauses above.
+
+At handoff, the three local changesets are ready for a fast-forward from
+`origin/main` at `2c5830fb`. The next check is the Pages deployment and its
+root and compatibility URLs. Keep the publication receipt in the task report.
+
 ## Painted sprite depth release — 29 October 2026
 
 This scoped successor starts from published cursor main `5215712e` in
