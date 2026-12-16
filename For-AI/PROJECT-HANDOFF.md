@@ -1,5 +1,28 @@
 # Current combined release candidate — 19 October 2026
 
+## City sprite perspective — 16 December 2026
+
+The local `codex/sprite-camera-facing` branch builds on the conversation camera
+at `a587d00c`. The original primary checkout has unreadable cloud placeholders.
+The attached worktree uses GermanySimulator-offline. Runtime `f1c05d92` and
+test correction `30314d3c` implement the
+[camera perspective rule](./OBJECT-CONSISTENCY.md#painted-sprite-depth-protocol).
+Both independent reviewers passed the scoped change. No push, merge or deployment.
+
+The full Node run passed 2,833 of 2,835 checks. Two assertions expected the old
+shared camera rotation. The affected rerun passed all 153 after correcting those
+assertions. The 31-route build passed six WebGL depth scenarios. Full object
+checks passed for desktop and both emulated Android orientations, including
+51 geometry checks per profile and loaded and fallback buildings.
+
+See ignored `output/facing/results.md` and `comparison.png`. Across three runs
+per build and layout, median browser frame intervals were 16.3 ms desktop,
+16.6 ms portrait and 16.7 ms landscape for the new build. The 315 sampled
+sideways movement frames held the viewing angle at or below 45°. These seeded
+neighbor views used Chromium on Intel Iris Xe. Physical Android and the full
+natural mission chain remain open. Next, check lateral movement near a crowd,
+wall occlusion and conversation zoom on a physical phone.
+
 ## Street conversation camera — 16 December 2026
 
 Follow-up `82d92e5b` on the same local branch slows both directions and keeps
