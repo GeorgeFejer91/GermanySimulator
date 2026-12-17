@@ -55,7 +55,7 @@ try{
   const silent=await check();assert.equal(silent.lang,'de');assert(silent.text.includes('Bitte verlassen'));
   assert.equal(await page.locator('.dialogue-copy').evaluate(el=>el.getClientRects().length),0);
   assert.equal(await page.locator('#portrait').evaluate(el=>el.getClientRects().length),0);
-  assert.equal(await page.locator('#dialogue-next').evaluate(el=>el.dataset.measurement),'pretext-0.0.9');
+  assert.equal(await page.locator('#dialogue').isVisible(),false,'the caption carries the line without an extra confirmation');
   await page.evaluate(()=>{__subtitleTest.stopSpeech();__subtitleTest.state.voiceOn=true;__subtitleTest.state.dialogue=false;__subtitleTest.state.modal=false;document.getElementById('dialogue').hidden=true});
   if(name==='desktop'){
    const clip=JSON.parse(readFileSync(resolve(root,'assets/voices/merz/manifest.json'),'utf8')).clips.toSorted((a,b)=>b.durationSeconds-a.durationSeconds)[0];

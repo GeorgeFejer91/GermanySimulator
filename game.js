@@ -2822,7 +2822,9 @@ function dialogueReadingSeconds(d){
 }
 function updateJwdPerformance(dt){
  for(const n of npcs)if(n.jwdRole&&n.jwdGesture)n.jwdGestureAge=(n.jwdGestureAge||0)+dt;
- const d=state.dialogueData;if(state.dialogue&&d?.automatic){d.lineAge=(d.lineAge||0)+dt;const caption=!state.voiceOn||d.captionFallback,reading=dialogueReadingSeconds(d);if((d.lineComplete||caption)&&d.lineAge>=reading)nextDialogue(true)}
+ const d=state.dialogueData;
+ if(state.dialogue&&d?.autoAdvance&&d.lineComplete){nextDialogue(true);return}
+ if(state.dialogue&&d?.automatic){d.lineAge=(d.lineAge||0)+dt;const caption=!state.voiceOn||d.captionFallback,reading=dialogueReadingSeconds(d);if((d.lineComplete||caption)&&d.lineAge>=reading)nextDialogue(true)}
 }
 function updateJwdChild(dt){
  const n=jwd.child;if(!n||n.jwdTouring)return;
@@ -3063,6 +3065,30 @@ function getConversationActor(portrait=false){
               :bark?.cameraActor||(portrait&&bark?.family==="quiz-result"?bark.actor:null);
  return actor&&(npcs.includes(actor)||police.includes(actor))?actor:null;
 }
+// Close-ups can also belong to a featured speaker or a patrol encounter.
+// These recordings predate the per-clip mouth tracks. Sample only the current
+// owner's decoded voice, never the mixed output (music, effects or other NPCs).
+function getConversationOpening(actor){
+ const item=activeStimulus;
+ if(!actor||!state.voiceOn||!item?.speechStarted||document.hidden||window.GermanyHUD?.paused||getConversationActor(true)!==actor)return 0;
+ const dialogue=state.dialogue&&state.dialogueData;
+ if(dialogue?(item.family!=="dialogue"||item.cueToken!==state.dialogueVoiceToken):(item.streetActor||item.actor||item.cameraActor)!==actor)return 0;
+ const speech=getStreetSpeech(actor);
+ if(speech&&(item.clip?.mouthEnergy||item.recordingSequence))return speech.mouthOpen;
+ if(item.actor&&item.subtitleMode==="recorded"&&!speech)return 0;
+ if(item.subtitleMode==="synthetic"){
+  const age=item.subtitleElapsed?.()-item.wordStart;
+  return !speechSynthesis.paused&&age>=0&&age<.18?Math.sin(Math.PI*age/.18):0;
+ }
+ if(item.subtitleMode!=="recorded"||audio?.state!=="running"||!recordedSpeechSource?.buffer)return 0;
+ const time=item.subtitleElapsed(),buffer=recordedSpeechSource.buffer;
+ if(!Number.isFinite(time)||time<=.025||time>=buffer.duration-.015)return 0;
+ const channel=item.mouthSamples??=buffer.getChannelData(0);
+ const start=Math.floor(time*buffer.sampleRate),end=Math.min(channel.length,start+Math.ceil(buffer.sampleRate*.025));
+ let power=0;
+ for(let i=start;i<end;i++)power+=channel[i]*channel[i];
+ return Math.min(1,Math.max(0,(Math.sqrt(power/(end-start))-.009)*6));
+}
 function getNeighborDialogue(){
  if(!state.dialogue||!state.characterSpeaker?.jwdRole)return null;
  const item=activeStimulus,owned=!!item&&item.cueToken===state.dialogueVoiceToken&&item.family==="dialogue",paused=document.hidden||!!window.GermanyHUD?.paused||(owned&&item.subtitleMode==="recorded"?audio?.state!=="running":owned&&item.subtitleMode==="synthetic"?!!speechSynthesis.paused:false),speaking=!!(state.voiceOn&&owned&&item.speechStarted&&item.subtitleMode!=="silent");
@@ -3070,7 +3096,7 @@ function getNeighborDialogue(){
  const mediaTime=paused?state.neighborSpeechTime||0:clock,mouthOpen=item?.clip?.mouthEnergy==null?undefined:recordedMouthOpening(item.clip,mediaTime);
  return{id:state.characterSpeaker.id,active:true,speaking,line:state.dialogueData.lines[state.dialogueData.i]||"",lineIndex:state.dialogueData.i,cueId:state.dialogueData.jwdCueId||null,cueTarget:state.dialogueData.jwdCueTarget||null,captionTime:state.dialogueData.lineAge||0,mediaTime,mediaDuration:owned?item.subtitleDuration||0:0,cueToken:state.dialogueVoiceToken,paused:!!paused,lineComplete:!!state.dialogueData.lineComplete,awaitingSpeech:!!(state.voiceOn&&!state.dialogueData.captionFallback&&!state.dialogueData.lineComplete&&!speaking),mouthOpen:speaking?mouthOpen:0};
 }
-window.Germany3DBridge={getCampaignView:()=>({day:state.day,minutes:state.minutes,desk:state.campaign?.desk||null,enforcements:state.campaign?.removals.length||0}),get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getConversationActor,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,inParkingDistrict,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
+window.Germany3DBridge={getCampaignView:()=>({day:state.day,minutes:state.minutes,desk:state.campaign?.desk||null,enforcements:state.campaign?.removals.length||0}),get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getConversationActor,getStreetSpeech,getConversationOpening,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,inParkingDistrict,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
 const forms={
 a38:{code:"A38/1",title:"Passierschein A38 zur Beantragung eines weiteren Antrags",subtitle:"Bitte vollständig ausfüllen. Unvollständige Vollständigkeit gilt als unvollständig.",fields:[["text","VOLLSTÄNDIGER NAME"],["text","GEBURTSORT IN HEUTIGEN GEMEINDEGRENZEN"],["select","MELDESTATUS",["gemeldet","noch nicht gemeldet","gefühltermaßen gemeldet"]],["text","AKTENZEICHEN, FALLS BEREITS VORHANDEN"],["check","Ich bestätige, dass ich dieses Formular freiwillig unfreiwillig ausfülle."]]},
 wohnung:{code:"WGB-88",title:"Wohnungsgeberbestätigung zur Bestätigung einer Wohnung",subtitle:"Bestätigen Sie, dass Ihre Wohnung tatsächlich eine Wohnung ist.",fields:[["text","ANSCHRIFT"],["text","WOHNUNGSGEBENDER WOHNUNGSGEBER"],["select","ART DER ÜBERLASSUNG",["vermietet","untervermietet","mysteriös überlassen"]],["text","TATSÄCHLICHES DATUM DER TATSACHE DES EINZUGS"],["check","Ich bestätige das Vorhandensein von Wänden und mindestens einer Tür."]]},
@@ -3465,7 +3491,8 @@ function stimulusEligible(item,now=performance.now()){return citySpeechAllowed(i
 function chooseStimulusIndex(queue,lastServed,now=performance.now()){let best=-1;for(let i=0;i<queue.length;i++){const item=queue[i];if(!stimulusEligible(item,now)||item.ambient&&now<nextAmbientAt)continue;if(best<0){best=i;continue}const current=queue[best],served=lastServed.get(item.family)||0,currentServed=lastServed.get(current.family)||0;if(item.priority>current.priority||item.priority===current.priority&&(served<currentServed||served===currentServed&&item.queuedAt<current.queuedAt))best=i}return best}
 function hasStimulusFamily(family){return activeStimulus?.family===family||stimulusQueue.some(item=>item.family===family)}
 function stimulusBusy(){return !!activeStimulus||stimulusQueue.length>0||audioTextActive()}
-function queueStimulus(item){if(!state.voiceOn||!stimulusEligible(item))return false;const now=performance.now(),request={priority:STIMULUS_PRIORITY.CRITICAL,ambient:false,queuedAt:now,...item},transient=request.priority<STIMULUS_PRIORITY.CRITICAL;if(request.actor){const actor=request.actor,voiceId=request.candidateVoiceId||request.clip?.voiceId||request.voiceKey,binding=speechCatalog.productionVoices?.[voiceId];const policeActor=request.family==="police"&&police.includes(actor)&&!("id" in actor)&&!actor.pickupCar&&actor.voiceId==="polizei-heinrich-wachtmeister"&&voiceId===actor.voiceId,npcActor=npcs.includes(actor)&&typeof actor.id==="string"&&actor.id&&actor.voiceId===voiceId;if((npcActor||policeActor)&&binding?.profileId&&binding?.referenceSha256)Object.assign(request,{streetRate:request.clip?.renderedRate?1:speechCatalog.streetPlaybackRates?.[voiceId]??1,actorId:policeActor?null:actor.id,actorVoiceId:voiceId,actorProfileId:binding.profileId,actorReferenceSha256:binding.referenceSha256,actorRenderer:binding.renderer,actorModelRevision:binding.modelRevision,actorGeneration:stimulusGeneration,actorCueToken:Object.freeze({}),actorSpeechStatus:"queued"});else request.actor=null}if(transient&&activeStimulus?.family===request.family)return false;if(transient)request.expiresAt=request.expiresAt||now+AUDIO_MIX.AMBIENT_TTL_MS;for(let i=stimulusQueue.length-1;i>=0;i--)if(!stimulusEligible(stimulusQueue[i],now)||stimulusQueue[i].family===request.family&&(transient?stimulusQueue[i].priority<STIMULUS_PRIORITY.CRITICAL:stimulusQueue[i].ambient))stimulusQueue.splice(i,1);if(transient){const pending=stimulusQueue.map((queued,index)=>({queued,index})).filter(entry=>entry.queued.priority<STIMULUS_PRIORITY.CRITICAL);if(pending.length>=AUDIO_MIX.MAX_TRANSIENT_QUEUE){pending.sort((a,b)=>a.queued.priority-b.queued.priority||a.queued.queuedAt-b.queued.queuedAt);if(request.priority<pending[0].queued.priority)return false;stimulusQueue.splice(pending[0].index,1)}}stimulusQueue.push(request);pumpStimuli();return true}
+function queueStimulus(item){if(!state.voiceOn||!stimulusEligible(item))return false;const now=performance.now(),request={priority:STIMULUS_PRIORITY.CRITICAL,ambient:false,queuedAt:now,...item},transient=request.priority<STIMULUS_PRIORITY.CRITICAL;if(request.actor?.special&&npcs.includes(request.actor)&&request.clip?.voiceId===(request.actor.politician||request.actor.special))request.streetActor=request.actor;
+ if(request.actor){const actor=request.actor,voiceId=request.candidateVoiceId||request.clip?.voiceId||request.voiceKey,binding=speechCatalog.productionVoices?.[voiceId];const policeActor=request.family==="police"&&police.includes(actor)&&!("id" in actor)&&!actor.pickupCar&&actor.voiceId==="polizei-heinrich-wachtmeister"&&voiceId===actor.voiceId,npcActor=npcs.includes(actor)&&typeof actor.id==="string"&&actor.id&&actor.voiceId===voiceId;if((npcActor||policeActor)&&binding?.profileId&&binding?.referenceSha256)Object.assign(request,{streetRate:request.clip?.renderedRate?1:speechCatalog.streetPlaybackRates?.[voiceId]??1,actorId:policeActor?null:actor.id,actorVoiceId:voiceId,actorProfileId:binding.profileId,actorReferenceSha256:binding.referenceSha256,actorRenderer:binding.renderer,actorModelRevision:binding.modelRevision,actorGeneration:stimulusGeneration,actorCueToken:Object.freeze({}),actorSpeechStatus:"queued"});else request.actor=null}if(transient&&activeStimulus?.family===request.family)return false;if(transient)request.expiresAt=request.expiresAt||now+AUDIO_MIX.AMBIENT_TTL_MS;for(let i=stimulusQueue.length-1;i>=0;i--)if(!stimulusEligible(stimulusQueue[i],now)||stimulusQueue[i].family===request.family&&(transient?stimulusQueue[i].priority<STIMULUS_PRIORITY.CRITICAL:stimulusQueue[i].ambient))stimulusQueue.splice(i,1);if(transient){const pending=stimulusQueue.map((queued,index)=>({queued,index})).filter(entry=>entry.queued.priority<STIMULUS_PRIORITY.CRITICAL);if(pending.length>=AUDIO_MIX.MAX_TRANSIENT_QUEUE){pending.sort((a,b)=>a.queued.priority-b.queued.priority||a.queued.queuedAt-b.queued.queuedAt);if(request.priority<pending[0].queued.priority)return false;stimulusQueue.splice(pending[0].index,1)}}stimulusQueue.push(request);pumpStimuli();return true}
 function voiceHash(text){let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))>>>0;return h}
 function prepareRecording(url){const cached=recordingPromises.get(url);if(cached){recordingPromises.delete(url);recordingPromises.set(url,cached);return cached}const clipHash=speechCatalog.recordings?.[url]?.sha256,[path,fragment]=url.split("#"),requestUrl=/^[a-f0-9]{64}$/.test(clipHash||"")?path+(path.includes("?")?"&":"?")+"voice="+clipHash+(fragment?"#"+fragment:""):url,a=ensureAudio(),promise=queueAssetLoad(({signal}={})=>fetch(requestUrl,{signal}).then(r=>{if(!r.ok)throw new Error("Recorded voice unavailable: "+url);return r.arrayBuffer()}).then(data=>a.decodeAudioData(data)),{foreground:true}).then(buffer=>{promise.decodedBytes=buffer.length*buffer.numberOfChannels*4;let bytes=0;for(const p of recordingPromises.values())bytes+=p.decodedBytes||0;for(const [key,p] of recordingPromises){if(bytes<=16*1024*1024)break;if(p.decodedBytes){bytes-=p.decodedBytes;recordingPromises.delete(key)}}return buffer}).catch(error=>{recordingPromises.delete(url);throw error});recordingPromises.set(url,promise);return promise}
 const TRAIN_PLAYER_OBSTRUCTION_AUDIO=TRAIN_ANNOUNCEMENT_AUDIO[0];
@@ -3498,7 +3525,7 @@ function playSyntheticStimulus(item,generation){
  if(item.family==="rasenmord"||speechCatalog.productionVoices?.[item.candidateVoiceId]?.fallback==="captions"||!("speechSynthesis" in window)){
   playCaptionStimulus(item,generation);return;
  }
- item.subtitleMode="synthetic";item.subtitleDuration=0;item.subtitleProgress=0;
+ item.subtitleMode="synthetic";item.wordStart=0;item.subtitleDuration=0;item.subtitleProgress=0;
  const {text,urgent,masculine,voiceKey,lang="de-DE"}=item,u=new SpeechSynthesisUtterance(text),voices=speechSynthesis.getVoices(),languageVoices=voices.filter(v=>lang.startsWith("en")?/^en(-|_)/i.test(v.lang):/^de(-|_)/i.test(v.lang)||/german|deutsch/i.test(v.name)),localVoices=languageVoices.filter(v=>v.localService),availableVoices=localVoices.length?localVoices:languageVoices,h=voiceHash(voiceKey||text),railVoice=/^BAHN/.test(voiceKey||""),subtitleAuthority=/^SUBTITLE AUTHORITY/.test(voiceKey||""),male=masculine||railVoice||subtitleAuthority?availableVoices.find(v=>/conrad|markus|martin|stefan|hans|klaus|thorsten|yannick|male|männlich/i.test(v.name)):null;
  const officialSpeech=item.candidateVoiceId==="narrator"?speechCatalog.voices.narrator.browserSpeech:null;
  u.voice=officialSpeech?officialComputerVoice(languageVoices,officialSpeech[lang.startsWith("en")?"en":"de"]):male||availableVoices[h%Math.max(1,availableVoices.length)]||null;u.lang=lang;u.rate=officialSpeech?.rate??(subtitleAuthority?.72:railVoice?.76:(urgent?.96:.88)+(h%4)*.025);u.pitch=officialSpeech?.pitch??(subtitleAuthority?.55:item.candidateVoiceId==="jwd-theodore-maaslos"?1.18:railVoice?.68:masculine?.68:(urgent?.76:.86)+(h%5)*.035);u.volume=railVoice?.94:1;
@@ -3512,7 +3539,7 @@ function playSyntheticStimulus(item,generation){
  const finish=()=>{if(finished)return;finished=true;clearTimeout(watchdog);clearInterval(captionTimer);if(!started&&current()){playCaptionStimulus(item,generation);return}reveal();finishStimulus(item,generation)};
  const arm=ms=>{clearTimeout(watchdog);watchdog=setTimeout(()=>{if(!current())return;speechSynthesis.cancel();finish()},ms)};
  u.onstart=()=>{if(finished||!current())return;startedAt=lastBoundaryAt=performance.now();let pauseAt=0,pausedFor=0;item.subtitleElapsed=()=>{const now=performance.now();if(speechSynthesis.paused){if(!pauseAt)pauseAt=now;return (pauseAt-startedAt-pausedFor)/1000}if(pauseAt){pausedFor+=now-pauseAt;pauseAt=0}return (now-startedAt-pausedFor)/1000};reveal();startSubtitle(item);const estimatedDuration=Math.max(2000,text.trim().split(/\s+/).length*400/u.rate+400);captionTimer=setInterval(()=>{if(finished||!current()||speechSynthesis.paused)return;if(performance.now()-lastBoundaryAt>=1600)showProgress((performance.now()-startedAt)/estimatedDuration)},180);arm(Math.max(6000,text.split(/\s+/).length*900))};
- u.onboundary=event=>{if(finished||!started||!current()||typeof event.charIndex!=="number"||event.charIndex<=lastBoundaryIndex)return;lastBoundaryIndex=event.charIndex;lastBoundaryAt=performance.now();showProgress(event.charIndex/Math.max(1,text.length))};
+ u.onboundary=event=>{if(finished||!started||!current()||typeof event.charIndex!=="number"||event.charIndex<=lastBoundaryIndex)return;lastBoundaryIndex=event.charIndex;lastBoundaryAt=performance.now();item.wordStart=item.subtitleElapsed();showProgress(event.charIndex/Math.max(1,text.length))};
  u.onend=finish;u.onerror=event=>{if(finished||!current()){finish();return}if(!officialSpeech&&!started&&u.voice&&["voice-unavailable","language-unavailable","network","synthesis-failed"].includes(event.error)){const fallback=new SpeechSynthesisUtterance(text);Object.assign(fallback,{lang:u.lang,rate:u.rate,pitch:u.pitch,volume:u.volume,onstart:u.onstart,onboundary:u.onboundary,onend:finish,onerror:finish});try{speechSynthesis.speak(fallback);arm(4000);return}catch{}}finish()};arm(4000);
  try{if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.speak(u)}catch{finish()}
 }
@@ -3894,7 +3921,7 @@ function proximityAudioReady(n){
 function featuredSpriteEligible(n){const germanyOnly=n.special==="bayern"||n.special==="alice";return state.started&&!state.modal&&!state.gameOver&&(!germanyOnly||state.region==="germany")&&dist(player.x,player.y,n.x,n.y)<(n.audioRadius||SPRITE_AUDIO_RADIUS)}
 function showFeaturedSpriteBark(n,family,item){
  const line=typeof item==="string"?{text:item}:item,now=performance.now();if(hasStimulusFamily(family)||now<(n.barkAt||0)||!line?.text||!featuredSpriteEligible(n))return false;if(!state.voiceOn)n.barkAt=now+Math.max(3200,Math.min(16000,line.text.length*42))+AUDIO_MIX.FEATURED_GAP_MS;
- showWorldBark(n.name,line.text,false,line.recording||"","",{family,priority:STIMULUS_PRIORITY.FEATURED,ambient:false,isEligible:()=>featuredSpriteEligible(n),done:()=>{n.barkAt=performance.now()+AUDIO_MIX.FEATURED_GAP_MS}});return true
+ showWorldBark(n.name,line.text,false,line.recording||"","",{family,actor:n,priority:STIMULUS_PRIORITY.FEATURED,ambient:false,isEligible:()=>featuredSpriteEligible(n),done:()=>{n.barkAt=performance.now()+AUDIO_MIX.FEATURED_GAP_MS}});return true
 }
 function featuredSpriteFamily(n){return n.special==="merkel"?"politician:merkel":n.special==="borderPourer"?"politician:merz":n.special}
 function nearbyFeaturedSprite(){return npcs.find(n=>n.special&&featuredSpriteEligible(n))||null}
@@ -3920,7 +3947,7 @@ function updateMerkel(n,dt){
  if(proximityAudioReady(n)&&!hasStimulusFamily("politician:merkel")&&performance.now()>=(n.barkAt||0)){const line=merkelBehind(n)?MERKEL_BEHIND_LINE:nextPoliticianLine(n);showFeaturedSpriteBark(n,"politician:merkel",line)}
 }
 function nextBayernClip(){return nextVariant("bayern",bayernClips)}
-function bayernBark(n,force=false){const now=performance.now();if((!force&&(hasStimulusFamily("bayern")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextBayernClip();if(!force)return showFeaturedSpriteBark(n,"bayern",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"bayern",cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true}
+function bayernBark(n,force=false){const now=performance.now();if((!force&&(hasStimulusFamily("bayern")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextBayernClip();if(!force)return showFeaturedSpriteBark(n,"bayern",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"bayern",actor:n,cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true}
 function chooseBayernTarget(n,blockedSpot=-1){const links=bayernWaypoints[n.spot].links,alternatives=links.filter(spot=>spot!==blockedSpot);n.targetSpot=pick(alternatives.length?alternatives:blockedSpot<0?links:[n.spot])}
 function updateBayern(n,dt){
  if(state.region==="germany"&&proximityAudioReady(n))bayernBark(n);
@@ -3933,7 +3960,7 @@ function updateBayern(n,dt){
 function nextAliceClip(){return nextVariant("alice",aliceClips)}
 function aliceBark(n,force=false){
  const now=performance.now();if((!force&&(hasStimulusFamily("alice")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextAliceClip();
- if(!force)return showFeaturedSpriteBark(n,"alice",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"alice",cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true
+ if(!force)return showFeaturedSpriteBark(n,"alice",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"alice",actor:n,cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true
 }
 function updateAlice(n,dt){
  if(state.region==="germany"&&proximityAudioReady(n))aliceBark(n);
@@ -4255,7 +4282,18 @@ function updateHud(){
  const r=rules[state.rule%rules.length];document.getElementById("rule-id").textContent=r[0];document.getElementById("rule-text").textContent=localize(r[1]);
  const fill=document.getElementById("germanness-fill"),power=document.getElementById("law-power"),lawButton=document.getElementById("law-action"),germannessPercent=state.germanness/GERMANNESS_MAX*100;fill.style.height=germannessPercent+"%";fill.style.setProperty("--germanness",germannessPercent+"%");fill.style.filter="grayscale("+(100-germannessPercent)+"%) saturate("+(.25+germannessPercent*.0075)+")";fill.parentElement.setAttribute("aria-valuenow",state.germanness);document.getElementById("germanness-value").textContent=state.germanness+"/"+GERMANNESS_MAX;power.textContent=state.lawUnlocked?(state.lawCooldown>0?"§ IN BEARBEITUNG · "+Math.ceil(state.lawCooldown)+"s":"§ / Q · GESETZ ZITIEREN"):"§-MACHT AB "+LAW_POWER_THRESHOLD+"/"+GERMANNESS_MAX;lawButton.disabled=state.neighborLevel||!state.lawUnlocked;lawButton.title=power.textContent;renderWurstBadges();
 }
-function openDialogue(speaker,lines,portrait,done,voiceId="",subtitles,roaming=false,automatic=false,actor=null,options=null){options=options||{};if(state.dialogueData?.jwdTourId&&jwd.tour&&speaker!==jwd.tour.actor.name&&speaker!==jwd.child?.name)cancelJwdTour();stopSpeech(false);state.modal=!!options.locked||!roaming&&!automatic;state.dialogue=true;state.dialogueData={speaker,lines,portrait:portrait||"§",done,voiceId,subtitles,i:0,roaming,automatic,actor,lineAge:0,lineComplete:false,...options};renderDialogue()}
+function openDialogue(speaker,lines,portrait,done,voiceId="",subtitles,roaming=false,automatic=false,actor=null,options=null){
+ options=options||{};
+ if(state.dialogueData?.jwdTourId&&jwd.tour&&speaker!==jwd.tour.actor.name&&speaker!==jwd.child?.name)cancelJwdTour();
+ stopSpeech(false);
+ // Spoken information lives on the caption rail. Keep deliberate page turns,
+ // actual choices and the existing timed/locked sequences under their owners.
+ const autoAdvance=!automatic&&!roaming&&!options.locked&&!options.actionLabel&&!["DE","DEK","GP"].includes(portrait);
+ state.modal=!!options.locked||!roaming&&!automatic;
+ state.dialogue=true;
+ state.dialogueData={speaker,lines,portrait:portrait||"§",done,voiceId,subtitles,i:0,roaming,automatic,autoAdvance,actor,lineAge:0,lineComplete:false,...options};
+ renderDialogue();
+}
 function setDialogueVoiceBusy(busy){state.dialogueVoiceBusy=busy;document.getElementById("dialogue-next").disabled=false;document.getElementById("dialogue-speak").disabled=busy}
 function speakDialogueLine(line,start){
  const dialogue=state.dialogueData,lineIndex=dialogue?.i,ticket=dialogue&&state.characterSpeaker?.jwdRole?neighborDialogueTicket(dialogue,line):null;
@@ -4265,7 +4303,7 @@ function speakDialogueLine(line,start){
    if(ticket.owner===dialogue&&ticket.lineIndex===lineIndex)return;
    state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;setDialogueVoiceBusy(false);
    dialogue.lineComplete=true;dialogue.captionFallback=ticket.status!=='finished';dialogue.lineAge=ticket.status==='finished'?Infinity:0;
-   if(dialogue.captionFallback)document.getElementById('dialogue').hidden=false;
+   if(dialogue.captionFallback&&!dialogue.autoAdvance)document.getElementById('dialogue').hidden=false;
    return;
   }
   ticket.status='queued';
@@ -4278,8 +4316,18 @@ function speakDialogueLine(line,start){
  setDialogueVoiceBusy(state.voiceOn);
  if(speaker.startsWith('ANGELA MERKEL'))speakMerkelLine(line,options);else if(speaker.startsWith('FRIEDRICH MERZ'))speakMerzLine(line,options);else speak(line,{...options,masculine,voiceKey:speaker,candidateVoiceId:voiceId});
 }
-function renderDialogue(){const d=state.dialogueData,line=d.lines[d.i],borderMan=d.speaker.startsWith("FRIEDRICH MERZ"),memorial=d.portrait==="DEK"||d.portrait==="GP",welcome=d.portrait==="DE",dialogue=document.getElementById("dialogue"),newLine=d.renderedLineIndex!==d.i;if(newLine){d.renderedLineIndex=d.i;d.lineAge=0;d.lineComplete=false;d.captionFallback=false}document.getElementById("dialogue-next").hidden=d.automatic;document.getElementById("dialogue-speak").hidden=d.automatic;dialogue.classList.toggle("automatic",!!d.automatic);dialogue.classList.toggle("locked",!!d.locked);dialogue.classList.toggle("memorial",memorial);dialogue.classList.toggle("welcome",welcome);if(newLine||!d.neighborTicket)dialogue.hidden=d.roaming||state.voiceOn&&!welcome&&!d.captionFallback&&!d.locked;document.getElementById("speaker").textContent=d.speaker;document.getElementById("portrait").textContent=d.portrait;document.getElementById("dialogue-text").textContent=line;document.getElementById("dialogue-next").textContent=d.actionLabel|| (welcome?(state.lang==="en"?"NEXT":"WEITER"):d.i===d.lines.length-1?(state.lang==="en"?"UNDERSTOOD":"VERSTANDEN"):(state.lang==="en"?"CONTINUE":"WEITER"));document.getElementById("voice-state").textContent=state.voiceOn?(memorial?(d.portrait==="GP"?"KOSTENTAFEL · BAU + WACHSCHUTZ":"HISTORISCHER TEXT · DEUTSCH"):borderMan?"COMPUTERSTIMME · MÄNNLICH · NUR DEUTSCH":state.region==="berlin"?"COMPUTERSTIMME · DENG-LISCH":"COMPUTERSTIMME · NUR DEUTSCH"):(state.lang==="en"?"VOICE OFF":"STIMME AUS");if(memorial)dialogue.scrollTop=0;if(welcome)document.querySelector(".dialogue-copy").scrollTop=0;speakDialogueLine(line,()=>{if(!d.roaming)dialogue.hidden=false})}
-function nextDialogue(fromClock=false){if(!state.dialogue)return;const locked=state.dialogueData;if(locked?.locked&&(!fromClock||!((locked.lineComplete||!state.voiceOn||locked.captionFallback)&&locked.lineAge>=dialogueReadingSeconds(locked))))return;if(state.dialogueData?.portrait==="DE")window.GermanyHUD?.stopWelcomeFax?.();if(state.dialogueVoiceBusy){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;stopSpeech();setDialogueVoiceBusy(false)}else if(textOnlyBark&&textOnlyBark.cueToken===state.dialogueVoiceToken){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;hideWorldBark()}const d=state.dialogueData;d.i++;if(d.i<d.lines.length){renderDialogue();return}document.getElementById("dialogue").hidden=true;state.dialogue=false;state.modal=false;if(state.characterSpeaker){requestCharacterReaction(state.characterSpeaker,"review");state.characterSpeaker=null}if(d.done)d.done()}document.getElementById("dialogue-next").onclick=nextDialogue;
+function renderDialogue(){
+ const d=state.dialogueData,line=d.lines[d.i],borderMan=d.speaker.startsWith("FRIEDRICH MERZ"),memorial=d.portrait==="DEK"||d.portrait==="GP",welcome=d.portrait==="DE",dialogue=document.getElementById("dialogue"),newLine=d.renderedLineIndex!==d.i;if(newLine){d.renderedLineIndex=d.i;d.lineAge=0;d.lineComplete=false;d.captionFallback=false}
+ const controlsHidden=d.automatic||d.autoAdvance;document.getElementById("dialogue-next").hidden=controlsHidden;document.getElementById("dialogue-speak").hidden=controlsHidden;
+ dialogue.classList.toggle("automatic",!!d.automatic);dialogue.classList.toggle("locked",!!d.locked);dialogue.classList.toggle("memorial",memorial);dialogue.classList.toggle("welcome",welcome);
+ if(newLine||!d.neighborTicket)dialogue.hidden=d.autoAdvance||d.roaming||state.voiceOn&&!welcome&&!d.captionFallback&&!d.locked;
+ document.getElementById("speaker").textContent=d.speaker;document.getElementById("portrait").textContent=d.portrait;document.getElementById("dialogue-text").textContent=line;
+ document.getElementById("dialogue-next").textContent=d.actionLabel|| (welcome?(state.lang==="en"?"NEXT":"WEITER"):d.i===d.lines.length-1?(state.lang==="en"?"UNDERSTOOD":"VERSTANDEN"):(state.lang==="en"?"CONTINUE":"WEITER"));
+ document.getElementById("voice-state").textContent=state.voiceOn?(memorial?(d.portrait==="GP"?"KOSTENTAFEL · BAU + WACHSCHUTZ":"HISTORISCHER TEXT · DEUTSCH"):borderMan?"COMPUTERSTIMME · MÄNNLICH · NUR DEUTSCH":state.region==="berlin"?"COMPUTERSTIMME · DENG-LISCH":"COMPUTERSTIMME · NUR DEUTSCH"):(state.lang==="en"?"VOICE OFF":"STIMME AUS");if(memorial)dialogue.scrollTop=0;if(welcome)document.querySelector(".dialogue-copy").scrollTop=0;
+ if(d.autoAdvance&&!line?.trim()){d.lineComplete=true;return}
+ speakDialogueLine(line,()=>{if(!d.roaming&&!d.autoAdvance)dialogue.hidden=false})
+}
+function nextDialogue(fromClock=false,dismiss=false){if(!state.dialogue)return;const locked=state.dialogueData;if(locked?.locked&&(!fromClock||!((locked.lineComplete||!state.voiceOn||locked.captionFallback)&&locked.lineAge>=dialogueReadingSeconds(locked))))return;if(state.dialogueData?.portrait==="DE")window.GermanyHUD?.stopWelcomeFax?.();if(state.dialogueVoiceBusy){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;stopSpeech();setDialogueVoiceBusy(false)}else if(textOnlyBark&&textOnlyBark.cueToken===state.dialogueVoiceToken){state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;hideWorldBark()}const d=state.dialogueData;d.i++;if(!dismiss&&d.i<d.lines.length){renderDialogue();return}document.getElementById("dialogue").hidden=true;state.dialogue=false;state.modal=false;if(state.characterSpeaker){requestCharacterReaction(state.characterSpeaker,"review");state.characterSpeaker=null}if(d.done)d.done()}document.getElementById("dialogue-next").onclick=nextDialogue;
 document.getElementById("dialogue-speak").onclick=()=>{if(state.dialogue&&!state.dialogueVoiceBusy)speakDialogueLine(state.dialogueData.lines[state.dialogueData.i])};
 function showForm(type,annex=null){if(state.gameOver||missions[state.mission]?.form!==type)return;state.activeForm={type,mission:state.mission,annex};
  if(state.campaign){
@@ -4426,6 +4474,9 @@ function cityInteractionTarget(){
  // An adjacent passing citizen cannot take over an active inspection.
  const norm=normObjects.find(o=>!o.fixed&&!o.resolved&&dist(player.x,player.y,o.x,o.y)<92);
  if(norm&&state.mission===5)return{kind:"norm",object:norm};
+ // An ongoing line owns its own focus, even if a different passerby is closer.
+ const item=textOnlyBark||activeStimulus,speaker=item?.streetActor||item?.actor||item?.cameraActor;
+ if(speaker&&!speaker.arrested&&!speaker.lawPending&&(npcs.includes(speaker)||police.includes(speaker))&&dist(player.x,player.y,speaker.x,speaker.y)<145)return{kind:"speaker",object:speaker,item};
  const npc=npcs.find(n=>!n.jwdRole&&!n.surveyRole&&!n.arrested&&!n.lawPending&&dist(player.x,player.y,n.x,n.y)<92);
  if(npc)return{kind:"npc",object:npc};
  const prop=props.find(p=>p.id&&p.interactive!==false&&dist(player.x,player.y,p.x,p.y)<96);
@@ -4439,30 +4490,33 @@ function openDenkmalPlaque(){
  const subtitles=profiles.flatMap(profile=>profile.lines.map((line,lineIndex)=>profile.subtitles?.[lineIndex]??subtitleEnglish.get(line)));
  openDialogue("DENKMAL · ERINNERUNGSTAFEL",lines,"DEK",undefined,"",subtitles);
 }
-function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue();return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}
+function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue(false,!!state.dialogueData?.streetChat);return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}
 if(jwd.tour?.phase==='play'){finishIslands(jwd.tour,false);return}
 if(state.campaign&&atCampaignDoor()){campaignHome();return}
-if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="parking-resident"){talkParkingResident(target.object);return}if(target?.kind==="parking-station"){useParkingStation(target.object);return}if(target?.kind==="parking-car"){useParkingCar(target.object);return}if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="npc"){const n=target.object;
+if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="parking-resident"){talkParkingResident(target.object);return}if(target?.kind==="parking-station"){useParkingStation(target.object);return}if(target?.kind==="parking-car"){useParkingCar(target.object);return}if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="speaker"){
+ const {item,object}=target;
+ item.cameraActor=item.cameraActor===object?null:object;
+ return;
+}
+if(target?.kind==="npc"){const n=target.object;
  if(n.jwdRole){talkJwdNeighbor(n);return}
  if(requestCharacterReaction(n,["working","waiting"]))state.characterSpeaker=n;
  if(n.special){n.dialogueNearby=true;n.barkAt=performance.now()+8000}
  if(n.wisdomId){announceCurrentRule(n,true);
  }else if(n.special==="borderPourer"){
-   openDialogue(n.name,politicianDialogue(n),"FM");
-   state.dialogueData.cameraActor=n;
+   openDialogue(n.name,[nextPoliticianLine(n)],"FM",null,"",null,false,false,null,{cameraActor:n,streetChat:true});
  }else if(n.special==="merkel"){
-   openDialogue(n.name,[merkelBehind(n)?MERKEL_BEHIND_LINE:nextPoliticianLine(n)],"AM");
-   state.dialogueData.cameraActor=n;
+   openDialogue(n.name,[merkelBehind(n)?MERKEL_BEHIND_LINE:nextPoliticianLine(n)],"AM",null,"",null,false,false,null,{cameraActor:n,streetChat:true});
  }else if(n.special==="bayern"){
    bayernBark(n,true);
  }else if(n.special==="alice"){
    aliceBark(n,true);
  }else if(n.id?.startsWith("city-")){
    const rows=cityNpcDialogue(n);if(!rows)return;
-   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english),false,false,n);
+   openDialogue(n.name,rows.map(row=>row.text),"!",null,n.voiceId,rows.map(row=>row.english),false,false,n,{streetChat:true});
  }else{
    const rows=personalCrowdDialogue(n);
-   openDialogue(n.name,rows?rows.map(row=>row.text):[worldNpcLine(n.line),worldNpcLine((n.line+3)%npcLines.length)],"!",()=>innerMonologue("lost",.55),n.voiceId,rows?.map(row=>row.english),false,false,n);
+   openDialogue(n.name,rows?rows.map(row=>row.text):[worldNpcLine(n.line),worldNpcLine((n.line+3)%npcLines.length)],"!",null,n.voiceId,rows?.map(row=>row.english),false,false,n,{streetChat:true});
  }
  return
 }if(target?.kind==="prop"){microInteract(target.object);return}if(target?.kind==="norm"){const o=target.object;if(state.mission===5){if(state.campaign){inspectStreet(o);return}o.fixed=true;state.stadtbild++;toast("STADTBILD NORMIERT · "+o.label);updateHud()}else{toast("DAS IST NOCH NICHT IHR VORGANG");innerMonologue("wrongTask")};return}toast("HIER IST NIEMAND ZUSTÄNDIG");innerMonologue("lost")}
@@ -4579,6 +4633,8 @@ function updateCitySimulation(dt){
    else if(state.wanted<2&&d>520)removePoliceActor(p)
  }
 
+ const bark=textOnlyBark||activeStimulus;
+ if(bark?.cameraActor&&dist(player.x,player.y,bark.cameraActor.x,bark.cameraActor.y)>=145)bark.cameraActor=null;
  for(const n of npcs){
    if(n.jwdRole||n.surveyRole)continue;
    if(n.lawRelease){updateLawRelease(n,dt);continue}
@@ -4592,6 +4648,7 @@ function updateCitySimulation(dt){
     if((n.pause||0)>0&&!n.reactionPauseSeen){n.reactionPauseSeen=true;if(!n.interactionRequest&&!n.characterInteraction)requestCharacterReaction(n,"idle")}else if(!(n.pause>0))n.reactionPauseSeen=false;
     if(updateCharacterReaction(n,dt))continue;
    }
+   if(n===bark?.cameraActor&&n!==state.quizApproach)continue;
    if(n.special==="borderPourer"){updateBorderPourer(n,dt);continue}
    if(n.special==="merkel"){updateMerkel(n,dt);continue}
    if(n.special==="bayern"){updateBayern(n,dt);continue}
@@ -4904,12 +4961,17 @@ function drawPlayer(){
  ctx.fillStyle="#d3cbbb";ctx.beginPath();ctx.arc(0,-39,8,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#eee9dd";ctx.font="900 8px Arial";ctx.textAlign="center";ctx.fillText(state.lang==="en"?"YOU":"SIE",0,18);ctx.restore();
 }
+const interactionHint=document.getElementById("interact-hint");
+interactionHint.onclick=()=>{
+ if(!state.started||state.modal||state.dialogue||state.gameOver||window.GermanyHUD?.paused)return;
+ interact();
+};
 function nearestInteract(){
  if(state.campaign&&!state.modal&&!state.dialogue&&!window.Germany3D?.levelTransition?.active&&(jwd.tour?.phase==='play'||atCampaignDoor())){
-  const hint=document.getElementById('interact-hint');hint.hidden=false;
+  const hint=document.getElementById('interact-hint');if(hint.disabled)hint.disabled=false;hint.hidden=false;
   hint.textContent=jwd.tour?'E · SPIEL VERLASSEN':state.campaign.promise==='pending'?'E · FESTDIENST':'E · FEIERABEND BEANTRAGEN';return;
  }
- if(window.Germany3D?.levelTransition?.active){document.getElementById("interact-hint").hidden=true;return}const spot=getNeighborStandingSpot();if(spot&&!jwd.tour&&(!state.campaign||dist(player.x,player.y,spot.x,spot.y)<185)){const e=document.getElementById('interact-hint');e.hidden=!!state.dialogue;e.textContent=state.lang==='en'?'STAND IN THE GROUND HALO':'STELL DICH IN DEN LEUCHTKREIS';return}if(jwd.tour){const t=jwd.tour,n=t.leader||t.actor,near=dist(player.x,player.y,n.x,n.y)<108,english=state.lang==='en',e=document.getElementById('interact-hint'),text=t.phase==='child-arrive'&&!t.summoned?(english?'KEEP THE DOORWAY CLEAR · HARTMUT IS COMING':'TÜR FREIHALTEN · HARTMUT KOMMT'):t.waitingForGuide?(english?'LEAVE ROOM FOR HEIKO TO JOIN YOU':'PLATZ MACHEN · HEIKO KOMMT NACH'):t.pathBlocked?(english?'GIVE YOUR GUIDE ROOM TO PASS':'PLATZ MACHEN · DEIN NACHBAR MÖCHTE DURCH'):t.phase==='ready'&&near?(english?'STAND IN THE HALO · LISTEN':'IN DEN LEUCHTKREIS STELLEN · ZUHÖREN'):t.waiting?(english?'YOUR GUIDE IS WAITING · CATCH UP':'DEIN NACHBAR WARTET · KOMM NÄHER'):(english?'FOLLOW · ':'FOLGE · ')+n.name;e.hidden=!!state.dialogue&&!state.dialogueData?.roaming;if(e.textContent!==text)e.textContent=text;return}let label="";
+ if(window.Germany3D?.levelTransition?.active){document.getElementById("interact-hint").hidden=true;return}const spot=getNeighborStandingSpot();if(spot&&!jwd.tour&&(!state.campaign||dist(player.x,player.y,spot.x,spot.y)<185)){const e=document.getElementById('interact-hint');if(!e.disabled)e.disabled=true;e.hidden=!!state.dialogue;e.textContent=state.lang==='en'?'STAND IN THE GROUND HALO':'STELL DICH IN DEN LEUCHTKREIS';return}if(jwd.tour){const t=jwd.tour,n=t.leader||t.actor,near=dist(player.x,player.y,n.x,n.y)<108,english=state.lang==='en',e=document.getElementById('interact-hint'),text=t.phase==='child-arrive'&&!t.summoned?(english?'KEEP THE DOORWAY CLEAR · HARTMUT IS COMING':'TÜR FREIHALTEN · HARTMUT KOMMT'):t.waitingForGuide?(english?'LEAVE ROOM FOR HEIKO TO JOIN YOU':'PLATZ MACHEN · HEIKO KOMMT NACH'):t.pathBlocked?(english?'GIVE YOUR GUIDE ROOM TO PASS':'PLATZ MACHEN · DEIN NACHBAR MÖCHTE DURCH'):t.phase==='ready'&&near?(english?'STAND IN THE HALO · LISTEN':'IN DEN LEUCHTKREIS STELLEN · ZUHÖREN'):t.waiting?(english?'YOUR GUIDE IS WAITING · CATCH UP':'DEIN NACHBAR WARTET · KOMM NÄHER'):(english?'FOLLOW · ':'FOLGE · ')+n.name;if(!e.disabled)e.disabled=true;e.hidden=!!state.dialogue&&!state.dialogueData?.roaming;if(e.textContent!==text)e.textContent=text;return}let label="";
  if(!state.modal&&!state.dialogue&&!window.GermanyHUD?.paused){
   const target=cityInteractionTarget(),n=target?.object;
   if(target?.kind==="parking-car")label=parkingCarLabel(n);
@@ -4919,11 +4981,15 @@ function nearestInteract(){
   else if(target?.kind==="park")label="GÖRLI · KOSTENTAFEL LESEN";
   else if(target?.kind==="memorial")label="DENKMAL LESEN";
   else if(target?.kind==="building")label=n.name;
+  else if(target?.kind==="speaker"){
+   const focused=target.item.cameraActor===n;
+   label=state.lang==="en"?(focused?"ZOOM OUT":"ZOOM IN"):(focused?"HERAUSZOOMEN":"HERANZOOMEN");
+  }
   else if(target?.kind==="npc"&&(!n.jwdRole||jwdVoice(n)))label=n.jwdRole?n.name:n.special==="borderPourer"||n.special==="alice"?(state.region==="berlin"?"SATIRE STATEMENT LISTENING":"SATIRISCHE ERKLÄRUNG ANHÖREN"):(state.region==="berlin"?"COMPLAINT LISTENING":"BESCHWERDE ANHÖREN");
   else if(target?.kind==="prop")label=n.label;
   else if(target?.kind==="norm")label=state.campaign?"PRÜFEN":"AUSRICHTEN";
  }
- const e=document.getElementById("interact-hint");if(e.hidden!==!label)e.hidden=!label;const text=label?"E · "+label:"";if(e.textContent!==text)e.textContent=text
+ const e=document.getElementById("interact-hint");if(e.disabled)e.disabled=false;if(e.hidden!==!label)e.hidden=!label;const text=label?"E · "+label:"";if(e.textContent!==text)e.textContent=text
 }
 function draw(){nearestInteract()}
 // Public-domain and traditional melodies arranged as local WebAudio chiptunes.
@@ -5418,9 +5484,14 @@ document.getElementById("subtitle-toggle").onclick=()=>{state.subtitlesOn=!state
 function refreshActiveSubtitle(){const caption=activeStimulus||textOnlyBark;if(caption)startSubtitle(caption,caption.subtitleElapsed?.()||0)}
 window.addEventListener("resize",refreshActiveSubtitle);
 window.addEventListener("caption-layout-change",refreshActiveSubtitle);
-document.getElementById("voice-toggle").onclick=()=>{state.voiceOn=!state.voiceOn;document.getElementById("voice-toggle").textContent=state.voiceOn?"VOICE ON":"VOICE OFF";if(!state.voiceOn){window.GermanyKnickSpeech?.cancelPreparation();window.BuergeramtLevel?.cancelNameAnnouncement?.();stopSpeech(true);state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;setDialogueVoiceBusy(false)}else if(window.GermanyKnickSpeech?.initialName)window.GermanyKnickSpeech.rememberName(window.GermanyKnickSpeech.initialName)};
- function keydown(e){if(document.getElementById("campaign-paper")?.open)return;if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active)return;if(e.code==="Escape"&&state.campaign&&state.activeForm){document.getElementById("form-defer").click();return}if(e.code==="Escape"&&indoorVisit){stopSpeech();document.getElementById("dialogue").hidden=true;document.getElementById("form-modal").hidden=true;state.dialogue=false;leaveIndoorBuilding();return;}if(e.defaultPrevented||e.target?.closest?.("input,textarea,select,[contenteditable=\"true\"]"))return;if(state.gameOver)return;if(state.modal){if(window.Germany3D?.jobcenter?.active){if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys[e.code]=true;}else if(state.dialogue&&e.code==="KeyE"&&!e.repeat)interact();return;}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(punishmentExitInput(e.code))return;keys[e.code]=true;if(e.repeat)return;if(e.code==="KeyS"&&!state.started&&!document.getElementById("intro").classList.contains("hidden")){startGame(true);return}if(e.code==="KeyE")interact();if(e.code==="KeyQ"||e.key==="§")useLawPower()}function keyup(e){keys[e.code]=false}function clearInput(){for(const code in keys)keys[code]=false}addEventListener("keydown",keydown);addEventListener("keyup",keyup);addEventListener("blur",clearInput);document.addEventListener("visibilitychange",()=>{last=performance.now();nextFrameAt=last;syncLockedDialogueAudioFocus();if(document.hidden){clearInput();trainStationSeconds=0;trainAudioStation=null;trainIdleSeconds=0;trainIdleStation=null;if(activeStimulus?.family==="train")stopSpeech();stopPoliceChaseLoop()}else pumpAssetLoads()});
-document.querySelectorAll(".control-dock [data-key]").forEach(btn=>{const code=btn.dataset.key,down=e=>{e.preventDefault();if(punishmentExitInput(code))return;keys[code]=true;if(code==="KeyE")interact();if(code==="KeyQ")useLawPower()},up=e=>{e.preventDefault();keys[code]=false};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
+document.getElementById("voice-toggle").onclick=()=>{state.voiceOn=!state.voiceOn;document.getElementById("voice-toggle").textContent=state.voiceOn?"VOICE ON":"VOICE OFF";if(!state.voiceOn){window.GermanyKnickSpeech?.cancelPreparation();window.BuergeramtLevel?.cancelNameAnnouncement?.();stopSpeech(true);state.dialogueVoiceToken=(state.dialogueVoiceToken||0)+1;setDialogueVoiceBusy(false);if(state.dialogue&&state.dialogueData.autoAdvance&&!state.dialogueData.lineComplete)renderDialogue()}else if(window.GermanyKnickSpeech?.initialName)window.GermanyKnickSpeech.rememberName(window.GermanyKnickSpeech.initialName)};
+function leaveStreetChat(code){
+ if(code!=="Escape"&&!/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(code))return;
+ if(state.dialogue&&state.dialogueData?.streetChat)nextDialogue(false,true);
+ else if(!state.modal){const item=textOnlyBark||activeStimulus;if(item?.cameraActor)item.cameraActor=null}
+}
+ function keydown(e){if(document.getElementById("campaign-paper")?.open)return;if(window.GermanyHUD?.paused||window.Germany3D?.levelTransition?.active)return;if(e.code==="Escape"&&state.campaign&&state.activeForm){document.getElementById("form-defer").click();return}if(e.code==="Escape"&&indoorVisit){stopSpeech();document.getElementById("dialogue").hidden=true;document.getElementById("form-modal").hidden=true;state.dialogue=false;leaveIndoorBuilding();return;}if(e.defaultPrevented||e.target?.closest?.("input,textarea,select,[contenteditable=\"true\"]"))return;if(state.gameOver)return;if(!e.repeat&&(!state.modal||state.dialogue))leaveStreetChat(e.code);if(state.modal){if(window.Germany3D?.jobcenter?.active){if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys[e.code]=true;}else if(state.dialogue&&e.code==="KeyE"&&!e.repeat)interact();return;}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(punishmentExitInput(e.code))return;keys[e.code]=true;if(e.repeat)return;if(e.code==="KeyS"&&!state.started&&!document.getElementById("intro").classList.contains("hidden")){startGame(true);return}if(e.code==="KeyE")interact();if(e.code==="KeyQ"||e.key==="§")useLawPower()}function keyup(e){keys[e.code]=false}function clearInput(){for(const code in keys)keys[code]=false}addEventListener("keydown",keydown);addEventListener("keyup",keyup);addEventListener("blur",clearInput);document.addEventListener("visibilitychange",()=>{last=performance.now();nextFrameAt=last;syncLockedDialogueAudioFocus();if(document.hidden){clearInput();trainStationSeconds=0;trainAudioStation=null;trainIdleSeconds=0;trainIdleStation=null;if(activeStimulus?.family==="train")stopSpeech();stopPoliceChaseLoop()}else pumpAssetLoads()});
+document.querySelectorAll(".control-dock [data-key]").forEach(btn=>{const code=btn.dataset.key,down=e=>{e.preventDefault();if(punishmentExitInput(code))return;leaveStreetChat(code);keys[code]=true;if(code==="KeyE")interact();if(code==="KeyQ")useLawPower()},up=e=>{e.preventDefault();keys[code]=false};btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up)});
 
 
 const appSurface=document.getElementById("app");

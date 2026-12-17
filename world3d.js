@@ -3,7 +3,7 @@ import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261217-detail';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
-import {createStreetPortraitDisplay,portraitPath} from './street-character-portrait.js?v=20261217-detail';
+import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261217-street-focus';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
 import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261023-realtime-performance';
@@ -524,7 +524,7 @@ function showRendererFailure(error){
     Object.assign(missionHudCamera,{left:-innerWidth/2,right:innerWidth/2,top:innerHeight/2,bottom:-innerHeight/2});missionHudCamera.updateProjectionMatrix();
   }
   function updateMissionPointer(nearDenkmal){
-    const target=bridge.getMissionWaypoint?.();
+    const target=bridge.getConversationActor?.()?null:bridge.getMissionWaypoint?.();
     // Keep the screen-space pointer clear of nearby guides and the hologram.
     showMissionPointer(!nearDenkmal&&!!target&&Math.hypot(target.x-bridge.player.x,target.y-bridge.player.y)>(target.guide?185:36));
     missionPointer.userData.target=target?.id||null;
@@ -1438,7 +1438,7 @@ function showRendererFailure(error){
   function atlasSprite(kind,scale,adultStreet=false){
     const source=bridge.getNpcSpriteCanvas?.(kind),grid=bridge.npcSpriteGrids?.[kind];if(!source||!grid)return null;
     let tx=atlasTextureCache.get(kind);if(!tx){tx=new T.Texture(source);tx.needsUpdate=true;tx.colorSpace=T.SRGBColorSpace;tx.generateMipmaps=false;tx.minFilter=tx.magFilter=T.LinearFilter;tx.premultiplyAlpha=true;atlasTextureCache.set(kind,tx)}
-    let material=atlasMaterialCache.get(kind);if(!material){material=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});atlasMaterialCache.set(kind,material)}
+    let material=atlasMaterialCache.get(kind);if(!material){material=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});installFrontMouth(T,material,kind,grid);atlasMaterialCache.set(kind,material)}
     // Sandale masters use a 161 px neutral span. Their archive fallback uses 110 px.
     if(adultStreet)scale=ADULT_STREET_HEIGHT*(grid.frameHeight?grid.frameHeight/161:128/110);
     const pivot=grid.pivot?grid.pivot[1]/grid.frameHeight:adultStreet?121/128:null;
@@ -1455,22 +1455,23 @@ function showRendererFailure(error){
     return sprite;
   }
   function npcAppearance(n){return n.jwdRole?jwdCharacter(n):npcSprite(n)||character(n.special||n.politician?"npc":"adult")}
-  function syncAtlasSprite(q,o,height){
+  function syncAtlasSprite(q,o,height,front=false){
     const ground=bridge.stationElevation(o.x,o.y),p=q.userData.plantedHeight;
     atlasDepthFoot.set(X(o.x),ground,Z(o.y));
     q.quaternion.copy(citySpriteFacing(camera,atlasDepthFoot,!q.userData.adultStreet&&!q.userData.streetFallbackHeight));
     q.position.set(0,p??height,0).applyQuaternion(q.quaternion).add(atlasDepthFoot);
     if(q.userData.streetFallbackHeight)return;
     const source=bridge.getNpcSpriteCanvas?.(o.spriteKind||o.special);if(source&&q.material.map.image!==source){q.material.map.image=source;q.material.map.needsUpdate=true}
-    const grid=q.userData.grid,frame=o.spriteFrame||0,row=o.spriteRow||0,flip=!!o.spriteFlip;
+    const grid=q.userData.grid,frame=front?0:o.spriteFrame||0,row=front?0:o.spriteRow||0,flip=!front&&!!o.spriteFlip;
+    if(q.material.userData.opening)q.material.userData.opening.value=front?bridge.getConversationOpening(o):0;
     if(frame!==q.userData.spriteFrame||row!==q.userData.spriteRow||flip!==q.userData.spriteFlip){const uv=q.geometry.attributes.uv,base=q.userData.baseUv,u0=frame/grid.cols,v0=1-(row+1)/grid.rows;for(let i=0;i<uv.count;i++){const bx=base[i*2],by=base[i*2+1];uv.setXY(i,u0+(flip?1-bx:bx)/grid.cols,v0+by/grid.rows)}uv.needsUpdate=true;q.userData.spriteFrame=frame;q.userData.spriteRow=row;q.userData.spriteFlip=flip}
     if(grid.groundProjection)projectBillboardFeet(q,camera,ground+.012);
     q.userData.atlasMouth?.sync(grid,o,bridge.getStreetSpeech?.(o),bridge.getHUDState?.()?.paused===true);
   }
-  function syncMerkel(q,o){syncAtlasSprite(q,o,1.21)}
-  function syncBayern(q,o){syncAtlasSprite(q,o,1.455)}
-  function syncAlice(q,o){syncAtlasSprite(q,o,1.21)}
-  function syncBorderPourer(q,o){syncAtlasSprite(q,o,1.31)}
+  function syncMerkel(q,o,front){syncAtlasSprite(q,o,1.21,front)}
+  function syncBayern(q,o,front){syncAtlasSprite(q,o,1.455,front)}
+  function syncAlice(q,o,front){syncAtlasSprite(q,o,1.21,front)}
+  function syncBorderPourer(q,o,front){syncAtlasSprite(q,o,1.31,front)}
   function pickup(item){const type=item.type,g=new T.Group();if(type==="pfand"){const m=new T.Mesh(new T.CylinderGeometry(.07,.09,.5,9),mat(0x566153)),fallback=new T.Group();m.position.y=.25;fallback.add(m);g.add(fallback);installCityModel(g,fallback,"pfand-bottle",{x:.18,y:.55,z:.18},item,detailPropLoader?null:model=>art.dress(model,"pfand-bottle"))}else g.add(art.snack(item));return g}
 
   let streetPaintManifest=null,streetPaintManifestError=null;
@@ -2311,7 +2312,7 @@ function showRendererFailure(error){
   function speakerDetail(actor){
     const id=actor.jwdRole||(actor.sandale&&actor.spriteKind)||(policeMeshes.has(actor)?'patrol-'+actor.policeVariant:registeredStreetPaint(actor));
     if(!id)return null;
-    const opening=bridge.getStreetSpeech?.(actor)?.mouthOpen;
+    const opening=bridge.getConversationOpening?.(actor)??bridge.getStreetSpeech?.(actor)?.mouthOpen;
     const neighbor=neighborDetail(id);
     if(neighbor)return {id,texture:neighbor,opening};
     const path=portraitPath(id);
@@ -2791,10 +2792,10 @@ function showRendererFailure(error){
       if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
       if(syncStreetPaint(q,n,presentationDt))return;
       if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches)}
-      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n);
-      else if(q.userData.merkelSprite)syncMerkel(q,n);
-      else if(q.userData.bayernSprite)syncBayern(q,n);
-      else if(q.userData.aliceSprite)syncAlice(q,n);
+      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,speaker===n);
+      else if(q.userData.merkelSprite)syncMerkel(q,n,speaker===n);
+      else if(q.userData.bayernSprite)syncBayern(q,n,speaker===n);
+      else if(q.userData.aliceSprite)syncAlice(q,n,speaker===n);
       else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"])syncAtlasSprite(q,n,1.21);
       else if(q.userData.grid)syncAtlasSprite(q,{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip},1.21);
       else syncChar(q,n);

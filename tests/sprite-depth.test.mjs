@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import * as T from '../assets/vendor/three/0.186.0/build/three.module.min.js';
 import {citySpriteFacing} from '../billboard-ground.js';
+import {installFrontMouth} from '../street-character-portrait.js';
 import {installSpriteDepth} from '../sprite-depth.js';
 import {createNeighborSprite} from '../neighbor-sprites.js';
 import {createAtlasCharacterMouth} from '../atlas-character-mouth.js';
@@ -47,7 +48,7 @@ test('legacy atlas depth follows simulation feet at tilted camera angles and pla
   const source=readFileSync(new URL('../world3d.js',import.meta.url),'utf8');
   const production=name=>{const start=source.indexOf(`  function ${name}(`),end=source.indexOf('\n  }',start);return source.slice(start,end+4)};
   const bridge={getNpcSpriteCanvas:()=>({width:32,height:32}),npcSpriteGrids:{legacy:{cols:1,rows:1,frameWidth:32,frameHeight:32}},stationElevation:()=>3};
-  const atlas=new Function('T','bridge','atlasTextureCache','atlasMaterialCache','installSpriteDepth',`return (${production('atlasSprite')})`)(T,bridge,new Map(),new Map(),installSpriteDepth);
+  const atlas=new Function('T','bridge','atlasTextureCache','atlasMaterialCache','installSpriteDepth','installFrontMouth',`return (${production('atlasSprite')})`)(T,bridge,new Map(),new Map(),installSpriteDepth,installFrontMouth);
   const camera=new T.PerspectiveCamera(),mesh=atlas('legacy',2.4);
   const sync=new Function('citySpriteFacing','bridge','camera','X','Z','atlasDepthFoot','projectBillboardFeet',`return (${production('syncAtlasSprite')})`)(citySpriteFacing,bridge,camera,x=>x,z=>z,new T.Vector3(),()=>{});
   for(const yaw of [0,.85,-1.2]){
@@ -57,6 +58,19 @@ test('legacy atlas depth follows simulation feet at tilted camera angles and pla
     assert(anchor.distanceTo(new T.Vector3(2,3,1))<1e-6,'world depth is attached to ground, not the tilted quad bottom');
     const eye=camera.position.clone().sub(anchor).normalize();
     assert(mesh.getWorldDirection(new T.Vector3()).distanceTo(eye)<1e-6,'off-centre atlas faces the eye from its own sole');
+  }
+  for(const kind of ['borderPourer','alice','bayern','merkel']){
+    const actor={x:2,y:1,special:kind,spriteRow:2,spriteFrame:3,spriteFlip:true};
+    const grid=bridge.npcSpriteGrids[kind]=JSON.parse(readFileSync(new URL('../assets/characters/'+kind+'/manifest.json',import.meta.url)));
+    [grid.frameWidth,grid.frameHeight]=grid.frame_size;
+    const body=atlas(kind,2.4);
+    bridge.getConversationOpening=owner=>owner===actor ? .75 : 0;
+    sync(body,actor,1.2,true);
+    assert.deepEqual([body.userData.spriteRow,body.userData.spriteFrame,body.userData.spriteFlip],[grid.walks.down.row,0,false]);
+    assert.equal(body.material.userData.opening.value,.75);
+    sync(body,actor,1.2,false);
+    assert.deepEqual([body.userData.spriteRow,body.userData.spriteFrame,body.userData.spriteFlip],[2,3,true]);
+    assert.equal(body.material.userData.opening.value,0);
   }
 });
 

@@ -53,6 +53,33 @@ export function portraitPath(id){
  if(!Object.hasOwn(lips,id))return null;
  return id.startsWith('quiz-')?'./assets/quiz-characters/'+id.slice(5)+'.webp':'./assets/characters/portraits/'+id+'.webp';
 }
+// The front-facing pose is the top-left cell of each featured walker sheet.
+// Mouth centre and half-width in native pixels, then the legacy fallback.
+const frontLips={
+ borderPourer:[[117,106,10],[65,55,5]],
+ merkel:[[96,106,11],[64,51,6]],
+ alice:[[95,86,6],[63,41,4]],
+ bayern:[[97,94,8],[64,47,5]]
+};
+export function installFrontMouth(T,material,kind,grid){
+ const anchors=frontLips[kind];
+ if(anchors)installMouth(material,new T.Vector3(...anchors[grid.frameHeight?0:1]));
+}
+function installMouth(material,lip){
+ const mouth=material.userData.opening={value:0};
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.opening=mouth;
+  shader.uniforms.lip={value:lip};
+  shader.fragmentShader='uniform float opening; uniform vec3 lip;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 offset=(vec2(vMapUv.x,1.0-vMapUv.y)*vec2(textureSize(map,0))-lip.xy);
+   float shape=max(0.0,1.0-pow(abs(offset.x)/lip.z,2.0));
+   float gap=opening*shape*lip.z*.42;
+   float shift=clamp(offset.y,-gap*.25,gap*.75)*(1.0-smoothstep(0.0,lip.z,abs(offset.y)));
+   diffuseColor*=texture2D(map,vMapUv+vec2(0.0,shift/float(textureSize(map,0).y)));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.008,.005),smoothstep(.0,1.2,min(offset.y+gap*.25,gap*.75-offset.y)));
+  `);
+ };
+}
 export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
  const scene=new T.Scene(),camera=new T.OrthographicCamera();let quad=null;
  const viewport=new T.Vector4(),scissor=new T.Vector4(),color=new T.Color(),center=new T.Vector3(),size=new T.Vector3();
@@ -61,21 +88,8 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
  function detailedPortrait({texture,id,opening},mesh){
   if(!detailQuad){
    const material=new T.MeshBasicMaterial({map:texture,transparent:true});
-   const mouth=material.userData.opening={value:0};
    const scale=texture.image.width===texture.image.height?texture.image.width/200:1;
-   const lip=new T.Vector3(...lips[id]).multiplyScalar(scale);
-   material.onBeforeCompile=shader=>{
-    shader.uniforms.opening=mouth;
-    shader.uniforms.lip={value:lip};
-    shader.fragmentShader='uniform float opening; uniform vec3 lip;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-     vec2 offset=(vec2(vMapUv.x,1.0-vMapUv.y)*vec2(textureSize(map,0))-lip.xy);
-     float shape=max(0.0,1.0-pow(abs(offset.x)/lip.z,2.0));
-     float gap=opening*shape*lip.z*.42;
-     float shift=clamp(offset.y,-gap*.25,gap*.75)*(1.0-smoothstep(0.0,lip.z,abs(offset.y)));
-     diffuseColor*=texture2D(map,vMapUv+vec2(0.0,shift/float(textureSize(map,0).y)));
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.008,.005),smoothstep(.0,1.2,min(offset.y+gap*.25,gap*.75-offset.y)));
-    `);
-   };
+   installMouth(material,new T.Vector3(...lips[id]).multiplyScalar(scale));
    detailQuad=new T.Mesh(new T.PlaneGeometry(texture.image.width/texture.image.height,1),material);
   }
   detailQuad.material.userData.opening.value=mesh.userData.neighborMouth?.value??opening??0;
@@ -116,10 +130,11 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    const square=mesh===detailQuad&&detail.texture.image.width===detail.texture.image.height;
    const quiz=square&&detail.id.startsWith('quiz-');
    const patrol=square&&detail.id.startsWith('patrol-');
-   const halfY=size.y*(quiz ? .285 : patrol ? .355 : square ? .43 : owner.jwdRole==='child' ? .255 : .19),halfX=halfY;
+   const halfY=size.y*(frontLips[owner.special] ? .24 : quiz ? .285 : patrol ? .355 : square ? .43 : owner.jwdRole==='child' ? .255 : .19),halfX=halfY;
+   if(owner.special==='borderPourer')center.x+=size.x*.022;
    if(patrol)center.x+=size.x*(lips[detail.id][0]/200-.5);
    // The Sandale atlas reserves extra space above each walking frame.
-   const top=square ? .5 : owner.sandale ? .34 : .515;
+   const top=square ? .5 : owner.sandale ? .34 : frontLips[owner.special] ? (mesh.userData.grid.frameHeight ? .35 : .47) : .515;
    center.y+=size.y*top-halfY;
    canvas.dataset.detail=mesh===detailQuad?detail.id:'live';
    camera.left=-halfX;camera.right=halfX;camera.top=halfY;camera.bottom=-halfY;camera.near=.01;camera.far=20;

@@ -24,7 +24,8 @@ try{
   for(const [mark,extra] of edits){assert.ok(body.includes(mark),file+' fixture changed');body=body.replace(mark,extra+mark)}
   await page.route('**/'+file+'*',r=>r.fulfill({contentType:'text/javascript; charset=utf-8',body}));
  }
- await instrument('game.js',[['requestAnimationFrame(loop);\n})();',
+ // Capture the same silent line across slow PNG encoding and viewport changes.
+ await instrument('game.js',[['placement==="law"?8500:', 'options.family==="dialogue"?60000:'],['requestAnimationFrame(loop);\n})();',
    'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
  await instrument('world3d.js',[
    ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
@@ -124,7 +125,7 @@ try{
  await page.locator('#campaign-paper[open] [data-decision="continue"]').click();
  if(await page.evaluate(()=>!!document.fullscreenElement))await page.evaluate(()=>document.exitFullscreen());
  await wait(()=>!city.state.modal&&!city.state.dialogue);
- for(const role of ['street','swabian','parent','watcher','child','police']){
+ for(const role of ['street','borderPourer','merkel','bayern','alice','swabian','parent','watcher','child','police']){
   await page.evaluate(role=>{
    const {player,npcs,state}=city;
    if(role==='police'){
@@ -132,13 +133,21 @@ try{
     city.policeContact({x:player.x+40,y:player.y-28,facing:0,phase:0,policeVariant:'male'});return;
    }
    if(role==='child')city.summonJwdChild({actor:npcs.find(a=>a.jwdRole==='parent')});
-   const n=npcs.find(a=>role==='street'?a.id?.startsWith('city-'):a.jwdRole===role);
+   const n=npcs.find(a=>role==='street'?a.id?.startsWith('city-'):a.jwdRole===role||a.special===role);
    if(!n)throw Error('Missing actor '+role);
    Object.assign(player,{x:n.x+45,y:n.y+36});
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },role);
   await wait(()=>lens.camera.zoom>1.8&&lens.speakerPortrait.inspect().active);
   if(role==='police')await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.closeup==='patrol-male');
+  if(await page.evaluate(()=>!!city.getConversationActor()?.special)){
+   await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.grid);
+   assert.deepEqual(await page.evaluate(()=>{const pose=lens.speakerMesh(city.getConversationActor()).userData;return[pose.spriteRow,pose.spriteFrame]}),[0,0]);
+   assert.equal((await shot(role)).portrait.detail,'live');
+   await page.evaluate(()=>city.nextDialogue(true));
+   await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+   continue;
+  }
   if(role==='swabian'){
    const fallback=await shot('waiting-for-detail');
    assert.equal(fallback.portrait.detail,'live');releaseTexture();

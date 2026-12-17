@@ -30,6 +30,28 @@ test('the camera follows the current conversation, independent of voice playback
   assert.equal(h.getConversationActor(),null);
 });
 
+test('featured mouth follows only the current speaker and decoded voice, including silence and pause',()=>{
+  const actor={special:'borderPourer'},other={special:'merkel'};
+  const samples=new Float32Array(1000);samples.fill(.2,250,275);
+  let time=.25;
+  const item={streetActor:actor,cameraActor:actor,subtitleMode:'recorded',subtitleElapsed:()=>time,speechStarted:true};
+  const h=vm.createContext({state:{started:true,voiceOn:true},npcs:[actor,other],police:[],activeStimulus:item,textOnlyBark:null,
+    recordedSpeechSource:{buffer:{duration:1,sampleRate:1000,getChannelData:()=>samples}},
+    audio:{state:'running'},getStreetSpeech:()=>null,document:{hidden:false},window:{GermanyHUD:{paused:false}}});
+  vm.runInContext(game.slice(game.indexOf('function getConversationActor('),game.indexOf('function getNeighborDialogue(')),h);
+  assert.equal(h.getConversationOpening(actor),1);
+  assert.equal(h.getConversationOpening(other),0);
+  time=.5;assert.equal(h.getConversationOpening(actor),0);
+  time=.25;h.window.GermanyHUD.paused=true;assert.equal(h.getConversationOpening(actor),0);
+  h.window.GermanyHUD.paused=false;
+  item.cameraActor=null;assert.equal(h.getConversationOpening(actor),0);
+  Object.assign(h.state,{dialogue:true,dialogueVoiceToken:4,dialogueData:{cameraActor:actor}});
+  Object.assign(item,{family:'dialogue',cueToken:3});
+  assert.equal(h.getConversationOpening(actor),0,'an older line cannot move this mouth');
+  item.cueToken=4;assert.equal(h.getConversationOpening(actor),1);
+  h.state.voiceOn=false;assert.equal(h.getConversationOpening(actor),0);
+});
+
 function fixture(aspect=1.6){
   const camera=new T.PerspectiveCamera(48,aspect,.1,150);
   const h=vm.createContext({T,camera,S:.02,bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});

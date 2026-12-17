@@ -18,7 +18,7 @@ const neighborActivity=extract('function neighborActivityActive(){','\nfunction 
 const neighborVoice=source.split('\n').find(line=>line.startsWith('function jwdVoice('));
 assert.ok(neighborVoice,'production neighbor voice whitelist is included');
 const exitInput=extract('function punishmentExitInput(','\nfunction updateJwdPunishment(');
-const functions=[neighborVoice,neighborActivity,target,interaction,hint,exitInput,keydown].join('\n');
+const functions=[extract('function leaveStreetChat(','function keydown(e){'),neighborVoice,neighborActivity,target,interaction,hint,exitInput,keydown].join('\n');
 const building=(id,d)=>({id,name:id.toUpperCase(),doorX:d,doorY:0});
 const person=(name,d,extra={})=>({id:name,name,x:d,y:0,line:0,voiceId:'fixture-voice',...extra});
 const prop=(id,d,extra={})=>({id,label:id.toUpperCase(),x:d,y:0,...extra});
@@ -26,7 +26,7 @@ const noTarget=['toast:HIER IST NIEMAND ZUSTÄNDIG','monologue:lost'];
 function observe(options={}){
  const events=[],node={hidden:true,textContent:''};
  const state={started:true,gameOver:false,dialogue:false,modal:false,lang:'de',region:'berlin',mission:0,stadtbild:0,...options.state};
- const context={
+ const context={activeStimulus:options.speech||null,textOnlyBark:null,police:[],
   window:{Germany3D:{levelTransition:{active:!!options.transition}},GermanyHUD:{paused:!!options.paused}},
   state,jwd:{tour:options.tour||null,allocated:!!options.allocated,met:new Set(options.met||[])},
   jwdLane:options.jwdLane||{x:0,y:0,w:300,h:300},player:{x:0,y:0},keys:{},

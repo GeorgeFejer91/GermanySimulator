@@ -84,12 +84,21 @@ for (const region of ['berlin', 'germany']) {
   }
 }
 
-test('ordinary dialogue keeps its existing speech-start presentation after the welcome', () => {
+test('ordinary speech after the welcome needs no acknowledgement, payments remain explicit', () => {
   const b = briefing('berlin', true, 'de');
   vm.runInContext('openHumorWelcome();nextDialogue();nextDialogue();openDialogue("AMT",["Ein Satz."],"§")', b.context);
   assert.equal(b.element('dialogue').classList.contains('welcome'), false);
   assert.equal(b.element('dialogue').hidden, true);
-  assert.equal(b.element('dialogue-next').textContent, 'VERSTANDEN');
+  assert.equal(b.element('dialogue-next').hidden,true);
   b.speech.at(-1).options.start();
-  assert.equal(b.element('dialogue').hidden, false);
+  assert.equal(b.element('dialogue').hidden,true);
+  b.speech.at(-1).options.done();
+  b.context.npcs=[];
+  vm.runInContext(sourceOf('updateJwdPerformance')+'; updateJwdPerformance(.016)',b.context);
+  assert.equal(b.state.modal,false);assert.equal(b.state.dialogue,false);
+  b.context.openDialogue('POLIZEI',['35 Euro.'],'§',null,'',null,false,false,null,{actionLabel:'35 € BEZAHLEN'});
+  b.speech.at(-1).options.start();b.speech.at(-1).options.done();
+  b.context.updateJwdPerformance(10);
+  assert.equal(b.state.dialogue,true);assert.equal(b.element('dialogue').hidden,false);
+  assert.equal(b.element('dialogue-next').textContent,'35 € BEZAHLEN');
 });
