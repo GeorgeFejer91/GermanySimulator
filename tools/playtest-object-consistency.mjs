@@ -79,7 +79,7 @@ try{
   rootEntry=await awaitCanonicalEntry(page,requestedRootUrl);
   if(pickupCamera)await page.evaluate(()=>window.__pickupCameraProbe=true);
   }
-  const fixture=await page.evaluate(async ({occlusion,fade,atlas,vehicleView,vehicleScale,personMaterial,personCharacter,personBox,playerTargets,visibility,url})=>{
+  const fixture=await page.evaluate(async ({silhouette,occlusion,fade,atlas,vehicleView,vehicleScale,personMaterial,personCharacter,personBox,playerTargets,visibility,url})=>{
    const T=await import(url),X=x=>x,Z=y=>y,S=.02;
    const {installSpriteDepth}=await import('./sprite-depth.js');
    const {citySpriteFacing}=await import('./billboard-ground.js');
@@ -184,7 +184,7 @@ try{
    syncVehicleScale(vehicleSlot);check('live-traffic-retains-scale',vehicleSlot.group.scale.toArray().every(v=>v===1.4));
    syncVehicleScale(vehicleSlot,.4,.6);check('vortex-multiplies-base-scale',Math.abs(vehicleSlot.group.scale.x-1.4*.4*(1+.6*.82))<1e-12);syncVehicleScale(vehicleSlot);check('vortex-restores-base-scale',vehicleSlot.group.scale.toArray().every(v=>v===1.4));
    renderer.dispose();return{checks,fadeAtHalfSecond:rates};
-  },{occlusion:production('buildingObstructsPlayer'),fade:production('updateBuildingOcclusion'),atlas:production('atlasSprite'),vehicleView:production('isVehicleVisible'),vehicleScale:production('syncVehicleScale'),personMaterial:production('personFallbackMaterial'),personCharacter:production('character'),personBox:source.match(/const box=([^\r\n]+);/)[1],playerTargets:production('streetPlayerSightlineTargets'),visibility:production('updateGroupVisibility'),url:source.match(/const THREE_URL="([^"]+)"/)[1]});
+  },{silhouette:JSON.parse(source.match(/const silhouette=(\[.*?\]);/)[1]),occlusion:production('buildingObstructsPlayer'),fade:production('updateBuildingOcclusion'),atlas:production('atlasSprite'),vehicleView:production('isVehicleVisible'),vehicleScale:production('syncVehicleScale'),personMaterial:production('personFallbackMaterial'),personCharacter:production('character'),personBox:source.match(/const box=([^\r\n]+);/)[1],playerTargets:production('streetPlayerSightlineTargets'),visibility:production('updateGroupVisibility'),url:source.match(/const THREE_URL="([^"]+)"/)[1]});
   if(geometryOnly){
    if(errors.length)throw Error(errors.join('\n'));
    report.cases.push({name,verdict:'PASS',fixture,errors,scope:'Production geometry only; full-world startup/readiness/city NOT RUN'});

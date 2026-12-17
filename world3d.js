@@ -1610,7 +1610,7 @@ function showRendererFailure(error){
   }
   function displayedStreetRoot(root){const view=root.userData.streetPaintView;return view?.host.visible?view.host:root}
   const speakerHead=new T.Vector3(),speakerChest=new T.Vector3();
-  const silhouette=[[0,.2],[0,.65],[0,.9],[-.12,.9],[.12,.9],[0,1.4]];
+  const silhouette=[[0,0.2],[0,0.65],[0,0.9],[-0.12,0.9],[0.12,0.9],[0,1.4]];
   const bodyTargets=silhouette.map(()=>new T.Vector3());
   function conversationSightlines(speaker){
     const points=streetPlayerSightlineTargets();
