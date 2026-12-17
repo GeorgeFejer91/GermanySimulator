@@ -1422,6 +1422,15 @@ function showRendererFailure(error){
       if(travel>.01)q.rotation.y=Math.atan2(o.x-previousX,o.y-previousY);
       const target=travel>.01?Math.sin(q.userData.walkPhase)*.38:0,s=q.userData.walkSwing=(q.userData.walkSwing||0)+(target-(q.userData.walkSwing||0))*(travel>.01?1:.28);
       q.userData.ll.rotation.x=s;q.userData.rl.rotation.x=-s;q.userData.la.rotation.x=-s*.7;q.userData.ra.rotation.x=s*.7;
+      // Rotate the sole's toe and heel about the ankle. Raise only the joint
+      // whose lowest corner would otherwise sink into the paving.
+      const sole=q.userData.ll.userData?.soleBounds;
+      if(sole){
+        const base=-sole.min.y,vertical=base*Math.cos(s),sine=Math.sin(s);
+        const toe=sole.max.z*sine,heel=sole.min.z*sine;
+        q.userData.ll.position.y=Math.max(base,vertical+Math.max(toe,heel));
+        q.userData.rl.position.y=Math.max(base,vertical-Math.min(toe,heel));
+      }
     }
   }
   function jwdCharacter(n){

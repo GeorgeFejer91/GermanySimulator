@@ -862,10 +862,10 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         if(score>=11)for(const y of [.123,.19])box(milk,0,y,.119,.052,.052,.013,0,0,.785);
       }
       // The white foot is visible between both straps and beyond the front one.
-      oval(shoe?white:navy,0,-.19,.052,.086,.06,.153);
-      box(shoe?0xd89a55:white,0,-.246,.057,.178,.035,.317);
-      box(ink,0,-.262,.057,.181,.016,.318);
-      for(const z of [.044,.125]){
+      oval(shoe?white:navy,0,-.19,.022,.086,.06,.139);
+      box(shoe?0xd89a55:white,0,-.246,.023,.178,.035,.285);
+      box(ink,0,-.262,.023,.181,.016,.286);
+      for(const z of [.015,.089]){
         box(shoe?leather:milk,0,-.132,z,shoe?.178:.13,.025,shoe?.04:.018);
         if(shoe){
           for(const s of sides)box(leather,.082*s,-.18,z,.02,.108,.04);
@@ -901,7 +901,7 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         if(royal){
           box(sun,x-.177,.772,.124,.063,.274,.033);
           for(const [i,c] of [ink,berry,sun].entries())
-            box(c,x-.316,.878-i*.061,.122,.251,.062,.032);
+            box(c,x-.268,.878-i*.061,.122,.17,.062,.032);
         }
       }
       if(s>0&&level>=9){
@@ -927,6 +927,8 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       [root.userData.ra,build('Brezel '+variant(2,4,10,13,14),p=>arm(p,1))]
     ];
     const foot=build('Schuh '+variant(1,3,10,11),leg);
+    if(!foot.geometry.boundingBox)foot.geometry.computeBoundingBox();
+    root.userData.ll.userData.soleBounds=foot.geometry.boundingBox;
     parts.push([root.userData.ll,foot],[root.userData.rl,foot.clone()]);
     if(current)for(const [,mesh] of current.parts)mesh.removeFromParent();
     for(const [parent,mesh] of parts)parent.add(mesh);

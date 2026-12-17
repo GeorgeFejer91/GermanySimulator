@@ -176,6 +176,36 @@ test('eleven wardrobe ranks retain the 15 point economy and give every gain a di
   }
 });
 
+test('the walking sole stays above ground and inside the player radius, including the longest stride',()=>{
+  const source=readFileSync(new URL('../world3d.js',import.meta.url),'utf8');
+  const sync=vm.runInNewContext('('+source.slice(source.indexOf('  function syncChar('),source.indexOf('  function jwdCharacter('))+')',
+    {bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});
+  const actor=playerRig(),player={x:0,y:0};
+  const vertex=new T.Vector3();
+  for(let score=0;score<=15;score++){
+    art.outfit(actor,score);
+    for(let i=0;i<=12;i++){
+      const step=.2;
+      actor.userData.walkPhase=i*Math.PI/6-step*.13;
+      actor.userData.worldX=player.x;actor.userData.worldY=player.y-step;
+      sync(actor,player);
+      actor.updateMatrixWorld(true);
+      for(const foot of [actor.userData.ll,actor.userData.rl]){
+        const mesh=foot.children[0],points=mesh.geometry.attributes.position;
+        let min=Infinity,max=0;
+        for(let j=0;j<points.count;j++){
+          vertex.fromBufferAttribute(points,j).applyMatrix4(mesh.matrixWorld);
+          min=Math.min(min,vertex.y);max=Math.max(max,Math.hypot(vertex.x,vertex.z));
+        }
+        assert.ok(Math.abs(min)<1e-6,'sole '+min);
+        assert.ok(max<=.32,'extended foot '+max);
+      }
+      const total=new T.Box3().setFromObject(actor,true);
+      assert.ok(total.min.x>=-.7&&total.max.x<=.7&&total.max.y<1.78,'clear doorway');
+    }
+  }
+});
+
 test('paint projection reuses UVs, respects original positions and separates regional finishes',()=>{
   const kit=createStreetArt(T,testCanvas);
   const geometry=new T.BoxGeometry(1,1,2),original=geometry.attributes.position.array.slice();
