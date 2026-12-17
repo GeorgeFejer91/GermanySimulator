@@ -91,6 +91,24 @@ test('each registered street speaker resolves to its own detailed source',()=>{
  assert.equal(portraitPath('unregistered'),null);
 });
 
+test('a slow neighbor load never enlarges a blank silhouette, whichever painting arrives first',()=>{
+ const f=fixture(),shot={aspect:1.5,bottom:.8,progress:1};
+ const detail={id:'swabian',texture:new THREE.Texture()};
+ const placeholder=f.mesh.clone();
+ placeholder.userData.personFallback=true;
+ assert.equal(f.display.update(placeholder,f.actor,0,detail,shot),false);
+ assert.equal(f.display.inspect().active,false);
+ f.mesh.userData.neighborPaint=true;
+ assert.ok(f.display.update(f.mesh,f.actor,1,detail,shot));
+ assert.equal(f.display.inspect().detail,'live');
+ assert.equal(f.display.update(placeholder,f.actor,2,detail,shot),false);
+ assert.equal(f.display.inspect().active,false);
+ detail.texture.image={width:448,height:736};
+ assert.ok(f.display.update(placeholder,f.actor,3,detail,shot));
+ assert.equal(f.display.inspect().detail,'swabian');
+ f.display.dispose();
+});
+
 test('delayed detail picks up the speaker clock and never takes ownership of a source texture',()=>{
  const f=fixture(),id='stadt-monika-zebra',texture=new THREE.Texture();
  let disposed=0;

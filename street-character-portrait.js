@@ -113,12 +113,16 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
  function clear(){retire();failed=null}
  function update(mesh,owner,now,detail=null,shot=null){
   if((!frame&&!shot)||!owner||!mesh?.geometry||!mesh.material?.map?.image||!Number.isFinite(now)){clear();return false}
+  const detailReady=detail?.texture?.image&&Object.hasOwn(lips,detail.id);
+  // The unpainted street silhouette has a texture but no facial features.
+  // Keep the street visible until either of the actor's paintings is ready.
+  if(mesh.userData.personFallback===true&&!detailReady){clear();return false}
   if(failed?.mesh===mesh&&failed?.actor===owner)return false;
   if(actor!==owner||source!==mesh){clear();actor=owner;source=mesh}
   if(!shot&&now-last<.04)return !!canvas;
   let previousTarget,autoClear,autoReset,alpha,saved=false;
   try{
-   if(detail?.texture?.image&&Object.hasOwn(lips,detail.id))mesh=detailedPortrait(detail,mesh);
+   if(detailReady)mesh=detailedPortrait(detail,mesh);
    if(!shot&&!target){
     const width=Math.min(384,Math.max(256,Math.ceil(128*(globalThis.devicePixelRatio||1)))),height=width;
     canvas=frame.ownerDocument.createElement('canvas');canvas.width=width;canvas.height=height;canvas.dataset.actor=owner.id||'';canvas.setAttribute('aria-hidden','true');
