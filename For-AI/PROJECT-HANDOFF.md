@@ -10,7 +10,8 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] On `codex/street-sprite-speaker`, `427f2afb` keeps the city mesh and its own speech cues for all nine examiners. Rüdiger now has a mouth registered to his standing sprite. `925b0c3e` measures the caption rail for short landscape screens. The answer sheet retains the dossier portrait.
 - [x] Controlled silent Chromium on G-B2-04 with simulated browser speech callbacks showed Rüdiger on the sidewalk, an active mouth, no portrait pass, the subsequent sheet and a successful touch answer. Reviewed all nine rendered street speakers at 390 × 844. Also exercised desktop, reduced motion and rotation. No physical phone or listening check. The original 128 × 160 street art is soft at high zoom. Foreground traffic can cross the legs.
 - [x] Physics and camera reviewers checked the planted pose, speech release, sightlines and depth. No collision, route, scale, vehicle, recording or text changes. All eight camera checks passed after the landscape adjustment. The voice request CLI subprocess exceeded its 15 s timeout during concurrent testing.
-- [ ] Integrate with the quiz feedback and welcome work from the same base, verify the package and confirm the live street interaction. The cloud checkout was unreadable. The linked worktree uses the verified `GermanySimulator-offline` repository.
+- [x] Integrated quiz feedback and the welcome fax at `f9d1f4e3`. Both reviewers cleared the combined behavior. The voice CLI passed separately. The packaged G-B2-04 interaction and campaign through replay passed. The geometry probe now imports the atlas mouth helper and passes 51 checks each on desktop and two emulated phone orientations.
+- [ ] Check the release receipt for the final full-suite result, deployed SHA and live interaction. The cloud checkout was unreadable. The linked worktree uses the verified `GermanySimulator-offline` repository.
 
 ### Wrong quiz answers · 18 December 2026
 

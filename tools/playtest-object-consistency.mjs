@@ -82,6 +82,7 @@ try{
   const fixture=await page.evaluate(async ({silhouette,occlusion,fade,atlas,vehicleView,vehicleScale,personMaterial,personCharacter,personBox,playerTargets,visibility,url})=>{
    const T=await import(url),X=x=>x,Z=y=>y,S=.02;
    const {installSpriteDepth}=await import('./sprite-depth.js');
+   const {installFrontMouth}=await import('./street-character-portrait.js');
    const {citySpriteFacing}=await import('./billboard-ground.js');
    const bridge={player:{x:0,y:0},stationElevation:()=>0};
    const camera=new T.PerspectiveCamera(48,1,.1,100);camera.position.set(0,10,10);
