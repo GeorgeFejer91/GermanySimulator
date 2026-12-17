@@ -121,7 +121,7 @@ addEventListener('keydown',event=>{
  else if(event.code==='Escape'&&!fax.hidden&&!manual){event.preventDefault();pending=false;hideFax(true,()=>reminder(true))}
 },true);
 function stopWelcomeFax(){welcomeSound?.cancel();welcomeSound=null}
-function welcomeFax(){stopWelcomeFax();const dialogue=byId('dialogue');if(document.hidden||dialogue.hidden||!dialogue.classList.contains('welcome'))return;welcomeSound=window.Germany3DBridge?.playFaxTransition()||null}
+function welcomeFax(){stopWelcomeFax();const dialogue=byId('dialogue');if(document.hidden||dialogue.hidden||!dialogue.classList.contains('welcome'))return;welcomeSound=window.Germany3DBridge?.playFaxTransition('welcome')||null}
 window.GermanyHUD={openList:()=>openFile(),releaseDialog:()=>modalFocus.sync(null),get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
 
 // Native dialog restoration runs while the busy HUD still hides the list.

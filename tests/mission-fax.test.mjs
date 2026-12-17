@@ -121,6 +121,26 @@ test('fax sound supplies its audio clock, effects bus and cancellation for all s
  assert.equal(sources.length,11);assert.equal(context.feed.duration,1.08);assert(outputs.includes(bus));a.currentTime=5.5;assert.equal(context.feed.elapsed(),.5);context.feed.cancel();assert(sources.every(n=>n.stopAt===undefined));
 });
 
+test('welcome plays the recorded feed once, cancels even while loading and stops a failed-load fallback',async()=>{
+ const game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
+ const fn=game.slice(game.indexOf('function playFaxFeed('),game.indexOf('// A little rising squeal'));
+ const starts=[],stops=[],bus={},buffer={duration:4.08};
+ let recording=Promise.resolve(buffer),fallbacks=0;
+ const audio={createBufferSource(){return {connect:node=>node,start(){starts.push(this.buffer)},stop(){stops.push(this.buffer)}}},
+  createGain:()=>({gain:{},connect:node=>assert.equal(node,bus)})};
+ const ctx=vm.createContext({document:{hidden:false},ensureAudio:()=>audio,soundEffectOutput:()=>bus,
+  prepareRecording:path=>{assert.equal(path,'./assets/fax-machine-paper-feed.mp3');return recording},
+  playSynthFaxFeed(){fallbacks++;return {cancel(){stops.push('synth')}}}});
+ vm.runInContext(game.match(/const FAX_FEED_AUDIO=.*$/m)[0]+'\n'+fn,ctx);
+ const pending=ctx.playFaxFeed();pending.cancel();
+ await recording;assert.equal(starts.length,0);
+ const feed=ctx.playFaxFeed();await recording;
+ assert.deepEqual(starts,[buffer]);feed.cancel();feed.cancel();assert.deepEqual(stops,[buffer]);
+ recording=Promise.reject(Error('offline'));
+ const substitute=ctx.playFaxFeed();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(fallbacks,1);substitute.cancel();assert.deepEqual(stops,[buffer,'synth']);
+});
+
 for(const reduced of [true,false])test(`welcome fax starts once and cancels on replay, exit and background; reduced ${reduced}`,()=>{
  const h=hud({reduced});h.node('dialogue').hidden=false;h.node('dialogue').classList.add('welcome');h.state.busy=true;h.refresh();
  const feeds=h.feeds,cancels=h.cancellations;
