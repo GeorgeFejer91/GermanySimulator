@@ -57,13 +57,15 @@ test('Hartmut owned interaction plans terminate from every direction and gait ph
   assert.equal(actor.touristFacing,heading);assert.equal(actor.gaitDistance,0);
  }
 });
-test('Hartmut retains his own voice binding and existing opt-in audition without inventing production media',()=>{
+test('Hartmut retains his own voice binding and opt-in audition alongside his recorded lawn call',()=>{
  const context={window:{}};vm.runInNewContext(readFileSync('For-AI/AUDIO-TEXT-LIBRARY.js','utf8'),context);
  const catalog=context.window.GermanySimulatorAudioText;
  const baseline=JSON.parse(readFileSync('assets/sprite-sources/street-speaker-motion/hartmut-keller/adult-v1/voice-baseline.json'));
  assert.equal(p.id,baseline.voiceId);assert.equal(JSON.stringify(catalog.productionVoices[p.id]),JSON.stringify(baseline.binding));
  assert.equal(baseline.recordings.length,0,'worker base has no admitted own recording');
- assert.equal(Object.values(catalog.recordings).filter(clip=>clip.voiceId===p.id).length,0);
+ const owned=Object.values(catalog.recordings).filter(clip=>clip.voiceId===p.id);
+ assert.deepEqual(owned.map(c=>c.trigger),['rasenmord']);
+ assert.ok(catalog.candidateClip(p.id,'RASENMORD!'));
  assert.equal(hash(asset(baseline.existingAudition.file)),baseline.existingAudition.sha256);
  assert.equal(catalog.candidateClip(p.id,baseline.existingAudition.source),null,'normal route retains existing synthesis/caption policy');
  for(const saved of baseline.recordings){

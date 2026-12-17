@@ -5,6 +5,32 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Street voice verification · 17 December 2026
+
+The `codex/street-voice-controls` worktree adds per-character delivery to
+42 recorded street profiles and four separate browser settings to the parking
+survey. All 20 lawn witnesses now own their German “Rasenmord!” call. The quiz
+sting matches the three scripted “Nein”s. The cast shares ten original speakers
+and 24 references. Keep the approved bindings and stable delivery rates together.
+
+The [review](./STREET-SPEECH-REVIEW.json) covers all 94 active recorded street
+clips. Unprompted German Whisper large-v3 and assistant listening checked the
+complete encoded lines. A second run reproduced all 145 file and playback-rate
+readings plus the independent whole-word and spelled controls. Nine lines have
+specific recognition notes. All 20 calls matched as one word. All packaged
+street audio hashes matched the review. Repeat the [audio checks](./VOICE-SYNTH-PROTOCOL.md#audio-synthesis-reality-check-before-publication)
+when the script, delivery or recording changes.
+
+Run `node tools/playtest-street-voices.mjs` after packaging and append
+`--live` after Pages deploys. This checks the compatibility entry, an actual
+decoded call, missing and muted playback, caption languages and interruption
+in silent Chromium with controlled actor placement. See
+`output/playwright/street-package/` and `output/playwright/street-live/`.
+The campaign run used supplied interview and tour state. Human listening,
+device-dependent browser speech and physical Android remain separate checks.
+
+### Integrated delivery
+
 - [x] Reconcile the six local development tips since `8ff4b42f`, including
   the nested conversation camera branch. The three-day campaign, registration,
   desk and checklist share one runtime with the parking survey, living lawns,

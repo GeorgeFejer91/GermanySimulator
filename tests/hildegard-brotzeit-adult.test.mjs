@@ -53,6 +53,8 @@ test('Hildegard production family keeps fixed voice, original recordings and exa
  const baseline=JSON.parse(readFileSync(author+'voice-baseline.json'));for(const [file,digest] of Object.entries(baseline.hashes))assert.equal(hash(readFileSync(file)),digest);
  const context={window:{}};vm.runInNewContext(readFileSync('For-AI/AUDIO-TEXT-LIBRARY.js','utf8'),context);const catalog=context.window.GermanySimulatorAudioText;
  assert.equal(catalog.productionVoices[person.id].profileId,baseline.profileId);
- const clips=Object.entries(catalog.recordings).filter(([,value])=>value.voiceId===person.id);assert.equal(clips.length,baseline.selectedRecordingCount);
+ const clips=Object.entries(catalog.recordings).filter(([,value])=>value.voiceId===person.id);
+ assert.equal(clips.filter(([,c])=>c.trigger!=='rasenmord').length,baseline.selectedRecordingCount);
+ assert.equal(clips.filter(([,c])=>c.trigger==='rasenmord').length,1);
  for(const [path,clip] of clips){assert.equal(hash(asset(path)),clip.sha256);assert.equal(clip.profileId,baseline.profileId);assert.equal(catalog.candidateClip(person.id,clip.source),path)}
 });

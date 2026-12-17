@@ -160,6 +160,14 @@ body. The fictional shorthand identifier remains visual because tokens such as
 | `laws/thorsten-negative-rule-10.mp3` | 6.034 s | `E756A6D111EA4D5FA5CB90E38926BDA99D935B5806DC1EBA27E5B466C6848D68` |
 | `laws/thorsten-negative-rule-11.mp3` | 11.572 s | `942945849804D61B5B535BE095EB4908AA220661A9C3068E51B8CB79533FE4D8` |
 
+## Rasenwache
+
+The 20 German calls in `rasenwache/` use the existing street cast's CC0
+EmoDB references with Chatterbox Multilingual 0.1.7 (MIT). The
+[manifest](rasenwache/manifest.json) records the model revision, individual
+profiles, reference hashes, input, extraction, playback rate and delivery
+hashes. The recordings contain only the spoken word “Rasenmord!”.
+
 ## Einbürgerungstest wrong-answer sting
 
 `quiz-wrong-answer.mp3` was supplied by the user from their local
@@ -168,6 +176,11 @@ citizenship-quiz wrong-answer reaction.
 
 - Duration: 4.415 seconds
 - SHA-256: `376E13DCD4BA9C270618A5ED5CD1CFDB9D5ECDC84C9C3DB2061C7CDF4BF02005`
+
+These are the original source details. The current delivery retains the last
+three “Nein” calls (2.455–3.820 s), with an 18 ms fade-in and normalized level.
+The 1.365 s decoded excerpt has SHA-256
+`066b6ab14f13af12eab27af0f3ec761313322851b09df85774327a281ab45ea2`.
 
 Its external redistribution provenance and license should be confirmed before
 publishing it outside the user's project. It is not relicensed under the

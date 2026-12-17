@@ -7,6 +7,8 @@ const root = resolve(process.argv[2] || 'output/site');
 const origin = 'https://germanysimulator.de/';
 const pending = new Map(['index.html', '3d.html', 'jury.html', 'game.js', 'world3d.js', 'game-hud.js',
   'styles.css', 'street-character-portrait.js', 'neighbor-sprites.js',
+  'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
+  ...JSON.parse(readFileSync('assets/voices/rasenwache/manifest.json')).clips.map(clip=>clip.file),
   'assets/characters/neighbors/schwabingen-detail.webp', 'assets/characters/portraits/patrol-male.webp',
   'campaign.js', 'parking-survey.js', 'stadtmobiliar.js', 'level-links.json',
   'assets/models/denkmal/kiesinger.glb', 'assets/tourists/towelMan/movement-atlas.webp']

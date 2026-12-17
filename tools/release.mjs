@@ -97,6 +97,9 @@ if (mode !== '--verify') {
   const main = audit();
   if (mode === '--publish') {
     git('diff', '--check', main, candidate);
+    node('tools/curate-voice-library.mjs', '--check');
+    node('--test', 'tests/street-voice-controls.test.mjs', 'tests/street-speech-actor.test.mjs',
+      'tests/living-grass.test.mjs');
     node('--test', 'tests/conversation-camera.test.mjs', 'tests/street-character-portrait.test.mjs',
       'tests/street-painted-occlusion.test.mjs', 'tests/neighbor-sprites.test.mjs');
     node('tools/build-level-pages.mjs');
