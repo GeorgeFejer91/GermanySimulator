@@ -2650,7 +2650,7 @@ function showRendererFailure(error){
     leaveAmtDirectMode();syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;
     const px=X(bridge.player.x),pz=Z(bridge.player.y),elevation=bridge.stationElevation(bridge.player.x,bridge.player.y);
     camera.position.set(px,11.5+elevation,pz+14);camera.lookAt(px,1+elevation,pz-2.7);
-    updateGroupVisibility();updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);
+    updateGroupVisibility();updateBuildingOcclusion(undefined,streetPlayerSightlineTargets(),streetOccluders);
   }
   const buildingLevels=createBuildingLevels({THREE:T,renderer,scene,camera,clearInput:()=>bridge.clearInput?.(),mobile:amtMobile,reducedMotion:amtReducedMotion,
     getDoor:id=>buildingSlots.find(slot=>slot.building.id===id)?.door,
@@ -2790,7 +2790,7 @@ function showRendererFailure(error){
     updatePowerPlants();
     updateGroupVisibility();
     livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
-    updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,streetPlayerSightlineTargets(),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
+    updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
     if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     if(speaker){
       const mesh=speakerMesh(speaker);

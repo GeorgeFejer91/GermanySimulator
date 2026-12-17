@@ -114,3 +114,20 @@ test('both people fit across approach angles, portrait and shallow landscape',()
     }
   }
 });
+
+test('speaker rays extend the live silhouette without contaminating exterior transitions',()=>{
+  const player=[new T.Vector3(1,2,3)];
+  const h=vm.createContext({T,streetPlayerSightlineTargets:()=>player,
+    ADULT_STREET_HEIGHT:2,CHILD_STREET_HEIGHT:1,bridge:{stationElevation:()=>4},X:x=>x,Z:y=>y});
+  vm.runInContext(world.slice(world.indexOf('  const speakerHead='),world.indexOf('  function streetPlayerSightlineTargets(')),h);
+  assert.equal(h.conversationSightlines(null),player);
+  for(const [jwdRole,height] of [['parent',2],['child',1]]){
+    const points=h.conversationSightlines({x:3,y:7,jwdRole});
+    assert.equal(points.length,3);assert.equal(points[0],player[0]);assert.equal(player.length,1);
+    assert.deepEqual(points[1].toArray(),[3,4+height*.9,7]);
+    assert.ok(points[2].y<points[1].y&&points[2].y>4);
+  }
+  const exterior=world.slice(world.indexOf('  function prepareLevelExterior('),world.indexOf('  window.Germany3D={'));
+  assert.doesNotMatch(exterior,/conversationSightlines/);
+  assert.match(world.slice(world.indexOf('  window.Germany3D={')),/updateBuildingOcclusion\(undefined,conversationSightlines\(speaker\)/);
+});
