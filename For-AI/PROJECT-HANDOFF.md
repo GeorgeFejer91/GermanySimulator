@@ -1,4 +1,4 @@
-# Integrated release · 17 December 2026
+# Integrated release · 18 December 2026
 
 **Release goal** Keep one launchable game on main, reconcile the linked
 development branches at every major delivery, and keep speakers clearly
@@ -11,6 +11,13 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] Controlled silent Chromium on G-B2-04 with simulated browser speech callbacks showed Rüdiger on the sidewalk, an active mouth, no portrait pass, the subsequent sheet and a successful touch answer. Reviewed all nine rendered street speakers at 390 × 844. Also exercised desktop, reduced motion and rotation. No physical phone or listening check. The original 128 × 160 street art is soft at high zoom. Foreground traffic can cross the legs.
 - [x] Physics and camera reviewers checked the planted pose, speech release, sightlines and depth. No collision, route, scale, vehicle, recording or text changes. All eight camera checks passed after the landscape adjustment. The voice request CLI subprocess exceeded its 15 s timeout during concurrent testing.
 - [ ] Integrate with the quiz feedback and welcome work from the same base, verify the package and confirm the live street interaction. The cloud checkout was unreadable. The linked worktree uses the verified `GermanySimulator-offline` repository.
+
+### Wrong quiz answers · 18 December 2026
+
+- [x] On `codex/quiz-nein` from `5f7d7696`, a wrong answer consumes the card once and queues the original `quiz-wrong-answer.mp3` before the examiner correction. The score notice still shows the answer. Tested both regions, all topics, duplicate input, absent examiner recordings, voice off and correct answers. No changes to world geometry, cameras or movement.
+- [x] In silent Chromium on the package, used controlled encounters and clicked or tapped the real choices. The MP3 started and ended once at normal speed for both a desktop mistake and a 390 × 844 mistake at zero points. Saw the German and English captions, then the original examiner. Correct and muted answers started no clip. No physical phone test. Assistant listening confirmed three clear “Nein”s in the unchanged 1.365 s MP3. After an interrupted local Whisper rerun, matched both fresh controls and all 147 existing large-v3 results against the package and reviewed speeds.
+- [x] Campaign replay passed on retry after a screenshot timeout. Reviewed all 15 captures, including the final desk at 200% zoom. The test supplies interview and tour state.
+- [ ] Verify deployment on the ordinary public URL. The cloud checkout at `Documents/GitHub/GermanySimulator` could not hydrate. Used the linked checkout of `GermanySimulator-offline`.
 
 ### Angry German lawn calls · 17 December 2026
 

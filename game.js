@@ -4200,10 +4200,18 @@ function answerCitizenshipQuiz(index){
    uiTone(170,.16,"sawtooth",.045);
    const topic=q.type==="fahrschule"?"traffic":q.type||"civic";
    const comments=character?.id&&quizCharacterLibrary.corrections?.[state.region]?.[topic];
-   const feedback=comments?nextVariant("quiz-result-"+state.region+"-"+topic,comments):speechClip("quiz-wrong-answer");
-   showWorldBark(character?character.name+" · "+character.title:"ENTTÄUSCHTER PRÜFUNGSBEAUFTRAGTER",feedback.text,true,character?"":feedback.recording,"",{family:"quiz-result",actor:quizActor,candidateVoiceId:character?.voiceId||feedback.voiceId,subtitle:feedback.english,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});
-   // Silent barks share a single caption slot. Leave it to the examiner.
-   addGermanness(-1,"FALSCH · RICHTIG: "+copy.choices[q.answer],state.voiceOn||!comments);
+   const result={family:"quiz-result",priority:STIMULUS_PRIORITY.CRITICAL,ambient:false};
+   // Keep the original recording independent of the examiner voice lookup.
+   if(state.voiceOn||!comments){
+    const sting=speechClip("quiz-wrong-answer");
+    showWorldBark("ENTTÄUSCHTER PRÜFUNGSBEAUFTRAGTER",sting.text,true,sting.recording,"",{...result,subtitle:sting.english});
+   }
+   if(comments){
+    const feedback=nextVariant("quiz-result-"+state.region+"-"+topic,comments);
+    showWorldBark(character.name+" · "+character.title,feedback.text,true,"","",{...result,actor:quizActor,candidateVoiceId:character.voiceId,subtitle:feedback.english});
+   }
+   // Silent barks share a single caption slot. Keep the quiz feedback visible.
+   addGermanness(-1,"FALSCH · RICHTIG: "+copy.choices[q.answer],state.voiceOn);
   }
 }
 document.getElementById("quiz-choices").addEventListener("click",event=>{const button=event.target.closest("button[data-answer]");if(button&&!button.disabled)answerCitizenshipQuiz(Number(button.dataset.answer))});
