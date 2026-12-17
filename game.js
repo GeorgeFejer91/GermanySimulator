@@ -2894,7 +2894,7 @@ function policeContact(officer=null){
   state.finesPaidCents=(state.finesPaidCents||0)+3500;
   const balance=(state.policeAccountCents/100).toFixed(2);
   toast(en?`€35 PAID · ACCOUNT €${balance}${state.policeAccountCents<0?' · OVERDRAFT':''}`:`35 € BEZAHLT · KONTO ${balance} €${state.policeAccountCents<0?' · DISPO':''}`);updateHud();
- },'polizei-heinrich-wachtmeister',[english],false,false,null,{paymentCents:fine?3500:0,actionLabel:fine?(en?'PAY €35':'35 € BEZAHLEN'):null});
+ },'polizei-heinrich-wachtmeister',[english],false,false,null,{cameraActor:officer,paymentCents:fine?3500:0,actionLabel:fine?(en?'PAY €35':'35 € BEZAHLEN'):null});
  encounter=state.dialogueData;updateHud();
 }
 function arrestPlayer(){
@@ -2967,6 +2967,16 @@ function recordedMouthOpening(clip,mediaTime){
  const value=energy[index];
  return Number.isFinite(value)?Math.max(0,Math.min(1,value/255)):0;
 }
+// Only an in-person exchange owns the close-up. Passing remarks and tour travel stay wide.
+function getConversationActor(){
+ if(!state.started||state.gameOver)return null;
+ const d=state.dialogue&&state.dialogueData;
+ if(d?.roaming||(!d&&state.modal))return null;
+ const neighbor=state.characterSpeaker;
+ const actor=d?d.actor||d.cameraActor||(neighbor?.jwdRole&&d.speaker===neighbor.name?neighbor:null)
+              :(textOnlyBark||activeStimulus)?.cameraActor;
+ return actor&&(npcs.includes(actor)||police.includes(actor))?actor:null;
+}
 function getNeighborDialogue(){
  if(!state.dialogue||!state.characterSpeaker?.jwdRole)return null;
  const item=activeStimulus,owned=!!item&&item.cueToken===state.dialogueVoiceToken&&item.family==="dialogue",paused=document.hidden||!!window.GermanyHUD?.paused||(owned&&item.subtitleMode==="recorded"?audio?.state!=="running":owned&&item.subtitleMode==="synthetic"?!!speechSynthesis.paused:false),speaking=!!(state.voiceOn&&owned&&item.speechStarted&&item.subtitleMode!=="silent");
@@ -2974,7 +2984,7 @@ function getNeighborDialogue(){
  const mediaTime=paused?state.neighborSpeechTime||0:clock,mouthOpen=item?.clip?.mouthEnergy==null?undefined:recordedMouthOpening(item.clip,mediaTime);
  return{id:state.characterSpeaker.id,active:true,speaking,line:state.dialogueData.lines[state.dialogueData.i]||"",lineIndex:state.dialogueData.i,cueId:state.dialogueData.jwdCueId||null,cueTarget:state.dialogueData.jwdCueTarget||null,captionTime:state.dialogueData.lineAge||0,mediaTime,mediaDuration:owned?item.subtitleDuration||0:0,cueToken:state.dialogueVoiceToken,paused:!!paused,lineComplete:!!state.dialogueData.lineComplete,awaitingSpeech:!!(state.voiceOn&&!state.dialogueData.captionFallback&&!state.dialogueData.lineComplete&&!speaking),mouthOpen:speaking?mouthOpen:0};
 }
-window.Germany3DBridge={get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,inParkingDistrict,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
+window.Germany3DBridge={get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getConversationActor,getStreetSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,inParkingDistrict,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:()=>playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
 const forms={
 a38:{code:"A38/1",title:"Passierschein A38 zur Beantragung eines weiteren Antrags",subtitle:"Bitte vollständig ausfüllen. Unvollständige Vollständigkeit gilt als unvollständig.",fields:[["text","VOLLSTÄNDIGER NAME"],["text","GEBURTSORT IN HEUTIGEN GEMEINDEGRENZEN"],["select","MELDESTATUS",["gemeldet","noch nicht gemeldet","gefühltermaßen gemeldet"]],["text","AKTENZEICHEN, FALLS BEREITS VORHANDEN"],["check","Ich bestätige, dass ich dieses Formular freiwillig unfreiwillig ausfülle."]]},
 wohnung:{code:"WGB-88",title:"Wohnungsgeberbestätigung zur Bestätigung einer Wohnung",subtitle:"Bestätigen Sie, dass Ihre Wohnung tatsächlich eine Wohnung ist.",fields:[["text","ANSCHRIFT"],["text","WOHNUNGSGEBENDER WOHNUNGSGEBER"],["select","ART DER ÜBERLASSUNG",["vermietet","untervermietet","mysteriös überlassen"]],["text","TATSÄCHLICHES DATUM DER TATSACHE DES EINZUGS"],["check","Ich bestätige das Vorhandensein von Wänden und mindestens einer Tür."]]},
@@ -3429,9 +3439,9 @@ function showWorldBark(speaker,msg,urgent=true,recording="",placement="",stimulu
  if(!citySpeechAllowed(stimulus.family||speaker))return false;
  const box=document.getElementById("police-bark"),speakerEl=document.getElementById("bark-speaker"),textEl=document.getElementById("police-bark-text"),captionOnly=placement!=="law";
  let silentItem=null;
- const start=()=>{speakerEl.textContent=speaker;textEl.textContent=msg;box.dataset.family=stimulus.family||speaker;box.classList.toggle("law-quote",placement==="law");box.classList.toggle("rail-announcement",placement==="rail");box.classList.toggle("caption-only",captionOnly);box.hidden=false;uiTone(urgent?1280:880,.06,"square",.035);stimulus.start?.()},done=()=>{if(speakerEl.textContent===speaker&&textEl.textContent===msg){box.hidden=true;box.classList.remove("law-quote","rail-announcement","caption-only")}if(silentItem&&textOnlyBark===silentItem){textOnlyBark=null;clearSubtitle()}stimulus.done?.()};
+ const start=delivery=>{if(delivery&&stimulus.cameraActor)delivery.cameraActor=stimulus.cameraActor;speakerEl.textContent=speaker;textEl.textContent=msg;box.dataset.family=stimulus.family||speaker;box.classList.toggle("law-quote",placement==="law");box.classList.toggle("rail-announcement",placement==="rail");box.classList.toggle("caption-only",captionOnly);box.hidden=false;uiTone(urgent?1280:880,.06,"square",.035);stimulus.start?.()},done=()=>{if(speakerEl.textContent===speaker&&textEl.textContent===msg){box.hidden=true;box.classList.remove("law-quote","rail-announcement","caption-only")}if(silentItem&&textOnlyBark===silentItem){textOnlyBark=null;clearSubtitle()}stimulus.done?.()};
  const options={urgent,voiceKey:stimulus.voiceKey||speaker,candidateVoiceId:stimulus.candidateVoiceId||"",start,done,captionOnly,captionSpeaker:captionOnly?speaker:"",family:stimulus.family||speaker,priority:stimulus.priority??(urgent?STIMULUS_PRIORITY.REACTIVE:STIMULUS_PRIORITY.AMBIENT),ambient:stimulus.ambient??true,isEligible:stimulus.isEligible,subtitle:stimulus.subtitle,cueToken:stimulus.cueToken,actor:stimulus.actor};
- if(!state.voiceOn){hideWorldBark();start();const duration=placement==="law"?8500:Math.max(3200,Math.min(16000,msg.length*42)),at=performance.now();silentItem=textOnlyBark={...options,text:msg,subtitleDuration:duration/1000,subtitleElapsed:()=>(performance.now()-at)/1000};startSubtitle(silentItem);showWorldBark.t=setTimeout(done,duration);return}
+ if(!state.voiceOn){hideWorldBark();start();const duration=placement==="law"?8500:Math.max(3200,Math.min(16000,msg.length*42)),at=performance.now();silentItem=textOnlyBark={...options,cameraActor:stimulus.cameraActor,text:msg,subtitleDuration:duration/1000,subtitleElapsed:()=>(performance.now()-at)/1000};startSubtitle(silentItem);showWorldBark.t=setTimeout(done,duration);return}
  const profileRecording=options.candidateVoiceId?speechCatalog.candidateClip?.(options.candidateVoiceId,msg):null;if(profileRecording||recording)speakRecorded(msg,profileRecording||recording,options);else if(speaker.startsWith("ANGELA MERKEL"))speakMerkelLine(msg,options);else if(speaker.startsWith("FRIEDRICH MERZ"))speakMerzLine(msg,options);else speak(msg,{...options,masculine:speaker==="POLIZEI"||speaker.startsWith("FRIEDRICH MERZ")||speaker.startsWith("BAHN")})
 }
 let railLawIndex=0,railHoldTimer=0,railLawNextAt=0,playerHoldingLast=false;
@@ -3568,7 +3578,7 @@ function announceCurrentRule(speaker=null,manual=false){
  const person=speaker||wisdom.nearbySpeaker(npcs,player,now),definition=wisdom.definitions.find(row=>row.id===person?.wisdomId);
  if(!definition||person.arrested||person.lawPending||!npcs.includes(person)||dist(player.x,player.y,person.x,person.y)>180||(!manual&&now-(person.wisdomSpokeAt??-Infinity)<24))return false;
  const index=definition.ruleIndices[(person.wisdomRuleCursor||0)%definition.ruleIndices.length],clip=speechClip(`rule-${String(index+1).padStart(2,"0")}`),eligible=()=>state.started&&!state.modal&&!state.gameOver&&!window.BuergeramtLevel?.active&&!person.arrested&&!person.lawPending&&npcs.includes(person)&&dist(player.x,player.y,person.x,person.y)<=180;
- showWorldBark(person.name+" · REGEL DES AUGENBLICKS",clip.text,false,"","",{family:"rule",candidateVoiceId:person.voiceId,actor:person,subtitle:clip.english,priority:manual?STIMULUS_PRIORITY.NEARBY:STIMULUS_PRIORITY.AMBIENT,ambient:!manual,isEligible:eligible,start:()=>{person.wisdomSpokeAt=performance.now()/1000;person.wisdomRuleCursor=(person.wisdomRuleCursor||0)+1;person.pause=Math.max(person.pause||0,clip.text.length*.045+1);state.rule=index;state.ruleTimer=0;updateHud()}});return true;
+ showWorldBark(person.name+" · REGEL DES AUGENBLICKS",clip.text,false,"","",{family:"rule",cameraActor:manual?person:null,candidateVoiceId:person.voiceId,actor:person,subtitle:clip.english,priority:manual?STIMULUS_PRIORITY.NEARBY:STIMULUS_PRIORITY.AMBIENT,ambient:!manual,isEligible:eligible,start:()=>{person.wisdomSpokeAt=performance.now()/1000;person.wisdomRuleCursor=(person.wisdomRuleCursor||0)+1;person.pause=Math.max(person.pause||0,clip.text.length*.045+1);state.rule=index;state.ruleTimer=0;updateHud()}});return true;
 }
 function cancelActorStimulus(actor){
  let removed=false;for(let i=stimulusQueue.length-1;i>=0;i--)if(stimulusQueue[i].actor===actor){stimulusQueue[i].actorSpeechStatus="cancelled";stimulusQueue.splice(i,1);removed=true}
@@ -3816,7 +3826,7 @@ function updateMerkel(n,dt){
  if(proximityAudioReady(n)&&!hasStimulusFamily("politician:merkel")&&performance.now()>=(n.barkAt||0)){const line=merkelBehind(n)?MERKEL_BEHIND_LINE:nextPoliticianLine(n);showFeaturedSpriteBark(n,"politician:merkel",line)}
 }
 function nextBayernClip(){return nextVariant("bayern",bayernClips)}
-function bayernBark(n,force=false){const now=performance.now();if((!force&&(hasStimulusFamily("bayern")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextBayernClip();if(!force)return showFeaturedSpriteBark(n,"bayern",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"bayern",priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true}
+function bayernBark(n,force=false){const now=performance.now();if((!force&&(hasStimulusFamily("bayern")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextBayernClip();if(!force)return showFeaturedSpriteBark(n,"bayern",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"bayern",cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true}
 function chooseBayernTarget(n,blockedSpot=-1){const links=bayernWaypoints[n.spot].links,alternatives=links.filter(spot=>spot!==blockedSpot);n.targetSpot=pick(alternatives.length?alternatives:blockedSpot<0?links:[n.spot])}
 function updateBayern(n,dt){
  if(state.region==="germany"&&proximityAudioReady(n))bayernBark(n);
@@ -3829,7 +3839,7 @@ function updateBayern(n,dt){
 function nextAliceClip(){return nextVariant("alice",aliceClips)}
 function aliceBark(n,force=false){
  const now=performance.now();if((!force&&(hasStimulusFamily("alice")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextAliceClip();
- if(!force)return showFeaturedSpriteBark(n,"alice",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"alice",priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true
+ if(!force)return showFeaturedSpriteBark(n,"alice",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"alice",cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true
 }
 function updateAlice(n,dt){
  if(state.region==="germany"&&proximityAudioReady(n))aliceBark(n);
@@ -4300,8 +4310,10 @@ function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state
  if(n.wisdomId){announceCurrentRule(n,true);
  }else if(n.special==="borderPourer"){
    openDialogue(n.name,politicianDialogue(n),"FM");
+   state.dialogueData.cameraActor=n;
  }else if(n.special==="merkel"){
    openDialogue(n.name,[merkelBehind(n)?MERKEL_BEHIND_LINE:nextPoliticianLine(n)],"AM");
+   state.dialogueData.cameraActor=n;
  }else if(n.special==="bayern"){
    bayernBark(n,true);
  }else if(n.special==="alice"){

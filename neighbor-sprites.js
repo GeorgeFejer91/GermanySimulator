@@ -1,6 +1,7 @@
 import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
 import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-schwabingen-adult';
-import {installSpriteDepth} from './sprite-depth.js?v=20261029-foot-depth';
+import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
+import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT} from './street-stature.js';
 const NEIGHBOR_PAINT={parent:'heiko',watcher:'inga',swabian:'schwabingen',child:'theodore'};
 const FRAMES=32,CELL_WIDTH=128,CELL_HEIGHT=192,COLUMNS=16,ROWS=16,PIVOT=180;
@@ -161,7 +162,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
   const version=name==='schwabingen'?'20261209-schwabingen-adult':child?'20261020-neighbor-face-repair':name==='heiko'?'20261209-neighbor-mouth-anchors':'20261209-adult-paint';
   const owner={retired:false,controller:new AbortController()},playback={},fallback=host.children.slice();
   const props=actor.jwdRole==='swabian'?createSchwabingenProps(T,actor,host,camera):null;
-  let sprite=null,texture=null,standing=null,lastTime=null,lastPose=null,mouthUniforms=null,lastMirrored=false,settled=false,failed=false,billboard,cameraAngles;
+  let sprite=null,texture=null,standing=null,lastTime=null,lastPose=null,mouthUniforms=null,lastMirrored=false,settled=false,failed=false,billboard;
   for(const mesh of fallback)mesh.visible=true;
   const cameraRight=T.Vector3?new T.Vector3(1,0,0):null;
   queueAsset(()=>({x:host.position.x,z:host.position.z}),2,({signal}={})=>new Promise(resolve=>{
@@ -221,11 +222,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       const pose=neighborFrame(actor,playback,dialogue,dt,running,reducedMotion);lastPose=pose;
       if(sprite||standing||props){
         billboard??=new T.Quaternion();
-        if(child)billboard.copy(camera.quaternion);
-        else{
-          cameraAngles??=new T.Euler();
-          billboard.setFromAxisAngle(T.Object3D.DEFAULT_UP,cameraAngles.setFromQuaternion(camera.quaternion,'YXZ').y);
-        }
+        billboard.copy(citySpriteFacing(camera,host.position,child));
       }
       props?.sync(pose.prop,!!sprite,reducedMotion,billboard,!!standing);
       for(const mesh of fallback)mesh.visible=!sprite&&!standing&&pose.visible;
@@ -238,7 +235,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       const sourceFrame=pose.row===5?0:pose.frame;
       const slot=(pose.row>=12?NOTEBOOK_OFFSETS[pose.row-12]:CLIP_OFFSETS[pose.row])+sourceFrame,column=slot%COLUMNS,atlasRow=Math.floor(slot/COLUMNS);
       const uv=sprite.geometry.attributes.uv,u0=column/COLUMNS,v0=1-(atlasRow+1)/rows;
-      cameraRight.set(1,0,0).applyQuaternion(camera.quaternion);
+      cameraRight.set(1,0,0).applyQuaternion(billboard);
       lastMirrored=neighborWorkMirrored(actor,pose.row,cameraRight);
       const left=lastMirrored?u0+1/COLUMNS:u0,right=lastMirrored?u0:u0+1/COLUMNS;
       uv.setXY(0,left,v0+1/rows);uv.setXY(1,right,v0+1/rows);

@@ -92,8 +92,8 @@ fit each cell, stretch a whole sheet, enlarge a detached head patch, or shorten
 only the rendered vertical axis. Revise connected source artwork first.
 
 Keep registered adult fallback and loaded paint on the same ground pivot and
-nominal figure height. Upright street and police billboards follow camera yaw;
-camera pitch must not shorten the body on admission. Fit only actor-owned visual
+nominal figure height. Apply the [camera perspective rule](./OBJECT-CONSISTENCY.md#painted-sprite-depth-protocol)
+consistently through admission, walking and speech. Fit only actor-owned visual
 geometry and reuse the existing caches and lease owners. Shared Sandale atlases,
 the articulated player, deliberate child scale, movement and collision remain
 separate owners. Temporary neutral silhouettes are not finished identity art.

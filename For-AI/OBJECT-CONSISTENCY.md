@@ -55,18 +55,25 @@ C1–C4 below; it does not replace their building-fade or device checks.
    The same pivot applies to idle, walking, speech, mirrored and fallback paint.
    Do not infer ground position from the middle of the visible texture. Legacy
    square sheets without sole metadata use the simulation ground point explicitly.
-2. **Separate silhouette from depth.** A camera-facing painting may retain its
-   accepted screen shape, but its world depth belongs to an upright plane through
-   its feet. `sprite-depth.js` installs this rule on city atlases, procedural fallback paint (including
-   replacement geometry) and both standing and moving neighbors. The fragment shader intersects each camera ray with that
-   plane and tests/writes its projected depth; it leaves geometry, UVs, art,
-   animation and collision unchanged. A tilted billboard's upper body must not
+   **Camera perspective rule.** Resolve the current city camera before posing
+   people. Use `citySpriteFacing` in `billboard-ground.js` for each painted body.
+   The ground bearing runs from that person's sole to the eye. Panning or zooming
+   in place must not turn a person away from the viewer. Keep upright paint
+   vertical through 45° of elevation, then tilt only by the excess to keep the
+   viewing angle within 45° of the plane normal. Previously fully tilted paint
+   follows the full sightline. Apply the rotation about the sole, compensating
+   for parent rotation and carrying held props with it. Preserve the actor's
+   actual heading, collision body, animation frames and scale.
+2. **Separate silhouette from depth.** World depth belongs to an upright plane
+   through the feet facing the same eye in X/Z. `sprite-depth.js` installs this
+   rule on street, police, atlas, neighbor and procedural fallback paint, including
+   replacement geometry. The fragment shader intersects each camera ray with that
+   plane and tests and writes its projected depth. A tilted billboard's upper body must not
    drift behind a wall that is behind its feet. Near-overhead views use the
    existing geometric depth when the upright plane becomes edge-on. Fixed upright
    office paintings and genuinely articulated world meshes use their real depth.
    Install this depth rule after a speech owner clones a material, preserving
-   the native mouth shader. Native upright street/police paint and articulated
-   rigs retain their real geometry depth.
+   the native mouth shader. Articulated rigs retain their real geometry depth.
 3. **Respect painted coverage.** People and solid painted props keep depth testing
    and depth writing enabled, with alpha rejection before a pixel can occlude
    anything. Preserve the family's alpha threshold and premultiplied-alpha setup.

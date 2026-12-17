@@ -36,23 +36,23 @@ test('view-relative facing uses actual front, rear and both side rows',()=>{
 });
 
 test('admitted adult paint uses the selected reference height and proportional planted stride',async()=>{
-  const original={fetch:globalThis.fetch,Image:globalThis.Image},jobs=[],sizes=[];
-  const T={
-    Texture:class{dispose(){}},
-    PlaneGeometry:class{constructor(width,height){sizes.push({width,height});this.attributes={uv:{setXY(){}}}}dispose(){}},
-    MeshBasicMaterial:class{constructor(options){Object.assign(this,options)}dispose(){}},
-    Mesh:class{constructor(geometry,material){Object.assign(this,{geometry,material,userData:{}})}}
-  };
-  const system=createPoliceSprites(T,{queueAsset:(_position,_priority,run)=>jobs.push(run)});
+  const original={fetch:globalThis.fetch,Image:globalThis.Image},jobs=[],camera=new T.PerspectiveCamera();
+  const system=createPoliceSprites(T,{camera,queueAsset:(_position,_priority,run)=>jobs.push(run)});
   try{
     globalThis.fetch=async()=>({ok:true,blob:async()=>new Blob(['police source'])});
     globalThis.Image=class{set src(value){if(value)queueMicrotask(()=>this.onload?.())}};
-    const fallback={visible:true},host={position:{x:0,z:0},children:[fallback],add(){},remove(){}},actor={};
+    const fallback=new T.Group(),host=new T.Group(),actor={};
+    host.add(fallback);host.position.set(-6,.4,3);host.rotation.y=.9;
+    camera.position.set(1,4,8);camera.lookAt(1,0,0);
     system.attach(actor,host);assert.equal(await jobs[0](),true);
     assert.equal(system.update(actor),true);assert.equal(fallback.visible,false);
     assert.equal(POLICE_SPRITE_LAYOUT.figureWorldHeight,1.8);
-    assert.ok(Math.abs(sizes[0].height-1.8*614.4/400)<1e-12,'the adult source uses the selected reference height');
-    assert.ok(Math.abs(sizes[0].width/sizes[0].height-160/192)<1e-12);
+    const paint=host.children[1],{width,height}=paint.geometry.parameters;
+    assert.ok(Math.abs(height-1.8*614.4/400)<1e-12,'the adult source uses the selected reference height');
+    assert.ok(Math.abs(width/height-160/192)<1e-12);
+    const bearing=camera.position.clone().sub(host.position).setY(0).normalize();
+    assert.ok(paint.getWorldDirection(new T.Vector3()).distanceTo(bearing)<1e-6);
+    assert.ok(paint.geometry.attributes.spriteDepthFoot);
     assert.equal(POLICE_SPRITE_LAYOUT.cycleDistance,50.4);
     assert.equal(POLICE_SPRITE_LAYOUT.pivot,472/614.4);
   }finally{system.dispose();Object.assign(globalThis,original)}

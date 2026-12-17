@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 
-const files=['world3d.js','neighbor-sprites.js','sprite-depth.js','buergeramt-splat.js','atlas-character-mouth.js','street-character-mouth.js','street-stature.js'];
+const files=['world3d.js','billboard-ground.js','neighbor-sprites.js','sprite-depth.js','buergeramt-splat.js','atlas-character-mouth.js','street-character-mouth.js','street-stature.js'];
 export default {
   name:'sprite-depth',
   sourceFiles(root){return Object.fromEntries([...files.map(file=>[file,createHash('sha256').update(readFileSync(resolve(root,file))).digest('hex')]),['probe',createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex')]])},
@@ -106,6 +106,25 @@ export default {
           await jobs[1]();neighbor.sync(.1,{started:false},null,false);renderer.render(scene,camera);
           pixel=sample(host.children[1],0,.5);check('animated-neighbor-in-front-of-wall',red(pixel),pixel);
           check('standing-paint-retires-on-handover',!host.children[0].visible&&host.children[1].visible);
+          // A steep view with a person away from the optical axis. Keep the
+          // same ground point while looking from opposite sides of the street.
+          const body=host.children[1],side=Math.min(3,2*camera.aspect);
+          host.position.set(side,1,0);host.rotation.y=.7;
+          for(const z of [-4,4]){
+            camera.position.set(0,9,z);camera.lookAt(0,2,0);camera.updateMatrixWorld();
+            neighbor.sync(.2,{started:false},null,false);
+            const eye=camera.position.clone().sub(host.position).normalize();
+            const normal=body.getWorldDirection(new T.Vector3()),bearing=eye.clone().setY(0).normalize();
+            check('steep-facing-'+z,normal.dot(eye)>=Math.SQRT1_2-1e-6&&normal.clone().setY(0).normalize().distanceTo(bearing)<1e-6);
+            const sole=body.localToWorld(new T.Vector3().fromBufferAttribute(body.geometry.attributes.spriteDepthFoot,0));
+            check('steep-planted-'+z,sole.distanceTo(host.position)<1e-6);
+            wall.rotation.y=Math.atan2(bearing.x,bearing.z);
+            for(const offset of [-.2,.2]){
+              wall.position.copy(host.position).addScaledVector(bearing,offset);wall.position.y+=2;
+              renderer.render(scene,camera);pixel=sample(body,0,.5);
+              check('steep-wall-'+z+'-'+offset,offset<0?red(pixel):blue(pixel),pixel);
+            }
+          }
         }finally{T.TextureLoader.prototype.load=load;neighbor.dispose();scene.remove(host)}
         // Exercise the office's real late-person pass against painted props.
         const amtScene=new T.Scene(),amtPaintedProps=[];

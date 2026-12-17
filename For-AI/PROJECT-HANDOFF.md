@@ -95,6 +95,55 @@ At handoff, the three local changesets are ready for a fast-forward from
 `origin/main` at `2c5830fb`. The next check is the Pages deployment and its
 root and compatibility URLs. Keep the publication receipt in the task report.
 
+## City sprite perspective — 16 December 2026
+
+The local `codex/sprite-camera-facing` branch builds on the conversation camera
+at `a587d00c`. The original primary checkout has unreadable cloud placeholders.
+The attached worktree uses GermanySimulator-offline. Runtime `f1c05d92` and
+test correction `30314d3c` implement the
+[camera perspective rule](./OBJECT-CONSISTENCY.md#painted-sprite-depth-protocol).
+Both independent reviewers passed the scoped change. No push, merge or deployment.
+
+The full Node run passed 2,833 of 2,835 checks. Two assertions expected the old
+shared camera rotation. The affected rerun passed all 153 after correcting those
+assertions. The 31-route build passed six WebGL depth scenarios. Full object
+checks passed for desktop and both emulated Android orientations, including
+51 geometry checks per profile and loaded and fallback buildings.
+
+See ignored `output/facing/results.md` and `comparison.png`. Across three runs
+per build and layout, median browser frame intervals were 16.3 ms desktop,
+16.6 ms portrait and 16.7 ms landscape for the new build. The 315 sampled
+sideways movement frames held the viewing angle at or below 45°. These seeded
+neighbor views used Chromium on Intel Iris Xe. Physical Android and the full
+natural mission chain remain open. Next, check lateral movement near a crowd,
+wall occlusion and conversation zoom on a physical phone.
+
+## Street conversation camera — 16 December 2026
+
+Follow-up `82d92e5b` on the same local branch slows both directions and keeps
+the current velocity when a conversation changes. The focused run passed 59
+tests, including interruption, rotation, delayed frames and 30/60/120 fps.
+The rebuilt site passed the three geometry profiles and six depth scenarios.
+See `output/zoom/smooth*` for updated traces and `heiko-smooth-camera.mp4`
+for the silent gameplay preview. All three screen profiles returned to 1×.
+Reduced motion stayed at 1×. Physical Android remains open.
+
+The original city camera change was committed locally on `codex/street-conversation-zoom`
+at `1de1d9e5`, based on GermanySimulator main `2c5830fb`. The branch uses the
+street-conversation-zoom worktree linked to GermanySimulator-offline because
+the old primary checkout was unreadable. The runtime tree was clean after the
+commit. No push, merge or deployment was performed for this task.
+
+All 2,832 Node tests passed. The site build produced 31 routes. Both independent
+reviews found no blocking issue. Ignored `output/zoom/` contains the timed
+Heiko and two-line pedestrian captures (`run-*`), the manual versus ambient
+adviser and resize check (`manual.log`), and the object and sprite-depth reports
+(51 checks per viewport and six browser cases respectively). The silent Chromium
+checks used seeded positions, desktop and emulated Android portrait/landscape.
+Reduced motion retained the wide view. The complete timed world matrix and
+physical device coverage remain open. Next, check a face-to-face conversation
+and return to walking on physical Android when a device is available.
+
 ## Painted sprite depth release — 29 October 2026
 
 This scoped successor starts from published cursor main `5215712e` in

@@ -63,10 +63,15 @@ test('occlusion targets follow displayed sprite matrix with head, torso and feet
     assert.equal(first.length, 12);
     const head = f.host.position.clone().add(new THREE.Vector3(0, (150 - 23) * scale, 0));
     const torso = f.host.position.clone().add(new THREE.Vector3(0, (150 - 72) * scale, 0));
-    const foot = f.host.position.clone().add(new THREE.Vector3((48 - 64) * scale, (150 - 142) * scale, 0));
+    const foot = () => {
+      const eye = f.camera.position.clone().sub(f.host.position);
+      const right = new THREE.Vector3(eye.z, 0, -eye.x).normalize();
+      return f.host.position.clone().addScaledVector(right, (48 - 64) * scale)
+        .add(new THREE.Vector3(0, (150 - 142) * scale, 0));
+    };
     nearVector(first[0], head);
     nearVector(first[3], torso);
-    nearVector(first[10], foot);
+    nearVector(first[10], foot());
     const before = first[0].clone(), footBefore = first[10].clone();
     f.camera.lookAt(10, 1, -2.7);
     f.camera.updateMatrixWorld();
@@ -75,10 +80,12 @@ test('occlusion targets follow displayed sprite matrix with head, torso and feet
     nearVector(first[0], before);
     f.adapter.sync();
     nearVector(f.adapter.occlusionTargets()[0], before);
+    nearVector(first[10], footBefore);
+    f.camera.position.x += 8;
+    f.adapter.sync();
+    nearVector(f.adapter.occlusionTargets()[0], before);
     assert.ok(first[10].distanceTo(footBefore) > 0.01, 'off-center samples rotate around the upright centerline');
-    const yaw = new THREE.Euler().setFromQuaternion(f.camera.quaternion, 'YXZ').y;
-    const upright = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
-    nearVector(first[10], f.host.position.clone().add(new THREE.Vector3((48 - 64) * scale, (150 - 142) * scale, 0).applyQuaternion(upright)));
+    nearVector(first[10], foot());
     f.host.position.x += 1;
     nearVector(f.adapter.occlusionTargets()[0], before.clone().add(new THREE.Vector3(1, 0, 0)));
     const cue = advanceStreetAnimation(f.actor, 0, 0, { speechStatus: 'playing', cueToken: 'native-player', mediaTime: 0.4, mediaDuration: 2, mouthOpen: 0.7 });
