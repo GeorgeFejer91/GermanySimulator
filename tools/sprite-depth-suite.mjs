@@ -18,6 +18,7 @@ export default {
       const report=await page.evaluate(async ({atlas,npcPaint,officePaint,officeProp,baseURL})=>{
         const T=await import(`${baseURL}/assets/vendor/three/0.186.0/build/three.module.min.js`);
         const {installSpriteDepth}=await import(`${baseURL}/sprite-depth.js`);
+        const {installFrontMouth}=await import(`${baseURL}/street-character-portrait.js`);
         const {ADULT_STREET_HEIGHT}=await import(`${baseURL}/street-stature.js`);
         const paint=document.createElement('canvas');paint.width=paint.height=32;
         const ctx=paint.getContext('2d');ctx.fillStyle='#ff0000';ctx.fillRect(8,2,16,28);
