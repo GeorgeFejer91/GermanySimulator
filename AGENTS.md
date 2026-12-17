@@ -8,7 +8,7 @@ The root game is the canonical standalone Germany Simulator. Preserve its “Gra
 
 Codex is the workflow lead. Use [`For-AI/SKILLS.md`](./For-AI/SKILLS.md) to choose applicable skills, domain owners, model tiers, and scoped delegation. A single integrator owns acceptance and any commit or publication; workers stay within assigned paths and do not commit, push, or absorb unrelated worktree changes.
 
-After each major development milestone or release commit, the integrator automatically follows [the integrated release procedure](For-AI/AGENT-START.md#automatic-integrated-releases) through verified publication.
+After every completed feature, fix or asset change, commit the work and automatically follow [the integrated release procedure](For-AI/AGENT-START.md#automatic-integrated-releases) through verified publication on the live website. This standing instruction covers verified worktrees of this repository, including when the attached cloud checkout is unreadable. Honor any explicit hold or local-only request.
 
 Keep durable rules in their owning global `For-AI/` document or level's `For-AI/` directory, following [`LEVELS.md`](./For-AI/LEVELS.md). Link shared authorities instead of copying them. Do not add a second game, framework, service, or asset pipeline without a demonstrated need. For infrastructure, backend efficiency, and asset-pipeline decisions, use `$ponytail` when available; otherwise follow the YAGNI rules in [`For-AI/ASSET-POLICY.md`](./For-AI/ASSET-POLICY.md).
 

@@ -425,6 +425,12 @@ Review relevant access barriers using the [Xbox Accessibility Guidelines](https:
 
 ## Systems
 
+**Germanness wardrobe**
+
+The city score stays at 0–15. The visible outfit advances through levels 0–10 at scores 0, 1, 3, 4, 6, 7, 9, 10, 12, 13 and 15. Each intermediate point adds a smaller detail. [The rank table](../germanness.js) owns the cutoffs. The [clothing notes](../assets/models/ALLTAGSKUNST.md#hans-peters-germanness-wardrobe) cover the kit and references. The 3D player and the underlined Germanness label both read the current score from the bridge. A loss removes the last garment or detail, while the law power stays unlocked once earned. Re-entry and direct starts use the supplied score.
+
+Open the label or the file’s Stand tab to try on a level. The slider changes only a front and rear photo of the same model. It uses the shared renderer when the photo changes. Returning to the tab restores the actual outfit. Keep player identity, movement, collision, speech and rewards independent of the preview.
+
 City paperwork opens only for the current mission’s form. Each visible presentation owns one mission/type receipt; valid submission consumes that receipt before rewards or return callbacks. Invalid fields retain the same presentation for retry. Hidden, stale, duplicated, cancelled and replaced forms cannot advance a mission. Leaving an indoor visit or restarting the direct Bürgeramt episode retires the old receipt; a departed ordinary-office dialogue cannot reopen it. Required declarations retain their complete German labels. Narrow and enlarged layouts wrap the form’s fields and actions, and the existing Pretext measurements cover its visible labels.
 
 Direct Bürgeramt entry remembers the page/query entry route through its return to the city. Accepted A38 submission shows its completion and replay panel once. Normal city entry instead starts the neighborhood monologue; the two completion presentations cannot overlap. Direct replay clears the old form and result before starting a fresh episode.

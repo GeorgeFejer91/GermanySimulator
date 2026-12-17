@@ -8,6 +8,34 @@ I used three questions for each family. Would the silhouette still make sense wi
 
 ![Twelve original street details and vehicle finishes rendered from the game](alltagskunst/strasse.jpg)
 
+## Hans-Peter's Germanness wardrobe
+
+A little more paperwork with every point. Open the underlined Germanness level or choose **Stand** in the file to see the front and back. The slider tries on other ranks without touching the actual outfit. Hans-Peter keeps his face, glasses, hairstyle, scale, voice, walk and collision radius. The satire comes from his kit and his insistence on measuring a parking gap personally.
+
+| Level | Score | What changes |
+| --- | --- | --- |
+| 0 · Nicht deutsch | 0 | Everyday shirt, jeans, trainers. |
+| 1 · Sockensaison | 1–2 | Cropped trousers reveal white tennis socks. Punctuality arrives on the wrist at 2. |
+| 2 · Doppelschnalle | 3 | Two leather straps, buckles and cork soles. Obviously the socks stay on. |
+| 3 · Funktion vor Mode | 4–5 | Outdoor vest and belt bag. The pack with a returnable bottle arrives at 5. |
+| 4 · Liege reserviert | 6 | A striped towel ready for a dawn raid on a sunbed. |
+| 5 · Ordnung im Rücken | 7–8 | Three file binders with a laminated parking disc. A seal for the belt bag at 8. |
+| 6 · Zollstock im Anschlag | 9 | A hinged folding rule, complete with graduations, comes out as §-Macht unlocks. |
+| 7 · Dienstlederhose | 10–11 | Checked shirt, leather shorts, embroidered braces. Extra diamond trim at 11. |
+| 8 · Hutpflicht | 12 | Green felt hat, cockade and long feather. |
+| 9 · Brezelaufsicht | 13–14 | A salted pretzel on a stick. It acquires a ceremonial bow at 14. |
+| 10 · Über über über über deutsch | 15 | Gold crown over the hat, black-red-gold ribbons, and the folding rule flies a flag. |
+
+### References and choices
+
+This is a costume comedy. The references mix posts about everyday habits, travel clichés and regional dress. Reddit threads are anecdotes and suggestions. No photos, logos or comments were imported into the game.
+
+- **Feet first.** [AskAGerman on sandals](https://www.reddit.com/r/AskAGerman/comments/lmwv70), [r/germany on the habits people catch themselves adopting](https://www.reddit.com/r/germany/comments/pgnd8d/what_is_the_most_german_thing_youve_ever_caught/) and [DW on the history of the cliché](https://amp.dw.com/en/germans-socks-and-sandals-an-exploration-of-the-cliche/a-49689654) suggested the two-step reveal. [Birkenstock's Arizona](https://www.birkenstock.com/us/arizona-suede-leather/arizona-core-suedeleather-0-eva-u_1518.html) informed the cork sole, paired straps and metal buckles.
+- **Prepared for all eventualities.** The [tourist thread](https://www.reddit.com/r/AskAGerman/comments/p02mj9), [German starter pack](https://www.reddit.com/r/GermanCitizenship/comments/1rlf2nr/what_would_you_put_into_a_german_starter_pack/), [deutschland.de on punctuality and recycling](https://www.deutschland.de/en/topic/life/dos-and-donts-in-germany-just-make-sure-you-avoid-these-mistakes), [Pfand discussion](https://www.reddit.com/r/germany/comments/1v7gevf/pfand_or_not/) and [sunbed joke](https://www.deutschland.de/en/whatsgermanylike) suggested the watch, outdoor pockets, bottle and striped towel. The last two also connect to existing city encounters.
+- **Paperwork and parking.** [Filing habits](https://www.reddit.com/r/germany/comments/1s6wvjo/paper_organization/), [Berlin residents on arranging documents](https://www.reddit.com/r/berlin/comments/sapdot), [the lamination joke](https://www.reddit.com/r/aberBitteLaminiert/comments/1dmpl7w) and [measuring a parking gap](https://www.reddit.com/r/wirklichgutefrage/comments/14uunwu) became a portable filing cabinet, parking disc and articulated ruler. The actual parking survey still owns its measurements.
+- **The Bavarian detour.** Munich's [Lederhosen history](https://www.oktoberfest.de/attraktionen/tradition/kuriose-fakten-zur-lederhose-wo-kommt-sie-her-was-bedeutet-sie), [traditional legwear guide](https://www.oktoberfest.de/attraktionen/tradition/alles-ueber-loferl) and [Charivari ornaments](https://www.oktoberfest.de/attraktionen/tradition/das-charivari-schmuckkette-fuer-frauen-und-maenner) informed the silhouette. Putting tennis socks and sandals under the outfit in Berlin is deliberate. The crown, pretzel sceptre and ceremonial ruler are invented.
+- **Left in the world.** [Airing the flat](https://www.reddit.com/r/AskGermany/comments/1rpcno6/what_is_the_most_german_thing_that_happens_in/), [Sunday glass recycling](https://www.reddit.com/r/germany/comments/16cf1ov), [garden gnomes](https://www.goethe.de/resources/files/pdf50/Anlage_DW_Der_Gartenzwerg.pdf) and [Berlin food](https://www.berlin.de/tourismus/insidertipps/5150899-2339440-berliner-spezialitaeten-die-man-probiert.html) were also considered. The kit needs a readable outline on a phone. Keep windows, gnomes and sausages at street scale.
+
 ## Berlin façades
 
 The street below the buildings keeps the November asphalt, cracked pavement and improvised repairs. Most offices and shops have intact glass, lighter plaster and straight awnings. The Bezirksfaxlager, Bundesformulararchiv and Mietprüfstelle keep the crossed boards and heavy weathering. The earlier Bürgeramt view below records the previous treatment.
@@ -61,7 +89,7 @@ These original models borrow everyday silhouettes. Their proportions, labels and
 | 1 | Ten Klein-Korinthen survey cars | Why does every second vehicle look like the same SUV? Expose the four authored types. Build a short Fahrschule hatch, Rügen holiday estate with strapped luggage, Eilfax van with a stack of forms on the roof, and a dark SUV. Fit actual BAR plates on both ends, a blue Parkscheibe and measured outer wheels. Keep violations a measurement problem. Colour does not encode guilt. |
 | 2 | Three JWD driveways | Who has laminated a warning about touching the paint? The freshly washed green SUV, blue Dienstwagen and pale electric car get distinct roofs, plates and windscreen notes. The existing interaction still supplies the owner's complaint. |
 | 3 | Moving Beetle and Trabant | How does an Amt sponsor a rally? An enamel paragraph sign on the Käfer roof, a 601 roundel on the Trabi bonnet, narrow national stripes and two five-colour fleets. Only BodyPaint receives projected UVs. Keep real glass, plates, wheels and the Trabi's contrasting roof. |
-| 1 | Hans-Peter | Could you pick him out when he walks away? A navy jacket, tie, comb-over, square glasses, tabbed letters and gold postal satchel replace the blank mannequin look. Shoes and hands follow the existing joints. |
+| 1 | Hans-Peter | The original postal satchel below is historical. The [live wardrobe](#hans-peters-germanness-wardrobe) now builds from trainers to Lederhosen and a crown. |
 | 1 | Bicycle, ticket machine, binder | Where is the urgent letter? On a fully framed Eilpost cycle with reflectors, chainwheel and rear box. The red machine gives out A 404 while calling A 003. A real stamp crowns the folder stack. |
 | 1 | Lawn, waste and police garden signs, delay board, roadworks | What would a sign ban? RASEN BETRETEN VERBOTEN, BITTE TRENNEN / AUCH PRIVAT and SOKO RASEN. RE 1 is 90 minutes late WIE GEPLANT. Roadworks alternate FERTIG 20__ and BIS AUF WEITERES between warning beacons. |
 | 1 | Klein-Korinthen entrance and A0, E31, C5 | Why was the Eichaltar a road sign? A striped entry barrier now leads to a stamp desk, a graduated measuring bar and a final review counter. The mission still owns every trigger. |

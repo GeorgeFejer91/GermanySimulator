@@ -9,15 +9,19 @@ function paintings(directory, suffix = '.webp') {
   return readdirSync(resolve(root, directory)).filter(name => name.endsWith(suffix))
     .map(name => directory + '/' + name);
 }
-const pending = new Map(['index.html', '3d.html', 'jury.html', 'game.js', 'world3d.js', 'game-hud.js',
-  'styles.css', 'street-character-portrait.js', 'neighbor-sprites.js', 'police-sprites.js',
+// Include newly introduced modules and styles automatically, even when they
+// are transitive imports rather than individual tags in the landing page.
+const runtime = readdirSync(root, {withFileTypes:true})
+  .filter(entry => entry.isFile() && /\.(?:m?js|css)$/.test(entry.name))
+  .map(entry => entry.name);
+const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
   ...paintings('assets/characters/closeups'),
   'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
   ...JSON.parse(readFileSync('assets/voices/rasenwache/manifest.json')).clips.map(clip=>clip.file),
   ...paintings('assets/characters/neighbors', '-detail.webp'),
   ...paintings('assets/characters/portraits'), ...paintings('assets/quiz-characters'),
   'assets/buergeramt/characters/renter-detail.webp',
-  'campaign.js', 'parking-survey.js', 'stadtmobiliar.js', 'level-links.json',
+  'level-links.json',
   'assets/models/denkmal/kiesinger.glb', 'assets/tourists/towelMan/movement-atlas.webp']
   .map(file => [file, readFileSync(resolve(root, file))]));
 

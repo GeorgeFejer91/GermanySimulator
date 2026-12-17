@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Hans-Peter's wardrobe · 17 December 2026
+
+- [x] [Germanness wardrobe](../assets/models/ALLTAGSKUNST.md#hans-peters-germanness-wardrobe) covers the references, front and rear fitting photos and every garment. The same score drives the city mesh and the file. The law unlock is still permanent at 9. The city owns the score, while the fitting slider owns only the preview. The initial garment is ready at startup. Later garments use the shared atlas, are built on demand and are cached by variation. No new texture fetches or rendering loop.
+- [x] Independent Physics and Camera reviews caught the moving shoe dipping 0.0609 world units below ground. Both passed the repair on `b79af6eb`. The joint now follows the lowest toe or heel vertex. All 16 scores stayed inside the 0.32 radius at a maximum of 0.31775. The gear fits a centred 1.4-wide entrance. Height tops out at 1.70825. P1 and P5 covered player motion, C1–C5 covered the character, occlusion and relative scale. Crowd and vehicle logic stayed outside the change.
+- [x] The full Node run passed 2,944 of 2,945 tests. The police test asserted a source prefix on the public rendering API. Restored that prefix, then passed all 52 focused tests including police, footwear, HUD, motion and camera. Browser evidence in `output/tracht` uses production collection with a bottle positioned at the player, incremental awards, a supplied wrong quiz answer and reset through a deduction. Desktop and emulated phones only. Enlarged text uses the file's normal scrolling fallback.
+- [x] George confirmed the automatic live release after every new feature. The [release procedure](AGENT-START.md#automatic-integrated-releases) covers verified worktrees and the Pages comparison discovers all root scripts and styles from the package. Check the actual release SHA and public behavior in the delivery receipt.
+
 ### Berlin façades · 17 December 2026
 
 - [x] Restored the lighter city-kit façades, straightened shop awnings and kept boarded windows at three addresses. The [art notes](../assets/models/ALLTAGSKUNST.md#berlin-façades) record the references. The ground drawing commands, texture dimensions and sampling for asphalt, paving, yards, grass and contact marks matched `b927d79a` exactly.
@@ -16,7 +23,7 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] All 12 German and English keyboard, lifecycle and input cases passed on the three profiles before the portrait update. The input fixture includes simulated focus and visibility events. After integrating `34cedd21`, both reviewers confirmed their approvals. All 88 focused tests passed. Rebuilt 31 pages, checked the delivered scripts against source and repeated the front and rear views at both landmarks on all three profiles. See `output/fassaden/interaction` and `output/fassaden/integrated`.
 - [x] Six cold Chromium starts on the integrated build passed the browser budget. Against `b927d79a`, the transfer grew by 10,919 bytes with the same 232 desktop and 211 emulated Android requests. Median p95 frame time went from 31.1 to 28.7 ms on desktop and held at 21.7 ms in emulation. Median p95 input latency went from 41.6 to 20.1 ms and 19.9 to 27.6 ms respectively. Three samples per profile, seeded local HTTP with hardware graphics. The measurements include the portrait update. See `output/fassaden/measures.json` for ranges.
 - [x] Repeated the 98 speaker checks on the combined package and reviewed the contact sheets in `output/fassaden/speakers-0.jpg` and `speakers-1.jpg`. The updated patrol portraits remained clear.
-- [ ] Publication from the separate checkout and live verification are pending. No physical Android device was attached.
+- [x] Included in the wardrobe release candidate after George confirmed automatic publication from this checkout. No physical Android device was attached.
 
 ### Street close-ups · 17 December 2026
 

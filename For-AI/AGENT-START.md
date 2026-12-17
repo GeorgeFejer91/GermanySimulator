@@ -4,7 +4,7 @@ Read this routing page before repository work. Use [`README.md`](./README.md) on
 
 For release state, read the newest entry in [the project handoff](./PROJECT-HANDOFF.md).
 Apply [automatic integrated releases](#automatic-integrated-releases) at session
-entry and before closing each completed development milestone.
+entry and before closing every feature, fix or asset change.
 
 ## Authority and product
 
@@ -56,10 +56,22 @@ Keep the game’s audio logic enabled when checking scheduling. Before navigatio
 ## Automatic integrated releases
 
 George authorized this project’s integrator to publish completed game work on
-11 October 2026 and renewed that instruction on 17 December 2026. Run this
-loop at the end of every major feature, fix, asset batch or release commit
-without a separate release prompt. A later explicit hold or local-only request
-takes precedence. Workers return their changes and evidence to one integrator.
+11 October 2026. On 17 December 2026 he explicitly requested a commit and
+verified live update after **every new feature**, including small changes.
+Run this loop for each completed feature, fix or asset change without a new
+release prompt. A later explicit hold or local-only request takes precedence.
+Workers return their changes and evidence to one integrator.
+
+If the attached checkout cannot hydrate, use a healthy existing worktree after
+checking that its origin is `GeorgeFejer91/GermanySimulator` on GitHub and that
+the candidate descends from current `origin/main`. The standing instruction
+applies there too. Leave unreadable files alone. Keep each release on its own
+candidate and coordinate through the shared Git history when work overlaps.
+The finish line is the new behavior on [germanysimulator.de](https://germanysimulator.de/).
+Include changed runtime modules in `tools/verify-pages.mjs`, update the affected
+browser cache keys, and exercise the feature from the ordinary public URL
+without a cache-busting query. A local preview or a green build alone cannot
+establish that a returning player receives the change.
 
 1. At entry and again after the last development commit, run
    `node tools/release.mjs --audit` from the healthy repository root. It fetches
