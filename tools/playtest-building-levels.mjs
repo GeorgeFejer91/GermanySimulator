@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {runSuite,isMain,resizeViewport} from './browser-harness.mjs';
+import {enterFirstDay, runSuite,isMain,resizeViewport} from './browser-harness.mjs';
 
 export async function verifyDialogueControls(page){
  const geometry=await page.evaluate(()=>{
@@ -50,7 +50,8 @@ export async function runBuildingTransitions({page,context,baseURL,profile,itera
   const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:true});
   await page.waitForFunction(()=>window.Germany3D?.startupReady&&window.Germany3DBridge?.startupAssetsReady&&!document.body.classList.contains('preloading')&&!document.getElementById('start').disabled);
   await page.keyboard.press('KeyS');await page.waitForFunction(()=>document.getElementById('intro').classList.contains('hidden'));
-  await page.evaluate(()=>{for(let i=0;i<12;i++)document.getElementById('dialogue-next').click();
+  await enterFirstDay(page);
+  await page.evaluate(()=>{
    window.__transitionFrames=[];window.__transitionFrameCount=0;window.__transitionHold=null;window.__transitionHeld=false;
    const update=Germany3D.update;Germany3D.update=function(dt){if(!__transitionHeld)update.call(this,dt)};
    const sync=Germany3D.sync;Germany3D.sync=function(){if(__transitionHeld)return;const start=performance.now();sync();const s=Germany3D.levelTransition;

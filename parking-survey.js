@@ -101,8 +101,8 @@
     ...stations.map(({id,x,y,label})=>notice("kk-station-"+id,x,y,95,65,label)),
     prop("kk-bench","bench",690,clubY+155,68,46),
     prop("kk-bench-south","bench",1018,rows[1]+10,68,46),
-    {...prop("kk-gnome","jwd-gnome",1010,streetTop+580,24,44),d:22,kept:true},
-    {...prop("kk-gnome-2","jwd-gnome",1060,streetTop+580,24,44),d:22,kept:true}
+    {...prop("kk-gnome","jwd-gnome",1000,streetTop+265,24,44),d:22,kept:true},
+    {...prop("kk-gnome-2","jwd-gnome",1050,streetTop+265,24,44),d:22,kept:true}
   ];
 
   const freshProgress=()=>({version:2,stage:"arrival",permits:[],measured:[],reports:[]});

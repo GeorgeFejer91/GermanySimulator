@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {browserMetrics} from './browser-diagnostics.mjs';
-import {resizeViewport} from './browser-harness.mjs';
+import {enterFirstDay, resizeViewport} from './browser-harness.mjs';
 
 async function inputState(page) {
   return page.evaluate(() => ({
@@ -20,7 +20,7 @@ async function runInputRecovery({page, context, baseURL, profile, iterations, mo
     && !document.body.classList.contains('preloading'), null, {timeout: 90000});
   await page.keyboard.press('KeyS');
   await page.waitForFunction(() => document.getElementById('intro').classList.contains('hidden'));
-  await page.evaluate(() => { for (let i = 0; i < 12; i++) document.getElementById('dialogue-next').click(); });
+  await enterFirstDay(page);
   const before = await inputState(page);
   let moved = false;
   for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {

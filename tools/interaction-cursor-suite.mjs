@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {browserProfiles} from './browser-harness.mjs';
+import {enterFirstDay, browserProfiles} from './browser-harness.mjs';
 
 const cursorFiles = ['index.html', '3d.html', 'cursor.css',
   'tools/interaction-cursor-suite.mjs', 'assets/cursors/provenance.json',
@@ -108,7 +108,7 @@ export default {
       // proves the city cursor and file-button input, not the mission chain.
       await page.evaluate(() => document.getElementById('simulator-s').click());
       await page.waitForFunction(() => Germany3DBridge.getHUDState().started);
-      await page.evaluate(() => {for(let i=0;i<8;i++)document.getElementById('dialogue-next').click()});
+      await enterFirstDay(page);
       const worldCursor=await cursorAt(page.locator('#world3d'));
       assert.equal(worldCursor.includes('prussian-hand-48.png'),custom);
       await captureCursor(page,artifacts,'city-cursor.png',worldCursor,profile.viewport.width*.65,profile.viewport.height*.4);

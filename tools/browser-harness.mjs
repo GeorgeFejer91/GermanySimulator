@@ -12,6 +12,15 @@ export const browserProfiles = [
   {id: 'reduced', viewport: {width: 1280, height: 800}, deviceScaleFactor: 1, reducedMotion: 'reduce'}
 ];
 
+// Stage city fixtures through the real welcome and first daily order.
+export async function enterFirstDay(page) {
+  await page.evaluate(() => {
+    const next = document.getElementById('dialogue-next');
+    for (let i = 0; i < 8 && !document.getElementById('dialogue').hidden; i++) next.click();
+  });
+  await page.locator('#campaign-paper[open] [data-decision="continue"]').click();
+}
+
 export async function resizeViewport(page,viewport){
   await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen()});
   await page.setViewportSize(viewport);

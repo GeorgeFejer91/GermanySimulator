@@ -2381,8 +2381,8 @@ for(const [id,x,y,w] of [
  ["polizei-west",3500,4430],["polizei-ost",4420,4430],
  ["linde",635,4100,60],["wald",925,4100],["landhaus",1302,4111],
  ["fink",702,4476,72],["home",1010,4476,72],["kranz",1338,4476,44],
- ["vereinsheim",1410,4905],["blinker",464,5310],["puenktlich",483,5570],
- ["werkstatt",464,5900],["heckenmass",1106,5150],["auslegung",1106,5740],
+ ["vereinsheim",1410,5100],["blinker",393,5775],["puenktlich",350,6055],
+ ["werkstatt",350,6350],["heckenmass",1025,5895],["auslegung",1025,6700],
  ["ost",10108,4285]
 ])gardenBed(id,x,y,w);
 // One of the two verges at each public entrance. At the Faxamt the left

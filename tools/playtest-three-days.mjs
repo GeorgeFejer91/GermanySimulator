@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {silenceBrowserAudio} from './browser-diagnostics.mjs';
 import {installedPlaywright,chromiumExecutable,serveDirectory} from './browser-harness.mjs';
 const {chromium}=installedPlaywright(),output='output/three-days/city';
 mkdirSync(output,{recursive:true});
@@ -11,6 +12,7 @@ const browser=await chromium.launch({executablePath:chromiumExecutable(chromium)
 const server=await serveDirectory('.'),errors=[],results=[];
 try{
  const page=await browser.newPage({viewport:{width:960,height:640}});
+ await page.addInitScript(silenceBrowserAudio);
  page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
  await page.route('https://**',route=>route.abort());
  const code=readFileSync('game.js','utf8').replace(/\r\n/g,'\n');

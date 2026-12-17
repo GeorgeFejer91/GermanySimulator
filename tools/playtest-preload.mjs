@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {runSuite,isMain,resizeViewport} from './browser-harness.mjs';
+import {enterFirstDay, runSuite,isMain,resizeViewport} from './browser-harness.mjs';
 
 export function startupSourceFiles(root){return Object.fromEntries(['index.html','game.js','world3d.js','asset-queue.js','asset-loaders.js','tourist-animation.js','preload.js','preload-fit.js','styles.css'].map(file=>[file,createHash('sha256').update(readFileSync(resolve(root,file))).digest('hex')]))}
 
@@ -42,7 +42,7 @@ let release;const held=new Promise(done=>release=done);
   await page.waitForFunction(()=>Germany3DBridge.getHUDState().started);
   assert.equal(await page.evaluate(()=>Germany3D.officeAssetStatus.total),0,'city Start must not fetch the distant office');
   assert.ok(await page.locator('#preload').evaluate(el=>el.hidden));
-  await page.evaluate(()=>{for(let i=0;i<8;i++)document.getElementById('dialogue-next').click()});
+  await enterFirstDay(page);
   const x=await page.evaluate(()=>Germany3DBridge.player.x);await page.keyboard.down('ArrowRight');
   await page.waitForFunction(x=>Germany3DBridge.player.x!==x,x,{timeout:10000});await page.keyboard.up('ArrowRight');
   assert.equal(await page.evaluate(()=>Germany3D.officeAssetStatus.total),0,'ordinary city input must not trigger distant office work');

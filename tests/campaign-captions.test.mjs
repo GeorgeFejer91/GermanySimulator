@@ -169,9 +169,31 @@ test('city prop, paperwork, welcome, JWD arrival, memorial and parking producers
  env.openDenkmalPlaque();env.anmeldungNeighborhoodMonologue();
  for(const line of env.GoerlitzerPark.lines)city('park','Görlitzer Park',line);
  for(const [station,copy] of Object.entries(env.parkingStationCopy))city('parking',station,copy.de,copy.en);
- const residents=[...game.matchAll(/parkingDialogue\(resident\.name,"([^"]+)","([^"]+)"/g)];
- assert.equal(residents.length,4);
- for(const [,de,en] of residents)city('parking','resident',de,en);
+ const parking=vm.createContext({
+  parkingSurvey:{phase:progress=>progress.step},parkingProgress:{reports:[]},
+  state:{},jwd:{met:new Set()},openDialogue:env.openDialogue
+ });
+ vm.runInContext(between(game,'function chairmanReported()', 'function useParkingStation('),parking);
+ for(const region of ['berlin','germany']){
+  parking.state.region=region;
+  const talk=(surveyRole,step)=>{
+   parking.parkingProgress.step=step;
+   parking.talkParkingResident({surveyRole,name:surveyRole});
+  };
+  const start=report.length;
+  for(const met of [[],['jwd-parent'],['jwd-swabian']]){
+   parking.jwd.met=new Set(met);
+   talk('dietmar','arrival');
+  }
+  talk('gisela','return');
+  talk('ronny','arrival');
+  parking.parkingProgress.reports=[];
+  talk('ute','arrival');
+  parking.parkingProgress.reports=['kk-10'];
+  talk('ute','return');
+  talk('dietmar','member');
+  assert.equal(report.length-start,8);
+ }
  for(const day of env.GermanyCampaign.days.slice(1))city('morning.quote',day[2],day[1]);
 });
 test('all HUM-01 chunks are captioned in order even without speech, both pages and early fine-print complaint',()=>{

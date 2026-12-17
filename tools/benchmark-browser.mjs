@@ -1,3 +1,4 @@
+import {enterFirstDay} from './browser-harness.mjs';
 // Silent, isolated lab runs. Uses the project's existing Playwright installation.
 // PLAYWRIGHT_MODULE and CHROMIUM_PATH select already-installed tools.
 import {createRequire} from 'node:module';
@@ -63,7 +64,7 @@ try{
   if(!process.env.BENCH_OFFICE)await page.keyboard.press('s');await page.waitForTimeout(1000);
   // Invoke the existing Next control to dismiss welcome lines, including a
   // pending speech start. This is a debug shortcut, not natural mission proof.
-  await page.evaluate(()=>{for(let i=0;i<8;i++)document.getElementById('dialogue-next').click()});
+  if(!process.env.BENCH_OFFICE)await enterFirstDay(page);
   if(warmupMs)await page.waitForTimeout(warmupMs);
   await page.evaluate(office=>{
    const pose=()=>office?{x:BuergeramtLevel.view.x,y:BuergeramtLevel.view.yaw}:{x:Germany3DBridge.player.x,y:Germany3DBridge.player.y};

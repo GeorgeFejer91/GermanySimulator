@@ -87,6 +87,8 @@ async function runKeyboardAccess({page,baseURL,artifacts,profile},language){
       await tabTo(page,'#dialogue-next');await page.keyboard.press('Enter');
     }
     await page.locator('#dialogue').waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.activeElement?.matches('#campaign-paper[open] [data-decision="continue"]'));
+    await page.keyboard.press('Enter');
     await page.waitForFunction(()=>document.activeElement===document.getElementById('file-toggle'));
     assert.equal(await page.locator('#city-status').evaluate(el=>el.inert),false,'closing the modal releases background controls');
     pass(language+' welcome retains modal focus and closing restores focus to a visible game control');
