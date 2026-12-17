@@ -33,6 +33,11 @@ function audit() {
   const branches = git('for-each-ref', '--no-merged=' + candidate, '--format=%(objectname:short) %(refname:short)', 'refs/heads');
   if (branches) issues.push('Local branches outside this candidate:\n' + branches);
 
+  // A concurrent feature may still be under construction. Only the exact
+  // candidate can defer a separate, named worktree at its reviewed base.
+  // Advancing its branch, or creating another release, invalidates the note.
+  const unfinished = git('show', '-s', '--format=%(trailers:key=In-progress-worktree,valueonly)', candidate).split('\n');
+  const current = git('rev-parse', '--show-toplevel');
   for (const record of git('worktree', 'list', '--porcelain', '-z').split('\0\0')) {
     if (!record) continue;
     const [location, head, ...metadata] = record.split('\0');
@@ -42,7 +47,11 @@ function audit() {
       issues.push('Detached work outside this candidate: ' + directory + ' ' + tip);
     }
     const changes = git('--no-optional-locks', '-C', directory, 'status', '--porcelain', '--untracked-files=normal');
-    if (changes) issues.push('Pending changes in ' + directory + '\n' + changes);
+    if (!changes) continue;
+    const branch = metadata.find(field => field.startsWith('branch refs/heads/'))?.slice(7);
+    if (directory !== current && branch && unfinished.includes(branch + ' ' + tip)) {
+      console.warn('Unfinished work remains outside this release:', directory, tip, '\n' + changes);
+    } else issues.push('Pending changes in ' + directory + '\n' + changes);
   }
 
   for (const entry of git('stash', 'list', '--format=%H %s').split('\n').filter(Boolean)) {
@@ -69,7 +78,9 @@ async function verify() {
       }
       // A completed workflow alone cannot establish what the public URL serves.
       if (mode === '--verify') {
-        audit();
+        if (git('status','--porcelain') || git('rev-parse','HEAD') !== candidate) {
+          throw Error('Verify from the clean deployed checkout.');
+        }
         node('tools/build-level-pages.mjs');
       }
       node('tools/verify-pages.mjs', 'output/site');

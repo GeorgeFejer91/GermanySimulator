@@ -76,6 +76,12 @@ takes precedence. Workers return their changes and evidence to one integrator.
    Preserve work in progress, private inputs and local evidence outside the
    release. Resolve audit findings at their source. Never sweep up a dirty
    tree or overwrite someone else's work.
+   If a separate worktree contains a concurrent unfinished feature, check
+   the current diff and missing inputs. Record its reason and the exact
+   `In-progress-worktree: refs/heads/<branch> <base SHA>` trailer on this
+   candidate only. This leaves its uncommitted edits intact. Recheck before
+   pushing and integrate any completed tip. The exception expires with this
+   commit and never covers the release checkout or an unmerged branch.
 3. Review the combined diff against `origin/main`. Run the relevant checks
    above, the Pages gates, `node --test --test-concurrency=5 "tests/*.test.mjs"`
    for cross-system releases, and `node tools/build-level-pages.mjs`. Run the
