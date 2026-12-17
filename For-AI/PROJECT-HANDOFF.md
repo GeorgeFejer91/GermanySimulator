@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Examiners speaking on the street · 18 December 2026
+
+- [x] On `codex/street-sprite-speaker`, `427f2afb` keeps the city mesh and its own speech cues for all nine examiners. Rüdiger now has a mouth registered to his standing sprite. `925b0c3e` measures the caption rail for short landscape screens. The answer sheet retains the dossier portrait.
+- [x] Controlled silent Chromium on G-B2-04 with simulated browser speech callbacks showed Rüdiger on the sidewalk, an active mouth, no portrait pass, the subsequent sheet and a successful touch answer. Reviewed all nine rendered street speakers at 390 × 844. Also exercised desktop, reduced motion and rotation. No physical phone or listening check. The original 128 × 160 street art is soft at high zoom. Foreground traffic can cross the legs.
+- [x] Physics and camera reviewers checked the planted pose, speech release, sightlines and depth. No collision, route, scale, vehicle, recording or text changes. All eight camera checks passed after the landscape adjustment. The voice request CLI subprocess exceeded its 15 s timeout during concurrent testing.
+- [ ] Integrate with the quiz feedback and welcome work from the same base, verify the package and confirm the live street interaction. The cloud checkout was unreadable. The linked worktree uses the verified `GermanySimulator-offline` repository.
+
 ### Angry German lawn calls · 17 December 2026
 
 - [x] All 20 witnesses have distinct profiles, normalized reference audio and final MP3s for “Rasenmord!”. Each uses that character's existing performer from the ten German Emo-DB speakers. Checked the original WAVs against the database's anger labels and the saved Voice Cloner originals and normalized files. Kept six existing calls. Replaced eleven calls with non-angry references and three whose references were shared. All 636 other catalog recordings and the ordinary profile assignments stayed unchanged.
