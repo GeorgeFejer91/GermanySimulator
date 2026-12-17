@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import * as T from '../assets/vendor/three/0.186.0/build/three.module.min.js';
 import {citySpriteFacing} from '../billboard-ground.js';
+import {installFrontMouth} from '../street-character-portrait.js';
 import {installSpriteDepth} from '../sprite-depth.js';
 import {createPoliceSprites,POLICE_SPRITE_LAYOUT} from '../police-sprites.js';
 const source=readFileSync('world3d.js','utf8');
@@ -16,7 +17,7 @@ function fixture(){
   const adultMaterial=new T.MeshBasicMaterial({map:new T.Texture(adultImage)});
   const person={id:'adult',figureWorldHeight:2.33,standingOnly:true,standing:{}};
   const camera=new T.PerspectiveCamera();camera.rotation.set(-.65,.8,.1,'YXZ');
-  const scope=vm.createContext({T,citySpriteFacing,atlasDepthFoot:new T.Vector3(),installSpriteDepth,POLICE_SPRITE_LAYOUT,ADULT_STREET_HEIGHT:1.8,camera,world:new T.Group(),
+  const scope=vm.createContext({T,citySpriteFacing,atlasDepthFoot:new T.Vector3(),installSpriteDepth,installFrontMouth,POLICE_SPRITE_LAYOUT,ADULT_STREET_HEIGHT:1.8,camera,world:new T.Group(),
     M:Object.fromEntries(['player','police','skin','dark'].map(k=>[k,new T.MeshBasicMaterial()])),
     streetPaintManifest:{adult:person},atlasTextureCache:new Map(),atlasMaterialCache:new Map(),
     personFallbackMaterial:()=>adultMaterial,
