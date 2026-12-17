@@ -27,7 +27,11 @@ try{
    const NativeAudio=window.Audio;window.Audio=function(src){const media=new NativeAudio(src);media.muted=true;__players.push(media);return media};
    const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){this.muted=true;return play.apply(this,args)};
    const connect=AudioNode.prototype.connect;AudioNode.prototype.connect=function(target,...args){if(target===this.context.destination){const gain=this.context.createGain();gain.gain.value=0;connect.call(gain,target);return connect.call(this,gain,...args)}return connect.call(this,target,...args)};
-   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,getVoices:()=>[],cancel(){},speak(u){__spoken.push(u);u.onstart?.();if(u.text.includes('Untertitel')||u.text.includes('Lerneifers')||u.text.includes('verwaltungstechnisch'))u.onend?.()}}});
+   // The official narrator uses captions when the browser has no German voice.
+   // Supply a matching synthetic voice and utterance together for this speech test.
+   const voice={name:'Microsoft Katja',lang:'de-DE',localService:true};
+   window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,getVoices:()=>[voice],cancel(){},speak(u){__spoken.push(u);u.onstart?.();if(u.text.includes('Untertitel')||u.text.includes('Lerneifers')||u.text.includes('verwaltungstechnisch'))u.onend?.()}}});
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.Germany3D?.startupReady&&window.__subtitleTest,null,{timeout:120000});
