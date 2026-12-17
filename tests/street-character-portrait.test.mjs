@@ -42,6 +42,23 @@ test('bounded sampling uses the current source after pause-sized gaps and actor 
  f.display.dispose();assert.equal(geometryDisposals,0);assert.equal(materialDisposals,0);
 });
 
+test('street conversations draw the original texture directly and leave the quiz canvas alone',()=>{
+ const f=fixture(),display=createStreetPortraitDisplay({THREE,renderer:f.renderer});
+ let depthClears=0;f.renderer.clearDepth=()=>depthClears++;
+ const texture=new THREE.Texture({width:188,height:188}),detail={id:'crowd-brigitte-bueroklammer',texture,opening:.65};
+ for(const [aspect,bottom] of [[16/9,1],[390/844,.84],[844/390,.66]]){
+  assert.ok(display.update(f.mesh,f.actor,1,detail,{aspect,bottom,progress:1}));
+  display.draw();
+  const drawn=f.draws.at(-1),camera=drawn.camera;
+  assert.equal(drawn.material.map,texture);assert.equal(drawn.material.userData.opening.value,.65);
+  assert.ok(Math.abs(camera.right/camera.top-aspect)<1e-6);
+  assert.ok(display.inspect().faceY>0&&display.inspect().faceY<bottom);
+  assert.equal(f.targets.length,0);assert.equal(f.children.length,0);
+  assert.equal(f.renderer.autoClear,false);assert.equal(f.renderer.info.autoReset,true);
+ }
+ assert.equal(depthClears,3);display.clear();assert.equal(display.inspect().active,false);
+});
+
 test('failed readback restores state, shows static fallback and cannot retry every frame',()=>{
  const f=fixture();f.renderer.fail=true;
  assert.equal(f.display.update(f.mesh,f.actor,0),false);assert.equal(f.display.inspect().failed,true);assert.equal(f.image.style.opacity,'.7');assert.equal(f.children.length,0);assert.equal(f.state.target,f.before.target);assert.deepEqual(f.state.viewport,f.before.viewport);

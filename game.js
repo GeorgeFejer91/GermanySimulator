@@ -183,7 +183,7 @@ const WURST_TYPES=Object.freeze({
  currywurstBadge:{label:"BERLINER CURRYWURST",short:"CURRYWURST",color:"#bd563f",pieces:4,image:"./assets/wurst/currywurst.webp",photo:"RICHARD & BRITTA MISCHAU · CC BY-SA 4.0",history:"On 4 September 1949, Berlin snack-bar owner Herta Heuwer began serving sausage with a tomato-curry sauce she later called Chillup. Other regions tell competing origin stories, but Berlin commemorates her former Charlottenburg stand as the birthplace of the dish."}
 });
 const WURST_IDS=Object.keys(WURST_TYPES);
-const state={neighborLevel:false,started:false,modal:false,dialogue:false,wanted:0,offence:"AKTENLAGE: UNAUFFÄLLIG",wantedCooldown:0,policeContactCooldown:0,policeAccountCents:10000,finesPaidCents:0,runTimer:0,runWarned:false,roadTimer:0,roadWarned:false,jayCooldown:0,grassTimer:0,grassWarned:false,gardenCooldown:0,evasionTimer:0,pettyAuditTimer:16,mission:0,forms:0,pfand:0,germanness:0,wurstBadges:new Set(),lawUnlocked:false,lawCooldown:0,ampelClock:0,ampelWait:0,ampelWaitLight:null,crossingRun:null,wasOnRoad:false,crossRewardAt:-9,quizTimer:9,quizApproach:null,quizApproachQuestion:null,quizBag:[],quizCharacter:null,day:1,minutes:480,stadtbild:0,citizen:false,gameOver:false,lowEnergyRemarked:false,rule:0,ruleTimer:0,lang:"de",voiceOn:true,subtitlesOn:false,region:"berlin",regionCooldown:0};
+const state={neighborLevel:false,started:false,modal:false,dialogue:false,wanted:0,offence:"AKTENLAGE: UNAUFFÄLLIG",wantedCooldown:0,policeContactCooldown:0,policeAccountCents:10000,finesPaidCents:0,runTimer:0,runWarned:false,roadTimer:0,roadWarned:false,jayCooldown:0,grassTimer:0,grassWarned:false,gardenCooldown:0,evasionTimer:0,pettyAuditTimer:16,mission:0,forms:0,pfand:0,germanness:0,wurstBadges:new Set(),lawUnlocked:false,lawCooldown:0,ampelClock:0,ampelWait:0,ampelWaitLight:null,crossingRun:null,wasOnRoad:false,crossRewardAt:-9,quizTimer:6,quizApproach:null,quizApproachQuestion:null,quizBag:[],quizCharacter:null,day:1,minutes:480,stadtbild:0,citizen:false,gameOver:false,lowEnergyRemarked:false,rule:0,ruleTimer:0,lang:"de",voiceOn:true,subtitlesOn:false,region:"berlin",regionCooldown:0};
 const campaign=window.GermanyCampaign, paper=window.CampaignPaper;
 const chapter=document.documentElement.dataset.directLevel||new URLSearchParams(location.search).get("geheim");
 // The root game ignores unrelated query values. Named office previews
@@ -2315,14 +2315,13 @@ function updateRegion(){
  state.regionCooldown=Math.max(0,state.regionCooldown-.016);
  if(next!==state.region&&state.regionCooldown<=0){state.regionCooldown=1;showBorder(next)}
 }
-function cityNpcDialogue(n){const owned=speechCatalog.cityDialogue?.[n.id],rows=owned?.[state.region];if(owned?.voiceId!==n.voiceId||!Array.isArray(rows)||rows.length!==2||rows.some(row=>typeof row.text!=="string"||!row.text.trim()||typeof row.english!=="string"||!row.english.trim()))return null;return rows}
-function personalCrowdDialogue(n){
+function cityNpcDialogue(n,region=state.region){const owned=speechCatalog.cityDialogue?.[n.id],rows=owned?.[region];if(owned?.voiceId!==n.voiceId||!Array.isArray(rows)||rows.length!==2||rows.some(row=>typeof row.text!=="string"||!row.text.trim()||typeof row.english!=="string"||!row.english.trim()))return null;return rows}
+function personalCrowdDialogue(n,region=state.region){
  if(!n?.crowd||n.special||n.wisdomId||n.jwdRole||n.quizzer||n.quizCharacterId||!crowdArchetypeById[n.archetype])return null;
- const region=state.region,lines=crowdCharacterBarks[n.voiceId]?.[region],english=speechCatalog.pools?.crowdPersonalized?.[n.voiceId]?.[region];
+ const lines=crowdCharacterBarks[n.voiceId]?.[region],english=speechCatalog.pools?.crowdPersonalized?.[n.voiceId]?.[region];
  if(!Array.isArray(lines)||lines.length!==2||lines.some(line=>typeof line!=="string"||!line.trim())||!Array.isArray(english)||english.length!==2||english.some(line=>typeof line!=="string"||!line.trim()))return null;
  return lines.map((text,index)=>({text,english:english[index]}));
 }
-function worldNpcLine(index){return state.region==="berlin"?npcDenglisch[index]:npcLines[index]}
 
 
 const buildings=globalThis.GermanyBuildings.createBuildings(RAIL_GUTTER);
@@ -2626,7 +2625,7 @@ function neighborDialogueTicket(dialogue,line){
  if(!actor||!npcs.includes(actor)||!jwdVoice(actor)||dialogue.speaker!==actor.name||dialogue.voiceId!==jwdVoice(actor))return null;
  const key=JSON.stringify([actor.id,dialogue.voiceId,line,...(dialogue.punishmentId?[dialogue.punishmentId]:[])]);
  let ticket=jwd.dialogueTickets.get(key);
- if(!ticket){ticket={id:++jwd.dialogueTicketSequence,actorId:actor.id,voiceId:dialogue.voiceId,owner:dialogue,lineIndex:dialogue.i,status:'issued'};jwd.dialogueTickets.set(key,ticket)}
+ if(!ticket||(!dialogue.automatic&&ticket.owner!==dialogue)){ticket={id:++jwd.dialogueTicketSequence,actorId:actor.id,voiceId:dialogue.voiceId,owner:dialogue,lineIndex:dialogue.i,status:'issued'};jwd.dialogueTickets.set(key,ticket)}
  return ticket;
 }
 function nextJwdNeighbor(candidates=npcs){
@@ -3976,7 +3975,7 @@ function updateMerkel(n,dt){
  if(proximityAudioReady(n)&&!hasStimulusFamily("politician:merkel")&&performance.now()>=(n.barkAt||0)){const line=merkelBehind(n)?MERKEL_BEHIND_LINE:nextPoliticianLine(n);showFeaturedSpriteBark(n,"politician:merkel",line)}
 }
 function nextBayernClip(){return nextVariant("bayern",bayernClips)}
-function bayernBark(n,force=false){const now=performance.now();if((!force&&(hasStimulusFamily("bayern")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextBayernClip();if(!force)return showFeaturedSpriteBark(n,"bayern",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"bayern",actor:n,cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true}
+function bayernBark(n,force=false){const now=performance.now();if(!force&&(hasStimulusFamily("bayern")||now<(n.barkAt||0)||state.region!=="germany"))return false;const item=nextBayernClip();if(!force)return showFeaturedSpriteBark(n,"bayern",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"bayern",actor:n,cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true}
 function chooseBayernTarget(n,blockedSpot=-1){const links=bayernWaypoints[n.spot].links,alternatives=links.filter(spot=>spot!==blockedSpot);n.targetSpot=pick(alternatives.length?alternatives:blockedSpot<0?links:[n.spot])}
 function updateBayern(n,dt){
  if(state.region==="germany"&&proximityAudioReady(n))bayernBark(n);
@@ -3988,7 +3987,7 @@ function updateBayern(n,dt){
 }
 function nextAliceClip(){return nextVariant("alice",aliceClips)}
 function aliceBark(n,force=false){
- const now=performance.now();if((!force&&(hasStimulusFamily("alice")||now<(n.barkAt||0)))||state.region!=="germany")return false;const item=nextAliceClip();
+ const now=performance.now();if(!force&&(hasStimulusFamily("alice")||now<(n.barkAt||0)||state.region!=="germany"))return false;const item=nextAliceClip();
  if(!force)return showFeaturedSpriteBark(n,"alice",item);n.barkAt=now+9000;showWorldBark(n.name,item.text,false,item.recording,"",{family:"alice",actor:n,cameraActor:n,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});return true
 }
 function updateAlice(n,dt){
@@ -4126,6 +4125,8 @@ function startCitizenshipQuiz(n){
  const pending=state.quizApproach?state.quizApproachQuestion:quizQuestionForCharacter(character),bagIndex=pending?state.quizBag.indexOf(citizenshipQuestions.indexOf(pending)):-1;
  if(bagIndex<0||!character.categories.includes(quizQuestionCategory(pending)))return false;
  state.quizBag.splice(bagIndex,1);state.quizQuestion=pending;state.quizApproach=null;state.quizApproachQuestion=null;state.modal=true;state.quizNpc=n;
+ // Only an encounter that actually opens earns the full cooldown.
+ state.quizTimer=11+Math.random()*8;
  requestCharacterReaction(n,["working","waiting"]);
  stopSpeech(false);const q=state.quizQuestion,copy=state.region==="berlin"?berlinCitizenshipQuestions[q.source]:q,category=quizQuestionCategory(q),isDriving=q.type==="fahrschule",isGrammar=q.type==="grammar";state.quizCopy=copy;state.quizCharacter=character;const approaches=quizApproaches[state.region]||quizApproaches.germany,remark=nextVariant("quiz-approach:"+state.region,approaches),remarkIndex=approaches.indexOf(remark),context=quizContexts[category][state.region],prompt=remark+" "+context+" "+copy.question,subtitle=(audioTextLibrary.pools.quizApproaches?.[remarkIndex]||remark)+" "+(audioTextLibrary.quizContexts?.[category]||context)+" "+(audioTextLibrary.questions?.[q.source]||copy.question),modal=document.getElementById("quiz-modal"),choices=document.getElementById("quiz-choices");
  showQuizPerson(character);document.getElementById("quiz-speaker").textContent="EINE FRAGE AN SIE";document.getElementById("quiz-source").textContent=isDriving?"FAHRSCHULE · "+q.source:isGrammar?"GRAMMATIK "+q.level+" · "+q.source:q.type==="technik"?"KUGELLAGER · "+q.source:"BAMF · AUFGABE "+q.source;document.getElementById("quiz-prompt").textContent=prompt;choices.innerHTML="";
@@ -4155,7 +4156,7 @@ function updateQuizEncounters(dt){
  const findPair=allowAsked=>{for(let i=state.quizBag.length-1;i>=0;i--){const question=citizenshipQuestions[state.quizBag[i]],category=quizQuestionCategory(question),candidates=local.filter(n=>(allowAsked||!n.quizAsked)&&quizCharacterForActor(n).categories.includes(category));if(candidates.length)return {question,candidates}}return null};
  let pair=findPair(false);if(!pair&&(pair=findPair(true)))for(const n of npcs)if(n.quizzer)n.quizAsked=false;
  if(pair){pair.candidates.sort((a,b)=>dist(player.x,player.y,a.x,a.y)-dist(player.x,player.y,b.x,b.y));state.quizApproach=pick(pair.candidates.slice(0,Math.min(6,pair.candidates.length)));state.quizApproachQuestion=pair.question;state.quizApproach.quizFollowTime=0}
- state.quizTimer=22+Math.random()*18;
+ if(!pair)state.quizTimer=2+Math.random()*2;
 }
 function spawnPointVisible(x,y,padding,kind="officer"){if(window.Germany3D?.ready&&window.Germany3D.isWorldPointVisible)return window.Germany3D.isWorldPointVisible(x,y,padding,kind);const p=project(x,y);return p.x>=-padding&&p.x<=width+padding&&p.y>=-padding&&p.y<=height+padding}
 function nearestDrivingRoad(x,y){let best=null,distance=Infinity;for(let index=0;index<roads.length;index++){const road=roads[index];if(road.localOnly)continue;const horizontal=road.w>road.h,marginX=horizontal?103:60,marginY=horizontal?60:103,px=clamp(x,road.x+marginX,road.x+road.w-marginX),py=clamp(y,road.y+marginY,road.y+road.h-marginY),d=dist(x,y,px,py);if(d<distance){distance=d;best={x:px,y:py,index,road}}}return best}
@@ -4517,11 +4518,17 @@ function cityInteractionTarget(){
  // An adjacent passing citizen cannot take over an active inspection.
  const norm=normObjects.find(o=>!o.fixed&&!o.resolved&&dist(player.x,player.y,o.x,o.y)<92);
  if(norm&&state.mission===5)return{kind:"norm",object:norm};
- // An ongoing line owns its own focus, even if a different passerby is closer.
+ let npc=null,nearest=92;
+ for(const n of npcs){
+  if(n.jwdRole||n.surveyRole||n.arrested||n.lawPending)continue;
+  const distance=dist(player.x,player.y,n.x,n.y);
+  if(distance<nearest){nearest=distance;npc=n}
+ }
+ if(npc)return{kind:"npc",object:npc};
+ // Beyond talking range E can still focus a passing remark.
  const item=textOnlyBark||activeStimulus,speaker=item?.streetActor||item?.actor||item?.cameraActor;
  if(speaker&&!speaker.arrested&&!speaker.lawPending&&(npcs.includes(speaker)||police.includes(speaker))&&dist(player.x,player.y,speaker.x,speaker.y)<145)return{kind:"speaker",object:speaker,item};
- const npc=npcs.find(n=>!n.jwdRole&&!n.surveyRole&&!n.arrested&&!n.lawPending&&dist(player.x,player.y,n.x,n.y)<92);
- if(npc)return{kind:"npc",object:npc};
+
  const prop=props.find(p=>p.id&&p.interactive!==false&&dist(player.x,player.y,p.x,p.y)<96);
  if(prop)return{kind:"prop",object:prop};
  return norm?{kind:"norm",object:norm}:null;
@@ -4533,7 +4540,13 @@ function openDenkmalPlaque(){
  const subtitles=profiles.flatMap(profile=>profile.lines.map((line,lineIndex)=>profile.subtitles?.[lineIndex]??subtitleEnglish.get(line)));
  openDialogue("DENKMAL · ERINNERUNGSTAFEL",lines,"DEK",undefined,"",subtitles);
 }
-function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){if(!state.dialogueData?.automatic)nextDialogue(false,!!state.dialogueData?.streetChat);return}if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}
+function interact(){if(window.Germany3D?.levelTransition?.active)return;if(state.dialogue){
+  if(state.dialogueData?.automatic)return;
+  const repeat=state.dialogueData.streetChat;
+  nextDialogue(false,!!repeat);
+  if(!repeat)return;
+ }
+ if(state.modal)return;if(jwd.punishment){updateJwdPunishment(0,true);return}
 if(jwd.tour?.phase==='play'){finishIslands(jwd.tour,false);return}
 if(state.campaign&&atCampaignDoor()){campaignHome();return}
 if(jwd.tour){const t=jwd.tour,guide=t.leader||t.actor;if(dist(player.x,player.y,guide.x,guide.y)<108){if(t.phase==='ready')speakJwdTourLine(t);else toast(state.lang==='en'?'STAY CLOSE · YOUR GUIDE IS SHOWING YOU THE WAY':'BLEIB IN DER NÄHE · DEIN NACHBAR ZEIGT DEN WEG')}return;}const target=cityInteractionTarget();if(!target&&neighborActivityActive())return;if(target?.kind==="parking-resident"){talkParkingResident(target.object);return}if(target?.kind==="parking-station"){useParkingStation(target.object);return}if(target?.kind==="parking-car"){useParkingCar(target.object);return}if(target?.kind==="neighbor"){talkJwdNeighbor(target.object);return}if(target?.kind==="park"){openDialogue("GÖRLITZER PARK · KOSTENTAFEL",goerlitzerPark.lines,"GP");return}if(target?.kind==="memorial"){openDenkmalPlaque();return}const m=currentMission();if(target?.kind==="building"){const b=target.object;if(b.id==="jobcenter"){enterJobcenter(b);return}if(b.residential){if(b.id==="jwd-home")visitJwdHome();else if(b.id==="jwd-fink"||b.id==="jwd-kranz")talkJwdNeighbor(npcs.find(n=>n.id===(b.id==="jwd-fink"?"jwd-swabian":"jwd-parent")));else openDialogue(b.name,jwdCopy.villa.de,"!");return}interactBuilding(b,m);return}if(target?.kind==="speaker"){
@@ -4545,21 +4558,24 @@ if(target?.kind==="npc"){const n=target.object;
  if(n.jwdRole){talkJwdNeighbor(n);return}
  if(requestCharacterReaction(n,["working","waiting"]))state.characterSpeaker=n;
  if(n.special){n.dialogueNearby=true;n.barkAt=performance.now()+8000}
- if(n.wisdomId){announceCurrentRule(n,true);
+ if(n.wisdomId){stopSpeech();announceCurrentRule(n,true);
  }else if(n.special==="borderPourer"){
    openDialogue(n.name,[nextPoliticianLine(n)],"FM",null,"",null,false,false,null,{cameraActor:n,streetChat:true});
  }else if(n.special==="merkel"){
    openDialogue(n.name,[merkelBehind(n)?MERKEL_BEHIND_LINE:nextPoliticianLine(n)],"AM",null,"",null,false,false,null,{cameraActor:n,streetChat:true});
  }else if(n.special==="bayern"){
-   bayernBark(n,true);
+   stopSpeech();bayernBark(n,true);
  }else if(n.special==="alice"){
-   aliceBark(n,true);
- }else if(n.id?.startsWith("city-")){
-   const rows=cityNpcDialogue(n);if(!rows)return;
-   openDialogue(n.name,rows.map(row=>row.text),"!",null,n.voiceId,rows.map(row=>row.english),false,false,n,{streetChat:true});
+   stopSpeech();aliceBark(n,true);
  }else{
-   const rows=personalCrowdDialogue(n);
-   openDialogue(n.name,rows?rows.map(row=>row.text):[worldNpcLine(n.line),worldNpcLine((n.line+3)%npcLines.length)],"!",null,n.voiceId,rows?.map(row=>row.english),false,false,n,{streetChat:true});
+   // E asks for one German remark. Rotate the speaker's own approved takes
+   // independently of the regional chatter running in the street.
+   const rows=n.id?.startsWith("city-")?cityNpcDialogue(n,"germany"):personalCrowdDialogue(n,"germany");
+   const voiced=rows?.filter(row=>speechCatalog.candidateClip?.(n.voiceId,row.text));
+   const lines=voiced?.length?voiced:rows|| (n.sandale?crowdArchetypeById[n.archetype].barks.germany:npcLines);
+   const index=n.chatIndex??(rows||n.sandale?0:n.line||0),line=lines[index%lines.length];
+   n.chatIndex=(index+1)%lines.length;
+   openDialogue(n.name,[line.text||line],"!",null,n.voiceId,line.english?[line.english]:null,false,false,n,{streetChat:true});
  }
  return
 }if(target?.kind==="prop"){microInteract(target.object);return}if(target?.kind==="norm"){const o=target.object;if(state.mission===5){if(state.campaign){inspectStreet(o);return}o.fixed=true;state.stadtbild++;toast("STADTBILD NORMIERT · "+o.label);updateHud()}else{toast("DAS IST NOCH NICHT IHR VORGANG");innerMonologue("wrongTask")};return}toast("HIER IST NIEMAND ZUSTÄNDIG");innerMonologue("lost")}
@@ -4697,7 +4713,7 @@ function updateCitySimulation(dt){
    if(n.special==="bayern"){updateBayern(n,dt);continue}
    if(n.special==="alice"){updateAlice(n,dt);continue}
    if(n.spriteKind&&!streetMotionObserver?.ownsMovement?.(n)&&globalThis.TouristAnimations?.isTurning(n)){orientCrowdSprite(n,n===state.quizApproach?player.x-n.x:n.vx||0,n===state.quizApproach?player.y-n.y:n.vy||0);advanceSpriteGait(n,0,npcSpriteAtlases[n.spriteKind],CROWD_GAIT_CYCLE_DISTANCE,dt);continue}
-   if(n===state.quizApproach){const dx=player.x-n.x,dy=player.y-n.y,d=Math.hypot(dx,dy)||1,beforeX=n.x,beforeY=n.y;n.quizFollowTime=(n.quizFollowTime||0)+dt;if(n.quizFollowTime>QUIZ_FOLLOW_MAX_SECONDS||d>QUIZ_FOLLOW_BREAK_DISTANCE){state.quizApproach=null;state.quizApproachQuestion=null;n.quizAsked=true;n.quizFollowTime=0;state.quizTimer=14+Math.random()*10;continue}if(d<78&&!stimulusBusy()){if(startCitizenshipQuiz(n)){state.quizApproach=null;n.quizAsked=true;n.quizFollowTime=0}}else if(d>=78){const pace=quizApproachPace(n);moveGroundResponder(n,dx/d*pace*dt,dy/d*pace*dt,13)}if(d>=78&&n.spriteKind){orientCrowdSprite(n,n.x-beforeX,n.y-beforeY);advanceSpriteGait(n,Math.hypot(n.x-beforeX,n.y-beforeY),npcSpriteAtlases[n.spriteKind],CROWD_GAIT_CYCLE_DISTANCE,dt)}continue}
+   if(n===state.quizApproach){const dx=player.x-n.x,dy=player.y-n.y,d=Math.hypot(dx,dy)||1,beforeX=n.x,beforeY=n.y;n.quizFollowTime=(n.quizFollowTime||0)+dt;if(n.quizFollowTime>QUIZ_FOLLOW_MAX_SECONDS||d>QUIZ_FOLLOW_BREAK_DISTANCE){state.quizApproach=null;state.quizApproachQuestion=null;n.quizAsked=true;n.quizFollowTime=0;state.quizTimer=5+Math.random()*4;continue}if(d<78&&!stimulusBusy()){if(startCitizenshipQuiz(n)){state.quizApproach=null;n.quizAsked=true;n.quizFollowTime=0}}else if(d>=78){const pace=quizApproachPace(n);moveGroundResponder(n,dx/d*pace*dt,dy/d*pace*dt,13)}if(d>=78&&n.spriteKind){orientCrowdSprite(n,n.x-beforeX,n.y-beforeY);advanceSpriteGait(n,Math.hypot(n.x-beforeX,n.y-beforeY),npcSpriteAtlases[n.spriteKind],CROWD_GAIT_CYCLE_DISTANCE,dt)}continue}
    if(!n.wisdomId&&dist(player.x,player.y,n.x,n.y)<(n.audioRadius||NPC_COMPLAINT_DISTANCE))pedestrianBark(n,playerSurface());
    if((n.pause||0)>0){n.pause-=dt;continue}
    if(n.wisdomId){n.wisdomExitCheck=(n.wisdomExitCheck||0)-dt;if(n.wisdomExitCheck<=0){n.wisdomExitCheck=.7;n.wisdomBlocked=!streetWisdomCanMove(n)}if(n.wisdomBlocked)continue}

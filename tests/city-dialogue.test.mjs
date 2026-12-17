@@ -13,7 +13,7 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 const city=cast.characters.filter(person=>person.gameCharacterId.startsWith('city-'));
 function selector(table=catalog.cityDialogue){
  const scope={speechCatalog:{cityDialogue:table},state:{region:'germany',lang:'de'}};
- const fn=game.match(/^function cityNpcDialogue\(n\)\{[^\n]+\}/m)?.[0];assert.ok(fn,'use the actual runtime selector');
+ const fn=game.match(/^function cityNpcDialogue\(n,region=state.region\)\{[^\n]+\}/m)?.[0];assert.ok(fn,'use the actual runtime selector');
  vm.runInNewContext(fn+';this.select=cityNpcDialogue',scope);return scope;
 }
 

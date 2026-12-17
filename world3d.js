@@ -3,7 +3,7 @@ import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261217-detail';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
-import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261217-street-focus';
+import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261217-face-to-face';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
 import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261023-realtime-performance';
@@ -1608,9 +1608,16 @@ function showRendererFailure(error){
     return ready;
   }
   // Share the original paint, pose and mouth clock with the close-up.
-  const speakerFrame=document.createElement("div");
-  speakerFrame.className="speaker-frame";speakerFrame.setAttribute("aria-hidden","true");app.appendChild(speakerFrame);
-  const speakerPortrait=createStreetPortraitDisplay({THREE:T,renderer,frame:speakerFrame});
+  const speakerPortrait=createStreetPortraitDisplay({THREE:T,renderer});
+  const touchDock=document.querySelector('.control-dock');
+  let shotBottom=1;
+  function fitConversation(){
+    const dock=touchDock.getBoundingClientRect();
+    shotBottom=dock.height?dock.top/innerHeight:1;
+  }
+  const shotBounds=new ResizeObserver(fitConversation);
+  shotBounds.observe(touchDock);
+  addEventListener("resize",fitConversation);
   function speakerMesh(actor){
     const root=npcMeshes.get(actor)||policeMeshes.get(actor);
     if(!root)return null;
@@ -2774,9 +2781,10 @@ function showRendererFailure(error){
     const presentationNow=performance.now(),presentationDt=(presentationNow-previousPresentationTime)/1000;previousPresentationTime=presentationNow;
     const level=window.BuergeramtLevel,campaign=bridge.getCampaignView?.();
     const inCity=!level?.active&&!amtDirectRoute&&!buildingLevels.active&&!buildingLevels.office&&!jobcenter.active&&!campaign?.desk;
-    const speaker=inCity&&!document.hidden&&!window.GermanyHUD?.paused&&bridge.getConversationActor?.(true);
-    const focused=speaker&&!amtReducedMotion.matches&&bridge.getConversationActor?.();
-    if(streetCloseup!==!!focused){streetCloseup=!!focused;resize(true)}
+    const actor=inCity&&!document.hidden&&!window.GermanyHUD?.paused&&bridge.getConversationActor?.();
+    const speaker=actor&&Math.hypot(actor.x-bridge.player.x,actor.y-bridge.player.y)<=145?actor:null;
+    const focused=amtReducedMotion.matches?null:speaker;
+    if(streetCloseup!==!!speaker){streetCloseup=!!speaker;app.classList.toggle("face-to-face",streetCloseup);resize(true)}
     canvas.classList.toggle("speaking",!!(speaker||campaign?.desk||level?.active&&level.characterMood||bridge.getQuizActor?.()));
     if(!speaker)speakerPortrait.clear();
     if(!cityModelsEnabled()||jobcenter.active||buildingLevels.office)releaseStreetPaintViews();
@@ -2821,7 +2829,7 @@ function showRendererFailure(error){
     parkCameraFrame+=(parkTarget-parkCameraFrame)*(1-Math.exp(-6*cameraStep));previousCameraTime=now;
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
     if(Math.max(lawPickupCameraFrame,neighborTourCameraFrame)>.001)camera.rotateX(-.16*Math.max(lawPickupCameraFrame,neighborTourCameraFrame));
-    updateConversationCamera(focused||null,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone);
+    updateConversationCamera(focused,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone);
 
     syncNeighborHalo();
     syncSurveyTape();
@@ -2845,7 +2853,7 @@ function showRendererFailure(error){
       else syncChar(q,n);
     });
     for(const [n,q] of npcMeshes)if(!ns.includes(n)){retireNpcMesh(q);npcMeshes.delete(n)}
-    ps.forEach(p=>{const q=policeMeshes.get(p);const distance=Math.hypot(p.x-(q.userData.policeX??p.x),p.y-(q.userData.policeY??p.y));q.userData.policeX=p.x;q.userData.policeY=p.y;syncChar(q,p,.04);policePaint.update(p,{distance,dt:document.hidden||window.GermanyHUD?.paused?0:presentationDt,tier:policeTier(p.encounter?1:bridge.getHUDState?.().wanted||1),facing:p.facing??q.rotation.y,talking:!!p.encounter,closeup:focused===p,gesture:p.gesture,reducedMotion:amtReducedMotion.matches})});for(const [p,q] of policeMeshes)if(!ps.includes(p)){policePaint.detach(p);retireNpcMesh(q);policeMeshes.delete(p)}
+    ps.forEach(p=>{const q=policeMeshes.get(p);const distance=Math.hypot(p.x-(q.userData.policeX??p.x),p.y-(q.userData.policeY??p.y));q.userData.policeX=p.x;q.userData.policeY=p.y;syncChar(q,p,.04);policePaint.update(p,{distance,dt:document.hidden||window.GermanyHUD?.paused?0:presentationDt,tier:policeTier(p.encounter?1:bridge.getHUDState?.().wanted||1),facing:p.facing??q.rotation.y,talking:!!p.encounter,closeup:speaker===p,gesture:p.gesture,reducedMotion:amtReducedMotion.matches})});for(const [p,q] of policeMeshes)if(!ps.includes(p)){policePaint.detach(p);retireNpcMesh(q);policeMeshes.delete(p)}
     const traffic=bridge.getTrafficCars?.()||[];traffic.forEach(car=>{let slot=trafficCarMeshes.get(car);if(!slot){slot=makeTrafficCarSlot(car);trafficCarMeshes.set(car,slot)}const sink=car.vortexSink||0,crush=car.vortexCrush||0,scale=Math.max(.055,1-sink*.93),impact=car.vortexImpact||0;if(impact&&impact!==slot.vortexImpact){slot.vortexImpact=impact;strikeWirtschaftswunder(impact)}slot.group.visible=car.vortexPhase!=="swallowed";slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07-sink*.72,Z(car.y));syncVehicleScale(slot,scale,crush);slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car)-sink*1.18,Math.PI/2-car.angle,Math.sin((car.vortexSpin||0)*1.7)*sink*.62);syncVehicleWheels(slot)});for(const [car,slot] of trafficCarMeshes)if(!traffic.includes(car)){removeVehicleSlot(slot);trafficCarMeshes.delete(car)}
     vehicles.forEach(car=>{let slot=policeVehicleMeshes.get(car);if(!slot){slot=makePoliceCarSlot(car);policeVehicleMeshes.set(car,slot)}slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07,Z(car.y));slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car),Math.PI/2-car.angle,0);syncVehicleWheels(slot)});for(const [car,slot] of policeVehicleMeshes)if(!vehicles.includes(car)){removeVehicleSlot(slot);policeVehicleMeshes.delete(car)}
     const helicopters=bridge.getPoliceHelicopters?.()||[];helicopters.forEach(helicopter=>{let slot=policeHelicopterMeshes.get(helicopter);if(!slot){slot=makePoliceHelicopterSlot(helicopter);policeHelicopterMeshes.set(helicopter,slot)}slot.group.position.set(X(helicopter.x),6.8+Math.sin(performance.now()*.003+helicopter.phase)*.18,Z(helicopter.y));slot.group.rotation.y=Math.PI/2-helicopter.angle;slot.rotor.rotation.y=helicopter.rotor;slot.beam.visible=helicopter.spotlight});for(const [helicopter,slot] of policeHelicopterMeshes)if(!helicopters.includes(helicopter)){slot.retired=true;world.remove(slot.group);policeHelicopterMeshes.delete(helicopter)}
@@ -2861,11 +2869,22 @@ function showRendererFailure(error){
     updatePowerPlants();
     updateGroupVisibility();
     livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
-    updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);renderer.render(scene,camera);
-    if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
-    if(speaker){
-      const mesh=speakerMesh(speaker);
-      speakerPortrait.update(mesh,speaker,now/1000,speakerDetail(speaker));
+    updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);
+    const mesh=speaker&&speakerMesh(speaker);
+    const shot=speaker&&speakerPortrait.update(mesh,speaker,now/1000,speakerDetail(speaker),{
+      aspect:camera.aspect,bottom:shotBottom,progress:amtReducedMotion.matches?1:conversationView.w
+    });
+    if(shot){
+      // One speaker, one view. Temporarily omit the walking figure and the
+      // player's back from the street pass, then draw the face at display scale.
+      const playerVisible=playerMesh.visible;
+      mesh.visible=playerMesh.visible=false;
+      try{renderer.render(scene,camera)}
+      finally{mesh.visible=true;playerMesh.visible=playerVisible}
+      speakerPortrait.draw();
+    }else{
+      renderer.render(scene,camera);
+      if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     }
     syncQuizPortrait(now);
   },layoutMissionPointer,inspectAssets,setAmtQr,get denkmalProfileIndex(){return denkmal?.index??0},get denkmal(){return denkmal?.inspect()??null},get amtLipSplat(){return amtMouthSplat?.inspect()||null},get amtGaussian(){return amtGaussian.inspect()},get amtCinematicReady(){const status=amtOmenSplat?.inspect();return amtOmenSkipped||!!status?.ready||!!status?.failure},get amtOmenSplat(){return {visit:amtOmenVisit,loading:!!amtOmenRequest,skipped:amtOmenSkipped,failure:amtOmenFailure,...(amtOmenSplat?.inspect()||{ready:false,visible:false})}},get amtOmenStaging(){return {isolation:amtIsolation.value,environmentVisible:amtEnvironment.visible}},get amtOffice(){return officeDetail?.inspect()||null},get amtCharacters(){return [...amtCharacters.map(actor=>({name:actor.name,id:actor.animationId??actor.id,...amtSnapshot(actor),frame:actor.frame,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value})),...amtMoving.map(actor=>({name:actor.id,...amtSnapshot(actor),frame:actor.cell,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail||actor.mesh.material.map===actor.walkDetail||actor.mesh.material.map===actor.turnDetail,turnPrepared:!!actor.turnDetail,turnReady:!!actor.turnDetail?.image,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value,tint:actor.mesh.material.color.getHexString(),position:[actor.mesh.position.x,actor.mesh.position.z]}))]}};

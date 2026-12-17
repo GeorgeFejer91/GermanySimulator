@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createQuizHarness} from './quiz-harness.mjs';
 
+test('an empty search retries quickly and a presented quiz leaves a real break',()=>{
+ const f=createQuizHarness(),{scope,state}=f;
+ scope.updateQuizEncounters(.1);
+ assert.ok(state.quizTimer>=2&&state.quizTimer<=4);
+ const {actor}=f.knownActor();f.seedQuestion();
+ scope.updateQuizEncounters(1);assert.equal(state.quizApproach,null);
+ scope.updateQuizEncounters(3);assert.equal(state.quizApproach,actor);
+ scope.advanceApproach(.1);assert.equal(state.quizNpc,actor);
+ const delay=state.quizTimer;assert.ok(delay>=11&&delay<=19);
+ scope.updateQuizEncounters(60);assert.equal(state.quizTimer,delay);
+ scope.answerCitizenshipQuiz(state.quizQuestion.answer);
+ scope.updateQuizEncounters(10);assert.equal(state.quizApproach,null);
+ scope.updateQuizEncounters(9);assert.equal(state.quizApproach,actor);
+});
+
 test('unreachable walkers defer their question without being marked asked',()=>{
  const f=createQuizHarness(),{actor}=f.knownActor();actor.vx=13;
  const question=f.seedQuestion(),bag=[...f.state.quizBag];f.scope.player.x=300;

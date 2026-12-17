@@ -50,12 +50,10 @@ try{
   const data=await page.evaluate(()=>{
    const world=document.getElementById('world3d');
    const bounds=document.querySelector('#campaign-paper[open]')?.getBoundingClientRect();
-   const face=document.querySelector('.speaker-frame canvas,.quiz-portrait-frame canvas');
+   if(document.querySelector('.speaker-frame'))throw Error('Unexpected duplicate street portrait');
+   const shot=lens.speakerPortrait.inspect();
+   const face=document.querySelector('.quiz-portrait-frame canvas');
    const r=face?.getBoundingClientRect();
-   const overlap=r&&!!face.closest('.speaker-frame')&&[...document.querySelectorAll('#city-notices>*,.city-status>*,#dialogue,.control-dock')].some(el=>{
-    const b=el.getBoundingClientRect();
-    return b.width&&b.height&&getComputedStyle(el).visibility==='visible'&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top;
-   });
    let obscured=false;
    if(face?.closest(".quiz-portrait-frame")){
     // Hit-test the actual stacking order. The quiz sits above the city HUD.
@@ -83,18 +81,19 @@ try{
     centerInk/=samples;
    }
    return {filter:getComputedStyle(world).filter,w:innerWidth,h:innerHeight,zoom:lens.camera.zoom,
-    portrait:r&&{overlap,obscured,detail:face.dataset.detail,pixels:face.width,left:r.left,width:r.width,top:r.top,bottom:r.bottom,ink,centerInk},
+    shot:shot.active?{detail:shot.detail,faceY:shot.faceY,pixels:world.width,readback:shot.rgbaBytes}:null,
+    portrait:r&&{obscured,detail:face.dataset.detail,pixels:face.width,left:r.left,width:r.width,top:r.top,bottom:r.bottom,ink,centerInk},
     desk:bounds&&{texels:lens.sitter.material.map.image.height,top:bounds.top,bottom:bounds.bottom},
     fov:lens.amtCamera.fov};
   });
   // Sample the delivered pixels including CSS filters and any overlays.
-  const metrics=await page.evaluate(async ({png,box,desk})=>{
+  const metrics=await page.evaluate(async ({png,box,desk,faceY})=>{
    const image=await createImageBitmap(new Blob([Uint8Array.from(atob(png),c=>c.charCodeAt(0))],{type:'image/png'}));
    const c=document.createElement('canvas'),s=Math.round(box?box.width*.38:innerHeight*(desk ? .13 : .16));
    c.width=c.height=s;
    const ctx=c.getContext('2d');
    const x=box?box.left+box.width*.5:innerWidth/2;
-   const y=box?box.top+box.width*.42:innerHeight*(desk ? .22 : .35);
+   const y=box?box.top+box.width*.42:innerHeight*(faceY??(desk ? .22 : .35));
    ctx.drawImage(image,Math.round(x-s/2),Math.round(y-s/2),s,s,0,0,s,s);image.close();
    const rgba=ctx.getImageData(0,0,s,s).data;
    let light=0,squares=0,colour=0,edges=0,last=0;
@@ -107,14 +106,17 @@ try{
    }
    const n=s*s;
    return {light:Math.round(light/n),contrast:Math.round(Math.sqrt(squares/n-(light/n)**2)),chroma:Math.round(colour/n),edge:Math.round(100*edges/n)/100};
-  },{png:bytes.toString('base64'),box:data.portrait,desk:!!data.desk});
+  },{png:bytes.toString('base64'),box:data.portrait,desk:!!data.desk,faceY:data.shot?.faceY});
   Object.assign(data,metrics);
   console.log(label,JSON.stringify(data));results.push({label,...data});
   assert.equal(data.filter,'none',label);
   assert.ok(metrics.light>45&&metrics.light<235&&metrics.contrast>10&&metrics.chroma>13&&metrics.edge>1.3,label+' face lost detail or colour');
+  if(data.shot){
+   assert.ok(data.shot.pixels>=data.w&&data.shot.readback===0&&data.shot.detail,label+' missing full-size WebGL speaker');
+  }
   if(data.portrait){
    const {ink,pixels,width,left,top,bottom}=data.portrait;
-   assert.ok(!data.portrait.obscured&&!data.portrait.overlap&&ink>.06&&data.portrait.centerInk>.35&&width>=60&&pixels>=width&&left>=0&&top>=0&&left+width<=data.w&&bottom<=data.h,label+' cropped or empty portrait');
+   assert.ok(!data.portrait.obscured&&ink>.06&&data.portrait.centerInk>.35&&width>=60&&pixels>=width&&left>=0&&top>=0&&left+width<=data.w&&bottom<=data.h,label+' cropped or empty portrait');
   }
   return data;
  };
@@ -146,17 +148,17 @@ try{
   if(await page.evaluate(()=>!!city.getConversationActor()?.special)){
    await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.grid);
    assert.deepEqual(await page.evaluate(()=>{const pose=lens.speakerMesh(city.getConversationActor()).userData;return[pose.spriteRow,pose.spriteFrame]}),[0,0]);
-   assert.equal((await shot(role)).portrait.detail,'live');
+   assert.equal((await shot(role)).shot.detail,'live');
    await page.evaluate(()=>city.nextDialogue(true));
-   await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+   await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
    continue;
   }
   if(role==='swabian'){
    const fallback=await shot('waiting-for-detail');
-   assert.equal(fallback.portrait.detail,'live');releaseTexture();
+   assert.equal(fallback.shot.detail,'live');releaseTexture();
   }
-  await wait(()=>document.querySelector('.speaker-frame canvas')?.dataset.detail&&document.querySelector('.speaker-frame canvas').dataset.detail!=='live');
-  assert.ok((await shot(role)).portrait);
+  await wait(()=>lens.speakerPortrait.inspect().detail&&lens.speakerPortrait.inspect().detail!=='live');
+  assert.ok((await shot(role)).shot);
   if(['swabian','street','police'].includes(role)){
    for(const [width,height] of [[320,568],[844,390]]){
     await page.setViewportSize({width,height});await shot(role+'-talk-'+width);
@@ -164,7 +166,7 @@ try{
    await page.setViewportSize({width:960,height:640});
   }
   await page.evaluate(()=>city.nextDialogue(true));
-  await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+  await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
  }
  // Exercise each registered resident independently of the randomized quiz bag.
  await page.setViewportSize({width:390,height:844});
@@ -176,11 +178,11 @@ try{
    Object.assign(city.player,{x:n.x+45,y:n.y+36});
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },id);
-  try{await page.waitForFunction(id=>document.querySelector('.speaker-frame canvas')?.dataset.detail===id,id,{timeout:45000})}
-  catch(error){console.error('Missing portrait',id,await page.evaluate(()=>({actor:city.getConversationActor()?.id,dialogue:city.state.dialogue,detail:document.querySelector('.speaker-frame canvas')?.dataset.detail})));throw error}
-  const data=await shot(id);assert.equal(data.portrait.detail,id);
+  try{await page.waitForFunction(id=>lens.speakerPortrait.inspect().detail===id,id,{timeout:45000})}
+  catch(error){console.error('Missing portrait',id,await page.evaluate(()=>({actor:city.getConversationActor()?.id,dialogue:city.state.dialogue,detail:lens.speakerPortrait.inspect().detail})));throw error}
+  const data=await shot(id);assert.equal(data.shot.detail,id);
   await page.evaluate(()=>city.nextDialogue(true));
-  await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+  await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
  }
  // Sandale uses padded turn sheets instead of the registered street renderer.
  for(const kind of ['towelMan','towelWoman']){
@@ -194,13 +196,13 @@ try{
   },kind);
   try{
    await wait(()=>lens.camera.zoom>1.8&&lens.speakerPortrait.inspect().active);
-   assert.equal((await shot(kind+'-loading')).portrait.detail,'live');
+   assert.equal((await shot(kind+'-loading')).shot.detail,'live');
   }finally{resume()}
-  await page.waitForFunction(kind=>document.querySelector('.speaker-frame canvas')?.dataset.detail===kind,kind,{timeout:30000});
+  await page.waitForFunction(kind=>lens.speakerPortrait.inspect().detail===kind,kind,{timeout:30000});
   const data=await shot(kind);
-  assert.equal(data.portrait.detail,kind);
+  assert.equal(data.shot.detail,kind);
   await page.evaluate(()=>city.nextDialogue(true));
-  await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+  await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
  }
  await page.setViewportSize({width:960,height:640});
  await wait(()=>lens.camera.zoom<1.01);
@@ -210,10 +212,10 @@ try{
   Object.assign(city.player,{x:n.x+45,y:n.y+36});
   city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
  });
- await wait(()=>document.querySelector('.speaker-frame canvas')?.dataset.detail==='parent');
+ await wait(()=>lens.speakerPortrait.inspect().detail==='parent');
  assert.ok((await shot('reduced-motion')).zoom<1.01);
  await page.evaluate(()=>city.nextDialogue(true));
- await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+ await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.evaluate(()=>{
   for(const n of city.npcs){

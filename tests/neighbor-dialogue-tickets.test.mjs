@@ -41,6 +41,16 @@ test('automatic neighbor speech marks its actionless container so it cannot pain
  assert.equal(h.state.dialogue,true,'speech lifetime remains owned by the broker');
 });
 
+test('direct repeat visits issue a fresh ticket while redraws keep the current one',()=>{
+ const {h,actors,calls}=fixture(),actor=actors[1];
+ for(let count=1;count<=2;count++){
+  h.state.characterSpeaker=actor;
+  h.openDialogue(actor.name,['Guten Tag!'],'!',null,h.jwdVoice(actor));
+  h.renderDialogue();assert.equal(calls.length,count);
+  calls.at(-1).start();calls.at(-1).done();h.nextDialogue();
+ }
+});
+
 test('heard text cannot be spoken again by the same actor in another interaction',()=>{
  const {h,actors,calls,open}=fixture();open(actors[0],['Same words.']);calls[0].start();calls[0].done();h.nextDialogue();
  open(actors[0],['Same words.']);assert.equal(calls.length,1);assert.equal(h.state.dialogueData.lineComplete,true);
