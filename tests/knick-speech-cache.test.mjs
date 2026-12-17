@@ -226,8 +226,8 @@ test('the production voice toggle cancels preparation, preserves cached audio an
  const h=fixture(),cached=h.api.prepare('Jürgen Müller',3);h.tick(50);h.workers[0].ready();await cached;
  h.api.rememberName('Anna Müller');h.tick(50);const pending=h.api.prepare('Anna Müller',2),button={textContent:'VOICE ON'};
  h.document.getElementById=()=>button;
- Object.assign(h.context,{state:{voiceOn:true},stopSpeech(){},setDialogueVoiceBusy(){}});
- const assignment=readFileSync('game.js','utf8').split(/\r?\n/).find(line=>line.startsWith('document.getElementById("voice-toggle").onclick='));
+ Object.assign(h.context,{state:{voiceOn:true},activeStimulus:null,stopSpeech(){},setDialogueVoiceBusy(){}});
+ const assignment=readFileSync('game.js','utf8').match(/^document\.getElementById\("voice-toggle"\)\.onclick=[\s\S]*?\};\r?$/m)?.[0];
  assert(assignment);vm.runInContext(assignment,h.context);button.onclick();
  assert.equal(h.context.state.voiceOn,false);
  assert.equal(h.workers[0].terminated,true);assert.equal(h.api.inspect().pending,0);assert.equal(h.api.inspect().worker,false);

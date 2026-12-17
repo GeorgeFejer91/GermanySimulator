@@ -8,19 +8,19 @@ function giselaQuestion(source=24){
  h.state.quizBag=[index];return{h,actor,q:h.scope.questions[index]};
 }
 
-test('an approved own question recording remains usable when its introductory segments are unavailable',()=>{
+test('a question-only recording cannot shorten the spoken encounter',()=>{
  const {h,actor,q}=giselaQuestion(),catalog=h.scope.speechCatalog;
  const clip=catalog.candidateClip(actor.voiceId,q.question);assert.match(clip,/quiz-gisela-becker-question-24-germany/);
  assert.equal(h.scope.startCitizenshipQuiz(actor),true);
  const cue=h.effects.speech[0];
- assert.equal(cue.text,q.question);assert.equal(cue.candidateSegments,null);
- assert.equal(cue.subtitle,catalog.questions[q.source]);assert.equal(cue.candidateVoiceId,actor.voiceId);assert.equal(cue.actor,actor);
+ assert.equal(cue.text,cue.candidateSegments.join(" "));assert.equal(cue.candidateSegments[2],q.question);
+ assert.equal(cue.subtitleSegments[2],catalog.questions[q.source]);assert.equal(cue.subtitle,cue.subtitleSegments.join(" "));assert.equal(cue.candidateVoiceId,actor.voiceId);assert.equal(cue.actor,actor);
  const visible=h.node('quiz-prompt').textContent;assert(visible.endsWith(q.question));assert(visible.length>q.question.length,'full authored introduction remains visible');
- assert(h.node('quiz-choices').children.every(choice=>choice.disabled));cue.start();assert.equal(h.node('quiz-modal').hidden,false);
- cue.done();assert(h.node('quiz-choices').children.every(choice=>!choice.disabled));
+ assert(h.node('quiz-choices').children.every(choice=>choice.disabled));assert.equal(h.node('quiz-modal').hidden,true);
+ cue.done();assert.equal(h.node("quiz-modal").hidden,false);assert(h.node('quiz-choices').children.every(choice=>!choice.disabled));
 });
 
-test('missing own question audio keeps the complete caption path without borrowing another speaker',()=>{
+test('missing own question audio requests the complete prompt in the selected voice',()=>{
  const {h,actor,q}=giselaQuestion(90);assert.equal(h.scope.speechCatalog.candidateClip(actor.voiceId,q.question),null);
  h.scope.startCitizenshipQuiz(actor);const cue=h.effects.speech[0];assert.equal(cue.text,h.node('quiz-prompt').textContent);
  assert.equal(cue.candidateVoiceId,actor.voiceId);assert.equal(cue.candidateSegments.length,3);assert.equal(cue.candidateSegments[2],q.question);

@@ -311,3 +311,34 @@ test('Successful native start commits before a consumer start callback throws',a
  assert.equal(f.pendingTimers().length,0,'consumer failure must not restart fallback or arm a caption reading');
  f.sources[0].onended();assert.equal(completed,1);assert.equal(f.h.activeStimulus,null);
 });
+
+actorTest('synthesized quiz speech follows the examiner, words and three completion receipts',f=>{
+ const {h,actor,other}=f,spoken=[],tokens=new Set();
+ let now=0,done=0;
+ vm.runInContext(readFileSync(new URL('../buergeramt-lips.js',import.meta.url),'utf8'),h);
+ const voice={name:'Katja',lang:'de-DE',localService:true};
+ h.performance={now:()=>now};
+ h.window.speechSynthesis=h.speechSynthesis={getVoices:()=>[voice],speak:u=>spoken.push(u),cancel(){}};
+ h.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+ h.voiceHash=()=>1;h.setInterval=()=>1;h.clearInterval=()=>{};
+ actor.voiceId=other.voiceId='quiz-gisela-becker';
+ const parts=['Hallo!','Eine Frage.','Ab wann?'],english=['Hello!','A question.','When?'];
+ const ask=()=>h.speak(parts.join(' '),{family:'quiz',actor,candidateVoiceId:actor.voiceId,voiceKey:'Gisela Becker',
+  candidateSegments:parts,subtitleSegments:english,subtitle:english.join(' '),done:()=>done++});
+ ask();
+ for(const [i,text] of parts.entries()){
+  const u=spoken[i];
+  assert.equal(u.text,text);assert.equal(u.voice,voice);
+  assert.equal(h.getStreetSpeech(actor),null);
+  u.onstart();assert.equal(h.activeStimulus.quizPart.subtitle,english[i]);
+  now+=120;u.onboundary({charIndex:0,name:'word'});now+=40;
+  assert.ok(h.getStreetSpeech(actor).mouthOpen>0);assert.equal(h.getStreetSpeech(other),null);
+  tokens.add(h.getStreetSpeech(actor).cueToken);assert.equal(tokens.size,i+1,'the renderer retires each cue between utterances');
+  h.speechSynthesis.paused=true;assert.equal(h.getStreetSpeech(actor).mouthOpen,0);h.speechSynthesis.paused=false;
+  if(i===2){now+=550;u.onboundary({charIndex:1,name:'word'});now+=38;assert.ok(h.getStreetSpeech(actor).mouthOpen<.05,'b closes lips at word receipt')}
+  assert.equal(done,0);u.onend();u.onend();
+ }
+ assert.equal(done,1);assert.equal(h.getStreetSpeech(actor),null);
+ ask();spoken.at(-1).onstart();h.stopSpeech();spoken.at(-1).onend();
+ assert.equal(done,1);assert.equal(spoken.length,4);assert.equal(h.getStreetSpeech(actor),null);
+});

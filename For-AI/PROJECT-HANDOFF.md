@@ -31,6 +31,30 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] Featured actors use their existing forward pose in the world and portrait. Mouth motion follows the speaker’s own energy track, decoded recording or available browser word events. Silent captions leave the mouth closed. No voice files changed.
 - [x] 297 focused checks passed, including all five test files flagged in the first full run. Both movement and camera reviewers passed the changed scope. Packaged Chromium passed 102 speaker frames. A separate staged exercise covered the four featured walkers, a resident, keyboard, touch, clicking, uninterrupted audio timing and a voice-off exit. Local evidence lives in `output/street` and `output/browser-ci/speakers`.
 - [ ] Physical phone and listening checks remain unverified. The cloud checkout at `Documents/GitHub/GermanySimulator` had an unreadable index and missing branch tip. This worktree uses the healthy `GermanySimulator-offline` repository. The active integrated release branch already includes gameplay commit `5a93f5d3`.
+### Citizen quiz speech and automatic dialogue · 17 December 2026
+
+Local branch `codex/citizen-quiz-speech` starts at `34cedd21` in the
+linked worktree of GermanySimulator-offline. Windows could not open the
+cloud placeholders in Documents/GitHub/GermanySimulator. No publication.
+The release audit found other active branches and edits. Reconcile those
+with the integrator before a release.
+
+The city now uses the [subtitle and quiz rules](./GAMEPLAY.md) and
+[quiz voice fallback](./AUDIO-TEXT-LIBRARY.md). No new recordings or
+profile changes. Of 403 targeted checks, 402 passed together. After the
+voice-toggle fixture was updated to load the whole handler, its rerun
+passed all 66 speech and cache checks. The voice curator passed.
+
+In muted Chromium, a staged Gisela proximity encounter produced three
+German utterances, changing street mouth poses through the final question,
+live English switching, the answer sheet and a return to 1×. See
+`output/speech-final.json`, `output/browser.log` and `output/locked-final/`.
+The police test passed with extra screenshot time. Phone-sized windows,
+320 px, rotation, text spacing and 200% zoom were checked. The answer sheet
+scrolls vertically on short screens. Independent physics and camera checks
+covered the affected approach, held pose, sightlines and framing. Full route
+and depth matrices, listening, physical Android and live release checks
+remain open.
 
 ### Street close-ups · 17 December 2026
 
