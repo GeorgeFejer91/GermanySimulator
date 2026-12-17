@@ -3,7 +3,7 @@ import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261217-detail';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
-import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261217-painted-face';
+import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261217-quiz-sprite';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
 import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261023-realtime-performance';
@@ -22,7 +22,7 @@ import {createNeighborSprite} from './neighbor-sprites.js?v=20261217-closeup';
 import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js';
-import {loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261216-sprite-facing';
+import {loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261217-quiz-sprite';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -1575,7 +1575,7 @@ function showRendererFailure(error){
       if(motionAllowed&&streetPaintManifest[id].standingOnly!==true&&current.paint.inspect().loaded)current.paint.prepareMotion();
     });
   }
-  function syncStreetPaint(root,actor,dt){
+  function syncStreetPaint(root,actor,dt,front=false){
     const view=root.userData.streetPaintView;if(!view)return false;
     const hud=bridge.getHUDState?.(),paused=document.hidden||!!hud?.paused||hud?.started===false;
     const dx=actor.x-view.x,dy=actor.y-view.y;
@@ -1589,7 +1589,7 @@ function showRendererFailure(error){
     }
     if(!acceptsStreetSimulation(actor)||!inspectStreetSimulation(actor).owned)advanceStreetAnimation(actor,paused||dt<=0?0:Math.hypot(dx,dy),Math.max(0,Math.min(.1,dt)),options);
     view.host.position.set(X(actor.x),bridge.stationElevation(actor.x,actor.y),Z(actor.y));
-    view.paint.sync();
+    view.paint.sync(true,front);
     const loaded=view.paint.inspect().loaded;
     if(loaded){root.userData.worldX=actor.x;root.userData.worldY=actor.y;}
     view.host.visible=loaded&&view.fallbackVisible;root.visible=loaded?false:view.fallbackVisible;
@@ -2684,23 +2684,35 @@ function showRendererFailure(error){
   // Pitch, yaw, log magnification and blend with the current city view.
   const conversationView=new T.Vector4(0,0,0,0),conversationVelocity=new T.Vector4(0,0,0,0);
   const conversationTarget=new T.Vector4(),conversationStep=new T.Vector4(),cityAngles=new T.Euler(0,0,0,'YXZ');
-  function updateConversationCamera(actor,dt,px,pz,elevation,shallow){
+  function updateConversationCamera(actor,dt,px,pz,elevation,shallow,bottom=1,reduced=false){
     const view=conversationView,velocity=conversationVelocity;
     if(!actor&&!view.w)return;
     const goal=conversationTarget.set(0,0,0,0);
     const dx=actor?X(actor.x)-px:0,dz=actor?Z(actor.y)-pz:0;
     if(actor&&Math.hypot(dx,dz)<=145*S){
-      // Frame both figures above the controls without moving the eye point.
       const dy=bridge.stationElevation(actor.x,actor.y)-elevation;
-      const width=1.35+Math.abs(dx),height=2+Math.abs(dy)+.6*Math.abs(dz);
-      const fit=Math.max(1,Math.min(3.32,12*camera.aspect/width,(shallow?6.8:8)/height));
-      const x=px+dx/2-camera.position.x,y=elevation+.9+dy/2-camera.position.y,z=pz+dz/2-camera.position.z;
-      const pitch=Math.atan2(y,Math.hypot(x,z))-Math.atan((shallow ? .11 : .045)/fit);
-      goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
+      if(actor.quizCharacterId){
+        // Keep the eye and the examiner's feet fixed. Aim at the street sprite
+        // and fit the whole figure in the space above the touch controls.
+        const x=px+dx-camera.position.x,y=elevation+dy+.95-camera.position.y,z=pz+dz-camera.position.z;
+        const distance=Math.hypot(x,y,z),flat=Math.hypot(x,z);
+        const span=Math.max(1.94/Math.max(.48,bottom),1.02/camera.aspect);
+        const fit=distance*Math.tan(camera.fov*Math.PI/360)*2/span;
+        const pitch=Math.atan2(y,flat)-Math.atan((1-bottom)*span/(2*distance));
+        goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
+      }else{
+        const width=1.35+Math.abs(dx),height=2+Math.abs(dy)+.6*Math.abs(dz);
+        const fit=Math.max(1,Math.min(3.32,12*camera.aspect/width,(shallow?6.8:8)/height));
+        const x=px+dx/2-camera.position.x,y=elevation+.9+dy/2-camera.position.y,z=pz+dz/2-camera.position.z;
+        const pitch=Math.atan2(y,Math.hypot(x,z))-Math.atan((shallow ? .11 : .045)/fit);
+        goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
+      }
     }
     // A critically damped spring retains velocity on interruptions. Reach 95% in
     // about 1.5 s, and slow down after dropped frames instead of jumping ahead.
-    if(dt>0){
+    if(reduced){
+      view.copy(goal);velocity.set(0,0,0,0);
+    }else if(dt>0){
       const rate=3.2,step=Math.min(dt,1/30),decay=Math.exp(-rate*step);
       view.sub(goal);
       const change=conversationStep.copy(view).multiplyScalar(rate).add(velocity).multiplyScalar(step);
@@ -2783,10 +2795,12 @@ function showRendererFailure(error){
     const inCity=!level?.active&&!amtDirectRoute&&!buildingLevels.active&&!buildingLevels.office&&!jobcenter.active&&!campaign?.desk;
     const actor=inCity&&!document.hidden&&!window.GermanyHUD?.paused&&bridge.getConversationActor?.();
     const speaker=actor&&Math.hypot(actor.x-bridge.player.x,actor.y-bridge.player.y)<=145?actor:null;
-    const focused=amtReducedMotion.matches?null:speaker;
+    const examiner=!!speaker?.quizCharacterId;
+    const onStreet=examiner&&npcMeshes.get(speaker)?.userData.streetPaintView?.host.visible;
+    const focused=(examiner?onStreet:!amtReducedMotion.matches)?speaker:null;
     if(streetCloseup!==!!speaker){streetCloseup=!!speaker;app.classList.toggle("face-to-face",streetCloseup);resize(true)}
     canvas.classList.toggle("speaking",!!(speaker||campaign?.desk||level?.active&&level.characterMood||bridge.getQuizActor?.()));
-    if(!speaker)speakerPortrait.clear();
+    if(!speaker||examiner)speakerPortrait.clear();
     if(!cityModelsEnabled()||jobcenter.active||buildingLevels.office)releaseStreetPaintViews();
     if(!bridge.getQuizActor?.()||document.hidden||window.GermanyHUD?.paused||buildingLevels.active||buildingLevels.office||jobcenter.active||window.BuergeramtLevel?.active||amtDirectRoute)quizPortrait.clear();
     if(buildingLevels.render()){showMissionPointer(false);previousOcclusionTime=presentationNow;return}
@@ -2829,7 +2843,7 @@ function showRendererFailure(error){
     parkCameraFrame+=(parkTarget-parkCameraFrame)*(1-Math.exp(-6*cameraStep));previousCameraTime=now;
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
     if(Math.max(lawPickupCameraFrame,neighborTourCameraFrame)>.001)camera.rotateX(-.16*Math.max(lawPickupCameraFrame,neighborTourCameraFrame));
-    updateConversationCamera(focused,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone);
+    updateConversationCamera(focused,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone,shotBottom,amtReducedMotion.matches);
 
     syncNeighborHalo();
     syncSurveyTape();
@@ -2842,7 +2856,7 @@ function showRendererFailure(error){
       let q=npcMeshes.get(n),kind=n.special||n.spriteKind;
       if(kind&&!q?.userData[kind+"Sprite"]&&!q?.userData.streetPaintView?.paint.inspect().loaded){const sprite=npcSprite(n);if(sprite){if(q){if(q.userData.streetPaintView){sprite.userData.streetPaintView=q.userData.streetPaintView;delete q.userData.streetPaintView}retireNpcMesh(q)}q=sprite;scene.add(q);npcMeshes.set(n,q)}}
       if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
-      if(syncStreetPaint(q,n,presentationDt))return;
+      if(syncStreetPaint(q,n,presentationDt,examiner&&speaker===n))return;
       if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches)}
       else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,speaker===n);
       else if(q.userData.merkelSprite)syncMerkel(q,n,speaker===n);
@@ -2870,18 +2884,19 @@ function showRendererFailure(error){
     updateGroupVisibility();
     livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
     updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);
-    const mesh=speaker&&speakerMesh(speaker);
-    const shot=speaker&&speakerPortrait.update(mesh,speaker,now/1000,speakerDetail(speaker),{
+    const mesh=speaker&&!examiner&&speakerMesh(speaker);
+    const shot=speaker&&!examiner&&speakerPortrait.update(mesh,speaker,now/1000,speakerDetail(speaker),{
       aspect:camera.aspect,bottom:shotBottom,progress:amtReducedMotion.matches?1:conversationView.w
     });
-    if(shot){
-      // One speaker, one view. Temporarily omit the walking figure and the
-      // player's back from the street pass, then draw the face at display scale.
+    if(shot||onStreet){
+      // Only a separate portrait replaces its actor. A quiz renders the
+      // original speaker in the city, with its own depth, pose and mouth.
       const playerVisible=playerMesh.visible;
-      mesh.visible=playerMesh.visible=false;
+      if(shot)mesh.visible=false;
+      playerMesh.visible=false;
       try{renderer.render(scene,camera)}
-      finally{mesh.visible=true;playerMesh.visible=playerVisible}
-      speakerPortrait.draw();
+      finally{if(shot)mesh.visible=true;playerMesh.visible=playerVisible}
+      if(shot)speakerPortrait.draw();
     }else{
       renderer.render(scene,camera);
       if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}

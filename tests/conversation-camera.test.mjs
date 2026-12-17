@@ -64,15 +64,33 @@ function fixture(aspect=1.6){
   const camera=new T.PerspectiveCamera(48,aspect,.1,150);
   const h=vm.createContext({T,camera,S:.02,bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});
   vm.runInContext(world.slice(world.indexOf('  const conversationView='),world.indexOf('  function prepareLevelExterior(')),h);
-  function frame(actor,dt=1/60,shallow=false){
+  function frame(actor,dt=1/60,shallow=false,bottom=1,reduced=false){
     camera.position.set(0,11.5,14);
     camera.lookAt(0,1,-2.7);
-    h.updateConversationCamera(actor,dt,0,0,0,shallow);
+    h.updateConversationCamera(actor,dt,0,0,0,shallow,bottom,reduced);
     camera.updateMatrixWorld();
     return camera.zoom;
   }
   return {camera,frame};
 }
+
+test('a quiz frames the actual street body above the captions from either side of the player',()=>{
+  for(const [aspect,bottom] of [[16/9,1],[390/844,.84],[844/390,.66]]){
+    for(const [x,y] of [[70,0],[-70,0],[0,78],[0,-78]]){
+      const {frame,camera}=fixture(aspect),actor={x,y,quizCharacterId:'ruediger-schmidt'};
+      for(let f=0;f<120;f++)frame(actor,1/30,false,bottom);
+      const project=h=>new T.Vector3(x*.02,h,y*.02).project(camera);
+      const face=project(1.58),crown=project(1.8);
+      assert.ok(Math.abs(face.x)<.01&&crown.y<.92&&face.y>1-bottom*.76);
+      assert.ok(crown.y-project(0).y>bottom*1.25);
+      assert.ok(project(0).y>1-bottom*1.86,'feet above the caption rail');
+      frame(null,1/60,false,bottom,true);
+      assert.equal(camera.zoom,1);
+      frame(actor,1/60,false,bottom,true);
+      assert.ok(Math.abs(project(1.58).x)<.01,'reduced motion cuts directly to the speaker');
+    }
+  }
+});
 
 test('the close-up eases in, reverses on dismissal, and restores the current city view exactly',()=>{
   const {camera,frame}=fixture(),speaker={x:65,y:15};

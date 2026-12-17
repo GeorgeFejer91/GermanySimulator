@@ -45,6 +45,19 @@ test('all forty-three installed standing sprites match shipped manifest hashes a
   assert.equal(resolveStreetCharacter({ id: 'crowd-baerbel-brezel-7' }), null);
 });
 
+test('all nine examiners can speak on their own standing and front-facing street frames',async()=>{
+  const examiners=entries.filter(([id])=>id.startsWith('quiz-'));
+  assert.equal(examiners.length,9);
+  for(const [id,p] of examiners){
+    assert.ok(p.mouthPaint?.file,id);
+    const data=JSON.parse(await readFile(p.mouthPaint.file,'utf8'));
+    assert.equal(data.sources.standing,p.standing.sha256,id);
+    assert.ok(data.standing,id);
+    const front=p.atlasMotion?.neutral;
+    if(front)assert.ok(data.frames[front.row*p.grid[0]+front.col],id);
+  }
+});
+
 test('shipped external street mouths fit the runtime fetch budget and match their registered digests', async () => {
   for (const [id, person] of entries) {
     if (!person.mouthPaint?.file) continue;

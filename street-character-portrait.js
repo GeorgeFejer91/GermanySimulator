@@ -65,22 +65,17 @@ export function installFrontMouth(T,material,kind,grid){
  const anchors=frontLips[kind];
  if(anchors)installMouth(material,new T.Vector3(...anchors[grid.frameHeight?0:1]));
 }
-function installMouth(material,lip,paintedBackdrop=false){
+function installMouth(material,lip){
  const mouth=material.userData.opening={value:0};
  material.onBeforeCompile=shader=>{
   shader.uniforms.opening=mouth;
-  shader.uniforms.paintedBackdrop={value:paintedBackdrop};
   shader.uniforms.lip={value:lip};
-  shader.fragmentShader='uniform float opening; uniform vec3 lip; uniform bool paintedBackdrop;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+  shader.fragmentShader='uniform float opening; uniform vec3 lip;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 offset=(vec2(vMapUv.x,1.0-vMapUv.y)*vec2(textureSize(map,0))-lip.xy);
    float shape=max(0.0,1.0-pow(abs(offset.x)/lip.z,2.0));
    float gap=opening*shape*lip.z*.42;
    float shift=clamp(offset.y,-gap*.25,gap*.75)*(1.0-smoothstep(0.0,lip.z,abs(offset.y)));
    diffuseColor*=texture2D(map,vMapUv+vec2(0.0,shift/float(textureSize(map,0).y)));
-   if(paintedBackdrop){
-    float side=min(vMapUv.x,1.0-vMapUv.x);
-    diffuseColor.a*=smoothstep(0.0,.22,side)*smoothstep(0.0,.11,1.0-vMapUv.y);
-   }
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.008,.005),smoothstep(.0,1.2,min(offset.y+gap*.25,gap*.75-offset.y)));
   `);
  };
@@ -94,7 +89,7 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
   if(!detailQuad){
    const material=new T.MeshBasicMaterial({map:texture,transparent:true});
    const scale=texture.image.width===texture.image.height?texture.image.width/200:1;
-   installMouth(material,new T.Vector3(...lips[id]).multiplyScalar(scale),!frame&&id.startsWith('quiz-'));
+   installMouth(material,new T.Vector3(...lips[id]).multiplyScalar(scale));
    detailQuad=new T.Mesh(new T.PlaneGeometry(texture.image.width/texture.image.height,1),material);
   }
   detailQuad.material.userData.opening.value=mesh.userData.neighborMouth?.value??opening??0;
@@ -157,7 +152,7 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
      center.x=size.x*(lips[detail.id][0]/200-.5);
      // A cropped painting ends behind the caption rail or touch controls.
      // Leave headroom and allow for extra hair on the larger silhouettes.
-     const scale=(quiz?1.02:Math.min(.86,Math.max(.64,aspect/visible*1.05)))*zoom;
+     const scale=Math.min(.86,Math.max(.64,aspect/visible*1.05))*zoom;
      const framing=size.y/(visible*scale);
      center.y=framing*(visible-.5)-size.y*.5;
      camera.top=framing/2;

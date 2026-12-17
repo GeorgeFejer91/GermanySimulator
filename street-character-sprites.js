@@ -4,7 +4,7 @@ import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261106-horst-adult-v1';
 import {validateStreetMotionDelivery,createStreetMotionDelivery} from './street-motion-delivery.js?v=20261021-compact-motion';
-const MANIFEST_URL='./assets/characters/street/manifest.json?v=20261209-door-height';
+const MANIFEST_URL='./assets/characters/street/manifest.json?v=20261217-quiz-sprite';
 const playbackByActor=new WeakMap(),texturesByThree=new WeakMap(),imagesByConstructor=new WeakMap(),fallbackByHost=new WeakMap();
 const rigDefinitions=new Map(),mouthDefinitions=new Map(),deliveryDefinitions=new Map(),rigForwards={down:[0,0,1],right:[1,0,0],up:[0,0,-1],left:[-1,0,0]};
 const rigCameraAxes=['right','up','forward'];
@@ -936,9 +936,15 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
     }
     fallback=null;
   }
-  function sync(admit=true){
+  function sync(admit=true,front=false){
     if(owner.retired||!sprite)return;
-    const pose=person.atlasMotion&&stage==='motion'&&!atlasMotionLease&&playbackByActor.get(actor)?.atlasMotion?.person!==person?atlasNeutral(person):sample();sprite.visible=pose.visible!==false;
+    let pose=person.atlasMotion&&stage==='motion'&&!atlasMotionLease&&playbackByActor.get(actor)?.atlasMotion?.person!==person?atlasNeutral(person):sample();
+    // Keep the examiner facing the player between gestures, even if the
+    // walking controller is already turning back to the original route.
+    // Only the rendered cell changes. Its own mouth uses the live cue.
+    if(front&&stage==='motion'&&person.atlasMotion&&pose.clip!=='reaction')
+      pose={...pose,slot:atlasNeutral(person).slot};
+    sprite.visible=pose.visible!==false;
     if(stage==='rig'){
       try{applyThreeRig(sprite,rig,actor,host,camera)}
       catch(cause){

@@ -56,7 +56,9 @@ A screenshot of one applicant cannot clear another speaker.
   expression and mouth in actual pixels. Require a clear, correctly identified
   face, natural skin and shadow detail, and a readable subtitle with usable
   actions. Look for intersections with notifications, signs, scenery, papers,
-  controls and the caption rail.
+  controls and the caption rail. For every quiz examiner, check the original
+  city mesh, its own moving lips and an unobstructed face. Keep the separate
+  portrait off the street and on the answer sheet only.
 - Cover ordinary residents, advisers, named dialogue, adult and child
   neighbors, tours and walking lines, police contact, quiz questions and
   feedback. The main shot follows the speaking actor. It must
