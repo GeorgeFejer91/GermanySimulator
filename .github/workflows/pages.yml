@@ -84,6 +84,7 @@ jobs:
           python -B tests/test_sandale_source_adapter.py
           python -B tests/test_named_reactive_source_adapter.py
           node tools/curate-voice-library.mjs --check
+          node --test tests/street-voice-controls.test.mjs tests/street-speech-actor.test.mjs tests/living-grass.test.mjs
           node tools/audit-neighbor-voice-coverage.mjs --check
           node tools/audit-neighbor-punishment-coverage.mjs --with-police
           node --test tests/ruediger-homophone.test.mjs

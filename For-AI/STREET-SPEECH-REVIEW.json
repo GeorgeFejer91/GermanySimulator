@@ -1,0 +1,832 @@
+{
+  "model": "large-v3",
+  "language": "de",
+  "prompt": null,
+  "method": "Whole MP3, then the effective playback rate when different. Listening by Codex using local audio. No human review claimed.",
+  "controls": {
+    "whole": {
+      "sha256": "9ae068a03eb05f072b8208e11f46bcacb78d071e73fd6842734a41196354201e",
+      "asr": "Rasenmord",
+      "seconds": 1.6841
+    },
+    "spelled": {
+      "sha256": "3748a7f8843b589b4682b8c85bd741531376e3c0ec84c601b16966fb4355a25d",
+      "asr": "R. A. S. I. N. M. O. R. D.",
+      "seconds": 6.9737
+    }
+  },
+  "lines": {
+    "quiz-gisela-becker-question-24-germany": {
+      "voiceId": "quiz-gisela-becker",
+      "text": "Wie viele Bundesländer hat die Bundesrepublik Deutschland?",
+      "rate": 0.945,
+      "sha256": "56b7cdf54fcdf420406523184e80bfbbc6749d0d98b19697d83d9ae47a15c53e",
+      "asr": "Wie viele Bundesländer hat die Bundesrepublik Deutschland?",
+      "originalAsr": "Wie viele Bundesländer hat die Bundesrepublik Deutschland?",
+      "listened": true
+    },
+    "quiz-ruediger-schmidt-question-g-b2-01-germany": {
+      "voiceId": "quiz-ruediger-schmidt",
+      "text": "Welche Zeitfolge ist korrekt?",
+      "rate": 1.12,
+      "sha256": "f8519bb9ebf21417b29c48fdbc1c273affce37e065c9b9932265dfaaa8a930af",
+      "asr": "Welche Zeitfolge ist korrekt?",
+      "originalAsr": "Welche Zeitfolge ist korrekt?",
+      "listened": true
+    },
+    "quiz-sabine-krueger-question-g-b1-01-germany": {
+      "voiceId": "quiz-sabine-krueger",
+      "text": "Welche Version ist grammatisch richtig?",
+      "rate": 1.095,
+      "sha256": "d6085975baba9c17328052f474b6c9bb54fd7bb3a52b945d7f78aa30eeed4d33",
+      "asr": "Welche Version ist grammatisch richtig?",
+      "originalAsr": "Welche Version ist grammatisch richtig?",
+      "listened": true
+    },
+    "quiz-heike-hoffmann-question-24-germany": {
+      "voiceId": "quiz-heike-hoffmann",
+      "text": "Wie viele Bundesländer hat die Bundesrepublik Deutschland?",
+      "rate": 0.885,
+      "sha256": "80b2a9428627413cc99a8a6b5662ee1f8a1c9cfee866ff44edad583ba03695da",
+      "asr": "Wie viele Bundesländer hat die Bundesrepublik Deutschland?",
+      "originalAsr": "Wie viele Bundesländer hat die Bundesrepublik Deutschland?",
+      "listened": true
+    },
+    "crowd-baerbel-brezel-germany-01": {
+      "voiceId": "crowd-baerbel-brezel",
+      "text": "Die Brezel ist rund; Ihr Anspruch braucht trotzdem ein Formular mit Ecken.",
+      "rate": 0.89,
+      "sha256": "fb46a938899c6b60629b391229f77911dd1eb13311a63654dd58a6b785960aea",
+      "asr": "Die Brezel ist rund, ihr Anspruch braucht trotzdem ein Formular mit Ecken.",
+      "originalAsr": "Die Brezel ist rund, Ihr Anspruch braucht trotzdem ein Formular mit Ecken.",
+      "listened": true
+    },
+    "crowd-baerbel-brezel-germany-02": {
+      "voiceId": "crowd-baerbel-brezel",
+      "text": "Salz ist nur nach Antrag zuständig; bitte reichen Sie die Krümel geordnet ein.",
+      "rate": 0.89,
+      "sha256": "516c3ada8401cd8330df1a012e66b57caadf183544178b646473504666cd710b",
+      "asr": "Salz ist nur nach Antrag zuständig. Bitte reichen Sie die Krümel geordnet ein.",
+      "originalAsr": "Salz ist nur nach Antrag zuständig. Bitte reichen Sie die Krümel geordnet ein.",
+      "listened": true
+    },
+    "crowd-baerbel-brezel-berlin-01": {
+      "voiceId": "crowd-baerbel-brezel",
+      "text": "Die Brezel ist rund; your Anspruch braucht trotzdem ein Formular mit Ecken.",
+      "rate": 0.89,
+      "sha256": "c54dcbe0e32f6e2b9daac9d3bec309992f2d3af9a76a1c4b248debdd26ddfd54",
+      "asr": "Die Brezel ist rund, Ihr Anspruch braucht trotzdem ein Formular mit Ecken.",
+      "originalAsr": "Die Brezel ist rund, Joa Anspruch braucht trotzdem ein Formular mit Ecken.",
+      "listened": true,
+      "review": "English “your” before “Anspruch” is audible in the Berlin delivery. German recognition alternated between “Ihr” and “Joa”."
+    },
+    "crowd-brigitte-bueroklammer-germany-01": {
+      "voiceId": "crowd-brigitte-bueroklammer",
+      "text": "Die Büroklammer hält den Vorgang, nicht Ihre Schlange; bitte ziehen Sie eine Nummer.",
+      "rate": 1.06,
+      "sha256": "0bb2f2fe49734184ffbaf07e6524681b420296c132d91d291ac8d697563b9b04",
+      "asr": "Die Büroklammer hält den Vorgang, nicht Ihre Schlange. Bitte ziehen Sie eine Nummer.",
+      "originalAsr": "Die Büroklammer hält den Vorgang, nicht Ihre Schlange, bitte ziehen Sie eine Nummer.",
+      "listened": true
+    },
+    "crowd-brigitte-bueroklammer-germany-02": {
+      "voiceId": "crowd-brigitte-bueroklammer",
+      "text": "Ich habe Ihre Unterlagen geheftet; das lose Blatt braucht einen eigenen Antrag.",
+      "rate": 1.06,
+      "sha256": "dce9f5bb553a83e3d9b95b1e0c87ab5b19f6217756dbff53fffcc690ade4451f",
+      "asr": "Ich habe ihre Unterlagen geheftet, das lose Blatt braucht einen eigenen Antrag.",
+      "originalAsr": "Ich habe ihre Unterlagen geheftet, das lose Blatt braucht einen eigenen Antrag.",
+      "listened": true
+    },
+    "crowd-brigitte-bueroklammer-berlin-02": {
+      "voiceId": "crowd-brigitte-bueroklammer",
+      "text": "Ich habe Ihre Unterlagen geheftet; the loose page needs einen eigenen Antrag.",
+      "rate": 1.06,
+      "sha256": "b58e9f43d40c5f8614cf5222fb02d3e89d7573b069879af4a62b42f461b346c7",
+      "asr": "Ich habe ihre Unterlagen geheftet, The Loose Page needs einen eigenen Antrag.",
+      "originalAsr": "Ich habe ihre Unterlagen geheftet, The Loose Page needs einen eigenen Antrag.",
+      "listened": true
+    },
+    "crowd-elfriede-eingabe-germany-01": {
+      "voiceId": "crowd-elfriede-eingabe",
+      "text": "Ihre Eingabe ist gespeichert, aber die Schaltfläche erklärt sie noch nicht für wirksam.",
+      "rate": 0.9,
+      "sha256": "6ac23bda7ce21ba8561b183b02cb87fe3a48d034cee9ef460b1e3d70beecf593",
+      "asr": "Ihre Eingabe ist gespeichert, aber die Schaltfläche erklärt sie noch nicht für wirksam.",
+      "originalAsr": "Ihre Eingabe ist gespeichert, aber die Schaltfläche erklärt sie noch nicht für wirksam.",
+      "listened": true
+    },
+    "crowd-elfriede-eingabe-germany-02": {
+      "voiceId": "crowd-elfriede-eingabe",
+      "text": "Bitte bestätigen Sie den Klick schriftlich; der Screenshot braucht einen Eingangsstempel.",
+      "rate": 0.9,
+      "sha256": "a09ab7e98d2917c98c1b2dbce883e22ec86225ee7c475f46426cf1a9165dcf6d",
+      "asr": "Bitte bestätigen Sie den Klick schriftlich, der Screenshot braucht einen Eingangstempel.",
+      "originalAsr": "Bitte bestätigen Sie den Klick schriftlich, der Screenshot braucht einen Eingangsstempel.",
+      "listened": true,
+      "review": "The consonants meet at the compound boundary. “Eingangsstempel” is complete, including the final syllable. The original-speed reading also agrees."
+    },
+    "crowd-guenther-gartenzaun-germany-01": {
+      "voiceId": "crowd-guenther-gartenzaun",
+      "text": "Der Zaun endet hier; für Ihren Schuh gibt es keine schriftliche Grenzübertrittserlaubnis.",
+      "rate": 1.055,
+      "sha256": "e913a6472b1c85196cfbb8a7e0a16369bace4a87b030a839a581636b1c93a8c1",
+      "asr": "Der Zaun endet hier. Für ihren Schuh gibt es keine schriftliche Grenzübertrittserlaubnis.",
+      "originalAsr": "Der Zaun endet hier. Für Ihren Schuh gibt es keine schriftliche Grenzübertrittserlaubnis.",
+      "listened": true
+    },
+    "crowd-guenther-gartenzaun-germany-02": {
+      "voiceId": "crowd-guenther-gartenzaun",
+      "text": "Ich habe den Grenzverlauf notiert. Ihr Schatten wartet bitte auf Genehmigung.",
+      "rate": 1.055,
+      "sha256": "cc1289890944d46931c75688df857d86b338fbcfc66c465c6733dd1bc65b7cde",
+      "asr": "Ich habe den Grenzverlauf notiert. Ihr Schatten wartet bitte auf Genehmigung.",
+      "originalAsr": "Ich habe den Grenzverlauf notiert. Ihr Schatten wartet bitte auf Genehmigung.",
+      "listened": true
+    },
+    "crowd-hildegard-brotzeit-germany-01": {
+      "voiceId": "crowd-hildegard-brotzeit",
+      "text": "Die Brotzeit beginnt erst nach der Pausenmarke; die Brezel liegt hier nur zur Aktenlage.",
+      "rate": 0.925,
+      "sha256": "4d6e63ca3c3b1897df5bb50ae2e59aadfe12dda6cdbf2e14405a7e427494d865",
+      "asr": "Die Brotzeit beginnt erst nach der Pausenmarke. Die Brezel liegt hier nur zur Aktenlage.",
+      "originalAsr": "Die Brotzeit beginnt erst nach der Pausenmarke. Die Brezel liegt hier nur zur Aktenlage.",
+      "listened": true
+    },
+    "crowd-hildegard-brotzeit-germany-02": {
+      "voiceId": "crowd-hildegard-brotzeit",
+      "text": "Der Senf ist beantragt, nicht bewilligt; bitte warten Sie neben der Serviette.",
+      "rate": 0.925,
+      "sha256": "16bba1d4c28235e48b4ca4d95196db6f1582bf5143aba15b0e61018894c1b290",
+      "asr": "Der Senf ist beantragt, nicht bewilligt. Bitte warten Sie neben der Serviette.",
+      "originalAsr": "Der Senf ist beantragt, nicht bewilligt. Bitte warten Sie neben der Serviette.",
+      "listened": true
+    },
+    "crowd-hildegard-brotzeit-berlin-02": {
+      "voiceId": "crowd-hildegard-brotzeit",
+      "text": "Der Senf ist beantragt, not bewilligt; bitte warten Sie neben der Serviette.",
+      "rate": 0.925,
+      "sha256": "75cae48effcb228f2e47acbd66dde86c8d0f38a676b9376524972524f132f5e0",
+      "asr": "Der Senf ist beantragt, not bewilligt. Bitte warten Sie neben der Serviette.",
+      "originalAsr": "Der Senf ist beantragt, not bewilligt. Bitte warten Sie neben der Serviette.",
+      "listened": true
+    },
+    "crowd-irmgard-aktenordner-germany-02": {
+      "voiceId": "crowd-irmgard-aktenordner",
+      "text": "Bitte legen Sie den Nachweis in dreifacher Ausfertigung vor; der Rücken ist kein Briefkasten.",
+      "rate": 1.06,
+      "sha256": "79d5c60feaae09ef37c1a54523a6ff54d78ff091d0841e84da1c087e5aaa06a5",
+      "asr": "Bitte legen Sie den Nachweis in dreifacher Ausfertigung vor, der Rücken ist kein Briefkasten.",
+      "originalAsr": "Bitte legen Sie den Nachweis in dreifacher Ausfertigung vor, der Rücken ist kein Briefkasten.",
+      "listened": true
+    },
+    "crowd-klaus-dieter-knoedel-germany-02": {
+      "voiceId": "crowd-klaus-dieter-knoedel",
+      "text": "Bitte reichen Sie den Teller als Nachweis ein; ohne Antrag bleibt der Knödel im Vorverfahren.",
+      "rate": 0.9,
+      "sha256": "aabc1ac6b8f8acc0efb8dd165e61d70834202a8c5ba1c42b64cd9f756879ad45",
+      "asr": "Bitte reichen Sie den Teller als Nachweis ein. Ohne Antrag bleibt der Knödel im Vorverfahren.",
+      "originalAsr": "Bitte reichen Sie den Teller als Nachweis ein. Ohne Antrag bleibt der Knödel im Vorverfahren.",
+      "listened": true
+    },
+    "crowd-manfred-mittagsruhe-germany-01": {
+      "voiceId": "crowd-manfred-mittagsruhe",
+      "text": "Die Mittagsruhe dauert bis drei; auch Ihr Flüstern braucht einen Termin.",
+      "rate": 1.075,
+      "sha256": "51496d4014a3fe846d9a9e5062beb8f9663ea227bfd18a072abc74cee123c137",
+      "asr": "Die Mittagsruhe dauert bis drei, auch ihr Flüstern braucht einen Termin.",
+      "originalAsr": "Die Mittagsruhe dauert bis drei, auch ihr Flüstern braucht einen Termin.",
+      "listened": true
+    },
+    "crowd-ruediger-rasenkante-germany-01": {
+      "voiceId": "crowd-ruediger-rasenkante",
+      "text": "Die Rasenkante ist keine Einladung; Ihr Schuh steht im Zuständigkeitsbereich.",
+      "rate": 1.105,
+      "sha256": "957374257915a442aeca2b37570ca7164659b7c92c510d0b3fec3a9950faf3b2",
+      "asr": "Die Rasenkante ist keine Einladung. Ihr Schuh steht im Zuständigkeitsbereich.",
+      "originalAsr": "Die Rasenkante ist keine Einladung. Ihr Schuh steht im Zuständigkeitsbereich.",
+      "listened": true
+    },
+    "crowd-ruediger-rasenkante-berlin-01": {
+      "voiceId": "crowd-ruediger-rasenkante",
+      "text": "Die Rasenkante ist not an invitation; your Schuh steht im Zuständigkeitsbereich.",
+      "rate": 1.105,
+      "sha256": "77da21c122e47c5bf7ab834b2c2caace42f8d82df638fa28acb33a5cfb181606",
+      "asr": "Die Rasenkante ist... Not an invitation, your shoe! ...steht im Zuständigkeitsbereich.",
+      "originalAsr": "Die Rasenkante ist... Not an invitation, your shoe. ...steht im Zuständigkeitsbereich.",
+      "listened": true,
+      "review": "German “Schuh” and English “shoe” sound identical here. The documented bilingual line contains one occurrence."
+    },
+    "crowd-ruediger-rasenkante-germany-02": {
+      "voiceId": "crowd-ruediger-rasenkante",
+      "text": "Ein Halm liegt quer. Bitte melden Sie den Vorfall mit Lageplan und Maßstab.",
+      "rate": 1.105,
+      "sha256": "c879d90a6c577bc9b05b8ffe20142345084a4f4e144c24b0ae7a3557cbdb8238",
+      "asr": "Ein Halm liegt quer. Bitte melden Sie den Vorfall mit Lageplan und Maßstab.",
+      "originalAsr": "Ein Halm liegt quer. Bitte melden Sie den Vorfall mit Lageplan und Maßstab.",
+      "listened": true
+    },
+    "stadt-brigitte-mueller-01": {
+      "voiceId": "stadt-brigitte-mueller",
+      "text": "Bevor Sie um den Bauzaun gehen, klären Sie bitte, auf welcher Seite Ihr Anliegen liegt. Sonst erklären Sie es am falschen Zaun.",
+      "rate": 1,
+      "sha256": "559df9a8f63e3d4c0a06ec9d228911c9e85bc1837bdc5b57ab9896e9808e252c",
+      "asr": "Bevor Sie um den Bauzaun gehen, klären Sie bitte, auf welcher Seite Ihr Anliegen liegt, sonst erklären Sie es am falschen Zaun.",
+      "listened": true
+    },
+    "stadt-brigitte-mueller-02": {
+      "voiceId": "stadt-brigitte-mueller",
+      "text": "Die Baustelle ist nicht fertig. Die Liste, warum sie nicht fertig ist, können wir aber schon abheften.",
+      "rate": 1,
+      "sha256": "b1dcc3766bfe1cabad83e5c10f889f148e50667153a41f42dc484bb02dda5a37",
+      "asr": "Die Baustelle ist nicht fertig, die Liste, warum sie nicht fertig ist, können wir aber schon abheften.",
+      "listened": true
+    },
+    "stadt-edeltraud-trennung-01": {
+      "voiceId": "stadt-edeltraud-trennung",
+      "text": "Die Terminfrage und die Baustellenfrage bitte getrennt. Sonst erzählen Sie dem Kalender, warum der Bauzaun im Weg steht.",
+      "rate": 0.935,
+      "sha256": "12821fe26437a1155a76d3d9f2ae275b689527ff891faf0a221fabf7dfc11c8a",
+      "asr": "Die Terminfrage und die Baustellenfrage bitte getrennt, sonst erzählen Sie dem Kalender, warum der Bauzaun im Weg steht.",
+      "originalAsr": "Die Terminfrage und die Baustellenfrage bitte getrennt, sonst erzählen Sie dem Kalender, warum der Bauzaun im Weg steht.",
+      "listened": true
+    },
+    "stadt-edeltraud-trennung-02": {
+      "voiceId": "stadt-edeltraud-trennung",
+      "text": "Sortieren Sie erst, was Sie wissen wollen, und dann, wer es wissen soll. Im Moment haben Sie beides bei mir abgelegt.",
+      "rate": 0.935,
+      "sha256": "4038a6b222280c07900d2698a66c09619cbf2ce7717db07551fb01086291fcc9",
+      "asr": "Sortieren Sie erst, was Sie wissen wollen, und dann, wer es wissen soll. Im Moment haben Sie beides bei mir abgelegt.",
+      "originalAsr": "Sortieren Sie erst, was Sie wissen wollen, und dann, wer es wissen soll. Im Moment haben Sie beides bei mir abgelegt.",
+      "listened": true
+    },
+    "stadt-erwin-archiv-01": {
+      "voiceId": "stadt-erwin-archiv",
+      "text": "Die Baustelle ist im Archiv schon abgeschlossen. Draußen braucht sie offenbar noch eine Durchschrift davon.",
+      "rate": 0.94,
+      "sha256": "74f341d00239533f26ca37becdfa757d7546534d691a75283d9e3278d165764f",
+      "asr": "Die Baustelle ist im Archiv schon abgeschlossen. Draußen braucht sie offenbar noch eine Durchschrift davon.",
+      "originalAsr": "Die Baustelle ist im Archiv schon abgeschlossen. Draußen braucht sie offenbar noch eine Durchschrift davon.",
+      "listened": true
+    },
+    "stadt-erwin-archiv-02": {
+      "voiceId": "stadt-erwin-archiv",
+      "text": "Stellen Sie Ihre Frage hinten an den Stapel. Die unterste wartet seit Jahren, die kennt den Ablauf.",
+      "rate": 0.94,
+      "sha256": "329673c42e261fa617b2cd27076ae7d3978ae916a6768e84b46395cbd55f79cd",
+      "asr": "Stellen Sie Ihre Frage hinten an den Stapel. Die unterste wartet seit Jahren, die kennt den Ablauf.",
+      "originalAsr": "Stellen Sie Ihre Frage hinten an den Stapel. Die unterste wartet seit Jahren, die kennt den Ablauf.",
+      "listened": true
+    },
+    "stadt-guenther-tuev-01": {
+      "voiceId": "stadt-guenther-tuev",
+      "text": "Halt! Mit dem Schuh schon auf der Kante und dem Plan noch auf dem Gehweg. Erst für eine ordentliche Laufrichtung entscheiden!",
+      "rate": 1,
+      "sha256": "5bf1d92fdba97c79b1f2d1b386bc94ca3cb690b66aba9c5aa0051f6f2dc6b864",
+      "asr": "Halt! Mit dem Schuh schon auf der Kante und dem Plan noch auf dem Gehweg. Erst für eine ordentliche Laufrichtung entscheiden.",
+      "listened": true
+    },
+    "stadt-guenther-tuev-02": {
+      "voiceId": "stadt-guenther-tuev",
+      "text": "Nicht einfach loslaufen! Ich habe Ihren ersten Schritt noch gar nicht zu Ende geprüft.",
+      "rate": 1,
+      "sha256": "804029066f075f0d2858d6515282061a2b831a3357f2cb8237017dac471f4a12",
+      "asr": "Nicht einfach loslaufen! Ich habe Ihren ersten Schritt noch gar nicht zu Ende geprüft.",
+      "listened": true
+    },
+    "stadt-hannelore-sparkasse-01": {
+      "voiceId": "stadt-hannelore-sparkasse",
+      "text": "Für den Umweg bekomme ich keine Zinsen. Gehen Sie bitte zur Seite, bevor hier noch mehr Zeit unverzinst herumliegt.",
+      "rate": 1,
+      "sha256": "d260f294fb926d9c72796971a6b4496cbd08e6460d760117977383e69807747e",
+      "asr": "Für den Umweg bekomme ich keine Zinsen. Gehen Sie bitte zur Seite, bevor hier noch mehr Zeit unverzinst herumliegt.",
+      "listened": true
+    },
+    "stadt-hannelore-sparkasse-02": {
+      "voiceId": "stadt-hannelore-sparkasse",
+      "text": "Sie können gern hier warten. Rechnen Sie nur Ihre Wartefläche nicht zu meinem Durchgang dazu.",
+      "rate": 1,
+      "sha256": "becbd85dfe24b6b4b48d6264679314d15b3e9ce72d095256c0a1607bc60e70f3",
+      "asr": "Sie können gern hier warten. Rechnen Sie nur Ihre Wartefläche nicht zu meinem Durchgang dazu.",
+      "listened": true
+    },
+    "stadt-heinz-mietnachweis-01": {
+      "voiceId": "stadt-heinz-mietnachweis",
+      "text": "Ein Mietnachweis beweist vor allem, dass Sie mit einem Nachweis angekommen sind. Nach der Miete fragt dann wieder ein anderer.",
+      "rate": 0.95,
+      "sha256": "ebd96f40e3632a74586c7ab80cdec45f265255a6e0d2bfdc304a0c20861e4545",
+      "asr": "Ein Mietnachweis beweist vor allem, dass Sie mit einem Nachweis angekommen sind. Nach der Miete fragt dann wieder ein anderer.",
+      "originalAsr": "Ein Mietnachweis beweist vor allem, dass Sie mit einem Nachweis angekommen sind. Nach der Miete fragt dann wieder ein anderer.",
+      "listened": true
+    },
+    "stadt-heinz-mietnachweis-02": {
+      "voiceId": "stadt-heinz-mietnachweis",
+      "text": "Früher brauchten Sie nur die alte Bescheinigung. Jetzt brauchen Sie die alte, um zu beweisen, dass die neue überhaupt neu ist.",
+      "rate": 0.95,
+      "sha256": "9492fa94815268dc2384633cae08a5c7295c98521cb056670c4eb67aa5411c63",
+      "asr": "Früher brauchten Sie nur die alte Bescheinigung. Jetzt brauchen Sie die alte, um zu beweisen, dass die neue überhaupt neu ist.",
+      "originalAsr": "Früher brauchten Sie nur die alte Bescheinigung. Jetzt brauchen Sie die alte, um zu beweisen, dass die neue überhaupt neu ist.",
+      "listened": true
+    },
+    "stadt-herbert-rasenaufsicht-01": {
+      "voiceId": "stadt-herbert-rasenaufsicht",
+      "text": "Runter vom Grün! Das Gras soll sich hier ordentlich ausbreiten, aber doch nicht unter Leuten.",
+      "rate": 1.115,
+      "sha256": "d14d17dfcc5a5f95d1b6553f7bd0135a2c463695bf9dd0d18b31e336ab46a1c9",
+      "asr": "Runter vom Grün! Das Gras soll sich hier ordentlich ausbreiten, aber doch nicht unter Leuten.",
+      "originalAsr": "Runter vom Grün! Das Gras soll sich hier ordentlich ausbreiten, aber doch nicht unter Leuten.",
+      "listened": true
+    },
+    "stadt-herbert-rasenaufsicht-02": {
+      "voiceId": "stadt-herbert-rasenaufsicht",
+      "text": "Gehen Sie auf den Weg! Und nehmen Sie den Fuß vom Wegrand. Ich trenne hier gerade Grünfläche und Gehabsicht.",
+      "rate": 1.115,
+      "sha256": "451f9fb68d3b83e52a866cdbf648dd05cff0ad6198dc9a13aafee69cbcfa216c",
+      "asr": "Gehen Sie auf den Weg und nehmen Sie den Fuß vom Wegrand. Ich trenne hier gerade Grünfläche und Geabsicht.",
+      "originalAsr": "Gehen Sie auf den Weg und nehmen Sie den Fuß vom Wegrand. Ich trenne hier gerade Grünfläche und Gehabsicht.",
+      "listened": true,
+      "review": "The long vowel in “Gehabsicht” is present. The original-speed reading includes the silent h."
+    },
+    "stadt-irmgard-aktenstapel-01": {
+      "voiceId": "stadt-irmgard-aktenstapel",
+      "text": "Den Bauzaun kannte ich schon, als das Formular noch grün war. Jetzt ist beides grau. So hält man die Unterlagen aktuell.",
+      "rate": 1,
+      "sha256": "7fb0e491a1ae65053ca844e58a03ced795aaa7c491410da4d0686c6304df8483",
+      "asr": "Den Bauzaun kannte ich schon, als das Formular noch grün war. Jetzt ist beides grau. So hält man die Unterlagen aktuell.",
+      "listened": true
+    },
+    "stadt-irmgard-aktenstapel-02": {
+      "voiceId": "stadt-irmgard-aktenstapel",
+      "text": "Werfen Sie die alte Bescheinigung nicht weg. Wenn die neue wieder ausläuft, braucht man etwas, mit dem man den Stapel gerade hält.",
+      "rate": 1,
+      "sha256": "88a5009c7191dffb81e55e9afc35dc21c6e0f8215cfe6f35e2e181fb8bc143bc",
+      "asr": "Werfen Sie die alte Bescheinigung nicht weg, wenn die neue wieder ausläuft, braucht man etwas, mit dem man den Stabel gerade hält.",
+      "listened": true,
+      "review": "The regional speaker uses a soft p in “Stapel”. Both syllables are present."
+    },
+    "stadt-irmgard-aktenstapel-04": {
+      "voiceId": "stadt-irmgard-aktenstapel",
+      "text": "Do not werfen Sie die alte Bescheinigung weg. Wenn die neue wieder expires, braucht man etwas, to keep den Stapel straight.",
+      "rate": 1,
+      "sha256": "19595c1023fba25b1ebc314945bb20e80c5a33341796cde91b89dcbf61e73082",
+      "asr": "Do not werfen Sie die alte Bescheinigung weg. Wenn die neue wieder expires, braucht man etwas to keep den Stapel straat.",
+      "listened": true,
+      "review": "The German-accented English “straight” is one syllable. The German recognizer wrote “straat”."
+    },
+    "stadt-joachim-fundsache-01": {
+      "voiceId": "stadt-joachim-fundsache",
+      "text": "Das ist nicht mein verlorener Gegenstand. Wenn Sie den Besitzer suchen, verlieren Sie bitte nicht auch noch meine Zeit.",
+      "rate": 0.945,
+      "sha256": "3490e283adaec1e3b8bc1603c7e1778a3833dd12923180bfd4fc7e333d34e3d7",
+      "asr": "Das ist nicht mein verlorener Gegenstand. Wenn Sie den Besitzer suchen, verlieren Sie bitte nicht auch noch meine Zeit.",
+      "originalAsr": "Das ist nicht mein verlorener Gegenstand. Wenn Sie den Besitzer suchen, verlieren Sie bitte nicht auch noch meine Zeit.",
+      "listened": true
+    },
+    "stadt-joachim-fundsache-02": {
+      "voiceId": "stadt-joachim-fundsache",
+      "text": "Die Zuständigkeit liegt hier irgendwo. Falls Sie sie finden, geben Sie sie bitte nicht bei mir ab.",
+      "rate": 0.945,
+      "sha256": "4e7a8279d8965f4a1097f71be9719f5b6168352e122366ccfd02f2939700f8a0",
+      "asr": "Die Zuständigkeit liegt hier irgendwo. Falls Sie sie finden, geben Sie sie bitte nicht bei mir ab.",
+      "originalAsr": "Die Zuständigkeit liegt hier irgendwo. Falls Sie sie finden, geben Sie sie bitte nicht bei mir ab.",
+      "listened": true
+    },
+    "stadt-joachim-fundsache-04": {
+      "voiceId": "stadt-joachim-fundsache",
+      "text": "Die responsibility liegt hier irgendwo. If Sie sie finden, geben Sie sie bitte not bei mir ab.",
+      "rate": 0.945,
+      "sha256": "3586504d2620ca0dee1d73dc877599fba8baac2631fb2da33fcd98e01f1954b9",
+      "asr": "Die Responsibility liegt hier irgendwo. If Sie sie finden, geben Sie sie bitte not bei mir ab.",
+      "originalAsr": "Die Responsibility liegt hier irgendwo. If Sie sie finden, geben Sie sie bitte not bei mir ab.",
+      "listened": true
+    },
+    "stadt-karl-heinz-post-01": {
+      "voiceId": "stadt-karl-heinz-post",
+      "text": "Der Briefkasten ist zuständig, solange der Brief nicht drin ist. Danach müssen Sie warten, bis jemand anders zuständig ist.",
+      "rate": 1,
+      "sha256": "fcce03799a19a4875691bf5d0639626669756b8fe4ee1021b7210a9077f39e93",
+      "asr": "Der Briefkasten ist zuständig, solange der Brief nicht drin ist. Danach müssen Sie warten, bis jemand anders zuständig ist.",
+      "listened": true
+    },
+    "stadt-karl-heinz-post-02": {
+      "voiceId": "stadt-karl-heinz-post",
+      "text": "Eine Zustellung bedeutet, dass ich etwas abgegeben habe. Dass Sie es auch bekommen haben, müssten Sie bitte mit der Zustellung klären.",
+      "rate": 1,
+      "sha256": "ac7fc2e94308c9c40e4579c9ecab62d5d92e631c3f113e0b79959fbd94085772",
+      "asr": "Eine Zustellung bedeutet, dass ich etwas abgegeben habe. Dass Sie es auch bekommen haben, müssten Sie bitte mit der Zustellung klären.",
+      "listened": true
+    },
+    "stadt-klaus-dieter-klein-01": {
+      "voiceId": "stadt-klaus-dieter-klein",
+      "text": "Ich würde erst das richtige Formular nehmen. Mit dem falschen können Sie sehr ordentlich in die falsche Richtung arbeiten.",
+      "rate": 1,
+      "sha256": "2889011ae184b9f8593f05ce2262ae5acf9d4c2e92d26c84d8ca977e514d31af",
+      "asr": "Ich würde erst das richtige Formular nehmen. Mit dem falschen können Sie sehr ordentlich in die falsche Richtung arbeiten.",
+      "listened": true
+    },
+    "stadt-klaus-dieter-klein-02": {
+      "voiceId": "stadt-klaus-dieter-klein",
+      "text": "Wenn das Feld zu klein ist, schreiben Sie kleiner. Der Vorgang wird davon nicht kleiner, aber er passt besser in den Ordner.",
+      "rate": 1,
+      "sha256": "4f983233e8f934cf3ff1f7ec5a21b801876407463a1b2e596f5d942798c324c7",
+      "asr": "Wenn das Feld zu klein ist, schreiben Sie kleiner. Der Vorgang wird davon nicht kleiner, aber er passt besser in den Ordner.",
+      "listened": true
+    },
+    "stadt-klaus-dieter-klein-03": {
+      "voiceId": "stadt-klaus-dieter-klein",
+      "text": "Ich würde erst das richtige Formular nehmen. With the wrong one können Sie sehr ordentlich in the wrong direction arbeiten.",
+      "rate": 1,
+      "sha256": "762a969a2a986e0bd4554384a9dca01960fe6b2d0578c9699788f554b1609ad4",
+      "asr": "Ich würde erst das richtige Formular nehmen. With the Wong One können Sie sehr ordentlich in the Wong Direction arbeiten.",
+      "listened": true,
+      "review": "Both English “wrong”s are present with a weak r in the Berlin delivery. Neither adds or loses a syllable."
+    },
+    "stadt-manfred-din-01": {
+      "voiceId": "stadt-manfred-din",
+      "text": "Die Pflasterfuge ist nicht schief. Sie führt nur einen anderen Winkelstandard. Wir sollten uns trotzdem erst auf einen einigen.",
+      "rate": 1.055,
+      "sha256": "b90dfe8dd900c6f1b597ce85a8bbcd15d54b7b400501e7393f3e79e6690f7b87",
+      "asr": "Die Pflasterfuge ist nicht schief. Sie führt nur einen anderen Winkelstandard. Wir sollten uns trotzdem erst auf einen einigen.",
+      "originalAsr": "Die Pflasterfuge ist nicht schief. Sie führt nur einen anderen Winkelstandard. Wir sollten uns trotzdem erst auf einen einigen.",
+      "listened": true
+    },
+    "stadt-manfred-din-02": {
+      "voiceId": "stadt-manfred-din",
+      "text": "Stellen Sie sich bitte parallel zur Bordsteinkante. Dann erkennt man wenigstens, ob Sie ungeordnet warten oder ordentlich im Weg stehen.",
+      "rate": 1.055,
+      "sha256": "ee47899948497f6c721ac2b745a6894d41bf84b6b1886929e2f26fd483a91332",
+      "asr": "Stellen Sie sich bitte parallel zur Bordsteinkante. Dann erkennt man wenigstens, ob Sie ungeordnet warten oder ordentlich im Weg stehen.",
+      "originalAsr": "Stellen Sie sich bitte parallel zur Bordsteinkante. Dann erkennt man wenigstens, ob Sie ungeordnet warten oder ordentlich im Weg stehen.",
+      "listened": true
+    },
+    "stadt-monika-zebra-01": {
+      "voiceId": "stadt-monika-zebra",
+      "text": "Ich warte hier lieber, bis alle fertig sind mit ihrem Vorrang. Danach kann ich in Ruhe rüber.",
+      "rate": 1.115,
+      "sha256": "6c00e7811b0d3d7b1d5cafaa37e7d3d69439a26bf1b30d2073ceaa45c346f4a8",
+      "asr": "Ich warte hier lieber, bis alle fertig sind mit ihrem Vorrang. Danach kann ich in Ruhe rüber.",
+      "originalAsr": "Ich warte hier lieber, bis alle fertig sind mit ihrem Vorrang. Danach kann ich in Ruhe rüber.",
+      "listened": true
+    },
+    "stadt-monika-zebra-02": {
+      "voiceId": "stadt-monika-zebra",
+      "text": "Auf dem Zebrastreifen haben wir alle Platz. Bloß nicht gleichzeitig an derselben Stelle. Das könnte man sich doch vorher kurz aufteilen.",
+      "rate": 1.115,
+      "sha256": "dab7ad355f6dac151f629f7add22de5540fe1d5491e6df6bc0473d586f367588",
+      "asr": "Auf dem Zebrastreifen haben wir alle Platz, bloß nicht gleichzeitig an derselben Stelle. Das könnte man sich doch vorher kurz aufteilen.",
+      "originalAsr": "Auf dem Zebrastreifen haben wir alle Platz, bloß nicht gleichzeitig an derselben Stelle. Das könnte man sich doch vorher kurz aufteilen.",
+      "listened": true
+    },
+    "stadt-norbert-faxrolle-01": {
+      "voiceId": "stadt-norbert-faxrolle",
+      "text": "Ich habe es gefaxt. Dass das Gerät seit Dienstag kein Papier hat, ändert nichts daran, dass ich meinen Teil versucht habe.",
+      "rate": 0.94,
+      "sha256": "05106830a43dab059bfdbafd60f8e58aace6784e4f001ef27ff2e35c3609b909",
+      "asr": "Ich habe es gefaxt. Dass das Gerät seit Dienstag kein Papier hat, ändert nichts daran, dass ich meinen Teil versucht habe.",
+      "originalAsr": "Ich habe es gefaxt. Dass das Gerät seit Dienstag kein Papier hat, ändert nichts daran, dass ich meinen Teil versucht habe.",
+      "listened": true
+    },
+    "stadt-norbert-faxrolle-02": {
+      "voiceId": "stadt-norbert-faxrolle",
+      "text": "Das Original ist auf dem Fax verschwunden. Nehmen Sie die Kopie, da sieht man wenigstens noch, was ursprünglich gefehlt hat.",
+      "rate": 0.94,
+      "sha256": "5ef343c1aec93176473adf0700ab478703f4d76fd4aecc5485c23251e7b23c12",
+      "asr": "Das Original ist auf dem Fax verschwunden. Nehmen Sie die Kopie, da sieht man wenigstens noch, was ursprünglich gefehlt hat.",
+      "originalAsr": "Das Original ist auf dem Fax verschwunden. Nehmen Sie die Kopie, da sieht man wenigstens noch, was ursprünglich gefehlt hat.",
+      "listened": true
+    },
+    "stadt-renate-termin-01": {
+      "voiceId": "stadt-renate-termin",
+      "text": "Ohne Termin brauchen Sie hier nicht so lange zu überlegen! Für spontanes Nachfragen ist der spontane Zeitraum längst vergeben.",
+      "rate": 1.165,
+      "sha256": "2b562aacbfac4438af3c05b81cffc37cd3f4bb660eb7f6c4b06de8eab29d12f2",
+      "asr": "Ohne Termin brauchen Sie hier nicht so lange zu überlegen. Für spontanes Nachfragen ist der spontane Zeitraum längst vergeben.",
+      "originalAsr": "Ohne Termin brauchen Sie hier nicht so lange zu überlegen. Für spontanes Nachfragen ist der spontane Zeitraum längst vergeben.",
+      "listened": true
+    },
+    "stadt-renate-termin-02": {
+      "voiceId": "stadt-renate-termin",
+      "text": "Sie hatten nur eine kurze Frage? Dann hätten Sie bitte auch nur kurz zu spät kommen dürfen!",
+      "rate": 1.165,
+      "sha256": "b1111c667eded858cf18ddb38b3f3bd311c16756d859f85685dd2311ca2b7f9e",
+      "asr": "Sie hatten nur eine kurze Frage? Dann hätten Sie bitte auch nur kurz zu spät kommen dürfen?",
+      "originalAsr": "Sie hatten nur eine kurze Frage? Dann hätten Sie bitte auch nur kurz zu spät kommen dürfen?",
+      "listened": true
+    },
+    "stadt-renate-termin-04": {
+      "voiceId": "stadt-renate-termin",
+      "text": "You had nur eine short question? Dann hätten Sie bitte auch nur briefly zu spät kommen dürfen!",
+      "rate": 1.165,
+      "sha256": "717bb514b431dde0c164e5bbbd07179666425537813b98f003e52e36f08dd834",
+      "asr": "You had nur eine short question? Dann hätten Sie bitte auch nur briefly zu spät kommen dürfen.",
+      "originalAsr": "You had nur eine short question? Dann hätten Sie bitte auch nur briefly zu spät kommen dürfen.",
+      "listened": true
+    },
+    "stadt-ursula-neumann-01": {
+      "voiceId": "stadt-ursula-neumann",
+      "text": "Sie stehen genau da, wo ich vorbeigehen wollte. Nein, noch wollte ich nicht vorbeigehen. Ich möchte mir das aber freihalten.",
+      "rate": 1.055,
+      "sha256": "213b10e508925a519b9f9e913abac8a3f1283b221c3713b951b588310e835a1d",
+      "asr": "Sie stehen genau da, wo ich vorbeigehen wollte. Nein, noch wollte ich nicht vorbeigehen. Ich möchte mir das aber frei halten.",
+      "originalAsr": "Sie stehen genau da, wo ich vorbeigehen wollte. Nein, noch wollte ich nicht vorbeigehen. Ich möchte mir das aber frei halten.",
+      "listened": true,
+      "review": "“freihalten” sounds the same when the recognizer writes “frei halten”. The complete word is audible."
+    },
+    "stadt-ursula-neumann-02": {
+      "voiceId": "stadt-ursula-neumann",
+      "text": "Ein Schritt zur Seite wäre freundlich. Dort hatte ich allerdings für den Rückweg Platz gelassen.",
+      "rate": 1.055,
+      "sha256": "1d4d02e9abd65bdc33560f5e8599e2ab5621786a51e3c3a2d8816fb8da0b8bc7",
+      "asr": "Ein Schritt zur Seite wäre freundlich. Dort hatte ich allerdings für den Rückweg Platz gelassen.",
+      "originalAsr": "Ein Schritt zur Seite wäre freundlich. Dort hatte ich allerdings für den Rückweg Platz gelassen.",
+      "listened": true
+    },
+    "stadt-ute-ruhe-01": {
+      "voiceId": "stadt-ute-ruhe",
+      "text": "Könnten Sie einen Schritt leiser treten? Man hört schon von hier, dass Sie noch etwas vorhaben.",
+      "rate": 0.94,
+      "sha256": "b5b2a84bb2bae2ae8d16227e3e11fafa2abf69a32a5f6a7f87389c5124341dce",
+      "asr": "Könnten Sie einen Schritt leiser treten? Man hört schon von hier, dass Sie noch etwas vorhaben.",
+      "originalAsr": "Könnten Sie einen Schritt leiser treten? Man hört schon von hier, dass Sie noch etwas vorhaben.",
+      "listened": true
+    },
+    "stadt-ute-ruhe-02": {
+      "voiceId": "stadt-ute-ruhe",
+      "text": "Lassen Sie die Lücke bitte frei. Ich brauche nicht viel Platz, nur genau den, den gerade keiner benutzt.",
+      "rate": 0.94,
+      "sha256": "7e5d52d3951786d064c5bb4a336facf5cd3a91cfe15de180f2246be72de6b446",
+      "asr": "Lassen Sie die Lücke bitte frei. Ich brauche nicht viel Platz, nur genau den, den gerade keiner benutzt.",
+      "originalAsr": "Lassen Sie die Lücke bitte frei. Ich brauche nicht viel Platz, nur genau den, den gerade keiner benutzt.",
+      "listened": true
+    },
+    "stadt-waltraud-ordnung-01": {
+      "voiceId": "stadt-waltraud-ordnung",
+      "text": "Jetzt bleiben Sie doch nicht mitten im Durchgang stehen! Und bitte auch nicht einfach weitergehen, während ich Ihnen etwas sage!",
+      "rate": 1,
+      "sha256": "ebb374a75e95d2b4da2292df64f70f374dd1aa23b47751bc748433ff48c15fc5",
+      "asr": "Jetzt bleiben Sie doch nicht mitten im Durchgang stehen. Und bitte auch nicht einfach weitergehen, während ich Ihnen etwas sage.",
+      "listened": true
+    },
+    "stadt-waltraud-ordnung-02": {
+      "voiceId": "stadt-waltraud-ordnung",
+      "text": "Wenn jeder hier so einen halben Schritt macht, steht nachher die ganze Straße versetzt. Das kann ich nicht für alle wieder gerade erklären!",
+      "rate": 1,
+      "sha256": "3734ab45936d4f069c297f6948d121f9376414c636b3fbb51902e6ace477c11e",
+      "asr": "Wenn jeder hier so einen halben Schritt macht, steht nachher die ganze Straße versetzt. Das kann ich nicht für alle wieder gerade erklären.",
+      "listened": true
+    },
+    "stadt-wolfgang-schulz-01": {
+      "voiceId": "stadt-wolfgang-schulz",
+      "text": "Ich komme immer eine Viertelstunde zu früh. Dann bin ich pünktlich, wenn mir einfällt, was ich vergessen habe.",
+      "rate": 1,
+      "sha256": "2cb1b47f27334f0196b87b08c1ac4397e03d093e2aad9d3eb14794cbe7cee08b",
+      "asr": "Ich komme immer eine Viertelstunde zu früh. Dann bin ich pünktlich, wenn mir einfällt, was ich vergessen habe.",
+      "listened": true
+    },
+    "stadt-wolfgang-schulz-02": {
+      "voiceId": "stadt-wolfgang-schulz",
+      "text": "Spontan geht bei mir nur mit Termin. Sonst weiß ich vorher gar nicht, wie lange ich offen für Überraschungen sein soll.",
+      "rate": 1,
+      "sha256": "5bf496d4083b6e5b83c94ff0f763aa4584e03334aa9e3c125ecedb8de4e0a584",
+      "asr": "Spontan geht bei mir nur mit Termin, sonst weiß ich vorher gar nicht, wie lange ich offen für Überraschungen sein soll.",
+      "listened": true
+    },
+    "stadt-wolfgang-schulz-03": {
+      "voiceId": "stadt-wolfgang-schulz",
+      "text": "Ich komme always eine Viertelstunde too early. Dann bin ich on time, wenn mir einfällt, was ich vergessen habe.",
+      "rate": 1,
+      "sha256": "1ac0e37cf1f48e9c0eb3837af18a7d6579337f4d08793e03aeaf9db5168f85ce",
+      "asr": "Ich komme allwähs eine Viertelstunde too early. Dann bin ich on time, wenn mir einfällt, was ich vergessen habe.",
+      "listened": true,
+      "review": "The mixed-language delivery pronounces both syllables of English “always” with a German accent."
+    },
+    "rule-03": {
+      "voiceId": "crowd-dietmar-din-norm",
+      "text": "Fahrbahnen sind ausschließlich an geometrisch vorgesehenen Stellen zu überqueren.",
+      "rate": 1.165,
+      "sha256": "099c2c9daf0b07a237fbe1a5b106544ec89f201436b2e29a4f2ced0c5a658d86",
+      "asr": "Fahrbahnen sind ausschließlich an geometrisch vorgesehenen Stellen zu überqueren.",
+      "originalAsr": "Fahrbahnen sind ausschließlich an geometrisch vorgesehenen Stellen zu überqueren.",
+      "listened": true
+    },
+    "rule-06": {
+      "voiceId": "crowd-dietmar-din-norm",
+      "text": "Leergut ist kein Müll, sondern temporär illiquides Vermögen.",
+      "rate": 1.165,
+      "sha256": "ed648d3271f33a15709a9e5345613e35c6291a0050efb9a80363a4c9d5bed39c",
+      "asr": "Leergut ist kein Müll, sondern temporär illiquides Vermögen.",
+      "originalAsr": "Leergut ist kein Müll, sondern temporär illiquides Vermögen.",
+      "listened": true
+    },
+    "rule-02": {
+      "voiceId": "crowd-horst-hausordnung",
+      "text": "Überdurchschnittlich zügiges Gehen kann als unnötige Dynamik gewertet werden.",
+      "rate": 1,
+      "sha256": "02dc9e930991605d7d3a467bd0c1c67f5c1942cccc33034e771939463cb379cf",
+      "asr": "Überdurchschnittlich zügiges Gehen kann als unnötige Dynamik gewertet werden.",
+      "listened": true
+    },
+    "rule-05": {
+      "voiceId": "crowd-horst-hausordnung",
+      "text": "Spontaneität bedarf grundsätzlich der vorherigen Terminvereinbarung.",
+      "rate": 1,
+      "sha256": "cec9399671ccc59689c174d1ed673e9f9cf0d6aa69c7a127322b5f4bdb90b537",
+      "asr": "Spontaneität bedarf grundsätzlich der vorherigen Terminvereinbarung.",
+      "listened": true
+    },
+    "rule-08": {
+      "voiceId": "crowd-horst-hausordnung",
+      "text": "Wer wartet, hat durch sichtbares Warten seine Wartebereitschaft nachzuweisen.",
+      "rate": 1,
+      "sha256": "e920eb430ddc47b6a5f6344b77cd0ec7c3e8177bcc67d8dc3a861335fa4e4405",
+      "asr": "Wer wartet, hat durch sichtbares Warten seine Wartebereitschaft nachzuweisen.",
+      "listened": true
+    },
+    "rule-04": {
+      "voiceId": "crowd-waltraud-wartemarke",
+      "text": "Mülltonnen müssen parallel zur gefühlten Bordsteinkante stehen.",
+      "rate": 1.11,
+      "sha256": "0fa59eda6331c2eaabd26144afb2781c493f17f913d679898c26b1e21929e744",
+      "asr": "Mülltonnen müssen parallel zur gefühlten Bordsteinkante stehen.",
+      "originalAsr": "Mülltonnen müssen parallel zur gefühlten Bordsteinkante stehen.",
+      "listened": true
+    },
+    "rule-10": {
+      "voiceId": "crowd-waltraud-wartemarke",
+      "text": "Unangekündigte Ortsveränderungen können als spontane Absicht gewertet werden.",
+      "rate": 1.11,
+      "sha256": "3732472c88c5a3ea93fb7fc47ca0fc57fb316436e4c0f066e85f840146319a60",
+      "asr": "Unangekündigte Ortsveränderungen können als spontane Absicht gewertet werden.",
+      "originalAsr": "Unangekündigte Ortsveränderungen können als spontane Absicht gewertet werden.",
+      "listened": true
+    },
+    "quiz-wrong-answer": {
+      "voiceId": "quiz-sting",
+      "text": "Nein! Nein! Nein!",
+      "rate": 1,
+      "sha256": "066b6ab14f13af12eab27af0f3ec761313322851b09df85774327a281ab45ea2",
+      "asr": "Nein, nein, nein!",
+      "listened": true
+    },
+    "rasenmord-crowd-baerbel-brezel": {
+      "voiceId": "crowd-baerbel-brezel",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "a7ec9e8b52933de0ca6c029fbfc647426aa97b39263ef3a9b6563a75b6c92240",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-crowd-brigitte-bueroklammer": {
+      "voiceId": "crowd-brigitte-bueroklammer",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "c7a289681d71309fec00e5e2ed2421716da820bb35dd1256d3caead378459c4c",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-crowd-elfriede-eingabe": {
+      "voiceId": "crowd-elfriede-eingabe",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "91a15607fd64b469f75fbf19e210c06e79a037575ebc58003a7da19672af4a57",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-crowd-guenther-gartenzaun": {
+      "voiceId": "crowd-guenther-gartenzaun",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "f577a7a79ab8c1d7df51626d2549c24805a0b7b00ea8d219f384ec60f7326be9",
+      "asr": "Rasenmord!",
+      "listened": true
+    },
+    "rasenmord-crowd-hildegard-brotzeit": {
+      "voiceId": "crowd-hildegard-brotzeit",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "3ba91b26eb164b2a40524c5ddd8e025bf72dc6c5b3b038434cf81190e51cd923",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-crowd-irmgard-aktenordner": {
+      "voiceId": "crowd-irmgard-aktenordner",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "ed8fe1751b843de77e49f6d778d6b4a018b442a795eae81c20651092b9dc52b7",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-crowd-klaus-dieter-knoedel": {
+      "voiceId": "crowd-klaus-dieter-knoedel",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "01335d9bf4300cc040a7d1d8985bcd3b9d6239730d06da451a9bd55fdb860b1e",
+      "asr": "Rasenmord!",
+      "listened": true
+    },
+    "rasenmord-crowd-manfred-mittagsruhe": {
+      "voiceId": "crowd-manfred-mittagsruhe",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "0933b90d82b1c74007f377deca0cb976bb1a5aec2137c742bb594c6c9a9458db",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-crowd-ruediger-rasenkante": {
+      "voiceId": "crowd-ruediger-rasenkante",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "9d5e8ca330627eca6182362c1b488dd9eabc22ee2031fea8c852b09f5277f9b7",
+      "asr": "Rasenmord!",
+      "listened": true
+    },
+    "rasenmord-quiz-brigitte-neumann": {
+      "voiceId": "quiz-brigitte-neumann",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "2a076f9fd07cbba963c5a7719ab5c1ae9020f578df104b351a63334df372a063",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-quiz-dietmar-schulz": {
+      "voiceId": "quiz-dietmar-schulz",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "7c5f90ec333d9e60c2ad7fee1988d9a380d2d09110f9726bb69d4d8e03b43295",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-quiz-gisela-becker": {
+      "voiceId": "quiz-gisela-becker",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "0a68b21afe97e263a1c8fc39f1f3da3d0c6cd8aa510129300e9229cae5b967db",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-quiz-hartmut-keller": {
+      "voiceId": "quiz-hartmut-keller",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "f5475761bd98b50298553c603896e9b7cd7c93c4da42aab3e75efa002a114b03",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-quiz-heike-hoffmann": {
+      "voiceId": "quiz-heike-hoffmann",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "82dff15b65aa05a0b9aefc470b73709bd47519eebbd822904ca47030d8ed9ebe",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-quiz-klaus-dieter-wagner": {
+      "voiceId": "quiz-klaus-dieter-wagner",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "fb4d08ad2c670920c58c1c191069cd499c92e9242fdcbb0c2cfb6ae256133e08",
+      "asr": "Rasenmord!",
+      "listened": true
+    },
+    "rasenmord-quiz-ruediger-schmidt": {
+      "voiceId": "quiz-ruediger-schmidt",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "302972ff86c48a5867a1c4bb3379cb0a6c435d38d583ad785d741513e3e2e19e",
+      "asr": "Rasenmord!",
+      "listened": true
+    },
+    "rasenmord-quiz-sabine-krueger": {
+      "voiceId": "quiz-sabine-krueger",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "cccd666258297b1c9f69fd1740f4d78773231ff290de18d4fa574dcbddf19bd7",
+      "asr": "Rasenmord",
+      "listened": true
+    },
+    "rasenmord-quiz-uwe-moeller": {
+      "voiceId": "quiz-uwe-moeller",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "f9481757835a452da05dc27c11f2aff9427b7bd1ccd97defd93f65652fef638b",
+      "asr": "Rasenmord!",
+      "listened": true
+    },
+    "rasenmord-tourist-guenther-liegestuhl": {
+      "voiceId": "tourist-guenther-liegestuhl",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "fa9ec834eb86ed4507a69dd721b2986b4b2c56670b3c4bf02265f0f5ca3f9be2",
+      "asr": "Rasenmord!",
+      "listened": true
+    },
+    "rasenmord-touristin-walburga-handtuch": {
+      "voiceId": "touristin-walburga-handtuch",
+      "text": "RASENMORD!",
+      "rate": 1,
+      "sha256": "286975985483f0022bd06160604fbceabdb57ddad787fe91d3acc31a0cf77c87",
+      "asr": "Rasenmord!",
+      "listened": true
+    }
+  }
+}

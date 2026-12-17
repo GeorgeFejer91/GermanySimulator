@@ -33,11 +33,12 @@ const policeDirectory=join(root,'assets/voices/police-dialogue'),policeCount=exi
 const contactManifestPath=join(root,'assets/voices/police-contact/police-contact-manifest.json'),contactManifest=existsSync(contactManifestPath)?JSON.parse(readFileSync(contactManifestPath,'utf8')):null,contactCount=contactManifest?.clips.length||0;
 if(contactManifest){assert.equal(contactManifest.policeContactAdmission.status,'ROOT-verified-native-policeContact2');assert.equal(contactCount,2);for(const clip of contactManifest.clips)assert.equal(library.recordedClip(clip.voiceId,clip.text),'./'+clip.file);}
 const quizManifestPath=join(root,'assets/voices/quiz-segments/quiz-german9-manifest.json'),quizCount=existsSync(quizManifestPath)?JSON.parse(readFileSync(quizManifestPath,'utf8')).clips.length:0;
+const lawnCount=JSON.parse(readFileSync(join(root,'assets/voices/rasenwache/manifest.json'),'utf8')).clips.length;
 // Two retired phone-button replies remain archived; Rüdiger's second fever line is now recorded.
-assert.equal(Object.keys(library.clips).length,120+knickCount+playerCount+ambientCount+neighborCount+cityCount+crowdCount+policeCount+contactCount+quizCount,"recorded and text-only dialogue need stable IDs, including the Jobcenter overlord and neighbors");
+assert.equal(Object.keys(library.clips).length,120+knickCount+playerCount+ambientCount+neighborCount+cityCount+crowdCount+policeCount+contactCount+lawnCount+quizCount,"recorded and text-only dialogue need stable IDs, including the Jobcenter overlord and neighbors");
 const recordedClips=Object.values(library.clips).filter(clip=>clip.recording);
-assert.equal(recordedClips.length,105+knickCount+streetCount+playerCount+ambientCount+neighborCount+cityCount+crowdCount+policeCount+contactCount+quizCount+trafficCount,"recorded coverage follows approved manifests while retired takes stay excluded");
-assert.equal(new Set(recordedClips.map(clip=>clip.path)).size,105+knickCount+streetCount+playerCount+ambientCount+neighborCount+cityCount+crowdCount+policeCount+contactCount+quizCount+trafficCount,"recorded clip paths must be unique");
+assert.equal(recordedClips.length,105+knickCount+streetCount+playerCount+ambientCount+neighborCount+cityCount+crowdCount+policeCount+contactCount+lawnCount+quizCount+trafficCount,"recorded coverage follows approved manifests while retired takes stay excluded");
+assert.equal(new Set(recordedClips.map(clip=>clip.path)).size,105+knickCount+streetCount+playerCount+ambientCount+neighborCount+cityCount+crowdCount+policeCount+contactCount+lawnCount+quizCount+trafficCount,"recorded clip paths must be unique");
 for(const clip of Object.values(library.clips)){
  assert.ok(library.voices[clip.voiceId],`${clip.id} needs a registered voice ID`);
  if(clip.targetVoiceId)assert.ok(library.voices[clip.targetVoiceId]?.profileId,`${clip.id} needs a saved replacement profile`);
@@ -118,8 +119,8 @@ assert.match(css,/\.english-subtitle\[hidden\]\{[^}]*visibility:hidden/,"the emp
 assert.match(subtitleLayout,/const height=box\.getBoundingClientRect\(\)\.height/,"subtitle layout must reserve its height when empty");
 assert.match(subtitleLayout,/prepareWithSegments[\s\S]*measureLineStats/,"subtitle layout must measure text with Pretext");
 assert.match(game,/u\.onstart=\(\)=>\{[^\n]*startSubtitle\(item\)/,"browser-speech subtitles must start on the utterance start event");
-assert.match(game,/item\.subtitleElapsed=\(\)=>a\.currentTime-t;sources\.at\(-1\)\.onended=\(\)=>finishStimulus/,"recorded subtitles must use the audio clock and complete after the final segment");
-assert.match(game,/buffers\.forEach\(\(buffer,index\)=>\{sources\[index\]\.start\(t\+offset\);offset\+=buffer\.duration\+gap\}\);loading=false;item\.start\?\.\(item\);startSubtitle\(item\)/,"recorded dialogue and subtitles must reveal after all scheduled sources start and startup commits");
+assert.match(game,/item\.subtitleElapsed=\(\)=>\(a\.currentTime-t\)\*rate;sources\.at\(-1\)\.onended=\(\)=>finishStimulus/,"recorded subtitles must use the audio clock and complete after the final segment");
+assert.match(game,/buffers\.forEach\(\(buffer,index\)=>\{sources\[index\]\.start\(t\+offset\/rate\);offset\+=buffer\.duration\+gap\}\);loading=false;item\.start\?\.\(item\);startSubtitle\(item\)/,"recorded dialogue and subtitles must reveal after all scheduled sources start and startup commits");
 assert.match(game,/const time=item\.subtitleElapsed\?\.\(\)\?\?elapsed[\s\S]*requestAnimationFrame\(update\)/,"long cues must continuously follow the audio clock instead of accumulating timer drift");
 assert.match(game,/function finishStimulus\([^)]*\)\{[^}]*clearSubtitle\(\)/,"broker completion must clear subtitles");
 assert.match(game,/function stopSpeech\([^)]*\)[\s\S]*clearSubtitle\(\)/,"broker cancellation must clear subtitles");

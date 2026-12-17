@@ -75,7 +75,7 @@ test('blight spreads with city time, through shared edges but never across a pat
 test('witnesses converge on the player, keep their routes and release the shout on departure',()=>{
  const player={x:355,y:90},turf={time:1,nextRally:0},state={},calls=[];
  const passer=(x,extra={})=>({x,y:200,vx:15,vy:0,crowd:true,routeBounds:{x:0,y:170,w:680,h:64},...extra});
- const npcs=[passer(70),passer(610),passer(200,{arrested:true}),passer(310,{lawPending:true}),passer(380),passer(980)];
+ const npcs=[passer(70,{voiceId:'crowd-baerbel-brezel'}),passer(610,{voiceId:'quiz-dietmar-schulz'}),passer(200,{arrested:true}),passer(310,{lawPending:true}),passer(380),passer(980)];
  state.quizApproach=npcs[4];
  const moveGroundResponder=(actor,dx,dy)=>{
   actor.x+=dx;actor.y+=dy;
@@ -102,6 +102,9 @@ test('witnesses converge on the player, keep their routes and release the shout 
  }
  assert.ok(npcs[0].x>240&&npcs[1].x<350,'both follow the moving target');
  assert.deepEqual(calls.map(c=>c.text),['RASENMORD!','RASENMORD!']);
+ assert.deepEqual(calls.map(c=>c.options.candidateVoiceId),['quiz-dietmar-schulz','crowd-baerbel-brezel']);
+ assert.deepEqual(calls.map(c=>c.options.actor),[npcs[1],npcs[0]]);
+ assert.ok(calls.every(c=>c.options.subtitle==='LAWN MURDER!'));
  assert.equal(turf.shouting.actor,npcs[0]);
  assert.deepEqual(npcs.slice(2).map(n=>n.x),[200,310,380,980]);
  assert.equal(npcs[0].vx,15);

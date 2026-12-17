@@ -9,6 +9,7 @@ import {dirname,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import {policeContactRecordingsBlock} from './police-contact-recordings.mjs';
+import {lawnRecordingsBlock,verifyStreetSpeech} from './street-speech.mjs';
 import {validPunishmentReferenceConditioning,validPunishmentSwabianRenderInput} from './neighbor-punishment-reference.mjs';
 import {validateDialectClauseReview} from './neighbor-dialect-coverage.mjs';
 
@@ -2846,7 +2847,19 @@ export function main(args=process.argv.slice(2)){
    if(!source.includes(' ...ambientMouthRecordings('))source=source.replace(' ...streetWisdomRecordings,',' ...streetWisdomRecordings,\n ...ambientMouthRecordings({...streetWisdomRecordings,...crowdRecordings,...quizGerman9Recordings}),');
   }else requireMatch(source.match(ambientMouthPattern)?.[0]===ambientMouthBlock&&source.includes(' ...ambientMouthRecordings({...streetWisdomRecordings,...crowdRecordings,...quizGerman9Recordings}),'),'Ambient mouth projection stale; run --sync');
  }
+ const lawnPath=resolve(root,'assets/voices/rasenwache/manifest.json');
+ const checkStreet=existsSync(lawnPath)||source.includes(' ...lawnRecordings,')||existsSync(resolve(root,'For-AI/STREET-SPEECH-REVIEW.json'));
+ if(checkStreet){
+  const lawn=json(lawnPath);
+  fixedAssetInventory('rasenwache',lawn.clips);
+  const lawnBlock=lawnRecordingsBlock(cast,lawn,root),lawnPattern=/const lawnRecordings=Object\.freeze\([^\n]*\);\n/;
+  if(args.includes('--sync')){
+   source=source.replace(lawnPattern,'').replace('const recordings=Object.freeze({',()=>lawnBlock+'const recordings=Object.freeze({');
+   if(!source.includes(' ...lawnRecordings,'))source=source.replace('const recordings=Object.freeze({','const recordings=Object.freeze({\n ...lawnRecordings,');
+  }else requireMatch(source.match(lawnPattern)?.[0]===lawnBlock,'Witness voice lookup stale. Run --sync');
+ }
  const context={window:{},location:{search:'?voicePreview=1'},URLSearchParams};vm.runInNewContext(source,context);const catalog=context.window.GermanySimulatorAudioText;
+ if(checkStreet)verifyStreetSpeech(catalog,json(resolve(root,'For-AI/STREET-SPEECH-REVIEW.json')),root);
  requireMatch(JSON.stringify(catalog.cityDialogue)===JSON.stringify(cityDialogueTable(cast)),'City dialogue public export missing/stale; run --sync');
  for(const [path,clip] of Object.entries(catalog.recordings)){
   if(clip.retiredReason)continue;

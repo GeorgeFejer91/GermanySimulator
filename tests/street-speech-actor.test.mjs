@@ -34,7 +34,7 @@ function fixture(config={}){
   speakMerkelLine(){throw Error('Not this fixture owner')},speakMerzLine(){throw Error('Not this fixture owner')}});
  scope.audio={state:'running',currentTime:10,resume(){this.state='running';return Promise.resolve()},
   createGain(){native('createGain');const gain={gain:{setValueAtTime(){native('gain.setValueAtTime')},linearRampToValueAtTime(){native('gain.linearRampToValueAtTime')}},disconnects:0,connect(target){native('gain.connect');return target},disconnect(){this.disconnects++}};gains.push(gain);return gain},
-  createBufferSource(){native('createBufferSource');const s={buffer:null,onended:null,stops:0,disconnects:0,stoppedWithEnded:[],startAt:null,connect(target){native('source.connect');return target},start(time){native('start');this.startAt=time},stop(){this.stoppedWithEnded.push(this.onended);this.stops++},disconnect(){this.disconnects++}};sources.push(s);return s}};
+  createBufferSource(){native('createBufferSource');const s={playbackRate:{value:1},buffer:null,onended:null,stops:0,disconnects:0,stoppedWithEnded:[],startAt:null,connect(target){native('source.connect');return target},start(time){native('start');this.startAt=time},stop(){this.stoppedWithEnded.push(this.onended);this.stops++},disconnect(){this.disconnects++}};sources.push(s);return s}};
  vm.runInContext(neighborProtectionSource+functions,scope,{filename:'canonical-street-speech-production-slices'});
  const request=(owner=actor,extra={})=>{scope.speak(clip.source,{candidateVoiceId:owner?.voiceId||actor.voiceId,voiceKey:'Fixture owned speaker',actor:owner,subtitle:clip.english,...extra});return scope.activeStimulus};
  const flush=()=>new Promise(done=>setImmediate(done));
@@ -47,6 +47,45 @@ function fixture(config={}){
 function actorTest(name,run){
  test(name,async t=>{const f=fixture();t.after(()=>f.dispose());await run(f)});
 }
+for(const success of [true,false]){
+ actorTest('A lawn call uses its own complete recording or silent captions, decode success '+success,async f=>{
+  const id=f.actor.voiceId='quiz-heike-hoffmann';
+  f.h.window.speechSynthesis={speak(){assert.fail('never spell the caption')}};
+  f.h.showWorldBark('Heike','RASENMORD!',true,'','',{actor:f.actor,candidateVoiceId:id,voiceKey:id,
+   family:'rasenmord',ambient:false,subtitle:'LAWN MURDER!'});
+  assert.equal(f.deferred[0].url,f.catalog.candidateClip(id,'RASENMORD!'));
+  if(success){
+   await f.start();
+   assert.equal(f.sources[0].playbackRate.value,1);
+   assert.equal(f.h.activeStimulus.subtitleMode,'recorded');
+  }else{
+   f.deferred[0].reject(Error('missing file'));await f.flush();await f.flush();
+   assert.equal(f.sources.length,0);
+   assert.equal(f.h.activeStimulus.subtitleMode,'silent');
+  }
+  assert.equal(f.h.caption,'RASENMORD!');
+  assert.equal(f.h.activeStimulus.subtitle,'LAWN MURDER!');
+  assert.equal(f.h.activeStimulus.actor,f.actor);
+ });
+}
+actorTest('Two characters sharing a reference have different deliveries and keep their original cue clocks',async f=>{
+ const other='stadt-monika-zebra',first='stadt-hannelore-sparkasse';
+ assert.equal(f.catalog.productionVoices[other].referenceSha256,f.catalog.productionVoices[first].referenceSha256);
+ const rates=[];
+ for(const [index,id] of [first,other].entries()){
+  f.actor.voiceId=id;
+  const clip=Object.values(f.catalog.recordings).find(c=>c.voiceId===id&&f.catalog.candidateClip(id,c.source));
+  f.h.speak(clip.source,{actor:f.actor,candidateVoiceId:id});
+  const start=f.h.audio.currentTime;
+  await f.start(index);
+  const source=f.sources[index],rate=source.playbackRate.value;
+  rates.push(rate);
+  f.h.audio.currentTime+=.25;
+  assert.equal(f.h.getStreetSpeech(f.actor).mediaTime,(f.h.audio.currentTime-start)*rate);
+  source.onended();
+ }
+ assert.ok(Math.abs(rates[0]-rates[1])>=.08);
+});
 actorTest('Exact object, active prestart and stable native token; pending queue never projected',async f=>{
  const item=f.request(),queued=f.h.getStreetSpeech(f.actor);assert.equal(queued.speechStatus,'queued');assert.equal(queued.mouthOpen,0);assert.equal(f.h.getStreetSpeech(f.other),null);
  f.request(f.other);assert.equal(f.h.stimulusQueue.length,1);assert.equal(f.h.getStreetSpeech(f.other),null);assert.equal(f.h.getStreetSpeech(f.actor).cueToken,queued.cueToken);
