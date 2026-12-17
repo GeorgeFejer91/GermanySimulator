@@ -143,7 +143,20 @@ test('Bürgeramt ejection waits for the current transition receipt and rejects s
   const h=harness();let exit;
   h.window.Germany3D.leaveBuilding=(id,config)=>{assert.equal(id,'buergeramt');exit=config;return true;};
   h.counter();h.links[0].message({type:'answer',id:'grass'});
-  h.tick(150000);
+  // Only an acknowledged ultimatum authorizes ejection. Timeouts pause
+  // a lost connection and must never manufacture a police receipt.
+  const link=h.links[0],round=h.level.registration.callRound;
+  for(let index=-1;index<=3;index++){
+    if(index>=0){
+      const requested=()=>link.sent.some(m=>m.type==='police-line'&&m.index===index);
+      for(let elapsed=0;elapsed<60000&&!requested();elapsed+=25)h.tick(25);
+      assert.ok(requested());
+    }
+    link.message({type:'police-start',id:'grass',round,index,mode:'recording',readyDelayMs:0,atMs:h.now()});
+    h.tick(25);
+    link.message({type:'police-done',id:'grass',round,index,mode:'recording',durationMs:25,atMs:h.now()});
+  }
+  h.tick(45000);
   assert.ok(exit);assert.equal(exit.mode,'eject');assert.equal(exit.fire,true);assert.equal(h.counts.cancel,0);assert.equal(h.level.leaving,true);
   const before=h.level.view;h.key('KeyW');h.elapse(1);h.key('KeyW','keyup');assert.deepEqual(h.level.view,before);
   exit.onReturn();exit.onReturn();assert.equal(h.counts.cancel,1);assert.equal(h.level.active,false);

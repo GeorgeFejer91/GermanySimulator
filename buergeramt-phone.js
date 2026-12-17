@@ -107,8 +107,13 @@ function playNextPolice(){
  voiceBusy=true;const {text,index,receivedAt}=voiceQueue.shift(),generation=++voiceGeneration;activePoliceIndex=index;
  const current=()=>generation===voiceGeneration&&!finished&&!closed&&resolved==="answer"&&!call.hidden;
  let startedAt=null,mode="fallback",personalizedFailed=false;
- const started=(kind,backup=false)=>{if(!current())return;const update=startedAt!==null;if(update&&!((index===-1||index===3)&&mode==='voice'&&kind==='recording'&&backup))return;const onset=performance.now();if(!update)startedAt=onset;mode=kind;const readyDelayMs=Math.min(60000,Math.max(0,Math.round(onset-receivedAt)));if(kind==="voice")voiceStartupMs=voiceStartupMs===null?readyDelayMs:Math.round(voiceStartupMs*.6+readyDelayMs*.4);const atUtcMs=clockService?.usable?.(clockAnchor,onset)?Math.round(clockService.utcAt(clockAnchor,onset)):null;link.send("police-start",{index,mode,readyDelayMs,atMs:onset,atUtcMs})};
- const finish=()=>{if(!current())return;const endedAt=performance.now();voiceGeneration++;phoneUtterance=null;clearTimeout(cutoffTimer);cutoffTimer=null;clearTimeout(voiceTimer);readableFallback=null;stopRecorded();voiceBusy=false;activePoliceIndex=finishPoliceVoice=null;link.send("police-done",{index,mode,durationMs:Math.min(60000,Math.max(0,Math.round(endedAt-(startedAt??endedAt)))),atMs:endedAt});voiceTimer=setTimeout(playNextPolice,0)};
+ const started=(kind,backup=false)=>{if(!current())return;const update=startedAt!==null;if(update&&!((index===-1||index===3)&&mode==='voice'&&kind==='recording'&&backup))return;const onset=performance.now();if(!update)startedAt=onset;mode=kind;const readyDelayMs=Math.min(60000,Math.max(0,Math.round(onset-receivedAt)));if(kind==="voice")voiceStartupMs=voiceStartupMs===null?readyDelayMs:Math.round(voiceStartupMs*.6+readyDelayMs*.4);const atUtcMs=clockService?.usable?.(clockAnchor,onset)?Math.round(clockService.utcAt(clockAnchor,onset)):null;// Captions follow admitted media, not the longer connection watchdog.
+  const mediaMs=recordedSpeech?.duration*1000;
+  const bodyMs=kind==='voice'?(index===-1?8380:14360):0;
+  const estimateMs=kind==='fallback'?Math.max(3500,text.length*55):[10480,7240,6840,7680,14360][index+1];
+  const durationMs=Math.min(60000,Math.max(1,Math.round((Number.isFinite(mediaMs)&&mediaMs>0?mediaMs+bodyMs:estimateMs)/officeTempo)));
+  link.send("police-start",{round:currentRound,index,mode,readyDelayMs,atMs:onset,atUtcMs,durationMs})};
+ const finish=()=>{if(!current())return;const endedAt=performance.now();voiceGeneration++;phoneUtterance=null;clearTimeout(cutoffTimer);cutoffTimer=null;clearTimeout(voiceTimer);readableFallback=null;stopRecorded();voiceBusy=false;activePoliceIndex=finishPoliceVoice=null;link.send("police-done",{round:currentRound,index,mode,durationMs:Math.min(60000,Math.max(0,Math.round(endedAt-(startedAt??endedAt)))),atMs:endedAt});voiceTimer=setTimeout(playNextPolice,0)};
  finishPoliceVoice=finish;
  const fallback=()=>{if(!current())return;clearTimeout(voiceTimer);started("fallback");readableFallback={remainingMs:Math.max(3500,text.length*55),atMs:performance.now()};voiceTimer=setTimeout(finish,readableFallback.remainingMs/officeTempo)};
  // Live recordings can slow down after onset. Reserve the bounded slowest
@@ -152,8 +157,24 @@ function endCall(kind){
  if(!link.send(kind,{id:currentCall,round:currentRound})){if(!atCounter)endSlot("Ihr Platz ist verfallen. Bitte ziehen Sie eine neue Nummer.");else stopCall();link.close();return}
  resolved=kind;stopRing();
  if(kind==="decline"){stopCall();currentCall="";resolved="";}
- else{resetSwipe();answer.hidden=true;decline.hidden=true;choices.hidden=true;call.classList.add("answered");activeControls.hidden=false;hangup.focus?.({preventScroll:true});answeredAt=performance.now();updateDuration();durationTimer=setInterval(updateDuration,1000);initAudio();startStatic();showPolice(openingPoliceLine,-1)}
+ else{showConnectedCall();showPolice(openingPoliceLine,-1)}
 }
+function showConnectedCall(){
+ resetSwipe();answer.hidden=true;decline.hidden=true;choices.hidden=true;call.hidden=false;
+ document.body.classList.add("amt-phone-in-call");call.classList.add("answered");
+ activeControls.hidden=false;hangup.focus?.({preventScroll:true});answeredAt=performance.now();
+ updateDuration();durationTimer=setInterval(updateDuration,1000);initAudio();startStatic();
+}
+function resumeCall(message){
+ // Restore the same answered ticket on a fresh round. No ring or second greeting.
+ if(!atCounter||!slotActive||finished||closed||document.hidden||offlineState||message.number!==number.textContent||resolved!=="answer")return;
+ if(message.round===lastRound+1){
+  stopCall();phoneSilent=false;currentCall="grass";currentRound=lastRound=message.round;policeIndex=-1;
+  showConnectedCall();
+ }
+ if(currentRound===message.round)link.send("call-resumed",{round:currentRound,number:number.textContent});
+}
+function sendVisibility(hidden){return link.send(hidden?"phone-hidden":"phone-visible",{number:number.textContent})}
 function stopEnding(){const ending=callEnding;callEnding=null;if(!ending)return;clearTimeout(ending.timer);for(const node of ending.nodes){node.onended=null;try{node.stop?.()}catch{}try{node.disconnect()}catch{}}}
 function endConversation(){
  if(callEnding||resolved!=="answer"||!currentCall||!currentRound)return;
@@ -174,25 +195,26 @@ function endConversation(){
 }
 hangup.onclick=()=>{if(resolved!=="answer"||!currentCall||!slotActive||finished||closed||call.hidden)return;if(!link.send("hangup",{id:currentCall,round:currentRound})){if(!atCounter)endSlot("Ihr Platz ist verfallen. Bitte ziehen Sie eine neue Nummer.");else stopCall();link.close();return}endConversation()};
 link.addEventListener("status",e=>{if(closed)return;if(/getrennt|unterbrochen/i.test(e.detail)){connected=scanReady=false;submit.disabled=!!submittedName;if(slotActive){if(atCounter){phoneSilent=true;stopCall();currentCall=""}else endSlot("Ihr Platz ist verfallen. Bitte ziehen Sie eine neue Nummer.")}}});
-link.addEventListener("connected",()=>{if(closed||finished)return;connected=true;scanReady=false;submit.disabled=!!submittedName;if(atCounter){if(document.hidden)link.send("phone-hidden");else if(!offlineState){phoneSilent=false;link.send("phone-visible")}}requestTicket();clearInterval(scanTimer);scanTimer=setInterval(requestTicket,1500)});
+link.addEventListener("connected",()=>{if(closed||finished)return;connected=true;scanReady=false;submit.disabled=!!submittedName;if(atCounter){if(document.hidden)sendVisibility(true);else if(!offlineState){phoneSilent=false;sendVisibility(false)}}requestTicket();clearInterval(scanTimer);scanTimer=setInterval(requestTicket,1500)});
 link.addEventListener("message",e=>{
  if(closed)return;const m=e.detail;
-  if(m.type==="sync-ping"){if(atCounter){if(document.hidden){link.send("phone-hidden");return}if(offlineState)return;phoneSilent=false;link.send("phone-visible")}const receivedAtMs=performance.now();link.send("sync-pong",{id:m.id,receivedAtMs,sentAtMs:performance.now()});return}
+  if(m.type==="sync-ping"){if(atCounter){if(document.hidden){sendVisibility(true);return}if(offlineState)return;phoneSilent=false;sendVisibility(false)}const receivedAtMs=performance.now();link.send("sync-pong",{id:m.id,receivedAtMs,sentAtMs:performance.now()});return}
  if(m.type==="done"){if(!finished)endSlot("Dieser Termin wurde am Schalter bearbeitet.",true);else stopCall();return}
  if(finished)return;
  if(m.type==="office-tempo")officeRate(m.rate);
  else if(m.type==="known-name"&&m.id===scanId&&!submittedName&&!name.value){name.value=m.name;preparePhoneName(m.name)}
  else if(m.type==="scan-ready"){scanReady=true;admission.hidden=!submittedName;submit.disabled=!!submittedName;requestTicket()}
-  else if(m.type==="ticket"&&submittedName&&/^[A-Z]{1,2}-\d{1,12}$/.test(m.number||"")&&Number.isInteger(m.counter)&&m.counter>=1&&m.counter<=4){if(slotActive&&number.textContent===m.number){acknowledgeTicket();return}stopCall();phoneSilent=false;atCounter=false;lastRound=0;admission.hidden=true;currentCall="";resolved="";number.textContent=m.number;ticket.hidden=false;form.hidden=true;slotActive=!document.hidden;status.textContent="Achten Sie auf die Aufruftafel im Amt.";if(slotActive){acknowledgeTicket();keepAwake()}else{link.send("phone-hidden");endSlot("Seite verlassen. Ihr Platz ist verfallen.");link.close()}}
+  else if(m.type==="ticket"&&submittedName&&/^[A-Z]{1,2}-\d{1,12}$/.test(m.number||"")&&Number.isInteger(m.counter)&&m.counter>=1&&m.counter<=4){if(slotActive&&number.textContent===m.number){acknowledgeTicket();return}stopCall();phoneSilent=false;atCounter=false;lastRound=0;admission.hidden=true;currentCall="";resolved="";number.textContent=m.number;ticket.hidden=false;form.hidden=true;slotActive=!document.hidden;status.textContent="Achten Sie auf die Aufruftafel im Amt.";if(slotActive){acknowledgeTicket();keepAwake()}else{sendVisibility(true);endSlot("Seite verlassen. Ihr Platz ist verfallen.");link.close()}}
  else if(m.type==="queue-call"&&slotActive&&m.number===number.textContent&&Number.isInteger(m.counter)&&m.counter>=1&&m.counter<=4)status.textContent="Ihre Nummer ist aufgerufen. Achten Sie auf die Aufruftafel im Amt.";
  else if(m.type==="forfeit")endSlot("Ihr Platz ist verfallen.");
   else if(m.type==="counter-start"&&slotActive)atCounter=true;
+  else if(m.type==="call-resume")resumeCall(m);
  else if(m.type==="silence"&&slotActive&&m.id==="grass")silenceCalls();
   else if(m.type==="call-arm"&&atCounter&&slotActive&&!phoneSilent&&!document.hidden&&submittedName&&!currentCall&&!callEnding&&m.id==="grass"&&m.round>lastRound){lastRound=armedRound=m.round;initAudio();link.send("call-ready",{id:m.id,round:armedRound,atMs:performance.now()})}
   else if(m.type==="call"&&slotActive&&!phoneSilent&&!currentCall&&m.id==="grass"&&m.round===armedRound&&typeof m.line==="string"&&m.line.length<350)incomingCall(m);
   else if(m.type==="call-end"&&slotActive&&m.id===currentCall&&m.round===currentRound)endConversation();
-  else if(m.type==="police-line"&&resolved==="answer"&&slotActive&&m.id===undefined&&Number.isInteger(m.index)&&m.index>policeIndex&&m.index>=0&&m.index<4&&typeof m.line==="string"&&m.line.length<350){policeIndex=m.index;showPolice(m.line,m.index,performance.now())}
- else if(m.type==="police-cutoff"&&resolved==="answer"&&slotActive&&Number.isInteger(m.index)&&m.index===activePoliceIndex&&finishPoliceVoice){
+  else if(m.type==="police-line"&&m.round===currentRound&&resolved==="answer"&&slotActive&&m.id===undefined&&Number.isInteger(m.index)&&m.index>policeIndex&&m.index>=0&&m.index<4&&typeof m.line==="string"&&m.line.length<350){policeIndex=m.index;showPolice(m.line,m.index,performance.now())}
+ else if(m.type==="police-cutoff"&&m.round===currentRound&&resolved==="answer"&&slotActive&&Number.isInteger(m.index)&&m.index===activePoliceIndex&&finishPoliceVoice){
   const now=performance.now();let target=Number.isFinite(m.stopAtPhoneMs)?m.stopAtPhoneMs:null;
   if(target===null&&Number.isSafeInteger(m.stopAtUtcMs)&&clockService?.usable?.(clockAnchor,now))target=clockService.monoAt(clockAnchor,m.stopAtUtcMs);
   if(target!==null&&(target<now-12000||target>now+16000))return;
@@ -241,14 +263,14 @@ for(const button of [answer,decline]){
 document.getElementById("phone-swipe-label").onclick=()=>endCall("answer");
 link.start().catch(()=>{if(!closed&&!finished){submit.disabled=!!submittedName;admission.textContent="Wartenummer derzeit nicht verfügbar. Bitte scannen Sie den QR-Code erneut."}});
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden&&slotActive){link.send("phone-hidden");if(atCounter){phoneSilent=true;stopCall();currentCall="";try{wakeLock?.release()?.catch(()=>{})}catch{}wakeLock=null}else{endSlot("Seite verlassen. Ihr Platz ist verfallen.");link.close()}}
-  else if(!document.hidden&&!finished&&!closed&&submittedName&&!offlineState){if(atCounter){phoneSilent=false;link.send("phone-visible")}keepAwake()}
+  if(document.hidden&&slotActive){sendVisibility(true);if(atCounter){phoneSilent=true;stopCall();currentCall="";try{wakeLock?.release()?.catch(()=>{})}catch{}wakeLock=null}else{endSlot("Seite verlassen. Ihr Platz ist verfallen.");link.close()}}
+  else if(!document.hidden&&!finished&&!closed&&submittedName&&!offlineState){if(atCounter){phoneSilent=false;sendVisibility(false)}keepAwake()}
 });
-window.addEventListener("offline",()=>{if(window.BuergeramtLocalTransport)return;offlineState=true;if(!slotActive||closed||finished)return;if(document.hidden)link.send("phone-hidden");phoneSilent=true;stopCall();currentCall="";if(!atCounter){endSlot("Ihr Platz ist verfallen. Bitte ziehen Sie eine neue Nummer.");link.close()}});
-window.addEventListener("online",()=>{offlineState=false;if(atCounter&&slotActive&&!closed&&!finished&&!document.hidden){phoneSilent=false;link.send("phone-visible");keepAwake()}});
+window.addEventListener("offline",()=>{if(window.BuergeramtLocalTransport)return;offlineState=true;if(!slotActive||closed||finished)return;if(document.hidden)sendVisibility(true);phoneSilent=true;stopCall();currentCall="";if(!atCounter){endSlot("Ihr Platz ist verfallen. Bitte ziehen Sie eine neue Nummer.");link.close()}});
+window.addEventListener("online",()=>{offlineState=false;if(atCounter&&slotActive&&!closed&&!finished&&!document.hidden){phoneSilent=false;sendVisibility(false);keepAwake()}});
 window.addEventListener("pagehide",()=>{
  clearTimeout(namePrepTimer);namePrepTimer=null;window.GermanyKripoSpeech?.dispose();
-  if(slotActive){link.send("phone-hidden");if(!atCounter)showExpired()}closed=true;slotActive=false;stopCall();clearPhoneRecordings();
+  if(slotActive){sendVisibility(true);if(!atCounter)showExpired()}closed=true;slotActive=false;stopCall();clearPhoneRecordings();
  clearInterval(scanTimer);try{audioContext?.close()?.catch(()=>{})}catch{}try{wakeLock?.release()?.catch(()=>{})}catch{}link.close();
 });
 })();

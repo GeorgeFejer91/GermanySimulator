@@ -88,3 +88,5 @@ test('finished introductions or leaving the local area restore ordinary targets'
  check('all neighbors introduced',{...options,met:['parent','watcher','swabian']},result('E · OFFICE',['building:office']));
  check('outside local introduction area',{...options,jwdLane:{x:500,y:500,w:300,h:300}},result('E · OFFICE',['building:office']));
 });
+
+test('duty at the chairs outranks a passing pedestrian',()=>check('chair inspection',{npcs:[person('GÜNTHER',40)],state:{mission:5},normObjects:[{x:64,y:0,label:'STÜHLE',fixed:false}]},result('E · AUSRICHTEN',['toast:STADTBILD NORMIERT · STÜHLE','update-hud'],1)));

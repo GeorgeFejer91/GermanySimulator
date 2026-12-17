@@ -5,7 +5,15 @@ const root=document.getElementById("amt-level"),walkHud=document.getElementById(
 const speaker=root.querySelector("#amt-speaker"),line=root.querySelector("#amt-line"),actions=root.querySelector("#amt-actions");
 const status=root.querySelector("#amt-status");
 // Choices belong to the scene HUD; the legacy paper sheet stays hidden.
-walkHud.append(actions);walkHud.append(status);actions.setAttribute?.("role","group");actions.setAttribute?.("aria-label","Antwort wählen");
+walkHud.append(actions);
+const registrationStrip=document.createElement("section"),progressLabel=document.createElement("strong"),stampRow=document.createElement("span"),verdict=document.createElement("span");
+registrationStrip.id="amt-registration";registrationStrip.hidden=true;
+progressLabel.id="amt-progress";verdict.id="amt-verdict";stampRow.id="amt-stamps";
+stampRow.setAttribute?.("aria-hidden","true");
+const stampSlots=story.registration.milestones.map(()=>{const slot=document.createElement("i");stampRow.append(slot);return slot});
+for(const el of [progressLabel,stampRow,verdict,status])registrationStrip.append(el);
+walkHud.append(registrationStrip);
+actions.setAttribute?.("role","group");actions.setAttribute?.("aria-label","Antwort wählen");
 const objective=document.getElementById("amt-objective"),nearby=document.getElementById("amt-nearby"),exit=root.querySelector("#amt-exit"),ambient=document.getElementById("amt-ambient");
 const door={x:0,z:5.55},sign={x:0,z:-2.6},counter={x:4,z:-8.15},view={x:0,z:4.8,yaw:0,walkedDistance:0,positionGeneration:0};
 let leaving=false;
@@ -44,27 +52,73 @@ let queueCallPending=-1,queueCallReadyAt=0,queueCallSpeaking=false,queueCallCool
 function requestFullscreen(){window.GermanyFullscreen?.autoEnter()}
 // Every callback belongs to one attempt and one visible speech/action cue.
 let attempt=0,cue=0,callOutcome="",speechGateTimer=null,recordedSpeech=null,recordedCleanup=null,officeSpeechBusy=false,sceneContinuation=null;
-let officeSubtitle=null;
-function startOfficeSubtitle(text,english,duration){officeSubtitle={source:text,english:english||window.GermanySimulatorAudioText?.lines?.[text]||Object.values(window.GermanySimulatorAudioText?.recordings||{}).find(clip=>clip.source===text)?.english||text,at:performance.now(),duration};refreshSubtitle();return officeSubtitle}
+let officeSubtitle=null,policeSubtitle=null,signalSubtitle=null;
+function officeCaption(text,english,duration,speaker=""){
+ return {source:text,english:english||window.GermanySimulatorAudioText?.lines?.[text]||Object.values(window.GermanySimulatorAudioText?.recordings||{}).find(clip=>clip.source===text)?.english||window.CampaignCaptions?.english(text)||text,at:performance.now(),duration,speaker};
+}
+function startOfficeSubtitle(text,english,duration){
+ officeSubtitle=officeCaption(text,english,duration,stage==="answered"?"KNICK":"");
+ refreshSubtitle();return officeSubtitle;
+}
+function captionSignal(text,english){
+ const signal=signalSubtitle=officeCaption(text,english,1200);refreshSubtitle();
+ defer(()=>{if(signal===signalSubtitle){signalSubtitle=null;refreshSubtitle()}},1200);
+}
 function refreshSubtitle(){
  const box=document.getElementById("english-subtitle");if(!box)return;
- if(!officeSubtitle&&options?.cityAudioActive?.())return;
- const layout=window.GermanySubtitleLayout,visible=active&&officeSubtitle,language=options?.subtitlesOn?.()?"en":"de";
+ if(!officeSubtitle&&!policeSubtitle&&!signalSubtitle&&options?.cityAudioActive?.())return;
+ const layout=window.GermanySubtitleLayout,language=options?.subtitlesOn?.()?"en":"de";
  if(box.lang!==language)box.lang=language;
- if(visible&&(!officeSubtitle.parts||officeSubtitle.language!==language)){const text=language==="en"?officeSubtitle.english:officeSubtitle.source;officeSubtitle.parts=layout?.paginate(text)||[text];officeSubtitle.language=language;}
- const parts=visible?officeSubtitle.parts:[];
- const progress=visible?Math.min(.999,recordedSpeech?.duration>0?recordedSpeech.currentTime/recordedSpeech.duration:(performance.now()-officeSubtitle.at)/officeSubtitle.duration):0;
- const text=visible?(layout?.captionAtProgress(parts,progress)||parts[0]):"";
- if(box.textContent!==text)box.textContent=text;if(box.hidden!==!visible)box.hidden=!visible;
- document.getElementById("app")?.classList.toggle("subtitles-visible",!!visible);
+ const lines=active?[officeSubtitle,policeSubtitle,signalSubtitle].filter(Boolean):[];
+ box.classList.toggle("amt-overlap",lines.length>1);
+ if(lines.length&&box.hidden)box.hidden=false;
+ const text=lines.map(item=>{
+  if(!item.parts||item.language!==language){
+   const source=language==="en"?item.english:item.source;
+   item.parts=layout?.paginate(source,item.speaker).map((part,i)=>i&&item.speaker?item.speaker+" · "+part:part)||[item.speaker?item.speaker+" · "+source:source];
+   item.language=language;
+  }
+  const elapsed=item===officeSubtitle&&recordedSpeech?.duration>0?recordedSpeech.currentTime/recordedSpeech.duration:(performance.now()-item.at)/item.duration;
+  return layout?.captionAtProgress(item.parts,Math.min(.999,elapsed))||item.parts[0];
+ }).join("\n");
+ if(box.textContent!==text)box.textContent=text;if(box.hidden!==!text)box.hidden=!text;
+ document.getElementById("app")?.classList.toggle("subtitles-visible",!!text);
 }
-window.addEventListener("caption-layout-change",()=>{if(officeSubtitle)officeSubtitle.parts=null;if(active)refreshSubtitle()});
+window.addEventListener("caption-layout-change",()=>{for(const item of [officeSubtitle,policeSubtitle,signalSubtitle])if(item)item.parts=null;if(active)refreshSubtitle()});
 let phoneVisibility="unknown",phoneSilent=false,phoneWarnings=0,phoneWarningTimer=null,phoneRetryTimer=null,phoneCallRound=0,phoneLastSeen=0,phoneSilenceEvidence="",registrationNode="",registrationReply=null,registrationCompleted=false,registrationPoints=0,registrationDetours=0;
-const registrationStamps=new Set(),registrationAnswered=new Set();
+const registrationStamps=new Set(),registrationAnswered=new Set(),requirements=new Set(),answerOrder=new Map();
+let housing="presented",callDisposition="unanswered",interruptedCalls=0;
+function registrationProgress(message="",stamp=false){
+ progressLabel.textContent="ANMELDUNG · "+requirements.size+"/10";
+ stampSlots.forEach((slot,index)=>slot.classList.toggle("stamped",index<requirements.size));
+ verdict.textContent=message;verdict.hidden=!message;
+ if(stamp)officeCue("aktenkurier",counter.x,counter.z);
+}
+function registerVerdict(choice){
+ if(registrationAnswered.has(registrationNode))return;
+ registrationAnswered.add(registrationNode);
+ registrationPoints+=choice.points||0;if(choice.detour)registrationDetours++;
+ if(choice.stamp)registrationStamps.add(choice.stamp);
+ if(choice.next==="withheldReport")housing="withheld";
+ if(choice.next==="complete")return; // Only the issued certificate closes the file.
+ const stamp=story.registration.milestones[requirements.size]===choice.next;
+ if(stamp)requirements.add(choice.next);
+ const feedback=choice.outcome==="correction"?"Beanstandet":choice.outcome==="evidence"?"Angaben korrekt · Nachweis offen":stamp?"Angenommen":"Korrektur angenommen";
+ registrationProgress(feedback,stamp);
+}
+function repliesFor(id){
+ if(!answerOrder.has(id)){
+  const choices=[...story.registration.nodes[id].choices];
+  if((options.registrationRandom||Math.random)()<.5)choices.reverse();
+  answerOrder.set(id,choices);
+ }
+ return answerOrder.get(id);
+}
 function clearPhonePressure(){if(phoneWarningTimer!==null)clearTimer(phoneWarningTimer);if(phoneRetryTimer!==null)clearTimer(phoneRetryTimer);phoneWarningTimer=phoneRetryTimer=null}
-function resetRegistration(){clearPhonePressure();phoneVisibility="unknown";phoneSilent=false;phoneWarnings=0;phoneCallRound=0;phoneLastSeen=performance.now();phoneSilenceEvidence="";registrationNode="";registrationReply=null;registrationCompleted=false;registrationPoints=0;registrationDetours=0;registrationStamps.clear();registrationAnswered.clear()}
-function atCounter(){return active&&activated&&callTriggered&&!registrationCompleted&&["counter","reply","phone-warning"].includes(stage)}
+function resetRegistration(){exchange?.dispose();exchange=null;policeSubtitle=signalSubtitle=null;clearPhonePressure();phoneVisibility="unknown";phoneSilent=false;phoneWarnings=0;phoneCallRound=0;phoneLastSeen=performance.now();phoneSilenceEvidence="";registrationNode="";registrationReply=null;registrationCompleted=false;registrationPoints=0;registrationDetours=0;registrationStamps.clear();registrationAnswered.clear();requirements.clear();answerOrder.clear();housing="presented";callDisposition="unanswered";interruptedCalls=0;registrationStrip.hidden=true;registrationProgress()}
+function atCounter(){return active&&activated&&callTriggered&&!registrationCompleted&&["counter","reply","phone-warning","answered","call-paused","call-note"].includes(stage)}
 function phoneAway(evidence){
+ if(exchange){if(evidence==="hidden")exchange.interrupt(true);else exchange.disconnect();return}
  if(!atCounter()){if(!registrationCompleted)forfeit("TELEFON NICHT SICHTBAR");return}
  if(evidence==="hidden"){phoneVisibility="hidden";phoneSilenceEvidence=evidence;silencePhone();return}
  if(phoneVisibility==="hidden")return;
@@ -73,7 +127,12 @@ function phoneAway(evidence){
  setStatus("TELEFONSTATUS UNBEKANNT · DER STEMPEL WARTET");
  if(officeSubtitle?.registrationWait)showRegistrationPhoneWait();
 }
-function phoneReturned(){if(!atCounter())return;const returned=phoneVisibility!=="visible";phoneVisibility="visible";if(!returned)return;phoneSilent=false;phoneSilenceEvidence="";callPending=true;callCommitted=false;armCall();setStatus("TELEFONSEITE SICHTBAR");if(officeSubtitle?.registrationWait)showRegistrationPhoneWait()}
+function phoneReturned(){
+ if(!atCounter())return;
+ if(exchange){exchange.requestResume();return}
+ const returned=phoneVisibility!=="visible",wasHidden=phoneVisibility==="hidden";phoneVisibility="visible";if(!returned)return;
+ if(stage==="call-note"){phoneSilent=false;phoneSilenceEvidence="";if(wasHidden)callPending=true;return}
+ phoneSilent=false;phoneSilenceEvidence="";callPending=true;callCommitted=false;armCall();setStatus("TELEFONSEITE SICHTBAR");if(officeSubtitle?.registrationWait)showRegistrationPhoneWait()}
 // Resuming the game tab grants the peer a fresh reply window; host suspension is not phone-away evidence.
 document.addEventListener("visibilitychange",()=>{if(active&&!document.hidden)phoneLastSeen=performance.now()});
 const lips=window.GermanyAmtLips.createTrack(()=>visualClock*1000);
@@ -107,7 +166,7 @@ function defer(callback,delay){const owner=attempt;const id=setTimeout(()=>{pend
 function clearTimer(id){clearTimeout(id);pendingTimers.delete(id)}
 function cancelNameAnnouncement(){if(queueSpeakingTicket){cancelSpeech();ambient.textContent=""}}
 function cancelSpeech(){queueSpeakingTicket=null;officeSubtitle=null;refreshSubtitle();sceneContinuation=null;queueCallSpeaking=false;lips.finish();feverClock?.release();cue++;officeSpeechBusy=false;clerkSpeaking=false;clerkAnimation?.setSpeech(false);if(speechGateTimer!==null)clearTimer(speechGateTimer);speechGateTimer=null;recordedCleanup?.();if(recordedSpeech){recordedSpeech.pause();recordedSpeech.removeAttribute("src");recordedSpeech.load();recordedSpeech=null}try{const engine=window.speechSynthesis;if(!options?.cityAudioActive?.()&&(engine?.speaking||engine?.pending))engine.cancel()}catch{}}
-let active=false,stage="closed",link=null,number="",registeredName="",activated=false,qrSvg="",queueDisplay="—",queueIndex=0,queueClock=0,lastScanId="",deadline=0,clerkIndex=0,callPending=false,callTriggered=false,callCommitted=false,callArmTimer=null,clockAnchor=null,policeDoneHandler=null,policeStartHandler=null,policeDisconnectHandler=null,policeHangupHandler=null,policeEndHandler=null,options=null,ambientClock=0,ambientIndex=0,officeAudio=null;
+let active=false,stage="closed",link=null,number="",registeredName="",activated=false,qrSvg="",queueDisplay="—",queueIndex=0,queueClock=0,lastScanId="",deadline=0,clerkIndex=0,callPending=false,callTriggered=false,callCommitted=false,callArmTimer=null,clockAnchor=null,exchange=null,callSerial=0,options=null,ambientClock=0,ambientIndex=0,officeAudio=null;
 let timing={rttMs:null,oneWayMs:0,jitterMs:0,lastPongAt:null,clockOffsetMs:null,clockUncertaintyMs:null,startLagMs:null,phoneReadyMs:null,phoneFastReadyMs:null,deskStartLagMs:0,deskMsPerChar:55,call:null,cues:{},desk:{}};
 let pingSerial=0,pingTimer=null,hostVoiceStartupMs=null,hostVoiceAttempts=0;const outstandingPings=new Map(),rttSamples=[];
 function resetTiming(){if(pingTimer!==null)clearInterval(pingTimer);pingTimer=null;outstandingPings.clear();rttSamples.length=0;pingSerial=0;timing={rttMs:null,oneWayMs:0,jitterMs:0,lastPongAt:null,clockOffsetMs:null,clockUncertaintyMs:null,startLagMs:null,phoneReadyMs:null,phoneFastReadyMs:null,deskStartLagMs:0,deskMsPerChar:55,call:null,cues:{},desk:{}}}
@@ -566,7 +625,7 @@ function nextQueueCall(){
  if(held||speechHeld){if(ticket){ticket.index=reservedQueueIndex(queueIndex+4);while(queueCounters[ticket.index%4]!==desk)ticket.index=reservedQueueIndex(ticket.index+1);if(ticket.peer===activePhonePeer)ticketQueueIndex=ticket.index}return}
  displayNumber(ticket?.number||queueCode(queueIndex),desk);
  if(ticket){ticket.called=true;ticket.deadline=callWindow;if(ticket.received)link?.send("queue-call",{number:ticket.number,counter:desk},ticket.peer);if(ticket.peer===activePhonePeer){deadline=callWindow;if(activated&&stage!=="early"&&stage!=="outside")setStage("walk-counter");setStatus("AUFRUFTAFEL")}}
- reactToCall();queueBeep();
+ reactToCall();captionSignal("[Wartenummer]","[Queue chime]");queueBeep();
  if(ticket&&ticket.received&&window.GermanyKnickSpeech){ticket.announcementPending=true;schedulePersonalCall(ticket)}
  if(!queueNamedTicket||queueNamedTicket===ticket){queueCallPending=queueIndex;queueCallReadyAt=performance.now()+360/timeScale()}
 }
@@ -647,7 +706,7 @@ function content(who,text,buttons=[],onComplete,onStart,onBoundary,mood=null,del
  // The first authored response preserves the A38 route without a question
  // panel. Speech completion and the shared fade own each automatic continuation.
  const interactive=buttons.some(item=>!!item.label);
- if(interactive)for(const item of buttons){const button=document.createElement("button");button.type="button";button.textContent=item.label;button.disabled=stage==="counter"&&!!registrationNode||stage==="success";button.addEventListener("click",()=>{if(!active||owner!==attempt||visibleCue!==cue||button.disabled)return;button.disabled=true;item.run()});actions.append(button)}
+ if(interactive)for(const item of buttons){const button=document.createElement("button");button.type="button";button.textContent=item.label;if(item.id)button.dataset.replyId=item.id;button.disabled=stage==="counter"&&!!registrationNode||stage==="success";button.addEventListener("click",()=>{if(!active||owner!==attempt||visibleCue!==cue||button.disabled)return;button.disabled=true;item.run()});actions.append(button)}
  root.classList.toggle("interactive",interactive);
  const waitForFade=["character","early","expired"].includes(stage)||stage==="reply"&&clerkIndex===story.clerk.length-1;
  const continuation=onComplete||!interactive&&buttons[0]&&(()=>{sceneContinuation={owner,cue:visibleCue,run:buttons[0].run,waitForFade,hold:waitForFade ? .25 : 0}})||null;
@@ -658,7 +717,10 @@ function content(who,text,buttons=[],onComplete,onStart,onBoundary,mood=null,del
  const hooks=fever?{...delivery,onPause:()=>{if(currentFever())feverClock.pause();delivery?.onPause?.();updateFeverTone()},onResume:()=>{if(currentFever())feverClock.resume();delivery?.onResume?.();updateFeverTone()},onFallback:()=>{if(currentFever())feverClock.fallback();delivery?.onFallback?.()}}:delivery;
  say(text,completed||fever?mode=>{if(isClerk){clerkSpeaking=false;clerkAnimation?.setSpeech(false);clerkBeat=stage==="reply"?"stamp":stage==="cancelled"?"deny":"review";clerkAccent=.65}if(currentFever())feverClock.done();completed?.(mode)}:null,(mode,recording)=>{ambient.textContent=(clerk?clerk.speaker.replace(/^SACHBEARBEITERIN /,""):who)+" · "+text;if(currentFever()){feverClock.start(mode,recording);startFeverTone()}if(isClerk){clerkSpeaking=mode==="voice";clerkPulse=0;clerkAnimation?.setSpeech(true,0);if(!completed&&!fever){const speakingCue=cue;defer(()=>{if(cue===speakingCue){clerkSpeaking=false;clerkAnimation?.setSpeech(false);clerkBeat="review";clerkAccent=.65}},Math.max(1800,Math.min(10000,text.length*55)))}}onStart?.(mode,recording)},(charIndex,event)=>{if(currentFever())feverClock.boundary(charIndex,event);if(isClerk){clerkPulse++;clerkAnimation?.setSpeech(clerkSpeaking,clerkPulse)}onBoundary?.(charIndex,event)},hooks,voiceId);
 }
-function setStatus(text){status.textContent=text;status.hidden=!callTriggered||!["counter","reply","phone-warning","success"].includes(stage)}
+function setStatus(text){
+ status.textContent=text;
+ registrationStrip.hidden=status.hidden=!callTriggered||!["counter","reply","phone-warning","success","answered","call-paused","call-note"].includes(stage);
+}
 function distanceTo(target){return Math.hypot(view.x-target.x,view.z-target.z)}
 function nearbyTarget(){if(stage==="outside")return door;if(stage==="walk-sign")return sign;return counter}
 const officeSeats=[[-5.9,1.7],[-2.1,1.7],[1.7,1.7],[5.5,1.7],[-5.9,-1.1],[-2.1,-1.1],[1.7,-1.1],[5.5,-1.1]];
@@ -805,7 +867,7 @@ function forfeit(reason){
  setStage("walk-sign");setStatus("TERMIN VERFALLEN · "+reason);
  resetTiming();resetRegistration();const next=[...phoneTickets.values()].find(item=>item.number&&item.received);if(next){selectPhoneTicket(next);setStage(queueStage())}
 }
-function ring(){if(mix.fx<=0)return;try{const audio=initOfficeAudio();if(!audio)return;const {ctx,fx}=audio,now=ctx.currentTime,rate=timeScale();for(const offset of [0,.2,.52,.72]){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+offset/rate;osc.type="sine";osc.amtFrequency=425;osc.frequency.value=425*rate;gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(.014,at+.015/rate);gain.gain.setValueAtTime(.014,at+.1/rate);gain.gain.exponentialRampToValueAtTime(.0001,at+.15/rate);audio.transients.add(osc);osc.connect(gain).connect(fx);osc.onended=()=>{audio.transients.delete(osc);osc.disconnect();gain.disconnect()};osc.start(at);osc.stop(at+.16/rate)}}catch{}}
+function ring(){captionSignal("[Telefon klingelt]","[Phone ringing]");if(mix.fx<=0)return;try{const audio=initOfficeAudio();if(!audio)return;const {ctx,fx}=audio,now=ctx.currentTime,rate=timeScale();for(const offset of [0,.2,.52,.72]){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+offset/rate;osc.type="sine";osc.amtFrequency=425;osc.frequency.value=425*rate;gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(.014,at+.015/rate);gain.gain.setValueAtTime(.014,at+.1/rate);gain.gain.exponentialRampToValueAtTime(.0001,at+.15/rate);audio.transients.add(osc);osc.connect(gain).connect(fx);osc.onended=()=>{audio.transients.delete(osc);osc.disconnect();gain.disconnect()};osc.start(at);osc.stop(at+.16/rate)}}catch{}}
 function queueBeep(){
  if(mix.fx<=0)return;
  try{const audio=initOfficeAudio();if(!audio)return;const {ctx,fx}=audio,now=ctx.currentTime,rate=timeScale();
@@ -867,7 +929,7 @@ function commitCall(reason){
  // Sending or scheduling is not arrival. Missing display receipts never annoy Knick.
  phoneRetryTimer=defer(()=>{phoneRetryTimer=null;if(atCounter()&&!phoneSilent&&callPending)scheduleRepeatCall()},leadMs+20000/timeScale());
 }
-function armCall(){if(!active||phoneSilent||!callPending||callCommitted||callArmTimer!==null)return;phoneCallRound++;if(!link.send("counter-start")||!link.send("call-arm",{id:story.call.id,round:phoneCallRound})){callArmTimer=defer(()=>{callArmTimer=null;armCall()},1000);return}callArmTimer=defer(()=>commitCall("ready-timeout"),1000)}
+function armCall(){if(!active||phoneSilent||!callPending||callCommitted||callArmTimer!==null)return;phoneCallRound=++callSerial;if(!link.send("counter-start")||!link.send("call-arm",{id:story.call.id,round:phoneCallRound})){callArmTimer=defer(()=>{callArmTimer=null;armCall()},1000);return}callArmTimer=defer(()=>commitCall("ready-timeout"),1000)}
 function scheduleRepeatCall(){
  if(phoneRetryTimer!==null)clearTimer(phoneRetryTimer);phoneRetryTimer=null;
  if(!atCounter()||phoneSilent)return;
@@ -947,26 +1009,31 @@ function beginLink(){
   qrSvg='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"></svg>';
   window.Germany3D?.setAmtQr?.(qrSvg);
  }else showQr();
- currentLink.addEventListener("status",e=>{if(!current())return;if(stage==="cancelled"&&/getrennt|unterbrochen/i.test(e.detail)){policeDisconnectHandler?.();return}if(terminal())return;if(!activated)setStatus("QR-CODE SCANNEN · WARTENUMMER ZIEHEN")});
- currentLink.addEventListener("disconnected",e=>{if(!current())return;const peer=e.detail?.peer??"",ticket=phoneTickets.get(peer);if(peer===activePhonePeer){if(stage==="cancelled"&&callOutcome==="answer")policeDisconnectHandler?.();else phoneAway("disconnected")}else if(ticket)retirePhoneTicket(ticket)});
- currentLink.addEventListener("connected",e=>{if(activePhonePeer&&(e.detail?.peer??"")!==activePhonePeer)return;if(!current()||terminal())return;phoneLastSeen=performance.now();if(!activated)setStatus("QR-CODE SCANNEN · WARTENUMMER ZIEHEN");if(atCounter())currentLink.send("counter-start");watchPhoneLink()});
+ currentLink.addEventListener("status",e=>{if(!current())return;if(exchange&&/getrennt|unterbrochen/i.test(e.detail)){exchange.disconnect();return}if(terminal())return;if(!activated)setStatus("QR-CODE SCANNEN · WARTENUMMER ZIEHEN")});
+ currentLink.addEventListener("disconnected",e=>{if(!current())return;const peer=e.detail?.peer??"",ticket=phoneTickets.get(peer);if(peer===activePhonePeer){if(!terminal()||exchange)phoneAway("disconnected")}else if(ticket)retirePhoneTicket(ticket)});
+ currentLink.addEventListener("connected",e=>{if(activePhonePeer&&(e.detail?.peer??"")!==activePhonePeer)return;if(!current()||terminal())return;phoneLastSeen=performance.now();if(!activated)setStatus("QR-CODE SCANNEN · WARTENUMMER ZIEHEN");if(atCounter()){currentLink.selectPeer?.(activePhonePeer);currentLink.send("counter-start",{},activePhonePeer)}watchPhoneLink()});
  currentLink.addEventListener("message",e=>{
-  if(!current())return;const m=e.detail,peer=m.peer??"";if(!terminal()&&receiveAdmission(m,peer,currentLink))return;if(peer!==activePhonePeer){if(m.type==="phone-hidden"){const ticket=phoneTickets.get(peer);if(ticket)retirePhoneTicket(ticket)}return}phoneLastSeen=performance.now();
+  if(!current())return;const m=e.detail,peer=m.peer??"";if(!terminal()&&receiveAdmission(m,peer,currentLink))return;if((m.type==="phone-hidden"||m.type==="phone-visible")&&m.number!==phoneTickets.get(peer)?.number)return;
+  if(peer!==activePhonePeer){if(m.type==="phone-hidden"){const ticket=phoneTickets.get(peer);if(ticket)retirePhoneTicket(ticket)}return}phoneLastSeen=performance.now();
   if(m.type==="sync-pong"){receivePong(m.id,m.receivedAtMs,m.sentAtMs);return}
   if(m.type==="call-ready"){if(atCounter()&&callPending&&m.id===story.call.id&&m.round===phoneCallRound)commitCall("phone-ready");return}
   if(m.type==="call-scheduled"){if(timing.call&&m.id===story.call.id&&m.round===phoneCallRound&&timing.call.phoneScheduledAtMs===null){timing.call.phoneScheduledAtMs=m.atMs;timing.call.phoneMode=m.mode;timing.call.lateMs=m.lateMs}return}
-  if(m.type==="call-ringing"){if(atCounter()&&!phoneSilent&&callPending&&callCommitted&&m.id===story.call.id&&m.round===phoneCallRound&&timing.call?.ringingAt===null){timing.call.ringingAt=m.atMs;if(phoneRetryTimer!==null)clearTimer(phoneRetryTimer);phoneRetryTimer=null;if(phoneWarnings===3)warnPhone();else schedulePhoneWarning(600/timeScale())}return}
-  if(m.type==="hangup"){if(stage==="cancelled"&&callOutcome==="answer"&&m.id===story.call.id&&m.round===phoneCallRound)policeHangupHandler?.();return}
-  if(m.type==="call-ended"){if(stage==="cancelled"&&callOutcome==="answer"&&m.id===story.call.id&&m.round===phoneCallRound)policeEndHandler?.(m.mode);return}
-  if(m.type==="police-start"){if(stage==="cancelled"&&receivePoliceStart(m.index,m.mode,m.readyDelayMs,m.atMs,m.atUtcMs))policeStartHandler?.(m.index);return}
-  if(m.type==="police-done"){if(stage==="cancelled"&&(m.index!==3||timing.cues[3]?.startedAt!=null)&&receivePoliceDone(m.index,m.mode,m.durationMs,m.atMs))policeDoneHandler?.(m.index);return}
+  if(m.type==="call-ringing"){if(atCounter()&&!phoneSilent&&callPending&&callCommitted&&m.id===story.call.id&&m.round===phoneCallRound&&timing.call?.ringingAt===null){timing.call.ringingAt=m.atMs;captionSignal("[Telefon klingelt]","[Phone ringing]");if(phoneRetryTimer!==null)clearTimer(phoneRetryTimer);phoneRetryTimer=null;if(phoneWarnings===3)warnPhone();else schedulePhoneWarning(600/timeScale())}return}
+  if(m.type==="call-resumed"){if(m.number===number)exchange?.resume(m.round);return}
+  if(exchange){
+   if(m.type==="phone-hidden"&&stage!=="call-paused")exchange.interrupt(true);
+   else if(m.type==="phone-visible")exchange.requestResume();
+   else if(m.round===phoneCallRound&&stage!=="call-paused")exchange.receive(m);
+   return;
+  }
   if(terminal())return;
   if(m.type==="phone-hidden")phoneAway("hidden");
   else if(m.type==="phone-visible")phoneReturned();
   else if(atCounter()&&callPending&&callCommitted&&m.id===story.call.id&&m.round===phoneCallRound&&m.type==="answer"){
-   callPending=false;callOutcome="answer";clearPhonePressure();stopCallSignal();setStage("cancelled");setStatus("TERMIN ANNULLIERT · "+number);probeLink();showOutburst();
+   callPending=false;callOutcome="answer";clearPhonePressure();stopCallSignal();signalSubtitle=null;
+   setStage("answered");setStatus("TELEFONGESPRÄCH · "+number);probeLink();showOutburst();
   }else if(atCounter()&&callPending&&callCommitted&&m.id===story.call.id&&m.round===phoneCallRound&&["decline","call-missed"].includes(m.type)){
-   callOutcome=m.type;if(timing.cues[-1]?.status==="waiting")timing.cues[-1].status=m.type;
+   callOutcome=m.type;callDisposition=m.type==="decline"?"declined":"missed";if(timing.cues[-1]?.status==="waiting")timing.cues[-1].status=m.type;
    scheduleRepeatCall();
   }
  });
@@ -998,7 +1065,9 @@ function warnPhone(){
 function readPlayerReply(text,next){content(story.playerIdentity.speaker,text,[],next)}
 function silencePhone(){
  if(!atCounter()||phoneSilent||phoneSilenceEvidence!=="hidden")return;
- link?.send("silence",{id:story.call.id});
+ link?.send("silence",{id:story.call.id},activePhonePeer);
+ if(callDisposition==="unanswered")callDisposition="silenced";
+ signalSubtitle=null;
  phoneSilent=true;callPending=false;callOutcome="silent";clearPhonePressure();if(callArmTimer!==null)clearTimer(callArmTimer);callArmTimer=null;stopCallSignal();
  if(["counter","reply","phone-warning"].includes(stage)){
   setStage("reply");setStatus("TELEFONSEITE AUSGEBLENDET · VORGANG WIRD FORTGESETZT");content(story.clerkIdentity.speaker,"Endlich! Das Telefon bleibt lautlos. Und jetzt hören Sie MIR zu. Eine Anmeldung ist kein Plausch mit Ihrem Vermieter!",[],showRegistration);
@@ -1010,107 +1079,218 @@ function showRegistration(onStart){
  if(registrationReply){showRegistrationReply();return}
  const node=story.registration.nodes[registrationNode];setStage("counter");
  setStatus("AKTENPUNKTE "+registrationPoints+"/"+story.registration.totalSteps+" · RÜCKFRAGEN "+registrationDetours);
- content(story.registration.speaker,node.line,node.choices.map(choice=>({label:choice.label,run:()=>{registrationReply=choice;setStage("reply");readPlayerReply(choice.label,showRegistrationReply)}})),null,typeof onStart==="function"?onStart:null);
+ content(story.registration.speaker,node.line,repliesFor(registrationNode).map(choice=>({id:choice.id,label:choice.label,run:()=>{registrationReply=choice;setStage("reply");readPlayerReply(choice.label,showRegistrationReply)}})),null,typeof onStart==="function"?onStart:null);
 }
 function showRegistrationPhoneWait(){
+ actions.replaceChildren();root.classList.remove("interactive");
  const visible=phoneVisibility==="visible";
  setStage("phone-warning");setStatus((visible?"TELEFONSEITE NOCH SICHTBAR":"TELEFONSTATUS UNBEKANNT")+" · DER STEMPEL WARTET");
  // The sheet/status is hidden in the first-person scene. Keep this unspoken
  // instruction in the existing caption rail until real phone-away evidence.
- const notice=startOfficeSubtitle(visible?"Telefonseite ausblenden oder Handy sperren. Der Stempel wartet.":"Telefonverbindung prüfen, dann Handy sperren. Der Stempel wartet.",visible?"Hide the phone page or lock your phone. The stamp is waiting.":"Check the phone connection, then lock your phone. The stamp is waiting.",Infinity);
+ const notice=startOfficeSubtitle(visible?"Telefonseite ausblenden oder Handy sperren. Der Stempel wartet.":"Telefonverbindung prüfen, dann Handy sperren. Der Stempel wartet.",visible?"Hide the phone page or lock your phone. The stamp is waiting.":"Check the phone connection, then lock your phone. The stamp is waiting.",6500);
  notice.registrationWait=true;
 }
 function showRegistrationReply(){
  if(registrationReply?.next==="complete"&&!phoneSilent){showRegistrationPhoneWait();return}
  const choice=registrationReply;setStage("reply");content(story.registration.speaker,choice.reply,[],()=>{
-  if(!registrationAnswered.has(registrationNode)){registrationAnswered.add(registrationNode);registrationPoints+=choice.points||0;if(choice.detour)registrationDetours++}
-  if(choice.stamp)registrationStamps.add(choice.stamp);registrationReply=null;registrationNode=choice.next;if(choice.next==="complete")completeRegistration();else showRegistration();
+  // Reopening the companion during Knick’s final line revokes prior silence.
+  // Keep the chosen identity until the issuance and score can commit together.
+  if(choice.next==="complete"&&!phoneSilent){showRegistrationPhoneWait();return}
+  registerVerdict(choice);registrationReply=null;registrationNode=choice.next;if(choice.next==="complete")completeRegistration();else showRegistration();
  });
 }
 function completeRegistration(){
  if(!active||!activated||registrationCompleted)return;
  if(!phoneSilent){registrationNode="complete";showRegistrationPhoneWait();return}
  registrationCompleted=true;clearPhonePressure();callPending=false;setStage("success");setStatus("ANGEMELDET · "+registrationPoints+"/"+story.registration.totalSteps+" AKTENPUNKTE · "+registrationDetours+" RÜCKFRAGEN");
- options.onRegistration?.({name:registeredName,number,points:registrationPoints,detours:registrationDetours});
+ requirements.add("complete");registrationProgress("Angemeldet",true);
+ options.onRegistration?.({name:registeredName,number,points:registrationPoints,detours:registrationDetours,housing,callDisposition,interruptedCalls});
  content(story.registration.speaker,"ANMELDUNG ABGESCHLOSSEN. Sie sind jetzt amtlich hier. Ihre Meldebestätigung ist gestempelt und das Abzeichen steht in Ihrer Spielakte. Formular A38 nehmen Sie ebenfalls mit. Verlieren Sie es, dann verlieren Sie bitte auch meine Zuständigkeit.",[{label:"Meldebestätigung und A38 mitnehmen.",run:()=>readPlayerReply("Meldebestätigung und A38 mitnehmen.",finish)}]);
 }
 function showClerk(){
  if(!active||!activated||["cancelled","expired","closed","success"].includes(stage))return;
  if(!registeredName){setStatus("VOR- UND NACHNAME AM TELEFON EINTRAGEN");return}
  beginRestoration();view.positionGeneration++;view.x=counter.x;view.z=-8.15;view.yaw=0;view.pitch=0;setStage("counter");
- if(!callTriggered){callTriggered=true;phoneVisibility="visible";phoneLastSeen=performance.now();link.send("counter-start");callPending=!phoneSilent;showRegistration(phoneSilent?null:armCall);return}
+ if(!callTriggered){callTriggered=true;options.onAdmission?.();phoneVisibility="visible";phoneLastSeen=performance.now();link.send("counter-start");callPending=!phoneSilent;showRegistration(phoneSilent?null:armCall);return}
  if(!callPending||phoneSilent)showRegistration();
+}
+// Written case notes use the subtitle rail and the existing German choice slots.
+// They never borrow a recording of a different line or restart a chosen reply.
+function counterNote(de,en,choices=[],done=null){
+ root.classList.toggle("interactive",choices.length>0);
+ cancelSpeech();speaker.textContent="FRAU KNICK";line.textContent=de;ambient.textContent="";
+ actions.replaceChildren();actions.classList.toggle("side-choices",choices.length===2);
+ const note=cue,owner=attempt;
+ const valid=()=>active&&owner===attempt&&note===cue;
+ for(const [label,run] of choices){
+  const button=document.createElement("button");button.type="button";button.textContent=label;
+  button.addEventListener("click",()=>{if(valid()&&!button.disabled){button.disabled=true;run()}});
+  actions.append(button);
+ }
+ const ms=Math.max(3000,Math.max(de.length,en.length)*58);
+ startOfficeSubtitle(de,en,ms);
+ if(done)defer(()=>{if(valid())done()},ms);
+}
+function interruptedCall(hidden,argument){
+ setStage("call-note");exit.hidden=false;callPending=false;callCommitted=false;
+ callOutcome="interrupted";interruptedCalls++;
+ if(hidden)phoneAway("hidden");
+ const resume=()=>{showRegistration();if(callPending&&!phoneSilent)armCall()};
+ if(!argument){
+  callDisposition=hidden?"answered-hidden":"hung-up";
+  setStatus("GESPRÄCH UNTERBROCHEN · "+interruptedCalls);
+  if(hidden)counterNote("Knick · Gut. Nun ist wenigstens einer von Ihnen still.","Knick · Good. At least one of you is quiet now.",[],resume);
+  else counterNote("Knick · Aufgelegt. Weggelegt ist etwas anderes.","Knick · Hung up. Putting it away is another matter.",[],resume);
+  return;
+ }
+ setStatus("GESPRÄCHSABBRUCHVERMERK");
+ const accept=()=>{
+  callDisposition="explained";
+  counterNote("Knick · Abbruch zur Fortsetzung der Anmeldung vermerkt.","Knick · Call terminated to continue registration. Noted.",[],resume);
+ };
+ const evade=()=>{
+  callDisposition="corrected";registrationDetours++;
+  setStatus("GESPRÄCHSABBRUCHVERMERK · BERICHTIGUNG");
+  counterNote("Knick · Ein Telefon hat keinen eigenen Willen. Wer hat das Gespräch beendet?","Knick · A telephone has no free will. Who ended the call?",[
+   ["Ich habe das Gespräch beendet.",resume]
+  ]);
+ };
+ counterNote("Knick · Vermerken Sie den Grund für den Gesprächsabbruch.","Knick · Record the reason for ending the call.",[
+  ["Ich wollte meine Anmeldung fortsetzen.",accept],["Das Telefon hat von selbst aufgelegt.",evade]
+ ]);
 }
 function showOutburst(){
  const upset={...story.outburst,speaker:"FRAU KNICK · SCHALTER "+assignedCounter};exit.hidden=true;cancelSpeech();actions.replaceChildren();ambient.textContent="";
- const phoneBrowser=navigator.userAgentData?.mobile??/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent||"");
  const overlapMs=1000;
- let waiting=null,deskIndex=null,deskTimer=null,deskStopTimer=null,disconnected=false,phoneCaption="",phoneSubtitle=null,ending=false,endingTimer=null,dismissed=false;
- function clearPhoneCaption(){if(phoneCaption&&ambient.textContent===phoneCaption)ambient.textContent="";if(phoneSubtitle&&officeSubtitle===phoneSubtitle){officeSubtitle=null;refreshSubtitle()}phoneCaption="";phoneSubtitle=null}
+ let waiting=null,deskIndex=null,deskTimer=null,deskStopTimer=null,phoneCaption="",captionEnd=null,ending=false,endingTimer=null,dismissed=false;
+ let firstRebuttal=false,committed=false,resumeBeat=null,recoveryRound=0;
+ const ticket=phoneTickets.get(activePhonePeer),owner=attempt;
+ const current=()=>active&&owner===attempt&&phoneTickets.get(activePhonePeer)===ticket&&exchange===session;
+ const session=exchange={dispose,interrupt,disconnect,requestResume,resume,receive};
+ function clearPhoneCaption(){
+  if(captionEnd!==null)clearTimer(captionEnd);captionEnd=null;
+  if(phoneCaption&&ambient.textContent===phoneCaption)ambient.textContent="";
+  phoneCaption="";policeSubtitle=null;refreshSubtitle();
+ }
+ function stopExchange(){
+  if(waiting){clearTimer(waiting.timer);waiting=null}
+  stopDesk();clearPhoneCaption();cancelSpeech();stopCallSignal();
+ }
+ function dispose(){
+  stopExchange();if(endingTimer!==null)clearTimer(endingTimer);endingTimer=null;
+  if(exchange===session)exchange=null;
+ }
+ function interrupt(hidden){
+  if(!current())return;
+  if(committed){beginEnding(false);return}
+  dispose();interruptedCall(hidden,firstRebuttal);
+ }
+ function disconnect(){
+  if(!current()||stage==="call-paused")return;
+  if(committed){beginEnding(false);return}
+  // A dropped link never furnishes a start receipt. Resume only this ticket,
+  // on a new sequence of police messages; do not replay the greeting.
+  const pending=waiting?.index;
+  resumeBeat=pending===-1?()=>desk(0):pending!==undefined?()=>police(pending):()=>desk(deskIndex);
+  if(waiting&&timing.cues[pending])timing.cues[pending].status="disconnected";
+  stopExchange();phoneVisibility="unknown";phoneSilent=false;phoneSilenceEvidence="";
+  setStage("call-paused");setStatus("TELEFONSTATUS UNBEKANNT · GESPRÄCH PAUSIERT");
+  counterNote("Telefon wieder verbinden oder eine neue Nummer ziehen.","Reconnect the phone or take a new number.",[
+   ["Erneut verbinden",()=>{probeLink();requestResume();actions.children[0].disabled=false}],
+   ["Neue Nummer ziehen",()=>forfeit("NEUE ANMELDUNG")]
+  ]);
+ }
+ function requestResume(){
+  if(!current()||stage!=="call-paused")return;
+  if(!recoveryRound)recoveryRound=++callSerial;
+  link?.send("call-resume",{number,round:recoveryRound},activePhonePeer);
+ }
+ function resume(round){
+  if(!current()||stage!=="call-paused"||!recoveryRound||round!==recoveryRound)return;
+  phoneCallRound=recoveryRound;recoveryRound=0;phoneVisibility="visible";
+  cancelSpeech();actions.replaceChildren();setStage("answered");setStatus("TELEFONGESPRÄCH · "+number);
+  const next=resumeBeat;resumeBeat=null;phoneLastSeen=performance.now();next();
+ }
+ function receive(m){
+  if(!current())return;
+  if(m.type==="hangup"&&m.id===story.call.id){interrupt(false);return}
+  if(m.type==="call-ended"&&m.id===story.call.id&&ending){dismiss();return}
+  if(ending)return;
+  if(m.type==="police-start"&&waiting?.index===m.index&&receivePoliceStart(m.index,m.mode,m.readyDelayMs,m.atMs,m.atUtcMs))started(m.index,m.durationMs);
+  if(m.type==="police-done"&&timing.cues[m.index]?.startedAt!=null&&receivePoliceDone(m.index,m.mode,m.durationMs,m.atMs)){
+   if(policeSubtitle?.index===m.index)clearPhoneCaption();
+   nextDesk(m.index);
+  }
+ }
  function stopDesk(){
   if(deskStopTimer!==null)clearTimer(deskStopTimer);deskStopTimer=null;
   if(deskTimer!==null)clearTimer(deskTimer);deskTimer=null;
-  const record=timing.desk[deskIndex];if(record&&record.endAt===null){record.endAt=performance.now();record.mode="interrupted";const subtitle=officeSubtitle===phoneSubtitle?phoneSubtitle:null;cancelSpeech();if(subtitle){officeSubtitle=subtitle;refreshSubtitle()}}
+  const record=timing.desk[deskIndex];if(record&&record.endAt===null){record.endAt=performance.now();record.mode="interrupted";cancelSpeech()}
  }
  function nextDesk(index,missing=false){
-  if(waiting?.index!==index)return;const pending=waiting;waiting=null;clearTimer(pending.timer);
-  clearPhoneCaption();
-  if(missing&&timing.cues[index]?.doneAt===null)timing.cues[index].status=disconnected?"disconnected":"timeout";
+  if(waiting?.index!==index)return;
+  if(missing&&!committed){disconnect();return}
+  const pending=waiting;waiting=null;clearTimer(pending.timer);
   if(index===3)beginEnding();else desk(index+1);
  }
- policeDoneHandler=index=>nextDesk(index);
- policeStartHandler=index=>{
+ function started(index,mediaDuration){
+  if(index===3&&!committed){
+   committed=true;setStage("cancelled");setStatus("TERMIN ANNULLIERT · "+number);
+  }
   if(waiting?.index!==index)return;const variantUpdate=timing.cues[index]?.openingBackupAtMs!==undefined;
   if(!variantUpdate){clearTimer(waiting.timer);if(index>=0&&index<3)deskStopTimer=defer(stopDesk,Math.max(0,timing.cues[index].estimatedStartAt+overlapMs-performance.now()));else stopDesk()}ambient.textContent="";
   clearPhoneCaption();
    const named=(index===-1||index===3)&&timing.cues[index]?.startMode==='voice';
    const text=index===-1?(named?story.call.opening(registeredName):story.call.line):index===3&&named?story.policeAddress(registeredName):story.police[index];
-   if(!phoneBrowser){phoneCaption="KRIMINALPOLIZEI · "+text;ambient.textContent=phoneCaption}
+   phoneCaption="KRIMINALPOLIZEI · "+text;ambient.textContent=phoneCaption;
    const fullOpening=index===-1;
   const pending=waiting,record=timing.cues[index],budget=Math.min(55000,Math.round((fullOpening?Math.max(18000,text.length*140):index===3?Math.max(18000,text.length*80):upset.phoneCutAfterMs[index+1])/timeScale())),target=record.estimatedStartAt+budget;
-   if(!phoneBrowser)phoneSubtitle=startOfficeSubtitle(text,named?(index===3?registeredName+', '+(window.GermanySimulatorAudioText?.clips?.['kriminalpolizei-phone-05']?.english||story.police[3]):story.call.openingEnglish(registeredName)):null,budget);
+   policeSubtitle=officeCaption(text,named?(index===3?registeredName+', '+(window.GermanySimulatorAudioText?.clips?.['kriminalpolizei-phone-05']?.english||story.police[3]):story.call.openingEnglish(registeredName)):null,Math.min(budget,mediaDuration||budget),index===-1?"":"KRIPO");
+   policeSubtitle.index=index;
+   if(!variantUpdate)policeSubtitle.at=Math.min(performance.now(),record.estimatedStartAt);
+   refreshSubtitle();
   if(variantUpdate)return; // Keep the original opening clock and completion bound.
   // The personal introduction and final demand finish before Knick responds.
   if(fullOpening||index===3){pending.timer=defer(()=>nextDesk(index,true),budget+5000);return}
   const service=window.BuergeramtClock;
   const stopAtUtcMs=Number.isSafeInteger(record.phoneStartedAtUtcMs)?record.phoneStartedAtUtcMs+budget:service?.usable?.(clockAnchor)?Math.round(service.utcAt(clockAnchor,target)):null;
-  const payload={index,stopAtPhoneMs:record.phoneStartedAtMs+budget,stopAtUtcMs};
+  const payload={index,round:phoneCallRound,stopAtPhoneMs:record.phoneStartedAtMs+budget,stopAtUtcMs};
   record.cutoffAtPhoneMs=payload.stopAtPhoneMs;record.cutoffAtUtcMs=stopAtUtcMs;
   let tries=0;
   const schedule=()=>{
    if(waiting!==pending||record.doneAt!==null)return;
-   if(!disconnected&&link?.send("police-cutoff",payload)){
+   if(link?.send("police-cutoff",payload,activePhonePeer)){
+    captionEnd=defer(clearPhoneCaption,Math.max(0,target-performance.now()));
     record.interrupted=true;record.cutoffSentAt=performance.now();
     pending.timer=defer(()=>nextDesk(index),Math.max(0,target-performance.now()-overlapMs));
    }else if(++tries<3)pending.timer=defer(schedule,100);
-   else{record.cutoffSendFailed=true;pending.timer=defer(()=>nextDesk(index,true),60000)}
+   else{record.cutoffSendFailed=true;disconnect()}
   };
   schedule();
  };
- policeDisconnectHandler=()=>{disconnected=true;beginEnding(false)};
- policeHangupHandler=()=>beginEnding(false);
- policeEndHandler=()=>{if(ending)dismiss()};
  function beginEnding(requestPhone=true){
-  if(ending)return;ending=true;stopDesk();cancelSpeech();clearPhoneCaption();
-  if(waiting){clearTimer(waiting.timer);waiting=null}
-  policeStartHandler=policeDoneHandler=null;
+  if(ending||!committed)return;ending=true;stopExchange();
   endingTimer=defer(dismiss,6000);
-  if(requestPhone&&!disconnected)link?.send("call-end",{id:story.call.id,round:phoneCallRound});
+  if(requestPhone)link?.send("call-end",{id:story.call.id,round:phoneCallRound},activePhonePeer);
  }
  function dismiss(){
-  if(dismissed)return;dismissed=true;if(endingTimer!==null)clearTimer(endingTimer);endingTimer=null;
+  if(dismissed||!current())return;dismissed=true;exchange=null;if(endingTimer!==null)clearTimer(endingTimer);endingTimer=null;
   content(upset.speaker,story.phoneDismissal.line,[],()=>{leaveOffice("eject",()=>options.onCancel({reason:"kripo"}))},null,null,null,{rate:1.12,pitch:1.08});
  }
  function police(index){
   if(waiting)return;
   waiting={index,timer:defer(()=>nextDesk(index,true),index===3?45000/timeScale():18000)};
-  if(index>=0){if(!disconnected&&link?.send("police-line",{index,line:story.police[index]}))sentPolice(index);else nextDesk(index,true)}
+  if(index>=0){
+   sentPolice(index);
+   if(!link?.send("police-line",{round:phoneCallRound,index,line:story.police[index]},activePhonePeer))disconnect();
+  }
  }
  function desk(index){
   stopDesk();deskIndex=index;let advanced=false;
   const text=upset.lines[index],record={requestedAt:performance.now(),startAt:null,endAt:null,mode:"waiting"};timing.desk[index]=record;
   const advance=()=>{if(advanced||ending)return;advanced=true;if(deskTimer!==null)clearTimer(deskTimer);deskTimer=null;police(index)};
   content(upset.speaker,text,[],mode=>{record.endAt=performance.now();record.mode=mode;advance()},mode=>{
+   if(index===0)firstRebuttal=true;
    record.startAt=performance.now();record.startMode=mode;if(mode==="voice")timing.deskStartLagMs=Math.round(timing.deskStartLagMs*.6+(record.startAt-record.requestedAt)*.4);
    if(index<3)deskTimer=defer(advance,Math.max(300,upset.cutAfterMs[index]/timeScale()-phoneFastLag()));
   },null,null,upset.delivery[index]);
@@ -1118,7 +1298,7 @@ function showOutburst(){
  police(-1);
 }
 function leaveOffice(mode='voluntary',consequence=options?.onClose){
- if(!active||leaving)return;
+ if(!active||leaving||mode!=="eject"&&stage==="cancelled")return;
  leaving=true;const owner=++attempt;clearOfficeInput();clearPhonePressure();stopCallSignal();cancelSpeech();
  for(const id of pendingTimers)clearTimeout(id);pendingTimers.clear();
  const onReturn=()=>{if(!active||attempt!==owner||!leaving)return;close(false);consequence?.()};
@@ -1129,7 +1309,7 @@ function finish(){if(!active||!activated||callPending||!phoneSilent||!registrati
 function close(notify=true){
  feverClock?.clear();stopFeverTone();
  leaving=false;
- if(!active)return;const config=options,phoneComplete=stage==="success"&&registrationCompleted;clearPhonePressure();stopCallSignal();active=false;attempt++;callPending=false;activated=false;callOutcome="";policeDoneHandler=null;policeStartHandler=null;policeDisconnectHandler=null;policeHangupHandler=null;policeEndHandler=null;characterMood=null;
+ if(!active)return;const config=options,phoneComplete=stage==="success"&&registrationCompleted;clearPhonePressure();stopCallSignal();active=false;attempt++;callPending=false;activated=false;callOutcome="";exchange=null;policeSubtitle=signalSubtitle=null;characterMood=null;
  window.Germany3D?.clearAmtOmenSplat?.();
  window.Germany3D?.clearAmtFloor?.();
  floorClock=visualClock=0;restoration=null;
@@ -1140,7 +1320,7 @@ function close(notify=true){
  try{officeAudio?.ctx.close()?.catch(()=>{})}catch{}officeAudio=null;clearOfficeInput();root.hidden=true;walkHud.hidden=true;mixPanel.open=false;mixPanel.hidden=true;ambient.textContent="";
  document.body.classList.remove("amt-inside");const previous=link;link=null;for(const ticket of phoneTickets.values())previous?.send(phoneComplete&&ticket.peer===activePhonePeer?"done":"forfeit",{},ticket.peer);phoneTickets.clear();queueNamedTicket=null;queueNamedClip=null;window.GermanyKnickSpeech?.dispose();setTimeout(()=>previous?.close(),250);config.music?.(false);if(notify)config.onClose();
 }
-function open(config){if(active)return;leaving=false;phoneTickets.clear();activePhonePeer="";resetRegistration();resetTiming();hostVoiceStartupMs=null;hostVoiceAttempts=0;attempt++;callOutcome="";options=config;active=true;requestFullscreen();assignedCounter=0;interactingCounter=0;counter.x=counterXs[2];resetStationaryClocks();feverClock?.clear();encounterArmed=false;clerkIndex=0;callPending=false;callTriggered=false;callCommitted=false;callArmTimer=null;clockAnchor=null;registeredName="";number="";activated=false;lastScanId="";queueClock=0;queueIndex=0;queueNamedTicket=null;queueNamedClip=null;initialNamePeer="";queueCodes.clear();queueCodePools.forEach(pool=>pool.clear());queueCodeCounts.fill(0);queueCallPending=-1;queueCallReadyAt=0;queueCallSpeaking=false;queueCallCooldown=35+Math.random()*40;ambientKindBag.length=0;ambientLastKind="";ambientBag.length=0;ambientLastVoice="";ambientLastText="";ambientIndex=0;ticketQueueIndex=-1;for(let i=-3;i<=0;i++)counterCalls[queueCounters[(i+4)%4]-1]=queueCode(i);deadline=0;ambientClock=0;clerkClock=0;floorClock=0;visualClock=0;restoration=null;tempoSentAt=-Infinity;tempoSentRate=null;clerkSpeaking=false;clerkAccent=0;clerkBeat="idle";clerkPulse=0;patronEncounters={};clerkAnimation?.reset(attempt);displayNumber(queueCode(0),queueCounters[0]);view.x=0;view.z=4.8;view.yaw=0;view.pitch=0;view.walkedDistance=0;clearOfficeInput();resetCharacters();resetOmen();exit.hidden=false;root.hidden=false;mixPanel.hidden=false;document.body.classList.add("amt-inside");options.music?.(true);beginLink();setStage("walk-sign");setStatus("QR-CODE MIT DEM TELEFON SCANNEN");const owner=attempt;window.BuergeramtClock?.sample?.().then(anchor=>{if(active&&attempt===owner)clockAnchor=anchor}).catch(()=>{})}
+function open(config){if(active)return;leaving=false;callSerial=0;phoneTickets.clear();activePhonePeer="";resetRegistration();resetTiming();hostVoiceStartupMs=null;hostVoiceAttempts=0;attempt++;callOutcome="";options=config;active=true;requestFullscreen();assignedCounter=0;interactingCounter=0;counter.x=counterXs[2];resetStationaryClocks();feverClock?.clear();encounterArmed=false;clerkIndex=0;callPending=false;callTriggered=false;callCommitted=false;callArmTimer=null;clockAnchor=null;registeredName="";number="";activated=false;lastScanId="";queueClock=0;queueIndex=0;queueNamedTicket=null;queueNamedClip=null;initialNamePeer="";queueCodes.clear();queueCodePools.forEach(pool=>pool.clear());queueCodeCounts.fill(0);queueCallPending=-1;queueCallReadyAt=0;queueCallSpeaking=false;queueCallCooldown=35+Math.random()*40;ambientKindBag.length=0;ambientLastKind="";ambientBag.length=0;ambientLastVoice="";ambientLastText="";ambientIndex=0;ticketQueueIndex=-1;for(let i=-3;i<=0;i++)counterCalls[queueCounters[(i+4)%4]-1]=queueCode(i);deadline=0;ambientClock=0;clerkClock=0;floorClock=0;visualClock=0;restoration=null;tempoSentAt=-Infinity;tempoSentRate=null;clerkSpeaking=false;clerkAccent=0;clerkBeat="idle";clerkPulse=0;patronEncounters={};clerkAnimation?.reset(attempt);displayNumber(queueCode(0),queueCounters[0]);view.x=0;view.z=4.8;view.yaw=0;view.pitch=0;view.walkedDistance=0;clearOfficeInput();resetCharacters();resetOmen();exit.hidden=false;root.hidden=false;mixPanel.hidden=false;document.body.classList.add("amt-inside");options.music?.(true);beginLink();setStage("walk-sign");setStatus("QR-CODE MIT DEM TELEFON SCANNEN");const owner=attempt;window.BuergeramtClock?.sample?.().then(anchor=>{if(active&&attempt===owner)clockAnchor=anchor}).catch(()=>{})}
 function clerkPerformance(){
  const names={idle:0,review:1,raise:2,stamp:3,deny:4,talk:5};
  let mode="idle";
@@ -1213,7 +1393,7 @@ for(const type of ["pointerup","pointercancel","lostpointercapture"])document.ad
 });
 document.querySelectorAll("[data-amt-key]").forEach(button=>{const key=button.dataset.amtKey;button.addEventListener("pointerdown",e=>{if(!active||!walking()||omen.phase)return;e.preventDefault();button.setPointerCapture(e.pointerId);pointerKeys.set(e.pointerId,{key,target:button})});for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,e=>{if(!pointerKeys.delete(e.pointerId))return;if(type!=="pointerup"&&!officeKeyHeld("ArrowLeft")&&!officeKeyHeld("ArrowRight"))turnVelocity=0})});
 document.getElementById("amt-leave").addEventListener("click",()=>leaveOffice());exit.addEventListener("click",()=>leaveOffice());
-window.BuergeramtLevel={cancelNameAnnouncement,get tickets(){return [...phoneTickets.values()].filter(ticket=>ticket.number).map(ticket=>({...ticket}))},open,requestFullscreen,refreshSubtitle,get registrationTicket(){return number},get activeClerkCounter(){return interactingCounter||assignedCounter||3},get queueCalls(){return counterCalls.map((number,index)=>({number,counter:index+1}))},get assignedCounter(){return{number:assignedCounter,x:counter.x,z:counter.z}},get registration(){return{node:registrationNode,completed:registrationCompleted,phoneVisible:phoneVisibility==="unknown"?null:phoneVisibility==="visible",phoneSilent,silenceEvidence:phoneSilenceEvidence,callRound:phoneCallRound,warnings:phoneWarnings,points:registrationPoints,detours:registrationDetours,stamps:[...registrationStamps]}},get lipSpeech(){return lips.sample()},replay(config){window.Germany3D?.cancelLevelTransition?.("buergeramt");close(false);open(config)},update,interact,setOfficeObstacles,get active(){return active},get leaving(){return leaving},get timeScale(){return timeScale()},get floorState(){return{time:floorClock,visualTime:visualClock,goop:goop.goop(floorClock),speed:timeScale(),visit:attempt,restoring:!!restoration,restoration:restoration?Math.min(1,restoration.elapsed/restorationDuration):0,restorationAge:restoration?.age,restorationClock:restoration?.clock}},get subtitleBusy(){return !!officeSubtitle},get audioTextBusy(){return officeSpeechBusy},get stage(){return stage},get queueDisplay(){return queueDisplay},get qrSvg(){return qrSvg},get phoneUrl(){return phonePairingUrl(link)},get timing(){return JSON.parse(JSON.stringify(timing))},get view(){return{x:view.x,z:view.z,yaw:view.yaw,pitch:view.pitch||0,walkedDistance:view.walkedDistance,positionGeneration:view.positionGeneration}},get characters(){return characters.map(actor=>({id:actor.id,x:actor.x,z:actor.z,walkedDistance:actor.walkedDistance,positionGeneration:actor.positionGeneration,direction:actor.direction,heading:actor.heading??Math.PI,mode:actor.mode,phase:characterPhase(actor),frame:Math.min(7,Math.floor(characterPhase(actor)*8)),animation:characterAnimation(actor)}))},get stationaryAnimations(){return{
+window.BuergeramtLevel={cancelNameAnnouncement,get tickets(){return [...phoneTickets.values()].filter(ticket=>ticket.number).map(ticket=>({...ticket}))},open,requestFullscreen,refreshSubtitle,get registrationTicket(){return number},get activeClerkCounter(){return interactingCounter||assignedCounter||3},get queueCalls(){return counterCalls.map((number,index)=>({number,counter:index+1}))},get assignedCounter(){return{number:assignedCounter,x:counter.x,z:counter.z}},get registration(){return{node:registrationNode,completed:registrationCompleted,phoneVisible:phoneVisibility==="unknown"?null:phoneVisibility==="visible",phoneSilent,silenceEvidence:phoneSilenceEvidence,callRound:phoneCallRound,warnings:phoneWarnings,points:registrationPoints,detours:registrationDetours,stamps:[...registrationStamps],milestones:[...requirements],verdict:verdict.textContent,housing,callDisposition,interruptedCalls}},get lipSpeech(){return lips.sample()},replay(config){window.Germany3D?.cancelLevelTransition?.("buergeramt");close(false);open(config)},update,interact,setOfficeObstacles,get active(){return active},get leaving(){return leaving},get timeScale(){return timeScale()},get floorState(){return{time:floorClock,visualTime:visualClock,goop:goop.goop(floorClock),speed:timeScale(),visit:attempt,restoring:!!restoration,restoration:restoration?Math.min(1,restoration.elapsed/restorationDuration):0,restorationAge:restoration?.age,restorationClock:restoration?.clock}},get subtitleBusy(){return !!(officeSubtitle||policeSubtitle||signalSubtitle)},get audioTextBusy(){return officeSpeechBusy},get stage(){return stage},get queueDisplay(){return queueDisplay},get qrSvg(){return qrSvg},get phoneUrl(){return phonePairingUrl(link)},get timing(){return JSON.parse(JSON.stringify(timing))},get view(){return{x:view.x,z:view.z,yaw:view.yaw,pitch:view.pitch||0,walkedDistance:view.walkedDistance,positionGeneration:view.positionGeneration}},get characters(){return characters.map(actor=>({id:actor.id,x:actor.x,z:actor.z,walkedDistance:actor.walkedDistance,positionGeneration:actor.positionGeneration,direction:actor.direction,heading:actor.heading??Math.PI,mode:actor.mode,phase:characterPhase(actor),frame:Math.min(7,Math.floor(characterPhase(actor)*8)),animation:characterAnimation(actor)}))},get stationaryAnimations(){return{
  "clerk-desk-1":window.BuergeramtAnimationClock?.ambientClerk(stationaryClocks["clerk-desk-1"],attempt),
  "clerk-desk-2":window.BuergeramtAnimationClock?.ambientClerk(stationaryClocks["clerk-desk-2"],attempt),
  "clerk-desk-3":window.BuergeramtAnimationClock?.ambientClerk(stationaryClocks["clerk-desk-3"],attempt),

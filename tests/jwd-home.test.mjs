@@ -497,3 +497,39 @@ test('changing the approached neighbor cannot transfer another adults arrival dw
  approach('jwd-watcher');h.updateJwd(.1);assert.equal(h.jwdState.tour,null);
  h.updateJwd(.15);assert.equal(h.jwdState.tour.actor.id,'jwd-watcher');
 });
+
+test('three administrative days · both home visits and all played tours retain credit on actual stops',async()=>{
+ await import('../campaign.js');await import('../campaign-paper.js');
+ const h=harness(true);h.campaign=globalThis.GermanyCampaign;h.paper=globalThis.CampaignPaper;
+ h.state.campaign=h.campaign.create();h.state.day=1;h.state.minutes=400;h.state.wanted=0;
+ vm.runInContext(source.slice(source.indexOf('function campaignEncounter('),source.indexOf('function inspectStreet(')),h);
+ const answers=['protect','unsigned','play','swap'],offered=[];
+ h.documentChoice=(title,copy,choices,resolve)=>{
+  const key=answers.shift();assert.ok(key in choices,title+' missing '+key);offered.push(key);resolve(key);
+ };
+ h.fileChanged=()=>{};
+ h.awardAnmeldung({housing:'withheld'});h.state.mission=1;h.visitJwdHome();h.finish();
+ assert.equal(h.currentMission().target,'jwd-home');assert.equal(h.getNeighborStandingSpot(),null);
+ h.talkJwdNeighbor(h.actors[0]);assert.equal(h.jwdState.tour,null);
+ h.state.day=2;
+ for(const id of ['jwd-swabian','jwd-parent','jwd-watcher']){
+  const n=h.actors.find(x=>x.id===id);h.talkJwdNeighbor(n);
+  const t=h.jwdState.tour;assert.ok(t);
+  for(let step=0;step<3000&&h.jwdState.tour;step++){
+   if(h.state.dialogue){h.finish();continue}
+   if(t.phase==='play'){
+    const spot=h.getNeighborStandingSpot();
+    assert.ok(h.pedestrianRouteContains({gardenPaths:h.gardens.paths},spot.x,spot.y,h.player.r));
+    assert.equal(h.staticBlocked(spot.x,spot.y,h.player.r),false,'each island is body-clear');
+    assert.ok(h.actors.every(a=>h.dist(spot.x,spot.y,a.x,a.y)>=h.player.r+13));
+    Object.assign(h.player,{x:spot.x,y:spot.y});
+   }else followGuide(h,t);
+   h.updateJwd(.1);
+  }
+  assert.ok(h.jwdState.met.has(id),id+' failed at '+t.stop+'/'+t.phase);
+ }
+ assert.deepEqual(offered,['protect','unsigned','play','swap']);
+ assert.equal(h.state.campaign.choices.hartmut,'played');
+ assert.equal(h.currentMission().target,'hausverwaltung');
+ assert.equal(h.jwdState.met.size,3);
+});

@@ -150,7 +150,7 @@ test('failed voiced names translate the actual backup while muted names retain t
   if(voice){s.requests[0].resolve({status:'failed',reason:'unavailable'});await Promise.resolve()}
   h.elapse(14);
   assert.equal(h.node('english-subtitle').lang,'en');
-  assert.equal(h.node('english-subtitle').textContent,voice?queueCue.english:`Jürgen Müller, please go to counter ${ticket.counter}!`);
+  assert.equal(h.node('english-subtitle').textContent,(voice?queueCue.english:`Jürgen Müller, please go to counter ${ticket.counter}!`)+"\n[Queue chime]");
   assert.equal(s.clips.length,voice?1:0);if(voice)assert.equal(s.clips[0].src,queuePath);assert.equal(h.synth.spoken.length,0);
  }
 });

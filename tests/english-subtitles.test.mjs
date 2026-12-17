@@ -125,14 +125,18 @@ assert.match(game,/function finishStimulus\([^)]*\)\{[^}]*clearSubtitle\(\)/,"br
 assert.match(game,/function stopSpeech\([^)]*\)[\s\S]*clearSubtitle\(\)/,"broker cancellation must clear subtitles");
 assert.match(game,/localStorage\.setItem\("germany-simulator-english-subtitles"/,"subtitle preference must persist locally");
 // The preference switches German -> English, with subtitles always enabled.
-function subtitlePreference(saved){
+function subtitlePreference(saved,voiceOn=true){
  const button={textContent:'',attributes:{},setAttribute(name,value){this.attributes[name]=value}},requests=[],storage=new Map(saved===undefined?[]:[['germany-simulator-english-subtitles',saved]]);
  let clears=0,pending=false;
- const scope={window:{},state:{subtitlesOn:false},document:{getElementById:()=>button},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},activeStimulus:null,textOnlyBark:null,hasStimulusFamily:()=>pending,clearSubtitle:()=>clears++,startSubtitle(){},STIMULUS_PRIORITY:{CRITICAL:3},showWorldBark:(speaker,text,urgent,recording,placement,options)=>requests.push({speaker,text,options})};
+ const scope={window:{},state:{subtitlesOn:false,voiceOn},document:{getElementById:()=>button},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},activeStimulus:null,textOnlyBark:null,hasStimulusFamily:()=>pending,clearSubtitle:()=>clears++,startSubtitle(){},STIMULUS_PRIORITY:{CRITICAL:3},showWorldBark:(speaker,text,urgent,recording,placement,options)=>requests.push({speaker,text,options})};
  const start=game.indexOf('const SUBTITLE_APPROVAL_LINES='),end=game.indexOf('\nwindow.addEventListener("resize"',start);
  vm.runInNewContext(game.slice(start,end),scope);
  return {button,requests,storage,set pending(value){pending=value},get clears(){return clears}};
 }
+const mutedPreference=subtitlePreference(undefined,false);
+mutedPreference.button.onclick();
+assert.equal(mutedPreference.requests.length,0,'silent language change preserves the current reading instead of overwriting it with approval captions');
+assert.equal(mutedPreference.button.attributes['aria-pressed'],'true');
 const preference=subtitlePreference();
 assert.equal(preference.button.attributes['aria-pressed'],'false','fresh preferences default to German');
 assert.equal(preference.button.textContent,'UNTERTITEL: DEUTSCH');
@@ -167,7 +171,22 @@ captions.activeStimulus=merzRecorded;captions.state.subtitlesOn=false;captions.s
 assert.equal(captionBox.textContent,merzMonologue.sourceCues[6][2],'German monologue captions follow the admitted audio clock');
 captions.state.subtitlesOn=true;captions.startSubtitle(merzRecorded);
 assert.equal(captionBox.textContent,merzMonologue.cues[6][2],'language changes keep the same monologue clock');
-const audioOnly={...normal,hideCaption:true};captions.activeStimulus=audioOnly;captions.startSubtitle(audioOnly);assert.equal(captionBox.hidden,true,'explicit audio-only law quotations retain their exemption');
+// Law files carry a cache tag. The URL can miss the recording table, so
+// exercise the source-text lookup used by playback and its silent fallback.
+captions.subtitleEnglish=new Map(library.lawPowerLines.map((text,index)=>[text,library.pools.lawPower[index]]));
+vm.runInNewContext(game.match(/^function englishSubtitle\(.+$/m)[0],captions);
+for(const [index,text] of library.lawPowerLines.entries()){
+ const clip=library.clips['law-'+String(index+1).padStart(2,'0')];
+ for(const subtitleMode of ['recorded','silent']){
+  const law={text,recording:clip.recording+'?v=20261012-short',subtitleMode,subtitleDuration:4,subtitleElapsed:()=>1};
+  captions.activeStimulus=law;
+  for(const on of [false,true]){
+   captions.state.subtitlesOn=on;captions.startSubtitle(law);
+   assert.equal(captionBox.hidden,false,clip.id+' '+subtitleMode);
+   assert.equal(captionBox.textContent,on?clip.english:text,clip.id+' follows the current language');
+  }
+ }
+}
 let silentCompletion=null;
 Object.assign(captions,{speechCatalog:{productionVoices:{}},stimulusGeneration:1,performance:{now:()=>0},stimulusEligible:()=>true,setTimeout:callback=>{silentCompletion=callback;return 1},finishStimulus:()=>captions.clearSubtitle()});
 vm.runInNewContext(game.slice(game.indexOf('function playCaptionStimulus('),game.indexOf('function playRecordedStimulus(')),captions);
@@ -195,7 +214,7 @@ vm.runInNewContext(game.match(/function pumpStimuli\([^\n]+/)[0],officeAdmission
 assert.equal(officeAdmission.started,undefined,'approval cannot overwrite a silent office reading');assert.equal(officeAdmission.delay,40);
 officeAdmission.window.BuergeramtLevel.subtitleBusy=false;officeAdmission.resume();assert.equal(officeAdmission.started,true,'caption completion releases the queued announcement');
 assert.deepEqual(["Englische Untertitel sind äußerst wichtig, insbesondere wenn Sie Deutsch lernen möchten.","Aufgrund Ihres bemerkenswerten Lerneifers wird die Verwendung von Untertiteln hiermit genehmigt.","Wir gratulieren Ihnen zu dieser verwaltungstechnisch ausgezeichneten Entscheidung."].map(text=>library.lines[text]),["English subtitles are extremely important, especially when you want to learn German.","In recognition of your remarkable eagerness to learn, the use of subtitles is hereby approved.","We congratulate you on this administratively excellent decision."]);
-assert.match(game,/if\(state\.subtitlesOn&&!hasStimulusFamily\("subtitle-approval"\)\)for\(const text of SUBTITLE_APPROVAL_LINES\)showWorldBark\("UNTERTITELSTELLE",text/ ,"subtitle approval must show the exact spoken line");
+assert.match(game,/if\(state\.subtitlesOn&&state\.voiceOn&&!hasStimulusFamily\("subtitle-approval"\)\)for\(const text of SUBTITLE_APPROVAL_LINES\)showWorldBark\("UNTERTITELSTELLE",text/ ,"subtitle approval must show the exact spoken line");
 assert.ok(preference.requests.every(request=>request.options.candidateVoiceId==="narrator"),"automated subtitle approval must share the official computer voice");
 assert.match(game,/subtitle=\(audioTextLibrary\.pools\.quizApproaches[\s\S]*audioTextLibrary\.questions/,"quiz prompts must use authored English subtitles");
 assert.match(game,/englishChunks[\s\S]*subtitle:\(englishChunks\[index\]/,"HUM-01 readings must use their authored English page copy");

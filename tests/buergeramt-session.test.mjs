@@ -44,8 +44,9 @@ test('phone playback receipts own desktop police captions and stale receipts can
  link.message({type:'police-start',index:0,mode:'recording',readyDelayMs:20,atMs:h.now()});assert.equal(h.node('amt-ambient').textContent,clerk,'unsolicited line cannot start a caption');
 });
 
-test('the smartphone game browser does not show telephone subtitles',()=>{
- const h=harness('host',{voice:true,phonePlatform:'Android'}),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});link.message({type:'police-start',index:-1,mode:'recording',readyDelayMs:20,atMs:h.now()});assert.equal(h.node('amt-ambient').textContent,'');
+test('the smartphone game browser presents the same police captions as the desktop game',()=>{
+ const h=harness('host',{voice:true,phonePlatform:'Android'}),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});link.message({type:'police-start',index:-1,mode:'recording',readyDelayMs:20,atMs:h.now()});
+ assert.equal(h.node('english-subtitle').textContent,h.window.BuergeramtStory.call.line);
  link.message({type:'police-done',index:-1,mode:'recording',durationMs:100,atMs:h.now()+100});h.tick(20);assert.ok(h.node('amt-ambient').textContent.includes(h.window.BuergeramtStory.outburst.lines[0]));
 });
 
@@ -223,11 +224,11 @@ test('silencing completes the automatic registration and grants A38 exactly once
  assert.equal(questions,10);assert.equal(h.level.registration.completed,true);const button=h.action();h.tick(16000);assert.equal(h.counts.form,1);button.click();assert.equal(h.counts.form,1);
 });
 
-test('answer automatically cancels without ever issuing A38',()=>{
- const h=harness();h.counter();h.links[0].message({type:'answer',id:'grass'});assert.equal(h.level.stage,'cancelled');assert.equal(h.node('amt-actions').children.length,0);
- h.tick(150000);assert.deepEqual(h.counts,{form:0,cancel:1,close:0});assert.equal(h.level.active,false);
- assert.equal(h.links[0].sent.at(-1).type,'forfeit','a cancelled appointment must stamp the companion');
- assert.equal(h.links[0].sent.filter(m=>m.type==='police-line').length,4);
+test('answer alone cannot cancel the appointment or issue A38',()=>{
+ const h=harness();h.counter();h.links[0].message({type:'answer',id:'grass'});assert.equal(h.level.stage,'answered');assert.equal(h.node('amt-actions').children.length,0);
+ h.tick(150000);assert.deepEqual(h.counts,{form:0,cancel:0,close:0});assert.equal(h.level.active,true);
+ assert.equal(h.level.stage,'call-paused');
+ assert(!h.links[0].sent.some(m=>['forfeit','police-line'].includes(m.type)));
 });
 test('early approach reprimands and its dialogue does not extend the appointment',()=>{
  const h=harness();h.wait();h.approachCounter();h.level.interact();assert.equal(h.level.stage,'early');assert.match(h.node('amt-line').textContent,/dienstliche Tätigkeit/);assert.equal(h.node('amt-actions').children.length,0);h.elapse(60);assert.equal(h.level.stage,'walk-sign');assert.equal(h.level.activated,false);assert.equal(h.node('amt-actions').children.length,0);assert.equal(h.level.stage,'walk-sign');assert.equal(h.counts.form,0);
@@ -263,7 +264,7 @@ test('replay ignores old link messages and status events',()=>{
 });
 test('replay cancels the previous argument timers',()=>{
  const h=harness();h.counter();h.links[0].message({type:'answer',id:'grass'});h.tick(4000);h.level.replay(h.config);h.counter();h.links[1].message({type:'answer',id:'grass'});
- h.tick(27501);assert.equal(h.counts.cancel,0);assert.equal(h.level.stage,'cancelled');h.tick(150000);assert.equal(h.counts.cancel,1);assert.equal(h.counts.form,0);
+ h.tick(27501);assert.equal(h.counts.cancel,0);assert.equal(h.level.stage,'call-paused');h.tick(150000);assert.equal(h.counts.cancel,0);assert.equal(h.counts.form,0);
 });
 test('key release during a sequence does not leave movement stuck',()=>{
  const h=harness();h.wait();h.approachCounter();h.key('KeyW');h.level.interact();assert.equal(h.level.stage,'early');h.key('KeyW','keyup');h.elapse(14);const before=h.level.view;h.level.update(.1);assert.deepEqual(h.level.view,before);
@@ -309,7 +310,7 @@ test('a late mapped phone onset keeps clerk overlap within one wall-clock second
  const service={sample:async()=>({utcOffsetMs:100000}),usable:a=>!!a,utcAt:(a,t)=>a.utcOffsetMs+t,monoAt:(a,t)=>t-a.utcOffsetMs};
  const h=harness('host',{voice:true,phoneClock:service}),link=h.links[0];await Promise.resolve();h.counter();link.message({type:'answer',id:'grass'});completeOpening(h);
  const start=h.now();h.tick(600);link.message({type:'police-start',index:0,mode:'recording',readyDelayMs:20,atMs:5000,atUtcMs:100000+start});
- const caption=h.node('english-subtitle').textContent;assert.equal(caption,h.window.BuergeramtStory.police[0]);
+ const caption='KRIPO · '+h.window.BuergeramtStory.police[0];assert.equal(h.node('english-subtitle').textContent,'KNICK · '+h.window.BuergeramtStory.outburst.lines[0]+'\n'+caption);
  h.tick(399);assert.equal(h.level.timing.desk[0].endAt,null);h.tick(1);assert.equal(h.level.timing.desk[0].endAt,start+1000);
  assert.equal(h.node('english-subtitle').textContent,caption,'stopping the outgoing clerk preserves the current police caption');
 });
@@ -339,8 +340,12 @@ test('police receipts verify duration and do not advance a turn twice',()=>{
 test('clock-offset mapping keeps phone speech time stable when a receipt arrives late',()=>{
  const h=harness('host',{voice:true}),link=h.links[0];link.emit('connected',{});h.tick(100);link.message({type:'sync-pong',id:1,receivedAtMs:5045,sentAtMs:5055});assert.equal(h.level.timing.clockOffsetMs,5000);h.counter();link.message({type:'answer',id:'grass'});h.tick(20);link.message({type:'police-start',index:-1,mode:'voice',readyDelayMs:20,atMs:5120});h.tick(900);link.message({type:'police-done',index:-1,mode:'voice',durationMs:300,atMs:5420});const cue=h.level.timing.cues[-1];assert.equal(cue.status,'verified');assert.equal(cue.estimatedStartAt,120);assert.equal(cue.estimatedEndAt,420);assert.equal(cue.receiptJitter,true);
 });
-test('a late phone receipt cannot replace a timed-out turn',()=>{
- const h=harness(),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});h.tick(18000);assert.equal(h.level.timing.cues[-1].status,'timeout');link.message({type:'police-start',index:-1,mode:'voice',readyDelayMs:0,atMs:h.now()});link.message({type:'police-done',index:-1,mode:'voice',durationMs:100,atMs:h.now()});assert.equal(h.level.timing.cues[-1].status,'timeout');assert.ok(Number.isFinite(h.level.timing.cues[-1].lateDoneAt));h.tick(4000);assert.equal(link.sent.filter(m=>m.type==='police-line').length,1);
+test('a late phone receipt cannot replace a paused turn',()=>{
+ const h=harness(),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});h.tick(18000);
+ assert.equal(h.level.timing.cues[-1].status,'disconnected');
+ link.message({type:'police-start',index:-1,mode:'voice',readyDelayMs:0,atMs:h.now()});link.message({type:'police-done',index:-1,mode:'voice',durationMs:100,atMs:h.now()});
+ assert.equal(h.level.timing.cues[-1].status,'disconnected');h.tick(4000);
+ assert.equal(h.level.stage,'call-paused');assert.equal(link.sent.filter(m=>m.type==='police-line').length,0);
 });
 test('the personalized opening finishes naturally before the clerk interrupts',()=>{
  const h=harness(),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});h.tick(17000);
@@ -350,8 +355,11 @@ test('the personalized opening finishes naturally before the clerk interrupts',(
  assert.equal(h.node('amt-line').textContent,h.window.BuergeramtStory.outburst.lines[0]);
 });
 
-test('a disconnected phone releases the argument without waiting through four timeouts',()=>{
- const h=harness(),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});link.emit('status','Telefon getrennt');h.tick(5999);assert.notEqual(h.node('amt-line').textContent,h.window.BuergeramtStory.phoneDismissal.line);h.tick(1);assert.equal(h.node('amt-line').textContent,h.window.BuergeramtStory.phoneDismissal.line);h.tick(10000);assert.equal(h.counts.cancel,1);assert.equal(h.counts.form,0);
+test('a disconnected phone pauses until verified or retired without a penalty',()=>{
+ const h=harness(),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});link.emit('status','Telefon getrennt');h.tick(60000);
+ assert.equal(h.level.stage,'call-paused');assert.match(h.node('amt-line').textContent,/wieder verbinden/);
+ assert.equal(h.level.registration.phoneSilent,false);assert.equal(h.counts.cancel,0);assert.equal(h.counts.form,0);
+ h.action(1);assert.equal(h.level.stage,'walk-sign');assert.equal(h.level.tickets.length,0);
 });
 test('a stale interrupted phone completion cannot skip the next clerk line',()=>{
  const h=harness('host',{voice:true}),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});completeOpening(h);link.message({type:'police-start',index:0,mode:'voice',readyDelayMs:500,atMs:h.now()});h.tick(4600);const text=h.node('amt-line').textContent;assert.match(text,/Die Dame hat einen Namen/);link.message({type:'police-done',index:-1,mode:'voice',durationMs:500,atMs:h.now()});link.message({type:'police-done',index:0,mode:'voice',durationMs:500,atMs:h.now()});assert.equal(h.node('amt-line').textContent,text);assert.equal(link.sent.filter(m=>m.type==='police-line').length,1);
@@ -478,17 +486,19 @@ test('page exit cancels the clock and all pending phone callbacks',()=>{
  const h=harness('phone');h.incoming();h.node('phone-answer').click();h.window.dispatchEvent(new Event('pagehide'));h.tick(90000);assert.equal(h.synth.spoken.length,0);assert.equal(h.timers.size,0);assert.equal(h.links[0].closed,true);
 });
 test('a failed clerk voice retains a readable automatic-argument line',()=>{
- const h=harness('host',{voice:true});h.counter();h.links[0].message({type:'answer',id:'grass'});h.links[0].message({type:'police-done',index:-1,mode:'voice',durationMs:0,atMs:h.now()});h.tick(20);const first=h.node('amt-line').textContent;h.synth.current.onerror();h.tick(2000);assert.equal(h.node('amt-line').textContent,first);assert.equal(h.counts.cancel,0);
+ const h=harness('host',{voice:true});h.counter();h.links[0].message({type:'answer',id:'grass'});h.links[0].message({type:'police-start',index:-1,mode:'voice',readyDelayMs:0,atMs:h.now()});h.links[0].message({type:'police-done',index:-1,mode:'voice',durationMs:0,atMs:h.now()});h.tick(20);const first=h.node('amt-line').textContent;h.synth.current.onerror();h.tick(2000);assert.equal(h.node('amt-line').textContent,first);assert.equal(h.counts.cancel,0);
 });
 test('a stalled clerk voice starts a readable fallback within the learned startup limit and rejects late speech',()=>{
- const h=harness('host',{voice:true});let late;h.synth.speak=utterance=>{late=utterance};h.counter();h.links[0].message({type:'answer',id:'grass'});h.links[0].message({type:'police-done',index:-1,mode:'voice',durationMs:0,atMs:h.now()});h.tick(1199);assert.equal(h.level.timing.desk[0].startAt,null);h.tick(1);assert.equal(h.level.timing.desk[0].startMode,'fallback');assert.equal(h.level.timing.desk[0].startAt,h.now());late.onstart();late.onend();assert.equal(h.level.timing.desk[0].endAt,null);h.tick(100);assert.equal(h.counts.cancel,0);
+ const h=harness('host',{voice:true});let late;h.synth.speak=utterance=>{late=utterance};h.counter();h.links[0].message({type:'answer',id:'grass'});h.links[0].message({type:'police-start',index:-1,mode:'voice',readyDelayMs:0,atMs:h.now()});h.links[0].message({type:'police-done',index:-1,mode:'voice',durationMs:0,atMs:h.now()});h.tick(1199);assert.equal(h.level.timing.desk[0].startAt,null);h.tick(1);assert.equal(h.level.timing.desk[0].startMode,'fallback');assert.equal(h.level.timing.desk[0].startAt,h.now());late.onstart();late.onend();assert.equal(h.level.timing.desk[0].endAt,null);h.tick(100);assert.equal(h.counts.cancel,0);
 });
 test('a failed police voice retains desktop fallback receipts without displaying phone text',()=>{
  const h=harness('phone',{candidatePhone:true});h.incoming();h.node('phone-answer').click();h.audio.recordings[0].fail();assert.equal(h.links[0].sent.at(-1).mode,'fallback');assert.equal(h.node('phone-call-line').hidden,true);assert.equal(h.node('phone-call-line').textContent,'');assert.equal(h.synth.spoken.length,0);
 });
 
 test('a synchronous speech failure retains the automatic clerk line for reading',()=>{
- const h=harness('host',{voice:true});h.synth.speak=()=>{throw new Error('Speech service unavailable')};h.counter();h.links[0].message({type:'answer',id:'grass'});const first=h.node('amt-line').textContent;h.tick(2000);assert.equal(h.node('amt-line').textContent,first);assert.equal(h.counts.cancel,0);h.tick(150000);assert.equal(h.counts.cancel,1);assert.equal(h.counts.form,0);
+ const h=harness('host',{voice:true});h.synth.speak=()=>{throw new Error('Speech service unavailable')};h.counter();
+ const link=h.links[0];link.message({type:'answer',id:'grass'});link.message({type:'police-start',index:-1,mode:'voice',readyDelayMs:0,atMs:h.now()});link.message({type:'police-done',index:-1,mode:'voice',durationMs:0,atMs:h.now()});
+ const first=h.node('amt-line').textContent;assert.equal(first,h.window.BuergeramtStory.outburst.lines[0]);h.tick(2000);assert.equal(h.node('amt-line').textContent,first);assert.equal(h.counts.cancel,0);h.tick(150000);assert.equal(h.counts.cancel,0);assert.equal(h.level.stage,'call-paused');assert.equal(h.counts.form,0);
 });
 
 test('a cutoff stops only the active phone line and emits one completion receipt',()=>{
@@ -519,11 +529,11 @@ test('the host maps a TimeAPI speech timestamp rather than adding delivery delay
  h.tick(budget-1601);assert.equal(h.level.timing.desk[1],undefined);h.tick(1);assert.equal(h.level.timing.desk[1].startAt,start+budget-1000);
 });
 
-test('cutoff send failure retries and waits for natural completion without false interruption',()=>{
+test('cutoff send failure retries and pauses without false interruption',()=>{
  const h=harness('host',{voice:true}),link=h.links[0];h.counter();link.message({type:'answer',id:'grass'});completeOpening(h);link.fail=true;
  link.message({type:'police-start',index:0,mode:'recording',readyDelayMs:20,atMs:h.now()});h.tick(8000);
  assert.notEqual(h.level.timing.cues[0].interrupted,true);assert.equal(h.level.timing.cues[0].cutoffSendFailed,true);assert.equal(h.level.timing.desk[1],undefined);
- link.fail=false;link.message({type:'police-done',index:0,mode:'recording',durationMs:8000,atMs:h.now()});h.tick(20);assert.equal(h.node('amt-line').textContent,h.window.BuergeramtStory.outburst.lines[1]);
+ link.fail=false;link.message({type:'police-done',index:0,mode:'recording',durationMs:8000,atMs:h.now()});h.tick(20);assert.equal(h.level.stage,'call-paused');assert.equal(h.level.timing.desk[1],undefined);
 });
 
 test('a transient cutoff send failure recovers before the shared deadline',()=>{
@@ -539,13 +549,13 @@ test('active spoof calls show elapsed time and native hang-up, never police text
  h.node('phone-hangup').click();assert.equal(h.links[0].sent.at(-1).type,'hangup');assert.equal(h.node('phone-call').hidden,false);assert.equal(h.node('phone-call-state').textContent,'Anruf beendet');assert.equal(h.node('phone-active-controls').hidden,true);assert.equal(clip.paused,true);assert(h.audio.nodes.filter(n=>n.kind==='buffer-source').every(n=>n.stopped.length));
  const sent=h.links[0].sent.length;h.node('phone-hangup').click();h.links[0].message({type:'police-line',index:0,line:'This must never appear or start.'});h.tick(2000);assert.equal(h.links[0].sent.length,sent);assert.equal(h.audio.recordings.length,1);assert.notEqual(h.node('phone-call-state').textContent,caption);
 });
-test('hanging up releases an answered police wait once and keeps the cancelled appointment outcome',()=>{
- const h=harness('host',{voice:true});h.counter();h.links[0].message({type:'answer',id:'grass'});assert.equal(h.level.stage,'cancelled');
+test('hanging up releases the police wait once without cancelling',()=>{
+ const h=harness('host',{voice:true});h.counter();h.links[0].message({type:'answer',id:'grass'});assert.equal(h.level.stage,'answered');
  h.links[0].message({type:'hangup',id:'wrong'});assert.equal(h.level.timing.cues[-1].status,'waiting');
- h.links[0].message({type:'hangup',id:'grass'});const text=h.node('amt-line').textContent;assert.notEqual(text,h.window.BuergeramtStory.phoneDismissal.line);
- h.links[0].message({type:'hangup',id:'grass'});assert.equal(h.node('amt-line').textContent,text);h.links[0].message({type:'call-ended',id:'grass',round:h.level.registration.callRound,mode:'sound'});assert.equal(h.node('amt-line').textContent,h.window.BuergeramtStory.phoneDismissal.line);
- for(let i=0;i<10&&h.level.active;i++){h.tick(500);h.synth.end();h.tick(16000)}
- assert.equal(h.counts.form,0);assert.equal(h.counts.cancel,1);
+ h.links[0].message({type:'hangup',id:'grass'});const text=h.node('amt-line').textContent;assert.match(text,/Aufgelegt/);
+ h.links[0].message({type:'hangup',id:'grass'});assert.equal(h.node('amt-line').textContent,text);h.links[0].message({type:'call-ended',id:'grass',round:h.level.registration.callRound,mode:'sound'});assert.equal(h.node('amt-line').textContent,text);
+ h.tick(20000);assert.equal(h.level.stage,'counter');assert.equal(h.level.registration.phoneSilent,false);assert.equal(h.level.registration.interruptedCalls,1);
+ assert.equal(h.counts.form,0);assert.equal(h.counts.cancel,0);
 });
 test('pre-ring interference has one louder pulsed tone and crackle, honors mute and cleans up on replay',()=>{
  const h=harness('host',{fakeAudio:true});h.counter();h.links[0].message({type:'call-ready',id:'grass',atMs:h.now()});

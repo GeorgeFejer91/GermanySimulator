@@ -41,12 +41,16 @@ export function harness(kind='host',{voice=false,synthesis=true,phoneLanguage='d
   emit(type,detail){this.dispatchEvent(new CustomEvent(type,{detail}))}
   message(detail){
    if(detail.type==='scan')this.scanId=detail.id;
+   if(['phone-visible','phone-hidden'].includes(detail.type)&&!Object.hasOwn(detail,'number')){
+    const ticket=level.tickets.find(t=>t.peer===(detail.peer??''));
+    detail={...detail,number:ticket?.number||level.registrationTicket};
+   }
    if(detail.type==='register'&&!Object.hasOwn(detail,'id'))detail={id:this.scanId,...detail};
    // Legacy lifecycle fixtures use a shorthand; wire-format rejection is tested
    // against the real transport in buergeramt-link.test.mjs.
-   if(['call-arm','call','call-ready','call-scheduled','call-ringing','call-missed','answer','decline','hangup'].includes(detail.type)&&!Object.hasOwn(detail,'round')){
+   if(['call-arm','call','call-ready','call-scheduled','call-ringing','call-missed','answer','decline','hangup','police-start','police-done','police-line','police-cutoff'].includes(detail.type)&&!Object.hasOwn(detail,'round')){
     if(this.role==='phone'&&detail.type==='call-arm'){this.emit('message',{type:'counter-start'});this.fixtureRound=(this.fixtureRound||0)+1;}
-    detail={...detail,round:this.role==='host'?this.sent.findLast(m=>m.type==='call-arm')?.round||1:this.fixtureRound||1};
+    detail={...detail,round:this.role==='host'?this.sent.findLast(m=>m.type==='call-arm'||m.type==='call-resume')?.round||1:this.sent.findLast(m=>m.type==='answer'||m.type==='call-resumed')?.round||this.fixtureRound||1};
    }
    this.emit('message',detail);
   }
@@ -142,7 +146,9 @@ export function harness(kind='host',{voice=false,synthesis=true,phoneLanguage='d
  function turnTo(yaw){window.dispatchEvent(new Event("blur"));const target=node("amt-look-zone");target.closest=()=>null;for(const x of [0,(yaw-level.view.yaw)/(.004*level.timeScale)]){const e=new Event("pointermove");Object.assign(e,{pointerId:97,pointerType:"mouse",buttons:0,clientX:x,clientY:0});Object.defineProperty(e,"target",{value:target});document.dispatchEvent(e)}window.__resetHeadingFixture?.();level.update(0)}
  function faceToward(x,z){turnTo(Math.atan2(x-level.view.x,level.view.z-z))}
  function moveTo(x,z){turnTo(0);for(const [axis,target,pos,neg] of [['x',x,'KeyD','KeyA'],['z',z,'KeyS','KeyW']]){let steps=0;while(Math.abs(level.view[axis]-target)>.07){if(++steps>300)throw new Error(`Cannot reach ${axis}=${target} from ${JSON.stringify(level.view)}`);const code=level.view[axis]<target?pos:neg;key(code);level.update(Math.min(.05,Math.abs(level.view[axis]-target)/3.6));key(code,'keyup')}}}
- function action(index=0){const button=node('amt-actions').children[index];if(button?.disabled&&!voice){for(let i=0;i<200&&button.disabled;i++)tick(100)}if(!button)throw new Error(`No action ${index} at ${level.stage}`);button.click();return button}
+ // Interview fixtures choose authored replies independently of their shuffled DOM position.
+ function action(index=0){const buttons=node('amt-actions').children;
+  const button=buttons.find(b=>b.dataset.replyId===level.registration.node+':'+index)||buttons[index];if(button?.disabled&&!voice){for(let i=0;i<200&&button.disabled;i++)tick(100)}if(!button)throw new Error(`No action ${index} at ${level.stage}`);button.click();return button}
  function advanceGame(seconds){for(let t=0;t<seconds;t+=.05)level.update(Math.min(.05,seconds-t))}
  function enter(){moveTo(0,-2.6)}
  function enterUntilOmen(){key('KeyW');try{for(let i=0;i<300;i++){if(level.stage==='omen')return;level.update(.05)}throw new Error(`Automatic omen did not begin; ${JSON.stringify(level.view)}`)}finally{key('KeyW','keyup')}}

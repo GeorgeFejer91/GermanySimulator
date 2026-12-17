@@ -104,28 +104,30 @@ test('user hang-up uses the same audible ending and never restarts queued police
 
 test('paired complete conversation ends phone audio before exact dismissal and kripo ejection',()=>{
  const p=paired(),{host,phone}=p,story=host.window.BuergeramtStory;
- phone.node('phone-answer').click();p.pump();assert.equal(host.level.stage,'cancelled');
+ phone.node('phone-answer').click();p.pump();assert.equal(host.level.stage,'answered');
  const noise=staticNoise(phone);p.tick(20);assert.equal(host.node('amt-ambient').textContent,'KRIMINALPOLIZEI · '+story.call.line);phone.played[0].end();p.pump();
  for(let i=0;i<3;i++){
   p.until(()=>phone.played.length===i+2);p.tick(20);assert.equal(noise.stopped.length,0);phone.played[i+1].end();p.pump();
  }
  p.tick(20);host.synth.end();p.pump();p.until(()=>phone.played.length===5);p.tick(20);assert.equal(noise.stopped.length,0);
- phone.played[4].end();p.pump();assert(endingTone(phone));assert(noise.stopped.length);assert.equal(p.cancellations.length,0);assert.notEqual(host.node('amt-line').textContent,story.phoneDismissal.line);
+ assert.equal(host.level.stage,'cancelled');phone.played[4].end();p.pump();assert(endingTone(phone));assert(noise.stopped.length);assert.equal(p.cancellations.length,0);assert.notEqual(host.node('amt-line').textContent,story.phoneDismissal.line);
  const remaining=endingTone(phone).stopped[0]*1000-phone.now();p.tick(remaining-1);assert.notEqual(host.node('amt-line').textContent,story.phoneDismissal.line);p.tick(1);
  assert.equal(host.node('amt-line').textContent,story.phoneDismissal.line);assert.equal(p.cancellations.length,0);p.tick(20);host.synth.end();p.tick(20);
  assert.equal(p.cancellations.length,1);assert.equal(p.cancellations[0].reason,'kripo');assert.equal(host.counts.form,0);assert.equal(host.level.active,false);assert.equal(phone.synth.spoken.length,0);
  assert.equal(p.trace.filter(m=>m.type==='police-start'&&m.index===-1).length,1);assert.equal(p.trace.filter(m=>m.type==='police-done'&&m.index===-1).length,1);assert.equal(p.trace.filter(m=>m.type==='call-ended').length,1);
 });
 
-test('paired hang-up waits for accepted ending; missing receipt reaches six-second host fallback',()=>{
+test('paired early hang-up retains handset tone but cannot cancel with late or missing end receipts',()=>{
  for(const dropReceipt of [false,true]){
   const p=paired(),{host,phone}=p;phone.node('phone-answer').click();p.pump();p.setDrop(event=>dropReceipt&&event.message.type==='call-ended');
-  phone.node('phone-hangup').click();p.pump();const started=host.now(),dismissal=host.window.BuergeramtStory.phoneDismissal.line;
+  phone.node('phone-hangup').click();p.pump();const round=host.level.registration.callRound;
+  assert.equal(host.level.stage,'call-note');assert.match(host.node('amt-line').textContent,/Aufgelegt/);assert.equal(host.level.registration.phoneSilent,false);
   const soundMs=Math.ceil(endingTone(phone).stopped[0]*1000-phone.now());
-  p.hostLink.message({type:'call-ended',id:'grass',round:host.level.registration.callRound+1,mode:'sound'});p.tick(soundMs-1);assert.notEqual(host.node('amt-line').textContent,dismissal);p.tick(1);
-  if(dropReceipt){assert.notEqual(host.node('amt-line').textContent,dismissal);p.tick(5999-(host.now()-started));assert.notEqual(host.node('amt-line').textContent,dismissal);p.tick(1)}
-  assert.equal(host.node('amt-line').textContent,dismissal);p.hostLink.message({type:'call-ended',id:'grass',round:host.level.registration.callRound,mode:'sound'});p.tick(20);host.synth.end();p.tick(20);
-  assert.equal(p.cancellations.length,1);assert.equal(p.cancellations[0].reason,'kripo');
+  p.hostLink.message({type:'call-ended',id:'grass',round:round+1,mode:'sound'});p.tick(soundMs-1);assert.equal(phone.node('phone-call').hidden,false);p.tick(1);
+  assert.equal(phone.node('phone-call').hidden,true);
+  p.tick(6500);p.hostLink.message({type:'call-ended',id:'grass',round,mode:'sound'});p.tick(20);
+  assert.equal(host.level.stage,'counter');assert.equal(host.level.registration.node,'presence');assert.equal(host.level.registration.interruptedCalls,1);
+  assert.equal(p.cancellations.length,0);assert.equal(host.counts.form,0);
  }
 });
 

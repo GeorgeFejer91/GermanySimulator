@@ -80,7 +80,7 @@ test('an unavailable personal name uses the selected next-person recording after
  h.wait();await Promise.resolve();await Promise.resolve();assert.equal(preparations,1);assert.equal(clips.length,0);
  h.elapse(14);const ticket=h.level.tickets[0];assert.equal(ticket.called,true);assert(ticket.deadline>0);
  assert.equal(clips.length,1);assert.equal(clips[0].src,'./'+cue.file+'?v='+cue.sha256);assert.equal(h.level.registrationTicket,ticket.number);
- assert.equal(h.node('amt-ambient').textContent,'FRAU KNICK: Nächste bitte!');assert.equal(h.node('english-subtitle').textContent,cue.english);
+ assert.equal(h.node('amt-ambient').textContent,'FRAU KNICK: Nächste bitte!');assert.equal(h.node('english-subtitle').textContent,cue.english+'\n[Queue chime]');
  assert.equal(h.level.lipSpeech.actor,`clerk-${ticket.counter}`);assert.equal(h.synth.spoken.length,0);
  const clip=clips[0],late=clip.onended;h.level.replay(h.config);assert.equal(disposed,1);assert.equal(clip.paused,true);assert.equal(clip.src,'');
  late?.();h.tick(3000);assert.equal(h.level.stage,'walk-sign');assert.equal(h.node('amt-ambient').textContent,'');
