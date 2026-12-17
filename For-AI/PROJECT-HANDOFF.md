@@ -57,12 +57,17 @@ device-dependent browser speech and physical Android remain separate checks.
   and restoration. A notice or sign can still cover world paint. Preserve
   the unobstructed inset in those cases.
 - [x] A second pass recovered the remaining original December paintings and
-  expanded the package gate to 94 frames. It checks every initial street
-  identity, every desk and each moving and seated office speaker. The first
+  expanded the package gate to 98 frames. It checks all 40 registered street
+  identities, two Sandale speakers during and after texture loading, every
+  desk and each moving and seated office speaker. The first
   integrated build passed 2,930 Node tests, six cold starts and 14 browser
   cases covering cursor behavior, sprite depth and building lifecycles.
 - [x] [Pages run 50115092189](https://github.com/GeorgeFejer91/GermanySimulator/actions/runs/50115092189)
   deployed `5b25cdcf` and matched all 17 selected public files to the build.
+- [x] The integration at `4e533d94` includes the detailed cast, voice controls,
+  parking survey, speaking gestures and the corrected Sandale close-ups.
+  Compare all packaged portrait textures and the new witness recordings after
+  deployment. Use the actual Pages run for final evidence.
 - [ ] At the next handoff verify the live SHA and run with
   `node tools/release.mjs --verify` from the published checkout. Publication
   evidence belongs to the exact Pages run and release receipt. A release

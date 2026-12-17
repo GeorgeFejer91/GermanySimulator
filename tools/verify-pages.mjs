@@ -1,21 +1,27 @@
 // Compare the public game with the exact Pages artifact, allowing CDN propagation.
-import {readFileSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {setTimeout as delay} from 'node:timers/promises';
 import {resolve} from 'node:path';
 
 const root = resolve(process.argv[2] || 'output/site');
 const origin = 'https://germanysimulator.de/';
+function paintings(directory, suffix = '.webp') {
+  return readdirSync(resolve(root, directory)).filter(name => name.endsWith(suffix))
+    .map(name => directory + '/' + name);
+}
 const pending = new Map(['index.html', '3d.html', 'jury.html', 'game.js', 'world3d.js', 'game-hud.js',
   'styles.css', 'street-character-portrait.js', 'neighbor-sprites.js',
   'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
   ...JSON.parse(readFileSync('assets/voices/rasenwache/manifest.json')).clips.map(clip=>clip.file),
-  'assets/characters/neighbors/schwabingen-detail.webp', 'assets/characters/portraits/patrol-male.webp',
+  ...paintings('assets/characters/neighbors', '-detail.webp'),
+  ...paintings('assets/characters/portraits'), ...paintings('assets/quiz-characters'),
+  'assets/buergeramt/characters/renter-detail.webp',
   'campaign.js', 'parking-survey.js', 'stadtmobiliar.js', 'level-links.json',
   'assets/models/denkmal/kiesinger.glb', 'assets/tourists/towelMan/movement-atlas.webp']
   .map(file => [file, readFileSync(resolve(root, file))]));
 
 for (let attempt = 1; pending.size && attempt <= 12; attempt++) {
-  await Promise.all([...pending].map(async ([file, expected]) => {
+  const check = async ([file, expected]) => {
     const url = new URL(file === 'index.html' ? '/' : file, origin);
     url.searchParams.set('release', process.env.GITHUB_SHA || String(Date.now()));
     try {
@@ -28,7 +34,9 @@ for (let attempt = 1; pending.size && attempt <= 12; attempt++) {
     } catch (error) {
       console.warn('Attempt', attempt, url.pathname, error.message);
     }
-  }));
+  };
+  const batch = [...pending];
+  while (batch.length) await Promise.all(batch.splice(0, 8).map(check));
   if (pending.size && attempt < 12) await delay(10000);
 }
 if (pending.size) throw Error('Unverified Pages files: ' + [...pending.keys()].join(', '));

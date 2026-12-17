@@ -22,8 +22,9 @@ A screenshot of one applicant cannot clear another speaker.
    capture on slow hardware. Use the lifecycle suite for real-time transitions.
    Both suites exercise the real renderer and HUD.
    At this release the 98 frames cover all 40 registered street identities in a
-   new game, both Sandale walking atlases, all four counters, eight moving and three seated
-   office characters, all four applicants and the other interaction cases.
+   new game, both Sandale walking atlases, all four counters, eight moving
+   and three seated office characters, all four applicants and the other
+   interaction cases.
    Expand the sample list when the cast grows. Keep the eye on the room side
    of the rear wall for both entrance routes. Inspect both Sandale characters
    from hat to chin. Extra padding on their walking sheets must not push the
@@ -35,6 +36,9 @@ A screenshot of one applicant cannot clear another speaker.
    untested device or audio coverage explicitly.
 4. Repeat the affected interaction on the public build after deployment and
    check the deployed script, stylesheet and texture bytes against the package.
+   The release command compares all shipped conversation portraits, quiz
+   portraits, applicant details and new witness recordings. Also run
+   `node tools/playtest-street-voices.mjs --live` for spoken delivery.
    Repair failures and rerun before signing off.
 
 ## What must remain visible
