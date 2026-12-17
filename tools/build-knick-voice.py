@@ -695,7 +695,10 @@ def city_dialogue_sources():
          '   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english));\n'),
         (' }else if(n.id?.startsWith("city-")){\n'
          '   const rows=cityNpcDialogue(n);if(!rows)return;\n'
-         '   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english),false,false,n);\n'))
+         '   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english),false,false,n);\n'),
+        (' }else if(n.id?.startsWith("city-")){\n'
+         '   const rows=cityNpcDialogue(n);if(!rows)return;\n'
+         '   openDialogue(n.name,rows.map(row=>row.text),"!",null,n.voiceId,rows.map(row=>row.english),false,false,n,{streetChat:true});\n'))
     assert selector in source and sum(caller in source for caller in caller_alternatives) == 1, "Owned city selector/caller/caption contract changed"
     start = source.index("const npcs=[")
     stop = source.index("].map(n=>", start)

@@ -77,7 +77,7 @@ async function fixture({avoid=1,kind='admitted',raw=false,boxed=false,noExit=fal
   const accepted=S.acceptStreetSimulationSegment(n,{fromRoot:[x*.02,0,y*.02],toRoot:[toX*.02,0,toY*.02],dx:toX-x,dy:toY-y,distance2d:Math.hypot(toX-x,toY-y)});
   if(scope.owns())assert(accepted,'The presented movement owner accepts its legal segment');counts.acceptedSegments++;
  };
- scope=vm.createContext({actor,player,npcs,police,bridge,api,accepted,Math,
+ scope=vm.createContext({actor,player,npcs,police,bridge,api,accepted,Math,bark:null,
   state:{started:true,modal:false,gameOver:false},document:{hidden:false},window:{},
   inspectStreetSimulation:S.inspectStreetSimulation,resolveStreetCharacter:S.resolveStreetCharacter,
   streetPaintManifest:{'crowd-irmgard-aktenordner':person},TouristAnimations:globalThis.TouristAnimations,

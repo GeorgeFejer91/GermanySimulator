@@ -45,11 +45,11 @@ const scenario={id:'police-art',modes:['quick','stress'],profiles:['desktop','an
   await artifacts.screenshot(page,'planted-warning.png');await page.waitForTimeout(350);
   const held=await page.evaluate(()=>Germany3D.inspectAssets().policePaint.actors);
   assert.equal(held[0].distance,stopped.paint.actors[0].distance);assert.equal(held[0].pose.moving,false);assert.equal(held[0].pose.row,5);
-  await page.locator('#dialogue-next').click();
+  assert.equal(await page.locator('#dialogue-next').isVisible(),false);
   await page.waitForFunction(()=>Germany3D.inspectAssets().policePaint.actors.length===0);
   const released=await page.evaluate(()=>Germany3D.inspectAssets().policePaint);assert.equal(released.resources.length,0);
   artifacts.json('art-receipt.json',{states,moving,stopped,held,released,actualPursuit:true,bodySeparation:true});
-  return {tiers:states.map(s=>({tier:s.tier,resources:s.resources})),genders:['male','female'],actualPursuit:true,distinctMovingFrames:new Set(moving.flat().filter(a=>a.pose?.moving).map(a=>a.pose.frame)).size,plantedDuringContact:true,releasedAfterAcknowledgement:true,selectedMobile:states[0].mobile};
+  return {tiers:states.map(s=>({tier:s.tier,resources:s.resources})),genders:['male','female'],actualPursuit:true,distinctMovingFrames:new Set(moving.flat().filter(a=>a.pose?.moving).map(a=>a.pose.frame)).size,plantedDuringContact:true,releasedAfterWarning:true,selectedMobile:states[0].mobile};
  }
 };
 const suite={name:'Integrated police paint',limits:['Silent staged actors in the actual game renderer; pursuit after release uses production movement.','Android profiles are emulation. No physical-device or perceptual-listening claim.','Depth/scale specialist review remains separate.'],scenarios:[scenario],sourceFiles(root){return Object.fromEntries(['game.js','world3d.js','police-sprites.js','assets/characters/police/manifest.json'].map(p=>[p,createHash('sha256').update(readFileSync(resolve(root,p))).digest('hex')]))}};

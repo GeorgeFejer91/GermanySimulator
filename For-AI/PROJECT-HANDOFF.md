@@ -18,6 +18,13 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] Repeated the 98 speaker checks on the combined package and reviewed the contact sheets in `output/fassaden/speakers-0.jpg` and `speakers-1.jpg`. The updated patrol portraits remained clear.
 - [ ] Publication from the separate checkout and live verification are pending. No physical Android device was attached.
 
+### Street conversations · 17 December 2026
+
+- [x] In `codex/street-dialogue-exit`, `E` and the clickable city hint focus the speaker of a nearby line without replaying it. Movement, Escape, another `E` or completion releases focus. Casual direct conversations are dismissible. Merz delivers one quote at a time. Ordinary lines finish on speech or caption completion. Payments, choices and protected story transitions remain explicit or timed as designed.
+- [x] Featured actors use their existing forward pose in the world and portrait. Mouth motion follows the speaker’s own energy track, decoded recording or available browser word events. Silent captions leave the mouth closed. No voice files changed.
+- [x] 297 focused checks passed, including all five test files flagged in the first full run. Both movement and camera reviewers passed the changed scope. Packaged Chromium passed 102 speaker frames. A separate staged exercise covered the four featured walkers, a resident, keyboard, touch, clicking, uninterrupted audio timing and a voice-off exit. Local evidence lives in `output/street` and `output/browser-ci/speakers`.
+- [ ] Physical phone and listening checks remain unverified. The cloud checkout at `Documents/GitHub/GermanySimulator` had an unreadable index and missing branch tip. This worktree uses the healthy `GermanySimulator-offline` repository. The active integrated release branch already includes gameplay commit `5a93f5d3`.
+
 ### Street close-ups · 17 December 2026
 
 The €35 ticket and warning now use 500-pixel figures for both patrol

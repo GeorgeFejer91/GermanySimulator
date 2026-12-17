@@ -2020,7 +2020,8 @@ export function cityDialogueSources(cast,sourceRoot=root){
  const selector='function cityNpcDialogue(n){const owned=speechCatalog.cityDialogue?.[n.id],rows=owned?.[state.region];if(owned?.voiceId!==n.voiceId||!Array.isArray(rows)||rows.length!==2||rows.some(row=>typeof row.text!=="string"||!row.text.trim()||typeof row.english!=="string"||!row.english.trim()))return null;return rows}';
  const callers=[
   ' }else if(n.id?.startsWith("city-")){\n   const rows=cityNpcDialogue(n);if(!rows)return;\n   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english));\n',
-  ' }else if(n.id?.startsWith("city-")){\n   const rows=cityNpcDialogue(n);if(!rows)return;\n   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english),false,false,n);\n'
+  ' }else if(n.id?.startsWith("city-")){\n   const rows=cityNpcDialogue(n);if(!rows)return;\n   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english),false,false,n);\n',
+  ' }else if(n.id?.startsWith("city-")){\n   const rows=cityNpcDialogue(n);if(!rows)return;\n   openDialogue(n.name,rows.map(row=>row.text),"!",null,n.voiceId,rows.map(row=>row.english),false,false,n,{streetChat:true});\n'
  ];
  requireMatch(source.includes(selector)&&callers.filter(caller=>source.includes(caller)).length===1,'Owned city selector/caller/caption contract changed');
  vm.runInNewContext(readFileSync(resolve(sourceRoot,'For-AI/AUDIO-TEXT-LIBRARY.js'),'utf8'),{window});

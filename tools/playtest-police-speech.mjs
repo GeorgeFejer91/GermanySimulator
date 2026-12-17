@@ -63,9 +63,13 @@ const policeRecordings={id:'recorded-police-contacts',modes:['quick','stress'],p
   assert.equal(receipt.source,receipt.text);assert.equal(receipt.voiceId,'polizei-heinrich-wachtmeister');assert.ok(receipt.duration>5&&receipt.mouthFrames>200);
   await page.waitForTimeout(500);
   assert.ok(await page.evaluate(()=>__police.getStimulus()?.subtitleElapsed()>0));
+  await artifacts.screenshot(page,id+'.png');
   await page.waitForFunction(()=>__police.state.dialogueData.lineComplete);
   assert.equal(await page.evaluate(()=>!!__police.state.dialogueData.captionFallback),false);
-  await artifacts.screenshot(page,id+'.png');await page.locator('#dialogue-next').click();
+  if(tier===1){
+   await page.waitForFunction(()=>!__police.state.dialogue);
+   assert.equal(await page.evaluate(()=>__police.state.policeAccountCents),10000);
+  }else await page.locator('#dialogue-next').click();
   receipts.push(receipt);
  }
  assert.equal(await page.evaluate(()=>__police.state.policeAccountCents),6500);

@@ -25,7 +25,10 @@ try{
   await page.route('**/'+file+'*',r=>r.fulfill({contentType:'text/javascript; charset=utf-8',body}));
  }
  // Capture the same silent line across slow PNG encoding and viewport changes.
- await instrument('game.js',[['placement==="law"?8500:', 'options.family==="dialogue"?60000:'],['requestAnimationFrame(loop);\n})();',
+ await instrument('game.js',[
+   // Prevent street events between staged shots while keeping dialogue and rendering live.
+   ['if(state.started&&!state.gameOver)updateJwdPerformance(dt);', 'if(window.city?.staging&&!state.dialogue)return;'],
+   ['placement==="law"?8500:', 'options.family==="dialogue"?60000:'],['requestAnimationFrame(loop);\n})();',
    'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
  await instrument('world3d.js',[
    ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
@@ -119,7 +122,7 @@ try{
  await wait(()=>window.Germany3D?.startupReady&&window.city&&!document.body.classList.contains('preloading'));
  await page.keyboard.press('s');await wait(()=>city.state.dialogue);
  await page.evaluate(()=>{
-  city.state.voiceOn=false;city.stopSpeech();
+  city.staging=true;city.state.voiceOn=false;city.stopSpeech();
   for(let n=0;city.state.dialogue&&n<16;n++)city.nextDialogue(true);
  });
  await page.locator('#campaign-paper[open] [data-decision="continue"]').click();
@@ -173,7 +176,8 @@ try{
    Object.assign(city.player,{x:n.x+45,y:n.y+36});
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },id);
-  await page.waitForFunction(id=>document.querySelector('.speaker-frame canvas')?.dataset.detail===id,id,{timeout:30000});
+  try{await page.waitForFunction(id=>document.querySelector('.speaker-frame canvas')?.dataset.detail===id,id,{timeout:45000})}
+  catch(error){console.error('Missing portrait',id,await page.evaluate(()=>({actor:city.getConversationActor()?.id,dialogue:city.state.dialogue,detail:document.querySelector('.speaker-frame canvas')?.dataset.detail})));throw error}
   const data=await shot(id);assert.equal(data.portrait.detail,id);
   await page.evaluate(()=>city.nextDialogue(true));
   await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
@@ -220,6 +224,7 @@ try{
   throw Error('Missing quiz actor');
  });
  await wait(()=>Germany3D.quizPortrait.active&&document.querySelector('.quiz-portrait-frame canvas')?.dataset.detail?.startsWith('quiz-'));
+ await page.evaluate(()=>{city.staging=false});
  await shot('quiz');
  await page.setViewportSize({width:390,height:844});await shot('quiz-phone');
  await page.setViewportSize({width:844,height:390});await shot('quiz-landscape');

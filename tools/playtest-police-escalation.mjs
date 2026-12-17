@@ -23,7 +23,9 @@ const scenario={id:'escalation',modes:['quick','stress'],profiles:['desktop','an
   await page.waitForFunction(()=>__police.state.dialogue);
   assert.equal(await page.evaluate(()=>__police.player.x),initial.x);assert.equal(await page.evaluate(()=>__police.player.y),initial.y);
   assert.equal(await page.evaluate(()=>__police.player.energy),initial.energy);
-  await artifacts.screenshot(page,'warning.png');await page.locator('#dialogue-next').click();
+  await artifacts.screenshot(page,'warning.png');
+  assert.equal(await page.locator('#dialogue-next').isVisible(),false);
+  await page.waitForFunction(()=>!__police.state.dialogue);
   await page.evaluate(()=>__police.contact(2));
   await page.waitForFunction(()=>__police.state.dialogueData.paymentCents===3500);
   await page.waitForFunction(()=>document.getElementById('dialogue-next').dataset.measurement==='pretext-0.0.9');
