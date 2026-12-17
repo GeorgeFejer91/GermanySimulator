@@ -194,6 +194,8 @@ force-push, reset destructively, discard work, or remove worktrees without
 explicit authorization. Report branch, commit, verification, remaining changes,
 and push/merge state.
 
+For Germany Simulator, the [integrated release procedure](./AGENT-START.md#automatic-integrated-releases) records continuing publication authorization and owns release checks.
+
 This baseline supersedes older common skill-order and automatic-push defaults.
 Product-specific contracts, scientific/privacy rules, existing authorized
 publication workflows, and current user instructions remain authoritative.

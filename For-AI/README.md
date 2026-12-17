@@ -8,6 +8,9 @@ Use the smallest coherent change. Update the owning document when a lasting rule
 
 ## Read by task
 
+- [Speaker verification](./SPEAKER-CHECKS.md) runs on every release and every new interaction type.
+- [Automatic integrated releases](./AGENT-START.md#automatic-integrated-releases) covers every major development milestone, commit and deployment.
+
 - [Painted sprite depth protocol](./OBJECT-CONSISTENCY.md#painted-sprite-depth-protocol): sole anchors, upright depth, speech-material ownership and actual sprite/Gaussian GPU checks.
 
 - [Architecture implementation record](../docs/engineering/ARCHITECTURE-IMPROVEMENTS.md): demand loading, bounded asset lifetimes, browser deployment checks, transition ownership, shared building data and keyboard/modal access; scoped evidence and device limits.

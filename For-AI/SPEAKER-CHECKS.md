@@ -1,0 +1,70 @@
+# Speaker verification for every integrated release
+
+The release integrator runs this routine for every major development or asset
+delivery, including releases with no dialogue edits. Extend the case list in
+[check-speakers.mjs](../tools/check-speakers.mjs) when adding another speaking
+surface, portrait family, camera or HUD overlay. Record the actor, language,
+viewport, actual source, capture and any unresolved limitation in the handoff.
+A screenshot of one applicant cannot clear another speaker.
+
+## Run on the release build
+
+1. Run `node --test tests/conversation-camera.test.mjs tests/street-character-portrait.test.mjs tests/street-painted-occlusion.test.mjs tests/neighbor-sprites.test.mjs`.
+2. Run `node tools/build-level-pages.mjs` and `node tools/check-speakers.mjs output/site`.
+   Use the same Playwright and silent Chromium setup as the Pages job.
+   `PLAYWRIGHT_MODULE` can point at the locked install in
+   `tools/browser-ci/node_modules/playwright`. Use `CHROMIUM_PATH` when needed.
+   Run `node tools/playtest-three-days.mjs` for the campaign path, including
+   its 200% zoom check. Keep test output local.
+3. Inspect the new PNGs and report in `output/browser-ci/speakers/` and
+   the campaign captures in `output/three-days/city/`. The browser routine
+   supplies positions and speakers. It exercises the real renderer and HUD.
+   Also walk into each changed encounter in the running game. Cover German and
+   English, voice on in a muted browser, captions without voice, speaker
+   changes, interruption, dismissal, pause, re-entry and rotation. Use real
+   Android when available. Identify emulation, controlled placement and
+   untested device or audio coverage explicitly.
+4. Repeat the affected interaction on the public build after deployment and
+   check the deployed script, stylesheet and texture bytes against the package.
+   Repair failures and rerun before signing off.
+
+## What must remain visible
+
+- Inspect the smallest supported view (320 × 568), phone portrait (390 × 844),
+  landscape (844 × 390), desktop and browser zoom. Check eyes, hairline,
+  expression and mouth in actual pixels. Require a clear, correctly identified
+  face, natural skin and shadow detail, and a readable subtitle with usable
+  actions. Look for intersections with notifications, signs, scenery, papers,
+  controls and the caption rail.
+- Cover ordinary residents, advisers, named dialogue, adult and child
+  neighbors, tours and walking lines, police contact, quiz questions and
+  feedback. The portrait follows the actual actor and their speech. It must
+  remain readable under reduced motion, turn-taking and occlusion. Preserve
+  the wider view for unsolicited speech, walking, reading and off-screen cues.
+  Respect any existing authored camera sequence.
+- Check every changed Bürgeramt counter, seated visitor and moving character.
+  Check the first and last line, the active clerk, gestures, extreme approach
+  angles, lens recovery and the return to walking. Confirm alignment with the
+  registered mouth and the projected touch target. Check all four final
+  applicants, including an entry without a previous office visit.
+- Verify slow and unavailable textures, warm reuse, portrait cleanup and
+  current-speaker ownership. Prefer the matching native painting. A larger
+  canvas alone cannot restore source detail. Keep the current actor's
+  registered live paint when a close-up asset is unavailable. Do not assign
+  an unrelated portrait. Confirm silent playback does not invent mouth motion.
+- Check the [object and camera rules](./OBJECT-CONSISTENCY.md) with both
+  articulated and painted players, fallback meshes and loaded models.
+  Speaker-only obstruction must fade and recover without changing collision,
+  navigation, player input or mission state.
+
+## Automated failure conditions
+
+The browser probe verifies a 700-texel minimum for full-length desk textures,
+at least 60 CSS pixels and one backing pixel per CSS pixel for portrait widths,
+visible paint and HUD clearance. It samples the delivered image around the face
+for brightness, local contrast, color range and edge differences, checks the
+active canvas filter, and verifies focus and recovery with and without motion.
+These fixture thresholds detect regressions in the current art. Review frames
+manually for the actual expression, speaker match and clipping. Treat missing
+evidence and failing checks as open. When a deliberate composition changes,
+update the corresponding samples and retain before/after evidence.

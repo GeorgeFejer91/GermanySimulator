@@ -1,0 +1,32 @@
+// Compare the public game with the exact Pages artifact, allowing CDN propagation.
+import {readFileSync} from 'node:fs';
+import {setTimeout as delay} from 'node:timers/promises';
+import {resolve} from 'node:path';
+
+const root = resolve(process.argv[2] || 'output/site');
+const origin = 'https://germanysimulator.de/';
+const pending = new Map(['index.html', '3d.html', 'jury.html', 'game.js', 'world3d.js', 'game-hud.js',
+  'styles.css', 'street-character-portrait.js', 'neighbor-sprites.js',
+  'assets/characters/neighbors/schwabingen-detail.webp', 'assets/characters/portraits/patrol-male.webp',
+  'campaign.js', 'parking-survey.js', 'stadtmobiliar.js', 'level-links.json',
+  'assets/models/denkmal/kiesinger.glb', 'assets/tourists/towelMan/movement-atlas.webp']
+  .map(file => [file, readFileSync(resolve(root, file))]));
+
+for (let attempt = 1; pending.size && attempt <= 12; attempt++) {
+  await Promise.all([...pending].map(async ([file, expected]) => {
+    const url = new URL(file === 'index.html' ? '/' : file, origin);
+    url.searchParams.set('release', process.env.GITHUB_SHA || String(Date.now()));
+    try {
+      const response = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(15000)});
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      const actual = Buffer.from(await response.arrayBuffer());
+      if (!expected.equals(actual)) throw Error('different content');
+      console.log('Verified', url.pathname, expected.length, 'bytes');
+      pending.delete(file);
+    } catch (error) {
+      console.warn('Attempt', attempt, url.pathname, error.message);
+    }
+  }));
+  if (pending.size && attempt < 12) await delay(10000);
+}
+if (pending.size) throw Error('Unverified Pages files: ' + [...pending.keys()].join(', '));

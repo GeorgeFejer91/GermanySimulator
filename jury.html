@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Germany Simulator · A MAZE. Jury Guide</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f5f0e2;
+      color: #24231b;
+      font: 1.0625rem/1.55 Arial, sans-serif;
+    }
+    main {
+      max-inline-size: 45rem;
+      margin-inline: auto;
+      padding: 1.5rem clamp(1rem, 5vw, 2.5rem) 2.5rem;
+    }
+    header {
+      border-block-start: 0.25rem solid #252b25;
+      padding-block-start: 1rem;
+    }
+    h1 { margin: 0; font: bold clamp(1.75rem, 6vw, 2.5rem)/1.12 Georgia, serif; }
+    h2 { margin: 1.5rem 0 0.375rem; font-size: 1.125rem; }
+    p { margin: 0.5rem 0; }
+    ul, ol { margin: 0.5rem 0 0; padding-inline-start: 1.5rem; }
+    li + li { margin-block-start: 0.375rem; }
+    nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-block: 0.875rem; }
+    @media (min-width: 36rem) {
+      nav:not([data-stack]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    nav a {
+      display: grid;
+      place-items: center;
+      min-block-size: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #252b25;
+      color: #252b25;
+      font: bold 1rem/1.4 Arial, sans-serif;
+      text-align: center;
+      overflow-wrap: break-word;
+    }
+    nav a:first-child { color: #fff9e8; background: #252b25; }
+    a:focus-visible { outline: 3px solid #92520e; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Germany Simulator</h1>
+      <p>Instructions for the A MAZE. / Berlin jury</p>
+    </header>
+
+    <nav aria-label="Play Germany Simulator">
+      <a href="https://germanysimulator.de/buergeramt/" target="_blank" rel="noopener">Start at the Bürgeramt demo</a>
+      <a href="https://germanysimulator.de/" target="_blank" rel="noopener">Play the full game</a>
+    </nav>
+    <p>Germany Simulator is the submitted work. The Bürgeramt link opens one chapter directly. Both links open in a new tab so you can keep these instructions handy.</p>
+
+    <h2>Before you take a number</h2>
+    <ul>
+      <li>Use <strong>Google Chrome</strong> on a computer. Have a <strong>camera-equipped smartphone</strong> ready and open the scanned link in Chrome on the phone.</li>
+      <li>Turn the phone’s <strong>media volume</strong> up to an audible level. Temporarily turn off <strong>Do Not Disturb</strong> or any active <strong>Focus</strong> mode. Keep computer sound audible too.</li>
+      <li>Keep both devices online. Leave the phone’s browser page open and awake while you wait for your ticket to be called.</li>
+    </ul>
+
+    <h2>Your appointment</h2>
+    <ol>
+      <li>Open the Bürgeramt demo on the computer. Choose English subtitles in the upper-right corner if needed.</li>
+      <li>Scan the QR code below the queue board with your phone. Open the scanned link in Chrome, enter a fictional name and wait for your ticket code.</li>
+      <li>Match your code to a row on the queue board. Use <strong>WASD</strong> to walk, the <strong>mouse</strong> to look and <strong>E</strong> at the matching <em>Schalter</em> (counter) while your code is displayed.</li>
+      <li>Speak to Frau Knick and choose your replies. The browser on your phone may ring during the interview. You can answer it, or put the phone browser in the background when it rings and continue with Frau Knick.</li>
+    </ol>
+    <p>If your ticket expires, tap <strong>NEUE NUMMER ZIEHEN</strong> on the phone to get another. To replay, select <strong>BÜRGERAMT NEU STARTEN</strong> on the computer and scan the new QR code.</p>
+    <p>Please keep your phone ready. You may be asked to put it away later.</p>
+  </main>
+  <script type="module">
+    import { measureNaturalWidth, prepareWithSegments } from './assets/vendor/pretext/dist/layout.js';
+
+    const navigation = document.querySelector('nav');
+    const links = Array.from(navigation.querySelectorAll('a'));
+
+    function fitPlayLinks() {
+      const gap = Number.parseFloat(getComputedStyle(navigation).columnGap);
+      const columnWidth = (navigation.clientWidth - gap) / 2;
+      const stack = links.some(link => {
+        const style = getComputedStyle(link);
+        const horizontalInsets = [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+          .reduce((sum, size) => sum + Number.parseFloat(size), 0);
+        const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const label = prepareWithSegments(link.textContent.trim(), font);
+        return measureNaturalWidth(label) > columnWidth - horizontalInsets - 2;
+      });
+      navigation.toggleAttribute('data-stack', stack);
+    }
+
+    document.fonts.ready.then(() => {
+      fitPlayLinks();
+      new ResizeObserver(fitPlayLinks).observe(navigation);
+    });
+  </script>
+</body>
+</html>

@@ -2,12 +2,9 @@
 
 Read this routing page before repository work. Use [`README.md`](./README.md) only when you need its subject index. Read only sections relevant to the request; do not read whole historical logs by default. The user's current request has priority.
 
-For current combined release work, read the [project handoff](./PROJECT-HANDOFF.md)
-first. The 19 October candidate integrates the pending feature work, completes
-all 110 active-neighbor recordings and has actual silent browser decode evidence.
-Deployment is owned by the integrator and the Pages workflow on origin/main. Historical walking
-failures retain their original scope; the user-deferred 3D pose work and unproved
-device/rendered coverage are not reopened by reading this router.
+For release state, read the newest entry in [the project handoff](./PROJECT-HANDOFF.md).
+Apply [automatic integrated releases](#automatic-integrated-releases) at session
+entry and before closing each completed development milestone.
 
 ## Authority and product
 
@@ -56,6 +53,48 @@ For changed action/reaction dependencies, include the scoped causal map and verd
 
 Keep the game’s audio logic enabled when checking scheduling. Before navigation or interaction, mute the isolated test session across media elements, Web Audio, and browser speech synthesis, and keep it muted throughout. Never mute the user’s PC, steal focus, or bring a test tab/window to the foreground. No audible playback or foreground testing without the user’s explicit request. Report whether audio was state-checked silently or perceptually listened to; silent checks cannot establish perceived sound quality. Do not claim device or listening evidence that was not collected.
 
-George's standing publication policy, confirmed on 2026-10-11: **always publish all completed new features and fixes**. Publication is part of completing the work; no additional permission request is needed. When pending features share files, the integrator integrates and validates the combined candidate, then commits and pushes the complete coherent feature set to `origin/main`. Overlapping pending changes alone are not a reason to leave completed features unpublished. Preserve all feature work and include its required assets, tests and owning documentation; exclude secrets, private authoring inputs, scratch files and generated local evidence.
+## Automatic integrated releases
 
-The integrator chooses applicable checks and reviews the complete combined diff before publication. Resolve validation failures and integration conflicts, then immediately push the validated changes. Never force-push, bypass branch protection, publish secrets, or publish an unvalidated or knowingly broken game. If a real external blocker prevents publication, preserve the coherent local commit, report the exact blocker, and continue publication when it is resolved. After deployment, verify both the short root URL and `3d.html` on GitHub Pages. Workers return evidence and do not commit or push; one integrator owns the combined publication. A later explicit request to keep particular work local overrides this default.
+George authorized this project’s integrator to publish completed game work on
+11 October 2026 and renewed that instruction on 17 December 2026. Run this
+loop at the end of every major feature, fix, asset batch or release commit
+without a separate release prompt. A later explicit hold or local-only request
+takes precedence. Workers return their changes and evidence to one integrator.
+
+1. At entry and again after the last development commit, run
+   `node tools/release.mjs --audit` from the healthy repository root. It fetches
+   `origin/main` and reports unmerged local tips, detached work, worktree edits
+   and unreviewed stashes. Check related independent checkouts and active
+   remote development branches separately. If a cloud checkout is unreadable,
+   record its path and limits and continue from a verified checkout.
+2. Compare each pending change with the current game. Reconcile completed
+   features, assets, tests and owning docs together on a branch based on
+   current main. Preserve newer behavior at shared call sites. Compare stash
+   contents including the index and untracked files. When a stash is fully
+   incorporated or superseded, explain the disposition in the release commit
+   and add a `Reviewed-stash: <full object ID>` trailer. Keep the original.
+   Preserve work in progress, private inputs and local evidence outside the
+   release. Resolve audit findings at their source. Never sweep up a dirty
+   tree or overwrite someone else's work.
+3. Review the combined diff against `origin/main`. Run the relevant checks
+   above, the Pages gates, `node --test --test-concurrency=5 "tests/*.test.mjs"`
+   for cross-system releases, and `node tools/build-level-pages.mjs`. Run the
+   [speaker verification subroutine](./SPEAKER-CHECKS.md) every release,
+   including rendered checks and visual inspection. Verify
+   the actual package, including startup, campaign progression, affected direct
+   links and keyboard/touch paths. Update the existing project handoff with
+   scope, evidence and outstanding coverage. Commit and repeat the audit.
+4. On the clean, validated candidate run `node tools/release.mjs --publish`.
+   It reruns the speaker tests and package build, checks for pending work
+   again, pushes the exact commit to
+   `origin/main` by fast-forward and waits for that commit's Pages run.
+   If main moves, integrate it and rerun affected checks. Diagnose failures,
+   repair and retry. Use `node tools/release.mjs --verify` to resume watching
+   an already-pushed commit. Preserve the commit and report a concrete blocker
+   if publication cannot finish. Never force-push or bypass branch protection.
+5. The Pages workflow compares the deployed root, `3d.html`, game modules,
+   level catalogue and representative assets with the built artifact. Confirm
+   the affected live behavior in silent Chromium, including compatibility
+   redirect and query/hash retention. Report the exact SHA, run URL, live
+   links, checks, remaining work and any limits in the task receipt. A receipt
+   alone does not start another development release.

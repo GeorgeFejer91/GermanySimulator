@@ -1,3 +1,50 @@
+# Integrated release · 17 December 2026
+
+**Release goal** Keep one launchable game on main, reconcile the linked
+development branches at every major delivery, and keep speakers clearly
+visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
+and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
+
+- [x] Reconcile the six local development tips since `8ff4b42f`, including
+  the nested conversation camera branch. The three-day campaign, registration,
+  desk and checklist share one runtime with the parking survey, living lawns,
+  corrections, street art, Denkmal busts, painted pedestrians and Sandale
+  speech. Keep the compatibility entry and jury guide in the site package.
+- [x] Compare the historical parking autostash with `2c5830fb` and the
+  current tree. The game changes are incorporated, the cache key and session
+  notes have newer replacements, and the stash is retained.
+- [x] Recover keyboard focus after the daily order, verify the day-one
+  Finanzamt deferral, and test actual building lifecycle paths through Post
+  and Faxamt. Keep all six earlier garden overlaps and both gnome conflicts
+  fixed.
+- [x] Check speaker framing, native portrait detail, color, HUD clearance,
+  delayed loads, reduced motion and all four applicants. Runtime `51cb7652`
+  passed 39 silent rendered frames, plus the campaign fixture with seven
+  forms, three inspections and restart. The campaign supplies an interview
+  receipt and prior introductions. Keyboard checks passed in both languages
+  on three profiles. Local evidence lives in `output/browser-ci/speakers`,
+  `output/three-days/city`, `output/unified`, `output/camera-review` and
+  `output/physics-review`.
+- [x] Independent scoped reviews. Physics reached all 17 survey targets and
+  checked 44 door approaches. Camera checks passed 51 cases per profile.
+  Follow-up review verified both player render paths, speaker-only obstruction
+  and restoration. A notice or sign can still cover world paint. Preserve
+  the unobstructed inset in those cases.
+- [ ] At the next handoff verify the live SHA and run with
+  `node tools/release.mjs --verify` from the published checkout. Publication
+  evidence belongs to the exact Pages run and release receipt. A release
+  commit cannot include its own final SHA or deployment result.
+
+**Remaining coverage** Physical Android, perceptual audio and a complete
+unassisted campaign remain open. High-resolution close-ups depend on available
+matching paintings. The remaining cast uses its live registered sprite.
+The primary cloud checkout at `Documents/GitHub/GermanySimulator` had
+unavailable Git metadata. The integration used the healthy
+`GermanySimulator-offline` repository and its registered worktrees. Recheck
+the cloud checkout and its older links when hydrated, without replacing them.
+
+## Earlier development notes
+
 ## November street pass · 16 December 2026
 
 **Local delivery** on `codex/amtliche-alltagskunst`, art revision `94488151`, fitted barrel and regression test `284a8aae`. The [illustrated audit](../assets/models/ALLTAGSKUNST.md) shows the street camera, the 13 parked vehicles, the allotments and the worn finishes. Updated the city renderer, original geometry, brush textures and cache versions. The quiz, voice assets, traffic behaviour, the optional asset kits and the interior scenes retain their existing owners.
@@ -197,7 +244,7 @@ feedback, the long wait and recognition at the final counter. The scripted
 runs establish event order. They do not measure natural travel time or
 player understanding.
 
-# Current combined release candidate — 19 October 2026
+## Archived combined candidate — 19 October 2026
 
 ## Klein-Korinthen and the garden promenade — 16 December 2026
 

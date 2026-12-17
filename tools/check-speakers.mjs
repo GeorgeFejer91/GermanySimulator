@@ -1,0 +1,209 @@
+// Inject deterministic positions and dialogue owners into the packaged build.
+// No shipping test endpoint. Draw the same meshes, decisions, office and HUD.
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {installedPlaywright,chromiumExecutable,serveDirectory} from './browser-harness.mjs';
+import {silenceBrowserAudio} from './browser-diagnostics.mjs';
+
+const root=process.argv[2]||'output/site',out='output/browser-ci/speakers';
+mkdirSync(out,{recursive:true});
+const {chromium}=installedPlaywright();
+const args=['--mute-audio','--enable-unsafe-swiftshader'];
+if(process.env.CHROMIUM_MESA==='1')args.push('--enable-gpu','--use-cmd-decoder=passthrough','--use-gl=angle','--use-angle=gl','--ozone-platform=x11','--ignore-gpu-blocklist');
+const browser=await chromium.launch({executablePath:chromiumExecutable(chromium),headless:true,args});
+const server=await serveDirectory(root),errors=[],results=[];
+try{
+ const page=await browser.newPage({viewport:{width:960,height:640},hasTouch:true});
+ await page.addInitScript(silenceBrowserAudio);
+ page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
+ page.on('console',msg=>{if(/Shader Error|VALIDATE_STATUS/.test(msg.text()))errors.push(msg.text())});
+ await page.route('https://**',route=>route.abort());
+ async function instrument(file,edits){
+  let body=readFileSync(join(root,file),'utf8').replace(/\r\n/g,'\n');
+  for(const [mark,extra] of edits){assert.ok(body.includes(mark),file+' fixture changed');body=body.replace(mark,extra+mark)}
+  await page.route('**/'+file+'*',r=>r.fulfill({contentType:'text/javascript; charset=utf-8',body}));
+ }
+ await instrument('game.js',[['requestAnimationFrame(loop);\n})();',
+   'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,startCitizenshipQuiz,takeDesk};']]);
+ await instrument('world3d.js',[
+   ['window.Germany3D={','window.lens={camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
+   ['sitter.rotation.y=Math.PI;', 'window.lens.sitter=sitter;']
+ ]);
+ await instrument('buergeramt.js',[['window.BuergeramtLevel={','window.office={view,refuseCounter,showCharacter,characters,story};']]);
+ let releaseTexture;
+ const delay=new Promise(resolve=>{releaseTexture=resolve});
+ await page.route('**/schwabingen-detail.webp*',async route=>{await delay;await route.continue()});
+ const wait=fn=>page.waitForFunction(fn,null,{timeout:90000});
+ const shot=async label=>{
+  await page.waitForTimeout(220);
+  const bytes=await page.screenshot({path:join(out,label+'.png')});
+  const data=await page.evaluate(()=>{
+   const world=document.getElementById('world3d');
+   const bounds=document.querySelector('#campaign-paper[open]')?.getBoundingClientRect();
+   const face=document.querySelector('.speaker-frame canvas,.quiz-portrait-frame canvas');
+   const r=face?.getBoundingClientRect();
+   const overlap=r&&!!face.closest('.speaker-frame')&&[...document.querySelectorAll('#city-notices>*,.city-status>*,#dialogue,.control-dock')].some(el=>{
+    const b=el.getBoundingClientRect();
+    return b.width&&b.height&&getComputedStyle(el).visibility==='visible'&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top;
+   });
+   let obscured=false;
+   if(face?.closest(".quiz-portrait-frame")){
+    // Hit-test the actual stacking order. The quiz sits above the city HUD.
+    const before=face.style.pointerEvents;
+    face.style.pointerEvents='auto';
+    try{
+     for(const dx of [.35,.5,.65])for(const dy of [.27,.43,.57]){
+      const stack=document.elementsFromPoint(r.left+r.width*dx,r.top+r.height*dy);
+      if(!stack.includes(face)||stack.slice(0,stack.indexOf(face)).some(el=>el.closest('button,#city-notices,.dialogue,.control-dock')))obscured=true;
+     }
+    }finally{face.style.pointerEvents=before}
+   }
+   let ink=0;
+   if(face){
+    const rgba=face.getContext('2d').getImageData(0,0,face.width,face.height).data;
+    for(let i=3;i<rgba.length;i+=4)if(rgba[i]>96)ink++;
+    ink/=face.width*face.height;
+   }
+   return {filter:getComputedStyle(world).filter,w:innerWidth,h:innerHeight,zoom:lens.camera.zoom,
+    portrait:r&&{overlap,obscured,detail:face.dataset.detail,pixels:face.width,left:r.left,width:r.width,top:r.top,bottom:r.bottom,ink},
+    desk:bounds&&{texels:lens.sitter.material.map.image.height,top:bounds.top,bottom:bounds.bottom},
+    fov:lens.amtCamera.fov};
+  });
+  // Sample the delivered pixels including CSS filters and any overlays.
+  const metrics=await page.evaluate(async ({png,box,desk})=>{
+   const image=await createImageBitmap(new Blob([Uint8Array.from(atob(png),c=>c.charCodeAt(0))],{type:'image/png'}));
+   const c=document.createElement('canvas'),s=Math.round(box?box.width*.38:innerHeight*(desk ? .13 : .16));
+   c.width=c.height=s;
+   const ctx=c.getContext('2d');
+   const x=box?box.left+box.width*.5:innerWidth/2;
+   const y=box?box.top+box.width*.42:innerHeight*(desk ? .22 : .35);
+   ctx.drawImage(image,Math.round(x-s/2),Math.round(y-s/2),s,s,0,0,s,s);image.close();
+   const rgba=ctx.getImageData(0,0,s,s).data;
+   let light=0,squares=0,colour=0,edges=0,last=0;
+   for(let i=0;i<rgba.length;i+=4){
+    const r=rgba[i],g=rgba[i+1],b=rgba[i+2],luma=.213*r+.715*g+.072*b;
+    light+=luma;squares+=luma*luma;
+    colour+=Math.max(r,g,b)-Math.min(r,g,b);
+    if((i/4)%s)edges+=Math.abs(luma-last);
+    last=luma;
+   }
+   const n=s*s;
+   return {light:Math.round(light/n),contrast:Math.round(Math.sqrt(squares/n-(light/n)**2)),chroma:Math.round(colour/n),edge:Math.round(100*edges/n)/100};
+  },{png:bytes.toString('base64'),box:data.portrait,desk:!!data.desk});
+  Object.assign(data,metrics);
+  console.log(label,JSON.stringify(data));results.push({label,...data});
+  assert.equal(data.filter,'none',label);
+  assert.ok(metrics.light>45&&metrics.light<235&&metrics.contrast>10&&metrics.chroma>13&&metrics.edge>1.3,label+' face lost detail or colour');
+  if(data.portrait){
+   const {ink,pixels,width,left,top,bottom}=data.portrait;
+   assert.ok(!data.portrait.obscured&&!data.portrait.overlap&&ink>.06&&width>=60&&pixels>=width&&left>=0&&top>=0&&left+width<=data.w&&bottom<=data.h,label+' cropped or empty portrait');
+  }
+  return data;
+ };
+ await page.goto(server.url,{waitUntil:'domcontentloaded'});
+ await wait(()=>window.Germany3D?.startupReady&&window.city&&!document.body.classList.contains('preloading'));
+ await page.keyboard.press('s');await wait(()=>city.state.dialogue);
+ await page.evaluate(()=>{
+  city.state.voiceOn=false;city.stopSpeech();
+  for(let n=0;city.state.dialogue&&n<16;n++)city.nextDialogue(true);
+ });
+ await page.locator('#campaign-paper[open] [data-decision="continue"]').click();
+ if(await page.evaluate(()=>!!document.fullscreenElement))await page.evaluate(()=>document.exitFullscreen());
+ await wait(()=>!city.state.modal&&!city.state.dialogue);
+ for(const role of ['street','swabian','parent','watcher','child','police']){
+  await page.evaluate(role=>{
+   const {player,npcs,state}=city;
+   if(role==='police'){
+    state.wanted=1;state.policeContactCooldown=0;
+    city.policeContact({x:player.x+40,y:player.y-28,facing:0,phase:0,policeVariant:'male'});return;
+   }
+   if(role==='child')city.summonJwdChild({actor:npcs.find(a=>a.jwdRole==='parent')});
+   const n=npcs.find(a=>role==='street'?a.id?.startsWith('city-'):a.jwdRole===role);
+   if(!n)throw Error('Missing actor '+role);
+   Object.assign(player,{x:n.x+45,y:n.y+36});
+   city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
+  },role);
+  await wait(()=>lens.camera.zoom>1.8&&lens.speakerPortrait.inspect().active);
+  if(role==='swabian'){
+   const fallback=await shot('waiting-for-detail');
+   assert.equal(fallback.portrait.detail,'live');releaseTexture();
+  }
+  await wait(()=>document.querySelector('.speaker-frame canvas')?.dataset.detail&&document.querySelector('.speaker-frame canvas').dataset.detail!=='live');
+  assert.ok((await shot(role)).portrait);
+  if(['swabian','street','police'].includes(role)){
+   for(const [width,height] of [[320,568],[844,390]]){
+    await page.setViewportSize({width,height});await shot(role+'-talk-'+width);
+   }
+   await page.setViewportSize({width:960,height:640});
+  }
+  await page.evaluate(()=>city.nextDialogue(true));
+  await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+ }
+ await wait(()=>lens.camera.zoom<1.01);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.evaluate(()=>{
+  const n=city.npcs.find(a=>a.jwdRole==='parent');
+  Object.assign(city.player,{x:n.x+45,y:n.y+36});
+  city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
+ });
+ await wait(()=>document.querySelector('.speaker-frame canvas')?.dataset.detail==='parent');
+ assert.ok((await shot('reduced-motion')).zoom<1.01);
+ await page.evaluate(()=>city.nextDialogue(true));
+ await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.evaluate(()=>{
+  for(const n of city.npcs){
+   if(!n.quizzer)continue;
+   Object.assign(city.player,{x:n.x+45,y:n.y+36});
+   if(city.startCitizenshipQuiz(n))return;
+  }
+  throw Error('Missing quiz actor');
+ });
+ await wait(()=>Germany3D.quizPortrait.active&&document.querySelector('.quiz-portrait-frame canvas')?.dataset.detail?.startsWith('quiz-'));
+ await shot('quiz');
+ await page.setViewportSize({width:390,height:844});await shot('quiz-phone');
+ await page.setViewportSize({width:844,height:390});await shot('quiz-landscape');
+ await page.evaluate(()=>{
+  document.getElementById('quiz-modal').hidden=true;
+  Object.assign(city.state,{quizQuestion:null,quizNpc:null,modal:false});
+  city.state.campaign.choices.swabian='protect';city.takeDesk();
+ });
+ await page.locator('[data-decision="take"]').click();
+ for(const role of ['swabian','parent','watcher','konrad']){
+  await page.evaluate(role=>{
+   city.state.campaign.desk.applicant=role;
+   const el=document.getElementById('paper-text');
+   el.textContent=GermanyCampaign.names[role]+' · '+el.textContent.split(' · ').slice(1).join(' · ');
+   Germany3D.sync();
+  },role);
+  await wait(()=>lens.sitter?.material.map?.image?.height>=700);
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+   await page.setViewportSize({width,height});
+   const data=await shot(role+'-'+width);
+   assert.ok(data.desk.texels>=700&&data.desk.top>=height*.36&&data.desk.bottom<=height+1);
+  }
+ }
+ await page.evaluate(()=>{
+  document.getElementById('campaign-paper').close();city.state.campaign.desk=null;
+  BuergeramtLevel.open({voiceOn:()=>false,subtitlesOn:()=>true,cinematics:false});
+  Object.assign(office.view,{x:3.9,z:-8.15,yaw:0,pitch:0});office.refuseCounter(3);
+ });
+ await wait(()=>lens.amtCamera.fov<45&&Germany3D.amtCharacters.some(a=>a.id==='clerk-desk-3'&&a.detail));
+ await shot('clerk');
+ await page.setViewportSize({width:844,height:390});await shot('clerk-landscape');
+ await page.setViewportSize({width:390,height:844});await shot('clerk-phone');
+ await page.evaluate(()=>{
+  const a=office.characters[1];
+  Object.assign(office.view,{x:a.x,z:a.z+1.6,yaw:0,pitch:0});office.showCharacter(a);
+ });
+ await wait(()=>Germany3D.amtCharacters.some(a=>a.name===office.characters[1].id&&a.detail));
+ await shot('patron-phone');
+ await page.setViewportSize({width:844,height:390});await shot('patron-landscape');
+ await page.setViewportSize({width:1280,height:720});await shot('patron');
+ assert.deepEqual(errors,[]);
+ console.log('PASS',results.length,'speaker frames');
+}finally{
+ writeFileSync(join(out,'report.json'),JSON.stringify({results,errors},null,2));
+ await browser.close();await server.close();
+}
