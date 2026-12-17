@@ -185,6 +185,9 @@ try{
  const ids=await page.evaluate(()=>[...new Set(city.npcs.map(lens.registeredStreetPaint).filter(Boolean))]);
  assert.ok(ids.length>=40,'street roster incomplete');
  for(const id of ids){
+  // Two consecutive examiners can inherit the previous speaker's high zoom
+  // and near-zero velocity. Start each examiner measurement from street view.
+  if(id.startsWith('quiz-'))await wait(()=>lens.camera.zoom<1.01);
   await page.evaluate(id=>{
    const n=city.npcs.find(a=>lens.registeredStreetPaint(a)===id);
    Object.assign(city.player,{x:n.x+45,y:n.y+36});
