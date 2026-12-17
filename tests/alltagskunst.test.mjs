@@ -6,6 +6,7 @@ import * as T from '../assets/vendor/three/0.186.0/build/three.core.js';
 import buildingData from '../building-catalogue.js';
 import survey from '../parking-survey.js';
 import {createStreetArt} from '../stadtmobiliar.js';
+import {createLevelDoor} from '../level-transitions.js';
 
 const window={};
 vm.runInNewContext(readFileSync(new URL('../jwd-gardens.js',import.meta.url),'utf8'),{window});
@@ -72,6 +73,51 @@ test('full default prop catalogue fits the shared print sheet, with no imported 
   for(const mesh of models){
     inspect(mesh);
     assert.ok(mesh.geometry.attributes.uv.array.every(v=>v>=0&&v<=1));
+  }
+});
+
+test('only three addresses get boarded windows and distressed walls, even when sharing a GLB',()=>{
+  const source=new T.BoxGeometry();source.deleteAttribute('uv');
+  for(const [family,worn,clean] of [
+    ['municipal-office','formulararchiv','buergeramt'],
+    ['berlin-block','mietpruefung','hausverwaltung'],
+    ['brick-utility','faxlager','tuev']
+  ]){
+    for(const id of [clean,worn,clean]){
+      const wall=new T.MeshStandardMaterial();wall.name=family==='brick-utility'?'brick':'concrete';
+      const model=new T.Group();model.add(new T.Mesh(source,wall));
+      art.facade(model,family,id);
+      art.finishBuilding(model,id);
+      assert.equal(wall.map,art.surface(id===worn?'plaster':'paper'),id);
+      const detail=model.children.at(-1),n=detail.geometry.attributes.normal;
+      inspect(detail);
+      // The crossed planks have slanting edges at +/- .369 radians.
+      const boards=Array.from({length:n.count},(_,i)=>n.getX(i)).some(x=>Math.abs(Math.abs(x)-Math.sin(.369))<1e-5);
+      assert.equal(boards,id===worn,id);
+    }
+  }
+});
+
+test('Berlin civic silhouettes stay on their lots, below the Bundestag and clear of the door',()=>{
+  for(const id of ['rathaus','post']){
+    const b=buildingData.catalogue.find(b=>b.id===id),w=b.w*.02,d=b.h*.02;
+    const model=art.landmark(id,w,d),bounds=inspect(model);
+    assert.ok(bounds.max.y>6&&bounds.max.y<8.2);
+    assert.ok(Math.abs(bounds.min.y)<1e-5);
+    assert.ok(bounds.min.x>=-w/2-.001&&bounds.max.x<=w/2+.001);
+    assert.ok(bounds.min.z>=-d/2-.001&&bounds.max.z<=d/2+.001);
+    const door=createLevelDoor(T,{width:1.4,height:2.1});
+    door.group.position.copy(model.userData.entrance);
+    const closed=new T.Box3().setFromObject(door.group,true);
+    assert.ok(closed.max.z<=d/2,id+' closed handles stay inside the lot');
+    const opening=new T.Box3().setFromObject(door.opening,true);
+    for(const x of [-.65,0,.65])for(const y of [.12,1.66,2.08]){
+      const ray=new T.Raycaster(new T.Vector3(x,y,d/2+.6),new T.Vector3(0,0,-1));
+      const hit=ray.intersectObject(model)[0];
+      assert.ok(hit&&hit.point.z<opening.min.z&&hit.distance<1,id+' portal behind the door');
+    }
+    door.dispose();
+    assert.equal(model.geometry,art.landmark(id,w,d).geometry);
   }
 });
 

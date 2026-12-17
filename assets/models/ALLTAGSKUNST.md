@@ -8,6 +8,19 @@ I used three questions for each family. Would the silhouette still make sense wi
 
 ![Twelve original street details and vehicle finishes rendered from the game](alltagskunst/strasse.jpg)
 
+## Berlin façades
+
+The street below the buildings keeps the November asphalt, cracked pavement and improvised repairs. Most offices and shops have intact glass, lighter plaster and straight awnings. The Bezirksfaxlager, Bundesformulararchiv and Mietprüfstelle keep the crossed boards and heavy weathering. The earlier Bürgeramt view below records the previous treatment.
+
+The buildings are original miniatures scaled for the existing lots and camera. The references informed the shapes and colours only.
+
+| Address | Architectural cues |
+| --- | --- |
+| Rathaus | The [Rotes Rathaus](https://www.berlin.de/en/attractions-and-sights/3559880-3104052-red-town-hall.en.html) inspired the red brick, rows of round arches and central [clock tower](https://www.berlin.de/rbmskzl/service/rotes-rathaus/rathausturm-928027.php). |
+| Deutsche Post | The [Postfuhramt on Oranienburger Straße](https://www.berlin.de/sehenswuerdigkeiten/3561393-3558930-postfuhramt.html) supplied the yellow clinker, blue and red courses, octagonal tower and paired domes. The portal faces the existing approach. |
+| Bürgeramt | The older [Rathaus Wedding](https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09030306) suggested plain red clinker, rectangular windows and a small shield. |
+| Amt für Stadtbild | Blue and white tile motifs recall [August Endell’s first courtyard at the Hackesche Höfe](https://www.hackesche-hoefe.de/de/architecture). |
+
 ## November in Klein-Korinthen
 
 ![Driving-school cars, a holiday estate and the garden patrol as seen through the city camera](alltagskunst/november.jpg)

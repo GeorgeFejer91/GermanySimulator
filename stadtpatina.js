@@ -171,7 +171,9 @@ export function createPatina(T,canvas){
       if(g.attributes.uv&&!projected.has(g))return;
       const name=m.name||'';
       if(/lamp-glass|screen|bottle-glass/.test(name))return;
-      const kind=/^(window-)?glass$/.test(name)?'glass':/wood/.test(name)?'wood':
+      // The light brush grain on the paper swatch has no cracks or rust.
+      // Keep the same sky in both sets of windows.
+      const kind=/^(window-)?glass$/.test(name)?'glass':building==='maintained'?'paper':/wood/.test(name)?'wood':
         /towel/.test(name)?'cloth':/skin|off-white|blue-coat|muted-red/.test(name)?'clay':
         building&&/stone|concrete|brick|cream/.test(name)?'plaster':'iron';
       if(m.map&&m.map!==maps.get(kind))return;

@@ -1,4 +1,4 @@
-import {createPatina,enamelWear} from './stadtpatina.js?v=20261216-november';
+import {createPatina,enamelWear} from './stadtpatina.js?v=20261217-fassaden';
 
 // One indexed mesh per assembly. Coordinates in Three world units, +Y up,
 // +Z front. Sun-bleached paint, cold reflections and enamel share one atlas.
@@ -34,12 +34,12 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
 
   const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,10,6),
     disc=new T.CylinderGeometry(1,1,1,16),colors=new Map();
-  function assembly(name){
+  function assembly(name,maintained=false){
     const pos=[],rgb=[],uv=[],indices=[];
     const v=new T.Vector3(),m=new T.Matrix4(),rotation=new T.Quaternion(),up=new T.Vector3(0,1,0);
     const coat=name.startsWith('Hans-Peter')||name.startsWith('Hände')||name.startsWith('Schwarz');
     const clay=name.startsWith('Gartenzwerg')||name.startsWith('Rasenaufsicht')||name.startsWith('Imbiss');
-    const skin=c=>c===glass?'glass':c===wood||c===chalk?'wood':c===milk?'paper':coat?'cloth':clay?'clay':'iron';
+    const skin=c=>c===glass?'glass':c===wood||c===chalk?'wood':c===milk||maintained?'paper':coat?'cloth':clay?'clay':'iron';
     function vertex(c,x,y,z,tex){
       if(!colors.has(c))colors.set(c,new T.Color(c));
       const {r,g,b}=colors.get(c);
@@ -58,7 +58,7 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     }
     function quad(c,a,b,d,e,tex){
       const i=pos.length/3;
-      const kind=c===glass?'glass':'lacquer';
+      const kind=c===glass?'glass':maintained?'paper':'lacquer';
       [a,b,d,e].forEach((p,j)=>vertex(c,...p,tex?.[j]||patina.paintUV(kind,j===1||j===2?1:0,j<2?0:1)));
       indices.push(i,i+1,i+2,i,i+2,i+3);
     }
@@ -765,15 +765,166 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     root.userData.ll.add(boot);root.userData.rl.add(boot.clone());
   }
 
+  // Two low relief street miniatures. The tower and cupolas share the wall's
+  // draw call and sightlines. Keep all the masonry inside the actual parcel.
+  function landmark(id,w,d){
+    return repeated('landmark/'+id+'/'+w+'/'+d,()=>{
+      const town=id==='rathaus',z=d/2;
+      const {box,quad,cylinder,oval,add,finish}=assembly(town?'Rotes Rathaus':'Postfuhramt',true);
+      const brick=town?0xe86748:0xffd379,trim=town?0xff9b6b:0xffe8b3,
+        bond=town?0xa73a27:0xb74b32,roof=town?0x60696c:0x61a498,
+        stone=0xb6a593,frame=0xe6d6b8,pane=0x516e82;
+      const top=town?4.56:4.29;
+      box(brick,0,top/2,-.08,w-.32,top,d-.26);
+      box(stone,0,.15,-.095,w-.16,.3,d-.23);
+      for(const [h,c,t] of [[2.03,bond,.16],[2.16,trim,.08]])
+        for(const s of sides)box(c,s*(w+1.66)/4,h,-.06,(w-1.66)/2,t,d-.12);
+      for(const [h,c,t] of [[top-.25,bond,.14],[top-.12,trim,.08],[top,roof,.14]])
+        box(c,0,h,-.06,w,t,d-.12);
+      // Raised parapet and standing seams read from the high street camera.
+      for(const s of sides){
+        box(brick,0,top+.139,s*(z-.22),w-.08,.21,.217);
+        box(trim,0,top+.258,s*(z-.22),w-.04,.055,.243);
+        for(let i=1;i<=6;i++)box(town?0x78838a:0x47756f,s*i,top+.08,0,.049,.048,d-.48);
+      }
+      // Round-headed windows with a radial brick surround and stone sill.
+      function fanlight(x,spring,r,front,outer){
+        const point=(a,radius)=>[x+radius*Math.cos(a),spring+radius*Math.sin(a),front];
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/8,b=a+Math.PI/8;
+          quad(i%2?outer:trim,point(a,r),point(a,r+.103),point(b,r+.103),point(b,r));
+          if(i%2===0)quad(pane,[x,spring,front],point(a,r),point(b,r),point(b+Math.PI/8,r));
+        }
+      }
+      function arch(x,y,r,h,front,outer){
+        const spring=y+h-r;
+        fanlight(x,spring,r,front,outer);
+        box(glass,x,(spring+y)/2,front-.05,2*r,h-r,.1);
+        for(const s of sides)box(outer,x+s*(r+.05),(spring+y)/2,front-.05,.1,h-r,.1);
+        box(frame,x,y+h*.49,front+.012,.042,h,.023);
+        box(frame,x,spring,front+.014,r*2,.044,.024);
+        box(trim,x,y-.045,front-.012,2*r+.34,.09,.124);
+      }
+      for(const s of sides){
+        for(let i=0;i<(town?4:3);i++){
+          const x=s*(town?1.98+i*1.33:2.27+i*1.58);
+          arch(x,.49,town?.39:.573,1.3,z-.13,bond);
+          arch(x,2.52,town?.438:.502,1.35,z-.13,town?trim:blue);
+          box(bond,x,2.316,z-.157,1.03,.187,.055);
+          box(town?trim:blue,x,2.316,z-.116,.88,.107,.04);
+          if(!town&&i<2)cylinder(trim,x+s*.79,1.77,z-.127,.154,.087,.154,half);
+        }
+        for(const x of [s*1.35,s*(w/2-.34)]){
+          box(bond,x,top/2,z-.13,.31,top,.24);
+          box(trim,x,top/2,z-.012,.15,top,.024);
+          box(brick,x,top+.073,z-.28,.46,.32,.5);
+          box(trim,x,top+.26,z-.28,.51,.073,.53);
+        }
+        for(const h of [1.12,3.2]){
+          for(let i=-2;i<=2;i++){
+            box(trim,s*(w/2-.13),h,i*1.47,.085,1.43,.93);
+            box(pane,s*(w/2-.084),h,i*1.47,.038,1.23,.73);
+          }
+          for(let i=0;i<5;i++){
+            const x=s*(.63+i*1.25),back=-z+.021;
+            quad(glass,[x+.4,h-.62,back],[x-.4,h-.62,back],[x-.4,h+.62,back],[x+.4,h+.62,back]);
+          }
+        }
+      }
+      // Recess the portal behind the black opening of the shared hinged door.
+      box(brick,0,2.17,z-.78,2.64,4.34,1.15);
+      box(ink,0,1.055,z-.221,1.64,2.11,.052);
+      for(const s of sides)box(trim,s*.935,1.15,z-.119,.21,2.3,.23);
+      box(bond,0,2.35,z-.067,2.34,.26,.134);
+      if(town){
+        for(const x of [-.68,0,.68])arch(x,2.79,.215,1.13,z-.062,bond);
+        // The campanile, twin belfry openings, gilt minute marks and hipped cap.
+        box(brick,0,5.63,z-1.23,2.25,3.52,2.26);
+        for(const y of [4.57,5.72,7.19,7.38])
+          box(y===7.19?bond:trim,0,y,z-1.23,2.45,.113,2.43);
+        for(const s of sides){
+          arch(.37*s,4.79,.209,.716,z-.075,bond);
+          box(bond,.969*s,5.73,z-.068,.164,2.94,.114);
+          box(trim,.969*s,5.73,z-.013,.066,2.94,.021);
+        }
+        const dial=6.465;
+        cylinder(trim,0,dial,z-.069,.665,.079,.665,half);
+        cylinder(0x263336,0,dial,z-.027,.593,.036,.593,half);
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6;
+          box(0xffdd85,.49*Math.sin(a),dial+.49*Math.cos(a),z-.006,.053,.124,.012,0,0,-a);
+        }
+        box(milk,-.14,dial+.075,z-.005,.35,.061,.01,0,0,-.49);
+        box(milk,.17,dial+.14,z-.005,.48,.058,.01,0,0,.69);
+        const cap=new T.CylinderGeometry(.13,1,.6,4,1,false,Math.PI/4);
+        add(cap,roof,0,7.734,z-1.23,1.72,1,1.72);
+        box(gold,0,8.069,z-1.23,.085,.163,.085);
+      }else{
+        // Oranienburger Straße. Blue and red ceramic courses, octagonal
+        // lantern over the portal and two small copper domes.
+        fanlight(0,2.85,1.094,z-.034,blue);
+        for(let i=-2;i<=2;i++){
+          const a=i*Math.PI/6;
+          box(trim,.55*Math.sin(a),2.85+.55*Math.cos(a),z-.021,.04,1.099,.028,0,0,-a);
+        }
+        box(blue,0,2.815,z-.053,2.37,.078,.099);
+        const drum=new T.CylinderGeometry(1,1,1,8,1,false,Math.PI/8);
+        const cap=new T.CylinderGeometry(.46,1,1,8,1,false,Math.PI/8);
+        const center=z-1.69;
+        add(drum,brick,0,4.76,center,1.64,1.09,1.64);
+        for(const y of [4.44,5.27])add(drum,blue,0,y,center,1.72,.1,1.72);
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4;
+          for(const s of sides)box(pane,1.53*Math.sin(a)+s*.275*Math.cos(a),4.855,
+            center+1.53*Math.cos(a)-s*.275*Math.sin(a),.395,.577,.04,0,a);
+        }
+        add(cap,roof,0,5.771,center,1.79,.954,1.79);
+        add(drum,0x345955,0,6.27,center,.84,.114,.84);
+        for(const s of sides){
+          const x=s*2.35;
+          add(drum,trim,x,4.67,center,.69,.74,.69);
+          add(drum,bond,x,4.976,center,.731,.131,.731);
+          oval(roof,x,5.042,center,.703,.773,.703);
+          cylinder(gold,x,5.844,center,.051,.32,.051);
+        }
+      }
+      const model=finish();
+      model.userData.entrance={x:0,y:0,z:z-.1};
+      return model;
+    });
+  }
+
+  const boarded=new Set(['formulararchiv','mietpruefung','faxlager']);
+  const masonry={
+    buergeramt:0xb2624c,hausverwaltung:0xe6cf9e,stadtbild:0xf2eee0,auslaender:0xcacbc1,
+    polizei:0xb1bfc0,finanzamt:0xd9cbb4,krankenkasse:0xc4d8d0,sparkasse:0xdbbca8,
+    faxamt:0xc7c5bd,ordnungsamt:0xc3b7a3,terminamt:0xdcd2ba,querungsamt:0xb7c5c6,
+    fundbuero:0xd1c4ad,laermamt:0xc3caba,spaeti:0xe4ddbb,imbiss:0xefe3c9
+  };
+  // Apply finishes only after registerMaterials has isolated each building.
+  // The GLB source and geometry are shared by both kept and boarded addresses.
+  function finishBuilding(model,id){
+    if(boarded.has(id)){patina.weather(model,true);return}
+    model.traverse(o=>{
+      const m=o.material;
+      if(!m||m.map||Array.isArray(m))return;
+      if(masonry[id]&&['limestone','concrete'].includes(m.name))m.color.setHex(masonry[id]);
+      if(id==='buergeramt'&&m.name==='stone-trim')m.color.setHex(0xda9974);
+      if(id==='stadtbild'&&m.name==='stone-trim')m.color.setHex(0x578ba8);
+      if(id==='hausverwaltung'&&m.name==='stone-trim')m.color.setHex(0xffefd0);
+    });
+    patina.weather(model,'maintained');
+  }
+
   // Architectural details use the four authored façade grids. They enter the
   // same per-building material registry as the walls, including obstruction fade.
   function facade(model,family,id){
-    patina.weather(model,true);
-    const accent=({sparkasse:red,post:gold,polizei:blue,finanzamt:green,krankenkasse:0x31818b,
+    const worn=boarded.has(id);
+    const accent=({sparkasse:red,polizei:blue,finanzamt:green,krankenkasse:0x31818b,
       auslaender:0x825c48,ordnungsamt:blue,terminamt:gold,faxamt:gold,laermamt:red,
       buergeramt:0x912820,formulararchiv:0x667344,imbiss:red,spaeti:green})[id]||0x364f67;
-    const details=repeated(family+accent,()=>{
-      const {box,oval,finish}=assembly('Amtsfassade / '+family);
+    const details=repeated(family+'/'+id,()=>{
+      const {box,oval,finish}=assembly('Amtsfassade / '+family,!worn);
       function noticeboard(x,y,z){
         box(ink,x,y,z,1.02,1.21,.059);
         box(wood,x,y,z+.035,.966,1.147,.021);
@@ -791,37 +942,61 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
         }
       }
       if(family==='municipal-office'){
-        // A filing cabinet writ large. The blinds have given up.
-        repair(5,3.6,4.217);
+        if(worn)repair(5,3.6,4.217);
         noticeboard(-2.011,1.391,4.169);
-        box(0x604836,5.876,3.741,4.181,.119,7.263,.114);
+        box(worn?0x604836:steel,5.876,3.741,4.181,.119,7.263,.114);
         for(const y of [.61,2.58,4.83,6.51])box(steel,5.876,y,4.2,.227,.098,.126);
+        // Rathaus Wedding's sober clinker grid, small stone shield and quiet entrance.
+        if(id==='buergeramt'){
+          for(const y of [2.78,4.59,5.01,6.98])box(0x913e31,0,y,4.069,12,.071,.123);
+          box(milk,0,3.68,4.065,.84,.83,.145);
+          box(milk,0,3.34,4.062,.61,.61,.142,0,0,Math.PI/4);
+          box(accent,0,3.975,4.147,.709,.113,.025);
+          box(ink,0,3.54,4.149,.266,.452,.027,0,0,-.24);
+          oval(ink,-.094,3.78,4.155,.145,.133,.029);
+        }
         for(const [row,y] of [2.55,4.8,7.22].entries()){
           box(accent,0,y,4.14,12.12,.117,.037);
+          if(!worn&&id!=='faxamt')continue;
           box(ink,-5.012,y-.185,4.163,1.325,.257,.069);
           box(milk,-5.012,y-.185,4.204,1.21,.174,.017);
           for(let i=0;i<=row;i++)box(accent,-5.47+i*.22,y-.185,4.22,.144,.158,.017);
         }
-        for(const x of [-3,-1,1,3,5]){
+        if(worn)for(const x of [-3,-1,1,3,5]){
           const slats=x===1?6:x===-3?4:2;
           for(let i=0;i<slats;i++)box(0xb7b19d,x,6.51-i*.115,4.153,1.27,.087,.06,.22,0,x===1&&i>2?-.052*i:0);
         }
         for(const [i,c] of [ink,red,gold].entries())box(c,0,2.411-i*.056,4.981,3.094,.056,.021);
       }else if(family==='berlin-block'){
         noticeboard(1.132,1.471,4.108);
-        repair(-2.45,6.09,4.207);
-        for(const x of [-4.9,0,4.9]){
+        if(worn)repair(-2.45,6.09,4.207);
+        if(id==='stadtbild'){
+          // White and cobalt glazed spandrels from the first Hackescher Hof.
+          for(const x of [-3.675,-1.225,1.225,3.675]){
+            box(blue,x,5.012,4.071,.207,4.62,.132);
+            for(const y of [2.86,5.06,7.16])box(0x81b8bb,x,y,4.164,.33,.33,.064,0,0,Math.PI/4);
+          }
+          for(const x of [-4.9,-2.45,0,2.45,4.9]){
+            box(blue,x,7.48,4.132,2.27,.334,.084);
+            for(let i=-2;i<=2;i++)box(i%2?milk:0x78b2c3,x+i*.39,7.48,4.19,.221,.221,.046,0,0,Math.PI/4);
+          }
+        }else for(const x of [-4.9,0,4.9]){
           box(green,x,4.321,4.192,1.31,.201,.135);
           for(let i=-2;i<=2;i++)oval(i%2?red:milk,x+i*.241,4.528,4.183,.144,.142,.118);
+          if(id==='hausverwaltung'){
+            box(milk,x,2.809,4.193,1.93,.137,.487);
+            box(ink,x,3.508,4.406,1.874,.069,.061);
+            for(let i=-4;i<=4;i++)box(ink,x+i*.227,3.17,4.406,.041,.65,.043);
+          }
         }
       }else if(family==='brick-utility'){
-        repair(-3.7,2.39,3.707);noticeboard(1.948,1.5,3.565);
+        if(worn)repair(-3.7,2.39,3.707);
+        noticeboard(1.948,1.5,3.565);
         for(let i=-5;i<=5;i++)box(i%2?milk:accent,i*.302,3.158,4.426,.303,.156,.036);
         for(const x of [-4.84,4.84])for(let i=0;i<6;i++)box(i%2?ink:gold,x,.648+i*.216,3.674,.235,.215,.029);
       }else{
         noticeboard(-1.106,1.447,2.67);
-        for(let i=-8;i<=8;i++)box(i%2?milk:accent,i*.474,i===6?2.799:2.883,3.084,.474,.265,.042,0,0,i===6?.19:0);
-        for(let i=0;i<5;i++)box(steel,2.551,2.451-i*.137,2.695,2.366,.122,.04,0,0,-.045*i);
+        for(let i=-8;i<=8;i++)box(i%2?milk:accent,i*.474,2.883,3.084,.474,.265,.042);
       }
       return finish();
     });
@@ -833,5 +1008,5 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
     for(const mesh of templates.values())mesh?.geometry.dispose();
     material.dispose();texture.dispose();patina.dispose();
   }
-  return {surface:patina.surface,weather:patina.weather,parkedCar,enamel,streetProp,lawn,gnome,snack,dress,outfit,facade,dispose};
+  return {surface:patina.surface,weather:patina.weather,parkedCar,enamel,streetProp,lawn,gnome,snack,dress,outfit,facade,finishBuilding,landmark,dispose};
 }

@@ -1,4 +1,4 @@
-import {createStreetArt} from './stadtmobiliar.js?v=20261216-november';
+import {createStreetArt} from './stadtmobiliar.js?v=20261217-fassaden';
 import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261217-detail';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
@@ -407,8 +407,7 @@ function showRendererFailure(error){
   const germanPropUrl=file=>"./assets/models/german-props/"+file+".glb?v=20260929-props1";
   const buildingModels={
     hausverwaltung:cityModelUrl("berlin-block"),mietpruefung:cityModelUrl("berlin-block"),
-    rathaus:cityModelUrl("berlin-block"),stadtbild:cityModelUrl("berlin-block"),
-    post:cityModelUrl("brick-utility"),tuev:cityModelUrl("brick-utility"),
+    stadtbild:cityModelUrl("berlin-block"),tuev:cityModelUrl("brick-utility"),
     baumarkt:cityModelUrl("brick-utility"),faxlager:cityModelUrl("brick-utility"),
     reinigung:cityModelUrl("brick-utility"),spaeti:cityModelUrl("neighborhood-shop"),imbiss:cityModelUrl("neighborhood-shop"),
     bundestag:"./assets/models/bundestag/bundestag.glb",
@@ -697,8 +696,8 @@ function showRendererFailure(error){
       slot.entrance={x:model.position.x,y:model.position.y+(landmark?5.4*sy:0),z:model.position.z+entranceZ*sz+.10};
       if(landmark){const apron=box(w,.07,d,M.walk,0,.035,0,slot.group);apron.userData.occlusionDecoration=true}
       if(family)art.facade(model,family,slot.building.id);
-      else if(url.includes('/german-props/'))art.weather(model,true);
       slot.group.add(model);slot.model=model;slot.fallback.visible=false;registerMaterials(model,slot);
+      if(family||url.includes('/german-props/'))art.finishBuilding(model,slot.building.id);
       if(slot.building.id==="buergeramt"&&buergeramtDoorGlow){
         // Authored municipal-office glass entrance, before its metal handles/trim.
         buergeramtDoorGlow.group.position.set(model.position.x,.85,model.position.z+4.17*sz);
@@ -813,7 +812,8 @@ function showRendererFailure(error){
     const g=new T.Group(),fallback=new T.Group(),w=b.w*S,d=b.h*S,home=b.id==="jwd-home",villa=b.variant==="villa",landhaus=b.variant==="landhaus",storeys=Math.max(1,Math.min(3,b.storeys||(villa?2:1))),wallHeight=b.storeys?2.65+(storeys-1)*2.4:villa?Math.min(4.4,Math.max(3.35,b.hgt*H*.67)):landhaus?2.75:2.65,roofHeight=b.storeys?Math.min(w*.44,Math.max(.9,b.hgt*H-wallHeight)):Math.max(.9,b.hgt*H-wallHeight);
     const stucco={"jwd-fink":0xd9c8a0,"jwd-kranz":0xb2c4ba,"jwd-villa-linde":0xd6cdb7,"jwd-villa-wald":0xbdc9bb,"jwd-landhaus":0xcbad91};
     const plaster=mat(home?0xaaa18b:b.wallColor??stucco[b.id]??0xd2c5ae),roof=mat(home?0x514d42:b.roofColor??(b.id==="jwd-villa-linde"?0x62646a:landhaus?0x705444:0x884f3c)),trim=mat(home?0x655e4e:0xe7dfc9),hedge=mat(0x455b38),wood=mat(landhaus?0x526350:0x75604b),glass=mat(0xcbd6cf,.6),linen=mat(0xc7baa2);
-    plaster.map=art.surface("plaster");roof.map=art.surface("iron");wood.map=art.surface("wood");
+    if(home){plaster.map=art.surface("plaster");roof.map=art.surface("iron")}
+    wood.map=art.surface("wood");
     glass.map=art.surface("glass");linen.map=art.surface("cloth");trim.map=art.surface("wood");
     const owned=[plaster,roof,trim,hedge,wood,glass,linen],unit=new T.BoxGeometry(1,1,1);
     const part=(name,x,y,z,sx,sy,sz,material)=>{const mesh=new T.Mesh(unit,material);mesh.name=name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);fallback.add(mesh);return mesh};
@@ -916,8 +916,16 @@ function showRendererFailure(error){
       const slot={building:b,group:g,fallback:g,label:built.label,model:null,materials:new Set(),opacity:1};buildingSlots.push(slot);registerMaterials(g,slot);
       for(const material of built.materials)material.dispose();return;
     }
-    const g=new T.Group(),fallback=new T.Group(),w=b.w*S,d=b.h*S,h=Math.max(2.8,b.hgt*H),shop=b.id==="krugers-kugellager",cols=[0x65645f,0x706f69,0x5c5d59,0x7a7871],bm=mat(shop?0xe8dac3:cols[i%cols.length],.98);
-    bm.map=art.surface("plaster");
+    const g=new T.Group(),fallback=new T.Group(),w=b.w*S,d=b.h*S;
+    if(b.id==="rathaus"||b.id==="post"){
+      const model=art.landmark(b.id,w,d),label=buildingPlacard(b,w,0,2.48,d/2+.065);
+      g.add(model,label);g.position.set(X(b.x+b.w/2),0,Z(b.y+b.h/2));world.add(g);
+      fallback.visible=false;
+      const slot={building:b,group:g,fallback,label,model,entrance:model.userData.entrance,materials:new Set(),opacity:1};
+      const original=label.material;buildingSlots.push(slot);registerMaterials(g,slot);original.dispose();
+      return;
+    }
+    const h=Math.max(2.8,b.hgt*H),shop=b.id==="krugers-kugellager",cols=[0x65645f,0x706f69,0x5c5d59,0x7a7871],bm=mat(shop?0xe8dac3:cols[i%cols.length],.98);
     g.add(fallback);box(w,h,d,bm,0,h/2,0,fallback);box(w*1.03,.16,d*1.03,mat(shop?0xf36b17:0x89877f),0,h+.08,0,fallback);
     const dx=(b.doorX-(b.x+b.w/2))*S;box(Math.min(1.3,w*.18),1.7,.1,M.dark,dx,.85,d/2+.06,fallback);
     if(shop){box(w*.98,.6,.12,mat(0xd72b67),0,2.10,d/2+.08,fallback);box(w*.98,.11,.64,mat(0xffe2b5),0,1.80,d/2+.30,fallback)}
