@@ -3,7 +3,7 @@ import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261216-sprite-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
-import {createStreetPortraitDisplay,portraitPath} from './street-character-portrait.js?v=20261217-closeup';
+import {createStreetPortraitDisplay,portraitPath} from './street-character-portrait.js?v=20261217-cast';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
 import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261023-realtime-performance';

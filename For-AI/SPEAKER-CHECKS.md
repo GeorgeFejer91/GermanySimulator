@@ -19,6 +19,11 @@ A screenshot of one applicant cannot clear another speaker.
 3. Inspect the new PNGs and report in `output/browser-ci/speakers/` and
    the campaign captures in `output/three-days/city/`. The browser routine
    supplies positions and speakers. It exercises the real renderer and HUD.
+   At this release the 94 frames cover every one of the 40 street identities
+   present in a new game, all four counters, eight moving and three seated
+   office characters, all four applicants and the other interaction cases.
+   Expand the sample list when the cast grows. Keep the eye on the room side
+   of the rear wall for both entrance routes.
    Also walk into each changed encounter in the running game. Cover German and
    English, voice on in a muted browser, captions without voice, speaker
    changes, interruption, dismissal, pause, re-entry and rotation. Use real

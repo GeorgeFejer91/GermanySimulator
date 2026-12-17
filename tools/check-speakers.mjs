@@ -27,7 +27,7 @@ try{
  await instrument('game.js',[['requestAnimationFrame(loop);\n})();',
    'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,startCitizenshipQuiz,takeDesk};']]);
  await instrument('world3d.js',[
-   ['window.Germany3D={','window.lens={camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
+   ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
    ['sitter.rotation.y=Math.PI;', 'window.lens.sitter=sitter;']
  ]);
  await instrument('buergeramt.js',[['window.BuergeramtLevel={','window.office={view,refuseCounter,showCharacter,characters,story};']]);
@@ -140,6 +140,22 @@ try{
   await page.evaluate(()=>city.nextDialogue(true));
   await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
  }
+ // Exercise each registered resident independently of the randomized quiz bag.
+ await page.setViewportSize({width:390,height:844});
+ const ids=await page.evaluate(()=>[...new Set(city.npcs.map(lens.registeredStreetPaint).filter(Boolean))]);
+ assert.ok(ids.length>=40,'street roster incomplete');
+ for(const id of ids){
+  await page.evaluate(id=>{
+   const n=city.npcs.find(a=>lens.registeredStreetPaint(a)===id);
+   Object.assign(city.player,{x:n.x+45,y:n.y+36});
+   city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
+  },id);
+  await page.waitForFunction(id=>document.querySelector('.speaker-frame canvas')?.dataset.detail===id,id,{timeout:30000});
+  const data=await shot(id);assert.equal(data.portrait.detail,id);
+  await page.evaluate(()=>city.nextDialogue(true));
+  await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+ }
+ await page.setViewportSize({width:960,height:640});
  await wait(()=>lens.camera.zoom<1.01);
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>{
@@ -201,6 +217,36 @@ try{
  await shot('patron-phone');
  await page.setViewportSize({width:844,height:390});await shot('patron-landscape');
  await page.setViewportSize({width:1280,height:720});await shot('patron');
+ // Keep the eye on the inside of the office wall at the two entrance routes.
+ await page.setViewportSize({width:390,height:844});
+ for(const [index,x] of [-5.8,-1.6,3.9,6.2].entries()){
+  await page.evaluate(([i,x])=>{
+   Object.assign(office.view,{x,z:-8.15,yaw:.24,pitch:-.14});
+   office.refuseCounter(i+1);
+  },[index,x]);
+  await page.waitForFunction(i=>Germany3D.amtCharacters.some(a=>a.id==='clerk-desk-'+(i+1)&&a.detail),index,{timeout:30000});
+  await shot('clerk-'+(index+1));
+ }
+ const count=await page.evaluate(()=>office.characters.length);assert.ok(count>=8);
+ for(let i=0;i<count;i++){
+  const id=await page.evaluate(i=>{
+   const a=office.characters[i],reverse=a.z>3.5;
+   Object.assign(office.view,{x:a.x,z:a.z+(reverse?-1.6:1.6),yaw:reverse?Math.PI:0,pitch:0});
+   office.showCharacter(a);return a.id;
+  },i);
+  await page.waitForFunction(id=>Germany3D.amtCharacters.some(a=>a.name===id&&a.detail),id,{timeout:30000});
+  await shot('moving-'+id);
+ }
+ const patrons=await page.evaluate(()=>Object.keys(office.story.patrons));assert.ok(patrons.length>=3);
+ for(const id of patrons){
+  await page.evaluate(id=>{
+   const a=office.story.patrons[id];
+   Object.assign(office.view,{x:a.x,z:a.z+1.6,yaw:0,pitch:0});
+   office.showCharacter({id,static:true});
+  },id);
+  await page.waitForFunction(id=>Germany3D.amtCharacters.some(a=>a.id===id&&a.detail),id,{timeout:30000});
+  await shot('patron-'+id);
+ }
  assert.deepEqual(errors,[]);
  console.log('PASS',results.length,'speaker frames');
 }finally{

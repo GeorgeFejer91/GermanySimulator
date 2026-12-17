@@ -32,3 +32,19 @@ level 5, keeping alpha. Inspect each decoded face against the current actor.
 | patrol-male | assets/sprite-sources/berlin-street-20261022/police-patrol-male-expressionist-v7.png | 25 | 0 | 388 |
 | patrol-female | assets/sprite-sources/berlin-street-20261022/police-patrol-female-expressionist-v4.png | 145 | 0 | 321 |
 | child | assets/sprite-sources/neighbors/theodore-directions.png | 48 | 94 | 449 |
+| crowd-klaus-dieter-knoedel | Sandale standing paint, standing0.png | 55 | 3 | 221 |
+| jwd-ede-einbruch | Sandale standing paint, standing0.png | 50 | 603 | 232 |
+| stadt-herbert-rasenaufsicht | Sandale standing paint, standing1.png | 66 | 10 | 174 |
+| stadt-waltraud-ordnung | Sandale standing paint, standing1.png | 322 | 11 | 174 |
+| stadt-erwin-archiv | Sandale standing paint, standing1.png | 584 | 4 | 176 |
+| stadt-heinz-mietnachweis | Sandale standing paint, standing1.png | 844 | 5 | 176 |
+| stadt-monika-zebra | Sandale standing paint, standing1.png | 53 | 482 | 179 |
+| stadt-joachim-fundsache | Sandale standing paint, standing1.png | 319 | 484 | 178 |
+| stadt-norbert-faxrolle | Sandale standing paint, standing1.png | 578 | 480 | 180 |
+| stadt-edeltraud-trennung | Sandale standing paint, standing1.png | 845 | 483 | 178 |
+| crowd-elfriede-eingabe | Sandale standing paint, standing1.png | 51 | 966 | 177 |
+| crowd-manfred-mittagsruhe | Sandale standing paint, standing1.png | 317 | 965 | 177 |
+| crowd-ruediger-rasenkante | Sandale standing paint, standing1.png | 580 | 959 | 180 |
+| crowd-irmgard-aktenordner | assets/sprite-sources/berlin-street-20261022/crowd-irmgard-aktenordner-expressionist-v5.png | 276 | 6 | 266 |
+
+The two December Sandale standing sheets are the original locally retained ImageGen masters for the sprite delivery in `1b9b3dba`. Preserve the encoded portraits with the game. The original source SHA-256 values are `b6b276e7322fcef18e425f4c2b4ccda4f751d2ddb453170a2796c6904670e9fe` for standing0.png and `5e4bf99e17e2dd5341ce0f2c4ac234808cc78669d1bf72f7151d95e2c1f30bc9` for standing1.png.

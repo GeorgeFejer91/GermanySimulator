@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../assets/vendor/three/0.186.0/build/three.module.min.js';
-import {createStreetPortraitDisplay} from '../street-character-portrait.js';
+import {readFileSync} from 'node:fs';
+import {createStreetPortraitDisplay,portraitPath} from '../street-character-portrait.js';
 
 function fixture(){
  const image={style:{opacity:'.7'}},children=[],writes=[];
@@ -57,4 +58,35 @@ test('sRGB target pixels are unassociated in linear light before straight-alpha 
  f.display.update(f.mesh,f.actor,0);
  assert.deepEqual([...f.writes[0].slice(0,4)],[90,47,26,128]);
  f.display.dispose();
+});
+
+test('each registered street speaker resolves to its own detailed source',()=>{
+ const {characters}=JSON.parse(readFileSync('assets/characters/street/manifest.json','utf8'));
+ const residents=Object.keys(characters).filter(id=>!['spieler-hans-peter-mustermann','polizei-heinrich-wachtmeister'].includes(id));
+ const portraits=new Set();
+ for(const id of [...residents,'child','patrol-male','patrol-female']){
+  const path=portraitPath(id);
+  assert.ok(path&&!portraits.has(path),id);
+  portraits.add(path);
+  const bytes=readFileSync(path);
+  assert.equal(bytes.toString('ascii',8,12),'WEBP',id);
+ }
+ assert.equal(portraitPath('unregistered'),null);
+});
+
+test('delayed detail picks up the speaker clock and never takes ownership of a source texture',()=>{
+ const f=fixture(),id='stadt-monika-zebra',texture=new THREE.Texture();
+ let disposed=0;
+ texture.addEventListener('dispose',()=>disposed++);
+ assert.ok(f.display.update(f.mesh,f.actor,0,{id,texture,opening:.2}));
+ assert.equal(f.children[0].dataset.detail,'live');
+ texture.image={width:179,height:179};
+ assert.ok(f.display.update(f.mesh,f.actor,1,{id,texture,opening:.7}));
+ const drawn=f.draws.at(-1);
+ assert.equal(f.children[0].dataset.detail,id);
+ assert.equal(drawn.material.map,texture);
+ assert.equal(drawn.material.userData.opening.value,.7);
+ f.display.update(f.mesh,f.actor,2,{id,texture});
+ assert.equal(drawn.material.userData.opening.value,0);
+ f.display.clear();assert.equal(disposed,0);assert.equal(f.children.length,0);
 });
