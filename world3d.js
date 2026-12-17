@@ -1610,14 +1610,21 @@ function showRendererFailure(error){
   }
   function displayedStreetRoot(root){const view=root.userData.streetPaintView;return view?.host.visible?view.host:root}
   const speakerHead=new T.Vector3(),speakerChest=new T.Vector3();
+  const silhouette=[[0,.2],[0,.65],[0,.9],[-.12,.9],[.12,.9],[0,1.4]];
+  const bodyTargets=silhouette.map(()=>new T.Vector3());
   function conversationSightlines(speaker){
     const points=streetPlayerSightlineTargets();
-    if(!speaker||!points)return points;
+    if(!speaker)return points;
+    if(!points){
+      // Articulated players have no painted UV targets.
+      const {x,y}=bridge.player,base=bridge.stationElevation(x,y);
+      silhouette.forEach(([side,up],i)=>bodyTargets[i].set(X(x)+side,base+up,Z(y)));
+    }
     const height=speaker.jwdRole==='child'?CHILD_STREET_HEIGHT:ADULT_STREET_HEIGHT;
     const ground=bridge.stationElevation(speaker.x,speaker.y);
     speakerHead.set(X(speaker.x),ground+height*.9,Z(speaker.y));
     speakerChest.copy(speakerHead);speakerChest.y-=height*.22;
-    return [...points,speakerHead,speakerChest];
+    return [...(points||bodyTargets),speakerHead,speakerChest];
   }
   function streetPlayerSightlineTargets(){
     const view=playerMesh.userData.streetPaintView;
@@ -1702,7 +1709,7 @@ function showRendererFailure(error){
   function buildingObstructsPlayer(slot,paintTargets=null){
     const px=X(bridge.player.x),pz=Z(bridge.player.y),ground=bridge.stationElevation(bridge.player.x,bridge.player.y);
     // Sample the actual player's silhouette, never an expanded contact footprint.
-    for(const point of paintTargets||[[0,.2],[0,.65],[0,.9],[-.12,.9],[.12,.9],[0,1.4]]){
+    for(const point of paintTargets||silhouette){
       if(paintTargets)sightlineTarget.copy(point);
       else sightlineTarget.set(px+point[0],ground+point[1],pz);
       sightlineDirection.subVectors(sightlineTarget,camera.position);

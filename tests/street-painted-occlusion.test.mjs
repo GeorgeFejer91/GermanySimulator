@@ -27,6 +27,7 @@ async function fixture(){
   X:x=>x,Z:y=>y,camera,buildingSightline:new THREE.Raycaster(),sightlineTarget:new THREE.Vector3(),sightlineDirection:new THREE.Vector3(),
   buildingSlots:slots,previousOcclusionTime:0,performance:{now:()=>0}};
  vm.createContext(context);
+ vm.runInContext(world.slice(world.indexOf('  const silhouette='),world.indexOf('  const bodyTargets=')),context);
  vm.runInContext(['streetPlayerSightlineTargets','buildingObstructsPlayer','updateBuildingOcclusion'].map(production).join('\n'),context);
  function blocker(point,opacity=1){
   const material=new THREE.MeshBasicMaterial();Object.assign(material.userData,{baseOpacity:opacity,baseTransparent:opacity<1,baseDepthWrite:true});material.opacity=opacity;

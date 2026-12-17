@@ -121,6 +121,14 @@ test('speaker rays extend the live silhouette without contaminating exterior tra
     ADULT_STREET_HEIGHT:2,CHILD_STREET_HEIGHT:1,bridge:{stationElevation:()=>4},X:x=>x,Z:y=>y});
   vm.runInContext(world.slice(world.indexOf('  const speakerHead='),world.indexOf('  function streetPlayerSightlineTargets(')),h);
   assert.equal(h.conversationSightlines(null),player);
+  h.bridge.player={x:1,y:2};
+  h.streetPlayerSightlineTargets=()=>null;
+  assert.equal(h.conversationSightlines(null),null);
+  const articulated=h.conversationSightlines({x:3,y:7});
+  assert.equal(articulated.length,8);
+  assert.deepEqual(articulated[0].toArray(),[1,4.2,2]);
+  assert.deepEqual(articulated[6].toArray(),[3,5.8,7]);
+  h.streetPlayerSightlineTargets=()=>player;
   for(const [jwdRole,height] of [['parent',2],['child',1]]){
     const points=h.conversationSightlines({x:3,y:7,jwdRole});
     assert.equal(points.length,3);assert.equal(points[0],player[0]);assert.equal(player.length,1);
