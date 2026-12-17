@@ -1610,13 +1610,16 @@ function showRendererFailure(error){
   // Share the original paint, pose and mouth clock with the close-up.
   const speakerPortrait=createStreetPortraitDisplay({THREE:T,renderer});
   const touchDock=document.querySelector('.control-dock');
-  let shotBottom=1;
+  const captionRail=document.getElementById('english-subtitle');
+  let shotBottom=1,examinerBottom=1;
   function fitConversation(){
     const dock=touchDock.getBoundingClientRect();
     shotBottom=dock.height?dock.top/innerHeight:1;
+    examinerBottom=Math.min(shotBottom,captionRail.getBoundingClientRect().top/innerHeight);
   }
   const shotBounds=new ResizeObserver(fitConversation);
   shotBounds.observe(touchDock);
+  shotBounds.observe(captionRail);
   addEventListener("resize",fitConversation);
   function speakerMesh(actor){
     const root=npcMeshes.get(actor)||policeMeshes.get(actor);
@@ -2843,7 +2846,7 @@ function showRendererFailure(error){
     parkCameraFrame+=(parkTarget-parkCameraFrame)*(1-Math.exp(-6*cameraStep));previousCameraTime=now;
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
     if(Math.max(lawPickupCameraFrame,neighborTourCameraFrame)>.001)camera.rotateX(-.16*Math.max(lawPickupCameraFrame,neighborTourCameraFrame));
-    updateConversationCamera(focused,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone,shotBottom,amtReducedMotion.matches);
+    updateConversationCamera(focused,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone,examinerBottom,amtReducedMotion.matches);
 
     syncNeighborHalo();
     syncSurveyTape();

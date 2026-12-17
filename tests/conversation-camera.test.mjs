@@ -75,7 +75,7 @@ function fixture(aspect=1.6){
 }
 
 test('a quiz frames the actual street body above the captions from either side of the player',()=>{
-  for(const [aspect,bottom] of [[16/9,1],[390/844,.84],[844/390,.66]]){
+  for(const [aspect,bottom] of [[16/9,1],[390/844,.84],[844/390,.66],[844/390,337/390]]){
     for(const [x,y] of [[70,0],[-70,0],[0,78],[0,-78]]){
       const {frame,camera}=fixture(aspect),actor={x,y,quizCharacterId:'ruediger-schmidt'};
       for(let f=0;f<120;f++)frame(actor,1/30,false,bottom);
