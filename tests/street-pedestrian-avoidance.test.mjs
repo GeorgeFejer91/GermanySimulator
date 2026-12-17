@@ -146,6 +146,24 @@ for(const distance of [.000624,.0001,.000001])test(`a certified bypass finishes 
  }finally{f.dispose()}
 });
 
+for(const ahead of [33,-20])test(`a painted overtaker passes and rejoins its lane without repeating planted turns (gap ${ahead})`,async()=>{
+ const f=await fixture();try{
+  const {actor,player,npcs}=f;
+  player.x+=500;
+  actor.routeBounds.y=actor.y-(ahead>0?52:20);
+  const slower={x:actor.x+ahead,y:actor.routeBounds.y+52,vx:9,vy:0,jwdRole:'fixture-only'};
+  npcs.push(slower);
+  for(let i=0;i<24*60;i++){
+   f.run(1/60);
+   slower.x+=slower.vx/60;
+   assert.ok(Math.hypot(actor.x-slower.x,actor.y-slower.y)>=26);
+   if(i===10*60)assert.ok(actor.x>slower.x,'an approaching walker must keep gaining ground');
+  }
+  assert.ok(actor.x-slower.x>52,'the slower walker must not keep catching up during a turn');
+  assert.equal(actor.y,slower.y);
+ }finally{f.dispose()}
+});
+
 test('a genuinely blocked zero-displacement responder still reports blocked',async()=>{
  const f=await fixture({kind:'none',boxed:true});try{
   const before=[f.actor.x,f.actor.y];

@@ -204,6 +204,48 @@ for(const vertical of [false,true]){
  assert.ok(vertical?a.y>b.y:a.x>b.x,"opposing walkers must make progress and pass each other");
 }
 
+// The faster walker must choose a free lane before contact and keep it through the pass.
+for(const vertical of [false,true])for(const direction of [-1,1]){
+ const h=harness(),bounds=vertical?{x:100,y:100,w:72,h:900}:{x:100,y:100,w:900,h:72};
+ const across=136+(vertical?-1:1)*direction*16;
+ const walker=(along,speed)=>({x:vertical?across:along,y:vertical?along:across,vx:vertical?0:direction*speed,vy:vertical?direction*speed:0,routeBounds:bounds,crowd:true,avoid:1});
+ const fast=walker(550,17),slow=walker(550+33*direction,10),dt=.025;
+ h.npcs=[fast,slow];
+ const lateral=n=>vertical?n.x:n.y,along=n=>vertical?n.y:n.x;
+ let closest=Infinity;
+ for(let frame=0;frame<20/dt;frame++){
+  for(const n of h.npcs){
+   const sideStep=.8*Math.abs(n.vx||n.vy)*dt,offset=h.clamp(h.pedestrianLane(n)-lateral(n),-sideStep,sideStep);
+   h.moveGroundResponder(n,n.vx*dt+(vertical?offset:0),n.vy*dt+(vertical?0:offset),13);
+   assert.ok(h.pedestrianRouteContains(n,n.x,n.y));
+   closest=Math.min(closest,h.dist(fast.x,fast.y,slow.x,slow.y));
+  }
+  if(frame===.5/dt-1)assert.ok(Math.abs(lateral(fast)-across)>5,"start leaving the occupied lane before bumping");
+  if(frame===5/dt-1)assert.ok((along(fast)-along(slow))*direction>0,"pass on open pavement within five seconds");
+ }
+ assert.ok(closest>=28,"leave a margin beyond hard contact");
+ assert.equal(lateral(slow),across,"the leading walker keeps a predictable line");
+ assert.equal(lateral(fast),across,"return to the usual lane after clearing the other walker");
+}
+
+// Do not steer a third pedestrian into traffic abreast of the slower walker.
+{
+ const h=harness(),routeBounds={x:100,y:100,w:700,h:72};
+ const walker={x:200,y:152,vx:17,vy:0,routeBounds},leader={...walker,x:240,vx:12},other={...leader,y:120};
+ h.npcs=[walker,leader,other];
+ for(const vx of [-14,12]){
+  other.vx=vx;
+  assert.equal(h.pedestrianLane(walker),walker.y,"both lanes are occupied");
+ }
+ other.x+=200;
+ assert.ok(h.pedestrianLane(walker)<walker.y,"a gap opens before contact");
+ leader.x=160;
+ assert.equal(h.pedestrianLane(walker),walker.y,"a walker already behind cannot initiate another pass");
+ leader.x=240;
+ h.buildings=[{x:170,y:100,w:120,h:30}];
+ assert.equal(h.pedestrianLane(walker),walker.y,"the passing side must also clear static obstacles");
+}
+
 // A player blocking the middle of a sidewalk must not trap a moving citizen.
 {
  const h=harness(),walker={x:180,y:136,crowd:true,avoid:1,routeBounds:{x:100,y:100,w:700,h:72}};h.npcs=[walker];h.player.x=260;h.player.y=120;
@@ -246,6 +288,47 @@ for(const vertical of [false,true]){
  for(const tree of h.city.trees)assert.ok(h.signedRectDistance(tree.x,tree.y,landmark)>=38,"expanded Bundestag must not enclose a tree");
  const alice=h.city.npcs.find(n=>n.special==="alice"),site=h.city.aliceDumpster,beforeX=alice.x,beforeY=alice.y;assert.equal(alice.x,site.x+site.orbitRadius,"Alice's already offset site must not receive a second city offset");assert.equal(alice.y,site.y);
  Object.assign(h,{state:{region:"berlin"},ALICE_WALK_SPEED:78,FEATURED_GAIT_CYCLE_DISTANCE:41.6,npcSpriteAtlases:{alice:{tourist:null}},advanceSpriteGait:()=>{}});vm.runInContext(functionSource("updateAlice"),h);h.updateAlice(alice,1/60);assert.ok(h.dist(alice.x,alice.y,beforeX,beforeY)<=78/60+1e-6,"Alice's first frame must remain bounded by walking speed rather than teleporting through the city");
+ // The south edge of the orbit coincides with Frau Sandale's eastbound lane.
+ const sandale=citizens.find(n=>n.vx>0&&n.routeBounds?.y===site.y+68&&n.min<site.x&&n.max>site.x&&n.crowd);
+ assert.ok(sandale);
+ for(const dt of [.025,1/60])for(const avoid of [-1,1]){
+  const angle=Math.PI/2-.28;
+  Object.assign(alice,{x:site.x+Math.cos(angle)*120,y:site.y+Math.sin(angle)*120,orbitAngle:angle,orbitDirection:1,avoid});
+  Object.assign(sandale,{x:site.x-35,y:site.y+120});
+  let closest=Infinity;
+  for(let frame=0;frame<5/dt;frame++){
+   const {x,y}=alice;
+   h.updateAlice(alice,dt);
+   h.moveGroundResponder(sandale,sandale.vx*dt,0,13);
+   closest=Math.min(closest,h.dist(alice.x,alice.y,sandale.x,sandale.y));
+   assert.ok(h.dist(x,y,alice.x,alice.y)<=78*dt+1e-6);
+   assert.ok(Math.abs(h.dist(alice.x,alice.y,site.x,site.y)-120)<.01,"stay on the paved orbit");
+  }
+  assert.ok(closest>30,"avoid the head-on encounter before the bodies touch");
+  assert.ok(alice.y<site.y-60,"Alice walks clear instead of being carried along by the crowd");
+  assert.ok(sandale.x>site.x,"the sidewalk walker continues on her route");
+ }
+ // Start already wedged on the same pavement as the player. Wait while
+ // both exits are sealed, then walk away from the remaining body.
+ Object.assign(alice,{x:site.x,y:site.y+120,orbitAngle:Math.PI/2,orbitDirection:1});
+ Object.assign(sandale,{x:site.x-26,y:alice.y});
+ Object.assign(h.player,{x:site.x+29,y:alice.y});
+ for(let i=0;i<40;i++)h.updateAlice(alice,.025);
+ assert.deepEqual([alice.x,alice.y],[site.x,site.y+120]);
+ h.player.x+=200;
+ for(let i=0;i<40;i++)h.updateAlice(alice,.025);
+ assert.ok(alice.x>site.x+50,"recover as soon as the reverse path opens");
+ // A glancing contact can lie between the current root and the look-ahead point.
+ sandale.x=site.x-170;
+ Object.assign(alice,{x:site.x,y:site.y+120,orbitAngle:Math.PI/2,orbitDirection:1,avoid:-1});
+ Object.assign(h.player,{x:site.x-12,y:site.y+147});
+ for(let i=0;i<60;i++){
+  const {x,y}=alice;
+  h.updateAlice(alice,1/60);
+  assert.ok(h.dist(x,y,alice.x,alice.y)<=78/60+1e-6,"a grazing contact cannot add a sideways impulse");
+  assert.ok(Math.abs(h.dist(alice.x,alice.y,site.x,site.y)-120)<.01);
+ }
+ assert.ok(alice.x>site.x+26,"turn away from glancing contacts too");
 }
 
 console.log("Physical contacts, swept solids, safe overlap recovery, full-body pavement and opposing passing behavior OK");
