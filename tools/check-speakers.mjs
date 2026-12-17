@@ -30,7 +30,12 @@ try{
    ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
    ['sitter.rotation.y=Math.PI;', 'window.lens.sitter=sitter;']
  ]);
- await instrument('buergeramt.js',[['window.BuergeramtLevel={','window.office={view,refuseCounter,showCharacter,characters,story};']]);
+ // Keep each caption open while software rendering, texture IO and PNG
+ // encoding run. Real-time progression is checked by the lifecycle suite.
+ await instrument('buergeramt.js',[
+   ['window.BuergeramtLevel={','window.office={view,refuseCounter,showCharacter,characters,story};'],
+   ['const owner=attempt,visibleCue=cue,readableMs=speechReadableMs(text,delivery)/timeScale();','delivery.readableMs=60000;']
+ ]);
  let releaseTexture;
  const delay=new Promise(resolve=>{releaseTexture=resolve});
  await page.route('**/schwabingen-detail.webp*',async route=>{await delay;await route.continue()});
@@ -59,14 +64,22 @@ try{
      }
     }finally{face.style.pointerEvents=before}
    }
-   let ink=0;
+   let ink=0,centerInk=0;
    if(face){
     const rgba=face.getContext('2d').getImageData(0,0,face.width,face.height).data;
     for(let i=3;i<rgba.length;i+=4)if(rgba[i]>96)ink++;
     ink/=face.width*face.height;
+    // A bust clipped below center can still pass a brightness check on the paper.
+    let samples=0;
+    for(let y=Math.floor(face.height*.30);y<face.height*.55;y++)
+     for(let x=Math.floor(face.width*.38);x<face.width*.62;x++){
+      samples++;
+      if(rgba[(y*face.width+x)*4+3]>96)centerInk++;
+     }
+    centerInk/=samples;
    }
    return {filter:getComputedStyle(world).filter,w:innerWidth,h:innerHeight,zoom:lens.camera.zoom,
-    portrait:r&&{overlap,obscured,detail:face.dataset.detail,pixels:face.width,left:r.left,width:r.width,top:r.top,bottom:r.bottom,ink},
+    portrait:r&&{overlap,obscured,detail:face.dataset.detail,pixels:face.width,left:r.left,width:r.width,top:r.top,bottom:r.bottom,ink,centerInk},
     desk:bounds&&{texels:lens.sitter.material.map.image.height,top:bounds.top,bottom:bounds.bottom},
     fov:lens.amtCamera.fov};
   });
@@ -97,7 +110,7 @@ try{
   assert.ok(metrics.light>45&&metrics.light<235&&metrics.contrast>10&&metrics.chroma>13&&metrics.edge>1.3,label+' face lost detail or colour');
   if(data.portrait){
    const {ink,pixels,width,left,top,bottom}=data.portrait;
-   assert.ok(!data.portrait.obscured&&!data.portrait.overlap&&ink>.06&&width>=60&&pixels>=width&&left>=0&&top>=0&&left+width<=data.w&&bottom<=data.h,label+' cropped or empty portrait');
+   assert.ok(!data.portrait.obscured&&!data.portrait.overlap&&ink>.06&&data.portrait.centerInk>.35&&width>=60&&pixels>=width&&left>=0&&top>=0&&left+width<=data.w&&bottom<=data.h,label+' cropped or empty portrait');
   }
   return data;
  };
@@ -152,6 +165,26 @@ try{
   },id);
   await page.waitForFunction(id=>document.querySelector('.speaker-frame canvas')?.dataset.detail===id,id,{timeout:30000});
   const data=await shot(id);assert.equal(data.portrait.detail,id);
+  await page.evaluate(()=>city.nextDialogue(true));
+  await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+ }
+ // Sandale uses padded turn sheets instead of the registered street renderer.
+ for(const kind of ['towelMan','towelWoman']){
+  let resume;
+  const delayed=new Promise(resolve=>{resume=resolve});
+  await page.route('**/portraits/'+kind+'.webp*',async route=>{await delayed;await route.continue()});
+  await page.evaluate(kind=>{
+   const n=city.npcs.find(a=>a.sandale&&a.spriteKind===kind);
+   Object.assign(city.player,{x:n.x+45,y:n.y+36});
+   city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
+  },kind);
+  try{
+   await wait(()=>lens.camera.zoom>1.8&&lens.speakerPortrait.inspect().active);
+   assert.equal((await shot(kind+'-loading')).portrait.detail,'live');
+  }finally{resume()}
+  await page.waitForFunction(kind=>document.querySelector('.speaker-frame canvas')?.dataset.detail===kind,kind,{timeout:30000});
+  const data=await shot(kind);
+  assert.equal(data.portrait.detail,kind);
   await page.evaluate(()=>city.nextDialogue(true));
   await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
  }

@@ -46,5 +46,9 @@ level 5, keeping alpha. Inspect each decoded face against the current actor.
 | crowd-manfred-mittagsruhe | Sandale standing paint, standing1.png | 317 | 965 | 177 |
 | crowd-ruediger-rasenkante | Sandale standing paint, standing1.png | 580 | 959 | 180 |
 | crowd-irmgard-aktenordner | assets/sprite-sources/berlin-street-20261022/crowd-irmgard-aktenordner-expressionist-v5.png | 276 | 6 | 266 |
+| towelMan | Sandale towelMan-spin.png | 79 | 0 | 144 |
+| towelWoman | Sandale towelWoman-spin.png | 79 | 0 | 144 |
 
 The two December Sandale standing sheets are the original locally retained ImageGen masters for the sprite delivery in `1b9b3dba`. Preserve the encoded portraits with the game. The original source SHA-256 values are `b6b276e7322fcef18e425f4c2b4ccda4f751d2ddb453170a2796c6904670e9fe` for standing0.png and `5e4bf99e17e2dd5341ce0f2c4ac234808cc78669d1bf72f7151d95e2c1f30bc9` for standing1.png.
+
+The Sandale turn sheets supply the two frontal busts. The source SHA-256 values are `c49589040e96b3b5209894ada045b465ca5c514fb9ea12e9d55c66d65050b5ff` for towelMan-spin.png and `d44c6e045d06d2a3f7d4edecf1a63d5cb4a989bfe2ad94d90a1825870940fc14` for towelWoman-spin.png.

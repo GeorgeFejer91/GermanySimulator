@@ -33,8 +33,10 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] A second pass recovered the remaining original December paintings and
   expanded the package gate to 94 frames. It checks every initial street
   identity, every desk and each moving and seated office speaker. The first
-  integrated pass passed 2,930 Node tests, six cold starts and 14 browser
+  integrated build passed 2,930 Node tests, six cold starts and 14 browser
   cases covering cursor behavior, sprite depth and building lifecycles.
+- [x] [Pages run 50115092189](https://github.com/GeorgeFejer91/GermanySimulator/actions/runs/50115092189)
+  deployed `5b25cdcf` and matched all 17 selected public files to the build.
 - [ ] At the next handoff verify the live SHA and run with
   `node tools/release.mjs --verify` from the published checkout. Publication
   evidence belongs to the exact Pages run and release receipt. A release
@@ -42,8 +44,8 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
 **Remaining coverage** Physical Android, perceptual audio and a complete
 unassisted campaign remain open. High-resolution close-ups depend on available
-matching paintings. All 40 initial street identities have matching detailed paint. Live registered
-paint remains the fallback for delayed or failed requests.
+matching paintings. Live registered paint remains the fallback for delayed or
+failed requests.
 The primary cloud checkout at `Documents/GitHub/GermanySimulator` had
 unavailable Git metadata. The integration used the healthy
 `GermanySimulator-offline` repository and its registered worktrees. Recheck

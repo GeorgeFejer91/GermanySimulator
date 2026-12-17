@@ -18,12 +18,16 @@ A screenshot of one applicant cannot clear another speaker.
    its 200% zoom check. Keep test output local.
 3. Inspect the new PNGs and report in `output/browser-ci/speakers/` and
    the campaign captures in `output/three-days/city/`. The browser routine
-   supplies positions and speakers. It exercises the real renderer and HUD.
-   At this release the 94 frames cover every one of the 40 street identities
-   present in a new game, all four counters, eight moving and three seated
+   supplies positions and speakers. It holds office captions open during PNG
+   capture on slow hardware. Use the lifecycle suite for real-time transitions.
+   Both suites exercise the real renderer and HUD.
+   At this release the 98 frames cover all 40 registered street identities in a
+   new game, both Sandale walking atlases, all four counters, eight moving and three seated
    office characters, all four applicants and the other interaction cases.
    Expand the sample list when the cast grows. Keep the eye on the room side
-   of the rear wall for both entrance routes.
+   of the rear wall for both entrance routes. Inspect both Sandale characters
+   from hat to chin. Extra padding on their walking sheets must not push the
+   face below the frame, even when the high-resolution request is delayed.
    Also walk into each changed encounter in the running game. Cover German and
    English, voice on in a muted browser, captions without voice, speaker
    changes, interruption, dismissal, pause, re-entry and rotation. Use real
@@ -66,7 +70,7 @@ A screenshot of one applicant cannot clear another speaker.
 
 The browser probe verifies a 700-texel minimum for full-length desk textures,
 at least 60 CSS pixels and one backing pixel per CSS pixel for portrait widths,
-visible paint and HUD clearance. It samples the delivered image around the face
+visible paint in the middle of the face and HUD clearance. It samples the delivered image around the face
 for brightness, local contrast, color range and edge differences, checks the
 active canvas filter, and verifies focus and recovery with and without motion.
 These fixture thresholds detect regressions in the current art. Review frames

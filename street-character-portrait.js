@@ -38,6 +38,7 @@ const lips={
  'patrol-male':[102,82,9],
  'patrol-female':[109,82,9],
  'child':[101,117,13],
+ towelMan:[101,87,14],towelWoman:[109,100,11],
  'quiz-dietmar-schulz':[103,64,5],
  'quiz-gisela-becker':[102,71,6],
  'quiz-hartmut-keller':[103,67,5],
@@ -115,7 +116,9 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    const square=mesh===detailQuad&&detail.texture.image.width===detail.texture.image.height;
    const quiz=square&&detail.id.startsWith('quiz-');
    const halfY=size.y*(quiz ? .285 : square ? .5 : owner.jwdRole==='child' ? .255 : .19),halfX=halfY;
-   center.y+=size.y*(square ? .5 : .515)-halfY;
+   // The Sandale atlas reserves extra space above each walking frame.
+   const top=square ? .5 : owner.sandale ? .34 : .515;
+   center.y+=size.y*top-halfY;
    canvas.dataset.detail=mesh===detailQuad?detail.id:'live';
    camera.left=-halfX;camera.right=halfX;camera.top=halfY;camera.bottom=-halfY;camera.near=.01;camera.far=20;
    camera.position.set(center.x,center.y,5);camera.lookAt(center.x,center.y,0);camera.updateProjectionMatrix();

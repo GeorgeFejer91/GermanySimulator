@@ -64,7 +64,7 @@ test('each registered street speaker resolves to its own detailed source',()=>{
  const {characters}=JSON.parse(readFileSync('assets/characters/street/manifest.json','utf8'));
  const residents=Object.keys(characters).filter(id=>!['spieler-hans-peter-mustermann','polizei-heinrich-wachtmeister'].includes(id));
  const portraits=new Set();
- for(const id of [...residents,'child','patrol-male','patrol-female']){
+ for(const id of [...residents,'child','patrol-male','patrol-female','towelMan','towelWoman']){
   const path=portraitPath(id);
   assert.ok(path&&!portraits.has(path),id);
   portraits.add(path);
