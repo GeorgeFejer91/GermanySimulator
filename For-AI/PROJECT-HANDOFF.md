@@ -26,6 +26,13 @@ camera path, fade rules or world proportions. Review P5, C4 and X1 for
 these visual changes. Record the independent reviews, deployed revision
 and live [speaker checks](./SPEAKER-CHECKS.md) in the release receipt.
 
+### Pedestrian avoidance · 17 December 2026
+
+- [x] On `codex/pedestrian-avoidance` from `34cedd21`, walkers anticipate overtakes within their own route group. Alice checks the next step and the arc ahead, reverses when clear and waits if boxed in. See [city movement](./GAMEPLAY.md#systems).
+- [x] In a 50-second replay of the shipped sidewalk, Alice and Frau Sandale spent 22.125 seconds less than 28 units apart before the fix and zero afterward. Their closest approach changed from 26.00 to 47.68 units. The 129 ordinary walkers in this fixture had at most three route peers. These are simulation results, not frame-time measurements.
+- [x] All 103 focused Node checks passed. Independent physics review covered P1–P4, including painted approach and return, blocked lanes and glancing contact. Gait rules, vehicles, camera and scale were unchanged.
+- [ ] Integrate with the concurrent release and verify the live script and sidewalk encounter. The original cloud checkout was unreadable. Physical Android remains untested.
+
 ### Street voice verification · 17 December 2026
 
 The `codex/street-voice-controls` worktree adds per-character delivery to

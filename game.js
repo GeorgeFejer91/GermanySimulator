@@ -3184,11 +3184,33 @@ function movePlayerGround(dx,dy){const steps=Math.max(1,Math.ceil(Math.hypot(dx,
 function pedestrianLane(n,placing=false){
  const b=n.routeBounds,direction=Math.sign(n.vx||n.vy);let side=n.wisdomId?-1:1;
  if(n.wisdomId&&npcs.some(other=>{if(other===n||other.wisdomId||other.special||other.arrested||!!other.vx!==!!n.vx||Math.sign(other.vx||other.vy)!==-direction)return false;const ahead=(n.vx?other.x-n.x:other.y-n.y)*direction;return ahead>=-28&&ahead<96&&pedestrianRouteContains(n,other.x,other.y)}))side=1;
- const lane=n.vx?b.y+b.h/2+side*direction*Math.min(16,b.h/2-13):b.x+b.w/2-side*direction*Math.min(16,b.w/2-13);
+ const center=n.vx?b.y+b.h/2:b.x+b.w/2,offset=(n.vx?1:-1)*side*direction*Math.min(16,(n.vx?b.h:b.w)/2-13);
+ const current=n.vx?n.y:n.x,passing=center-offset,gap=28; // Two 13-unit bodies plus a small margin.
+ let lane=center+offset;
+ if(!placing&&!n.wisdomId&&Math.abs(lane-passing)>=gap){
+  // Only the overtaker gives way. Ease out before contact and stay out until
+  // the trailing body clears. Oncoming traffic has priority in its own lane.
+  const lookAhead=52;
+  let pressure=0;
+  for(const other of pedestrianLane.peers?.get(n)||npcs){
+   if(other===n||other.arrested||other.special||other.lawPending)continue;
+   const ahead=(n.vx?other.x-n.x:other.y-n.y)*direction;
+   if(ahead < -lookAhead||ahead>lookAhead+gap)continue;
+   const speed=(n.vx?other.vx:other.vy)*direction,cross=n.vx?other.y:other.x;
+   if(speed<0||Math.abs(cross-passing)<gap){pressure=0;break}
+   if(Math.abs(cross-lane)<gap&&(other.pause>0||speed<Math.abs(n.vx||n.vy))){
+    // Ease back in without requesting a planted turn. A walker behind
+    // can delay the merge, but cannot pull us back into the passing lane.
+    const limit=ahead<0?Math.min(1,(current-lane)/(passing-lane)):1;
+    pressure=Math.max(pressure,Math.min(limit,(lookAhead-Math.abs(ahead))/20));
+   }
+  }
+  lane+=(passing-lane)*pressure;
+ }
  // A clear lane endpoint can still require crossing an obstructed path.
  // Keep the parallel line until the native body/ground checks permit the
  // whole lateral change; forward movement keeps its normal resolver.
- const current=n.vx?n.y:n.x,steps=Math.ceil(Math.abs(lane-current));
+ const steps=Math.ceil(Math.abs(lane-current));
  if(placing)return groundStaticMotionBlocked(n.vx?n.x:lane,n.vx?lane:n.y,13,n.x,n.y)?current:lane;
  let x=n.x,y=n.y;
  for(let i=1;i<=steps;i++){
@@ -3306,6 +3328,9 @@ function streetWisdomCanMove(n){
  return false;
 }
 function initializePedestrianRoutes(){
+ // Each fixed sidewalk/platform has only a handful of walkers. Group once,
+ // then read live positions without another city-wide scan per walker.
+ const groups=new Map();pedestrianLane.peers=new WeakMap();
  const horizontal=horizontalRoads.flatMap(road=>sidewalkSegments.flatMap(segment=>[{x:segment.min,y:road.y-SIDEWALK_WIDTH,w:segment.max-segment.min,h:SIDEWALK_WIDTH},{x:segment.min,y:road.y+road.h,w:segment.max-segment.min,h:SIDEWALK_WIDTH}])),vertical=verticalRoads.flatMap(road=>verticalSidewalkSegments.flatMap(segment=>[{x:road.x-SIDEWALK_WIDTH,y:segment.min,w:SIDEWALK_WIDTH,h:segment.max-segment.min},{x:road.x+road.w,y:segment.min,w:SIDEWALK_WIDTH,h:segment.max-segment.min}]));
  for(const n of npcs){
   movePedestrian.invalidate(n);
@@ -3321,6 +3346,10 @@ function initializePedestrianRoutes(){
    n.x=x;n.y=y;notifyStreetDiscontinuity(n,"route-recovery");placed=true;break
   }
   n.unplaced=!placed;
+  if(placed){
+   if(!groups.has(best))groups.set(best,[]);
+   const peers=groups.get(best);peers.push(n);pedestrianLane.peers.set(n,peers);
+  }
  }
  for(let i=npcs.length-1;i>=0;i--)if(npcs[i].unplaced)npcs.splice(i,1);
 }
@@ -3939,10 +3968,24 @@ function updateAlice(n,dt){
  if(state.region==="germany"&&proximityAudioReady(n))aliceBark(n);
  if(npcSpriteAtlases.alice.tourist&&TouristAnimations.isTurning(n)){advanceSpriteGait(n,0,npcSpriteAtlases.alice,FEATURED_GAIT_CYCLE_DISTANCE,dt);return}
  n.spriteStepStart=[n.x,n.y];
- const beforeX=n.x,beforeY=n.y,angle=(n.orbitAngle+ALICE_WALK_SPEED*dt/aliceDumpster.orbitRadius)%(Math.PI*2);
- const nextX=aliceDumpster.x+Math.cos(angle)*aliceDumpster.orbitRadius,nextY=aliceDumpster.y+Math.sin(angle)*aliceDumpster.orbitRadius;
-  const dx=nextX-n.x,dy=nextY-n.y,length=Math.hypot(dx,dy)||1,factor=Math.min(1,ALICE_WALK_SPEED*dt/length);if(moveGroundResponder(n,dx*factor,dy*factor,13))n.orbitAngle=Math.atan2(n.y-aliceDumpster.y,n.x-aliceDumpster.x);
- n.spriteRow=Math.cos(n.orbitAngle)>=0?0:1;
+ // The gap between dumpster and curb is too tight for a lateral pass.
+ // Look one body ahead, plus the actual step for grazing contacts.
+ const radius=aliceDumpster.orbitRadius,stride=ALICE_WALK_SPEED*dt;
+ const blockedAt=travel=>{
+  const angle=n.orbitAngle+travel/radius;
+  return responderBlocked(aliceDumpster.x+Math.cos(angle)*radius,aliceDumpster.y+Math.sin(angle)*radius,13,n);
+ };
+ let direction=n.orbitDirection||1;
+ if(blockedAt(direction*24)||blockedAt(direction*stride)){
+  if(blockedAt(-direction*24)||blockedAt(-direction*stride)){advanceSpriteGait(n,0,npcSpriteAtlases.alice,FEATURED_GAIT_CYCLE_DISTANCE,dt);return}
+  direction=-direction;
+  n.orbitDirection=direction;
+ }
+ const beforeX=n.x,beforeY=n.y,angle=n.orbitAngle+direction*stride/radius;
+ const dx=aliceDumpster.x+Math.cos(angle)*radius-n.x,dy=aliceDumpster.y+Math.sin(angle)*radius-n.y;
+ const factor=Math.min(1,stride/(Math.hypot(dx,dy)||1));
+ if(moveGroundResponder(n,dx*factor,dy*factor,13))n.orbitAngle=Math.atan2(n.y-aliceDumpster.y,n.x-aliceDumpster.x);
+ n.spriteRow=direction*Math.cos(n.orbitAngle)>=0?0:1;
  advanceSpriteGait(n,Math.hypot(n.x-beforeX,n.y-beforeY),npcSpriteAtlases.alice,FEATURED_GAIT_CYCLE_DISTANCE,dt)
 }
 function updateBorderPourer(n,dt){
@@ -4601,7 +4644,11 @@ function updateCitySimulation(dt){
    if(!n.wisdomId&&dist(player.x,player.y,n.x,n.y)<(n.audioRadius||NPC_COMPLAINT_DISTANCE))pedestrianBark(n,playerSurface());
    if((n.pause||0)>0){n.pause-=dt;continue}
    if(n.wisdomId){n.wisdomExitCheck=(n.wisdomExitCheck||0)-dt;if(n.wisdomExitCheck<=0){n.wisdomExitCheck=.7;n.wisdomBlocked=!streetWisdomCanMove(n)}if(n.wisdomBlocked)continue}
-   const lane=n.routeBounds?pedestrianLane(n):null,correction=lane==null?0:clamp(lane-(n.vx?n.y:n.x),-18*dt,18*dt),dx=(n.vx||0)*dt+(n.vx?0:correction),dy=(n.vy||0)*dt+(n.vx?correction:0),beforeX=n.x,beforeY=n.y;
+   const lane=n.routeBounds?pedestrianLane(n):null,correction=lane==null?0:lane-(n.vx?n.y:n.x);
+   // Keep the forward axis dominant during lane changes so the atlas
+   // can walk diagonally without stopping to face sideways.
+   const sideStep=.8*Math.abs(n.vx||n.vy)*dt,lateral=clamp(correction,-sideStep,sideStep);
+   const dx=(n.vx||0)*dt+(n.vx?0:lateral),dy=(n.vy||0)*dt+(n.vx?lateral:0),beforeX=n.x,beforeY=n.y;
    // Painted navigation already owns planted recovery; audience-facing failure
    // reactions remain with explicit quiz/dialogue events and legacy movement.
    const paintedMovement=streetMotionObserver?.ownsMovement?.(n)===true;if(!paintedMovement)movePedestrian.invalidate(n);
