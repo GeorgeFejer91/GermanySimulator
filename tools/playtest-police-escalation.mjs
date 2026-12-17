@@ -43,10 +43,10 @@ const scenario={id:'escalation',modes:['quick','stress'],profiles:['desktop','an
   await page.keyboard.press('e');await page.keyboard.press('ArrowDown');
   assert.equal(await page.evaluate(()=>__police.jwd.punishment.story.id),before.id);
   assert.deepEqual(await page.evaluate(()=>({x:__police.player.x,y:__police.player.y})),origin);
-  await page.waitForFunction(()=>document.getElementById('dialogue-text').dataset.measurement==='pretext-0.0.9');
+  await page.waitForFunction(()=>!document.getElementById('english-subtitle').hidden&&document.getElementById('english-subtitle').dataset.measurement==='pretext-0.0.9');
   const layout=await page.evaluate(()=>{
-   const d=document.getElementById('dialogue'),p=document.getElementById('dialogue-text'),r=d.getBoundingClientRect();
-   return {visible:getComputedStyle(d).display!=='none',left:r.left,right:r.right,top:r.top,bottom:r.bottom,viewport:[innerWidth,innerHeight],textOverflow:p.scrollWidth>p.clientWidth+1,measurement:p.dataset.measurement,fit:p.dataset.pretextFit};
+   const d=document.getElementById('dialogue'),p=document.getElementById('english-subtitle'),r=p.getBoundingClientRect();
+   return {visible:!p.hidden&&getComputedStyle(d).display==='none'&&!p.inert,left:r.left,right:r.right,top:r.top,bottom:r.bottom,viewport:[innerWidth,innerHeight],textOverflow:p.scrollWidth>p.clientWidth+1,measurement:p.dataset.measurement,fit:p.dataset.fit};
   });
   assert.equal(layout.visible,true);assert.ok(layout.left>=0&&layout.right<=layout.viewport[0]+1&&layout.top>=0&&layout.bottom<=layout.viewport[1]+1);assert.equal(layout.textOverflow,false);
   await artifacts.screenshot(page,'locked-lecture.png');

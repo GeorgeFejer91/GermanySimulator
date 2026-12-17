@@ -27,7 +27,7 @@ assert.ok(html.indexOf("QUIZ-CHARACTER-DICTIONARY.js")<html.indexOf("game.js"),"
 for(const id of ["quiz-portrait","quiz-person-name","quiz-person-title","quiz-prompt","quiz-source"])assert.match(html,new RegExp(`id="${id}"`));
 assert.doesNotMatch(html,/quiz-person-office|quiz-person-authority|quiz-person-specialty|quiz-context/,"the speaker's line should lead the quiz card");
 assert.match(css,/\.quiz-card\{[^}]*grid-template-columns:160px minmax\(0,1fr\)/,"desktop quiz needs a compact portrait column");
-assert.match(css,/@media\(max-width:760px\)\{[\s\S]*\.quiz-card\{grid-template-columns:1fr/,"mobile quiz must stack the portrait above the question");
+assert.match(css,/@container quiz \(max-width:724px\)\{\s*\.quiz-card\{grid-template-columns:minmax\(0,1fr\)/,"narrow quiz must stack the portrait above the question");
 // The visible dossier belongs to the physical actor, rather than a random person
 // selected for the question category. Execute the actual selector and renderer.
 const nodes=new Map(),node=id=>{

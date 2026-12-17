@@ -34,7 +34,7 @@ test('actual spawned approach/card/source/voice and stale feedback keep one owne
  for(const region of ['germany','berlin'])for(const correct of [true,false]){
   const f=fixture(region);f.scope.addCrowdPedestrian(0,0,10,0,-20,20);const actor=f.npcs[0],before=identity(actor),q=f.seedQuestion();f.scope.updateQuizEncounters(.1);f.scope.advanceApproach(.1);
   assert.equal(f.state.quizNpc,actor);assert.equal(f.state.quizCharacter.voiceId,actor.voiceId);assert.equal(f.state.quizCharacter.id,actor.quizCharacterId);assert.equal(f.effects.speech[0].candidateVoiceId,actor.voiceId);assert.equal(f.node('quiz-person-name').textContent,actor.name);
-  const cue=f.effects.speech[0],answer=correct?q.answer:(q.answer+1)%4;f.scope.answerCitizenshipQuiz(answer);f.scope.answerCitizenshipQuiz(answer);cue.start();cue.done();
+  const cue=f.effects.speech[0],answer=correct?q.answer:(q.answer+1)%4;f.scope.answerCitizenshipQuiz(answer);f.scope.answerCitizenshipQuiz(answer);cue.done();
   assert.equal(f.effects.points.length,1);assert.equal(f.effects.points[0].delta,correct?1:-1);assert.equal(f.state.quizQuestion,null);assert.equal(f.node('quiz-modal').hidden,true);assert.deepEqual(identity(actor),before);
   if(!correct)assert.equal(f.effects.feedback[0][0],actor.name+' · '+f.scope.people.find(p=>p.id===actor.quizCharacterId).title);
  }

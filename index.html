@@ -25,9 +25,9 @@
   <title>Germany Simulator · EC Games</title>
   <script defer src="./fullscreen.js?v=20261019-complete-development"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./styles.css?v=20261217-closeup">
+  <link rel="stylesheet" href="./styles.css?v=20261217-quiz-speech">
   <link rel="stylesheet" href="./buergeramt.css?v=20261216-registration">
-  <link rel="stylesheet" href="./game-hud.css?v=20261216-registration">
+  <link rel="stylesheet" href="./game-hud.css?v=20261217-quiz-speech">
   <link rel="stylesheet" href="./cursor.css?v=20261029-prussian-hand">
   <link rel="stylesheet" href="./campaign.css?v=20261216-laufzettel">
 </head>
@@ -99,7 +99,7 @@
   <section id="wurst-alert" class="wurst-alert" hidden role="status" aria-live="polite"><small>WURSTSAMMLERPASS · NEUFUND</small><div class="wurst-alert-body"><img id="wurst-alert-image" alt=""><div><b>EXTRA WURST!</b><strong id="wurst-alert-title"></strong><p id="wurst-alert-history"></p><span id="wurst-alert-credit"></span></div></div><em>UNLOCKED · +1 GERMANNESS</em></section>
 
 
-  <section id="quiz-modal" class="modal" hidden><div class="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-person-name quiz-speaker">
+  <section id="quiz-modal" lang="de" class="modal" hidden><div class="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-person-name quiz-speaker">
     <aside class="quiz-person"><div class="quiz-portrait-frame"><span aria-hidden="true">§</span><img id="quiz-portrait" alt=""></div><b id="quiz-person-name">Herr Becker</b><strong id="quiz-person-title">BESORGTER BÜRGER</strong></aside>
     <div class="quiz-sheet"><div class="quiz-head"><b id="quiz-speaker">EINE FRAGE AN SIE</b><span id="quiz-source">BAMF · AUFGABE</span></div><p id="quiz-prompt"></p><div id="quiz-choices" class="quiz-choices"></div></div>
   </div></section>
@@ -170,10 +170,10 @@
 <script src="./parking-survey.js?v=20261217-unified"></script>
 <script src="./campaign.js?v=20261216-laufzettel"></script>
 <script src="./campaign-paper.js?v=20261216-laufzettel"></script>
-<script src="./game.js?v=20261217-street-voice"></script>
-<script type="module" src="./game-hud.js?v=20261217-closeup"></script>
+<script src="./game.js?v=20261217-quiz-speech"></script>
+<script type="module" src="./game-hud.js?v=20261217-quiz-speech"></script>
 <script type="module" src="./subtitle-layout.js?v=20261019-complete-development"></script>
-<script type="module" src="./quiz-layout.js?v=20261019-complete-development"></script>
+<script type="module" src="./quiz-layout.js?v=20261217-quiz-speech"></script>
 <script type="module" src="./world3d.js?v=20261217-detail"></script>
 
 </body>

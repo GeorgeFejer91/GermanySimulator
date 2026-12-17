@@ -19,6 +19,14 @@ test('the camera follows the current conversation, independent of voice playback
   state.dialogueData={actor:local};
   assert.equal(h.getConversationActor(),local);
   state.dialogue=false;
+  const sheet={hidden:true};
+  h.document={getElementById:()=>sheet};
+  Object.assign(state,{modal:true,quizQuestion:{},quizNpc:local});
+  assert.equal(h.getConversationActor(),local);
+  assert.equal(h.getConversationActor(true),local);
+  sheet.hidden=false;
+  assert.equal(h.getConversationActor(),null);
+  Object.assign(state,{modal:false,quizQuestion:null,quizNpc:null});
   h.activeStimulus={actor:heiko,ambient:true};
   assert.equal(h.getConversationActor(),null);
   h.textOnlyBark={family:'quiz-result',actor:local};
