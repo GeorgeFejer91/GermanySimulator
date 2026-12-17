@@ -10,7 +10,8 @@ function paintings(directory, suffix = '.webp') {
     .map(name => directory + '/' + name);
 }
 const pending = new Map(['index.html', '3d.html', 'jury.html', 'game.js', 'world3d.js', 'game-hud.js',
-  'styles.css', 'street-character-portrait.js', 'neighbor-sprites.js',
+  'styles.css', 'street-character-portrait.js', 'neighbor-sprites.js', 'police-sprites.js',
+  ...paintings('assets/characters/closeups'),
   'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
   ...JSON.parse(readFileSync('assets/voices/rasenwache/manifest.json')).clips.map(clip=>clip.file),
   ...paintings('assets/characters/neighbors', '-detail.webp'),

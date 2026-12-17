@@ -5,6 +5,27 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Street close-ups · 17 December 2026
+
+The €35 ticket and warning now use 500-pixel figures for both patrol
+officers during focused conversation, up from 125 desktop and about 94
+mobile. Repack from the original action paintings and 13 full-resolution
+resident sources with `node tools/pack-street-closeups.mjs`. Other residents
+keep their existing full-body movement sheets. The portrait uses its own
+texel viewport and the street uses the [conversation budget](./ASSET-POLICY.md).
+
+Local checks passed 2,942 Node tests, the focused resize rerun, 98 reviewed
+speaker captures, six depth checks and the three-day campaign with supplied
+interview and tour state. The first roster run timed out during concurrent
+testing. The repeat passed after skipping redundant buffer resets.
+See `output/playwright/detail-after/` for the eight-frame German encounters,
+failed-download fallback, 1918 × 1078 desktop and emulated phone including
+rotation. The fixture positions the actors and holds a verified key only for
+capture. Physical Android remains untested. No change to gait, collision,
+camera path, fade rules or world proportions. Review P5, C4 and X1 for
+these visual changes. Record the independent reviews, deployed revision
+and live [speaker checks](./SPEAKER-CHECKS.md) in the release receipt.
+
 ### Street voice verification · 17 December 2026
 
 The `codex/street-voice-controls` worktree adds per-character delivery to

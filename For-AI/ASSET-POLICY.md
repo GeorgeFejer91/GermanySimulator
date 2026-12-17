@@ -585,6 +585,12 @@ object reviewers; rendered HUD and independent timing/lifecycle review apply.
   1.6 million total pixels, in both city and office. Default multisampling is
   off. HUD/text geometry and camera aspect remain at CSS dimensions. Verify
   small signs, sprite edges, desktop/mobile resize and fallback rendering.
+- During a focused street conversation the city may use the display density
+  up to 3× and 2.4 million pixels. Restore the normal budget on dismissal,
+  reduced motion, pause and exit. The speaking patrol can borrow one
+  1280 × 1536 action sheet (7.5 MiB RGBA) through the shared admission queue.
+  Keep the ordinary patrol sheet available during loading and on failure.
+  Release the extra texture with the encounter. Never preload it at startup.
 - Limit active simulation/render dispatch to 60 Hz; retain elapsed-time,
   bounded substeps and authored gait/dialogue clocks. Render the title-screen
   world at at most 4 Hz without advancing gameplay. Hidden pages do no world

@@ -25,7 +25,7 @@ try{
   await page.route('**/'+file+'*',r=>r.fulfill({contentType:'text/javascript; charset=utf-8',body}));
  }
  await instrument('game.js',[['requestAnimationFrame(loop);\n})();',
-   'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,startCitizenshipQuiz,takeDesk};']]);
+   'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
  await instrument('world3d.js',[
    ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
    ['sitter.rotation.y=Math.PI;', 'window.lens.sitter=sitter;']
@@ -138,6 +138,7 @@ try{
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },role);
   await wait(()=>lens.camera.zoom>1.8&&lens.speakerPortrait.inspect().active);
+  if(role==='police')await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.closeup==='patrol-male');
   if(role==='swabian'){
    const fallback=await shot('waiting-for-detail');
    assert.equal(fallback.portrait.detail,'live');releaseTexture();

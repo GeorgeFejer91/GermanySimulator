@@ -1,0 +1,66 @@
+{
+  "patrol-male": {
+    "source": "assets/sprite-sources/berlin-street-20261022/police-patrol-male-expressionist-actions-v1.png",
+    "sourceSha256": "328bb7dabb50449f581cb250f39374717f4580d1df4bdfe968b9fc0758c4d0e8",
+    "sha256": "dd6f1ba5f5dead42838689186647b4006e1c674f6307f555ecd52ea596a82c22",
+    "bytes": 214060,
+    "bounds": [
+      [
+        226,
+        89,
+        413,
+        589
+      ],
+      [
+        225,
+        90,
+        411,
+        590
+      ],
+      [
+        228,
+        89,
+        413,
+        588
+      ],
+      [
+        230,
+        90,
+        402,
+        589
+      ]
+    ]
+  },
+  "patrol-female": {
+    "source": "assets/sprite-sources/berlin-street-20261022/police-patrol-female-expressionist-actions-v1.png",
+    "sourceSha256": "a5a80cff8284b8b7c4c7eba87abc8ebaf9f3692043190ef0d6b884704caf3fb4",
+    "sha256": "dc6ccaef86823399a4f30fa5b0ae93357b6642112d02861d6b470d3d87241545",
+    "bytes": 210750,
+    "bounds": [
+      [
+        226,
+        90,
+        407,
+        589
+      ],
+      [
+        225,
+        90,
+        408,
+        589
+      ],
+      [
+        225,
+        90,
+        407,
+        590
+      ],
+      [
+        226,
+        90,
+        406,
+        589
+      ]
+    ]
+  }
+}

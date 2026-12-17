@@ -101,7 +101,7 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
   try{
    if(detail?.texture?.image&&Object.hasOwn(lips,detail.id))mesh=detailedPortrait(detail,mesh);
    if(!target){
-    const width=256,height=width;
+    const width=Math.min(384,Math.max(256,Math.ceil(128*(globalThis.devicePixelRatio||1)))),height=width;
     canvas=frame.ownerDocument.createElement('canvas');canvas.width=width;canvas.height=height;canvas.dataset.actor=owner.id||'';canvas.setAttribute('aria-hidden','true');
     Object.assign(canvas.style,{position:'absolute',inset:'0',display:'block',width:'100%',height:'100%',objectFit:'contain',pointerEvents:'none'});
     context=canvas.getContext('2d',{alpha:true});if(!context)throw Error('Portrait canvas unavailable');
@@ -115,7 +115,9 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    // Frame a bust with headroom, including the taller margin on Hartmut.
    const square=mesh===detailQuad&&detail.texture.image.width===detail.texture.image.height;
    const quiz=square&&detail.id.startsWith('quiz-');
-   const halfY=size.y*(quiz ? .285 : square ? .5 : owner.jwdRole==='child' ? .255 : .19),halfX=halfY;
+   const patrol=square&&detail.id.startsWith('patrol-');
+   const halfY=size.y*(quiz ? .285 : patrol ? .355 : square ? .43 : owner.jwdRole==='child' ? .255 : .19),halfX=halfY;
+   if(patrol)center.x+=size.x*(lips[detail.id][0]/200-.5);
    // The Sandale atlas reserves extra space above each walking frame.
    const top=square ? .5 : owner.sandale ? .34 : .515;
    center.y+=size.y*top-halfY;
@@ -124,7 +126,9 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    camera.position.set(center.x,center.y,5);camera.lookAt(center.x,center.y,0);camera.updateProjectionMatrix();
    previousTarget=renderer.getRenderTarget();renderer.getViewport(viewport);renderer.getScissor(scissor);
    const scissorTest=renderer.getScissorTest();renderer.getClearColor(color);alpha=renderer.getClearAlpha();autoClear=renderer.autoClear;autoReset=renderer.info.autoReset;
-   saved={scissorTest};renderer.setRenderTarget(target);renderer.setViewport(0,0,target.width,target.height);renderer.setScissorTest(false);renderer.setClearColor(0,0);renderer.autoClear=true;renderer.info.autoReset=false;
+   // setRenderTarget installs its own texel viewport. A CSS viewport here
+   // would multiply the portrait by the world's device scale a second time.
+   saved={scissorTest};renderer.setRenderTarget(target);renderer.setScissorTest(false);renderer.setClearColor(0,0);renderer.autoClear=true;renderer.info.autoReset=false;
    renderer.render(scene,camera);renderer.readRenderTargetPixels(target,0,0,target.width,target.height,pixels);
    const stride=target.width*4;
    for(let row=0;row<target.height;row++)displayPixels.data.set(pixels.subarray((target.height-1-row)*stride,(target.height-row)*stride),row*stride);

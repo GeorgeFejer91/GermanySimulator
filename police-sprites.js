@@ -4,6 +4,8 @@ import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 
 export const POLICE_TIERS=Object.freeze(['patrol','protective','riot','heavy']);
+// Same source keys and holds as adult_rows in tools/build-police-sprites.py.
+const gestureKeys=[[0,1,2,2,2,1,0,0],[0,1,3,3,3,1,0,0]];
 export const POLICE_SPRITE_LAYOUT=Object.freeze({columns:8,rows:7,cellWidth:160,cellHeight:192,pivot:472/614.4,figureWorldHeight:ADULT_STREET_HEIGHT,cycleDistance:28*ADULT_STREET_HEIGHT});
 export function policeTier(stars){return stars>=5?'heavy':stars>=4?'riot':stars>=3?'protective':'patrol'}
 
@@ -34,23 +36,29 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     resource.owner.retired=true;resource.owner.controller.abort();resource.texture?.dispose();
     if(resources.get(resource.key)===resource)resources.delete(resource.key);
   }
-  function acquire(key,host){
+  function acquire(name,host,closeup=false){
+    const key=closeup?'close-'+name:name;
     let resource=resources.get(key);if(resource){resource.refs++;return resource}
     resource={key,refs:1,texture:null,settled:false,failed:false,owner:{retired:false,controller:new AbortController()}};
     resources.set(key,resource);
     const load=async({signal}={})=>{
       try{
-        const texture=await loadThreeTexture(T,`./assets/characters/police/${key}${mobile?'-mobile':''}.webp?v=20261023-police-adults`,signal,resource.owner.controller.signal);
+        const path=closeup?`./assets/characters/closeups/${name}.webp?v=20261217-detail`:
+          `./assets/characters/police/${key}${mobile?'-mobile':''}.webp?v=20261023-police-adults`;
+        const texture=await loadThreeTexture(T,path,signal,resource.owner.controller.signal);
         if(resource.owner.retired||retired||signal?.aborted){texture.dispose();return false}
+        if(closeup&&(texture.image.width!==1280||texture.image.height!==1536)){
+          texture.dispose();throw Error('Unexpected patrol action texture size');
+        }
         texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=texture.magFilter=T.LinearFilter;texture.premultiplyAlpha=true;
         resource.texture=texture;return true;
-      }catch(error){if(!resource.owner.retired){resource.failed=true;console.warn('Police paint unavailable; retaining 3D officer',error)}return false}
+      }catch(error){if(!resource.owner.retired){resource.failed=true;console.warn(closeup?'Patrol close-up unavailable; retaining action atlas':'Police paint unavailable; retaining 3D officer',error)}return false}
       finally{resource.settled=true}
     };
     // The game supplies its shared two-job, distance/visibility admission queue.
     const position=(x=0,z=0)=>{
       let nearest=host,best=Infinity;
-      for(const state of actors.values())if(state.resource===resource||state.pending?.resource===resource){
+      for(const state of actors.values())if(state.resource===resource||state.pending?.resource===resource||state.detail===resource){
         const distance=Math.hypot(state.host.position.x-x,state.host.position.z-z);
         if(distance<best){best=distance;nearest=state.host}
       }
@@ -68,6 +76,7 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
   }
   function detach(actor){
     const state=actors.get(actor);if(!state)return;
+    if(state.detail)release(state.detail);
     if(state.pending)release(state.pending.resource);
     for(const {mesh,visible} of state.fallback)mesh.visible=visible;
     if(state.mesh){state.host.remove(state.mesh);state.mesh.geometry.dispose();state.mesh.material.dispose()}
@@ -83,6 +92,9 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     const view=options.camera||camera;
     const cameraYaw=view?Math.atan2(view.position.x-state.host.position.x,view.position.z-state.host.position.z):0;
     const pose=policeSpriteFrame(state,{...options,cameraYaw});
+    if(options.closeup&&options.talking&&state.tier==='patrol'&&!state.pending){
+      state.detail??=acquire(state.resource.key,state.host,true);
+    }else if(state.detail){release(state.detail);state.detail=null}
     if(!state.mesh&&state.resource.texture){
       state.mesh=new T.Mesh(new T.PlaneGeometry(height*160/192,height),new T.MeshBasicMaterial({map:state.resource.texture,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide}));
       installSpriteDepth(T,state.mesh,[0,-height*(POLICE_SPRITE_LAYOUT.pivot-.5),0]);
@@ -90,8 +102,14 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     }
     if(!state.mesh)return false;
     for(const {mesh} of state.fallback)mesh.visible=false;
-    const uv=state.mesh.geometry.attributes.uv,u=pose.frame/8,v=1-(pose.row+1)/7;
-    uv.setXY(0,u,v+1/7);uv.setXY(1,u+1/8,v+1/7);uv.setXY(2,u,v);uv.setXY(3,u+1/8,v);uv.needsUpdate=true;
+    // Keep the existing depth material, pose clock, world dimensions and root.
+    const detail=pose.row>=5&&state.detail?.texture;
+    const col=detail?gestureKeys[pose.row-5][pose.frame]:pose.frame;
+    const w=detail ? .5 : 1/8,h=detail ? .5 : 1/7;
+    const uv=state.mesh.geometry.attributes.uv,u=(detail?col%2:col)*w,v=1-((detail?col>>1:pose.row)+1)*h;
+    state.mesh.material.map=detail||state.resource.texture;
+    state.mesh.userData.closeup=detail?state.resource.key:null;
+    uv.setXY(0,u,v+h);uv.setXY(1,u+w,v+h);uv.setXY(2,u,v);uv.setXY(3,u+w,v);uv.needsUpdate=true;
     if(view){
       state.mesh.quaternion.copy(state.host.quaternion).invert().multiply(citySpriteFacing(view,state.host.position));
       state.mesh.position.set(0,height*(POLICE_SPRITE_LAYOUT.pivot-.5),0).applyQuaternion(state.mesh.quaternion);

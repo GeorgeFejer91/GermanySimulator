@@ -57,6 +57,55 @@ test('admitted adult paint uses the selected reference height and proportional p
     assert.equal(POLICE_SPRITE_LAYOUT.pivot,472/614.4);
   }finally{system.dispose();Object.assign(globalThis,original)}
 });
+test('only the speaking patrol borrows action keys without changing pose, footprint or depth',async()=>{
+  const original={fetch:globalThis.fetch,Image:globalThis.Image},jobs=[],paths=[];
+  const system=createPoliceSprites(T,{mobile:true,queueAsset:(_p,_n,run,owner)=>jobs.push({run,owner})});
+  try{
+    globalThis.fetch=async path=>{paths.push(path);return {ok:true,blob:async()=>new Blob(['texture'])}};
+    globalThis.Image=class{width=1280;height=1536;set src(value){if(value)queueMicrotask(()=>this.onload?.())}};
+    const actor={},host=new T.Group();
+    system.attach(actor,host,{variant:'female'});await jobs[0].run();
+    system.update(actor,{talking:true});
+    const mesh=host.children[0],base=mesh.material.map,foot=mesh.geometry.attributes.spriteDepthFoot;
+    assert.equal(jobs.length,1);
+    const options={talking:true,closeup:true};
+    system.update(actor,options);assert.equal(mesh.material.map,base);
+    assert.equal(await jobs[1].run(),true);
+    assert.match(paths[1],/closeups\/patrol-female\.webp/);
+    let detail;
+    for(const gesture of ['warning','ticket']){
+      const expected=[0,1,gesture==='ticket'?3:2,gesture==='ticket'?3:2,gesture==='ticket'?3:2,1,0,0];
+      for(let tick=0;tick<16;tick++){
+        system.update(actor,{...options,gesture,dt:tick?1/16:0});
+        assert.equal(host.children[0],mesh);assert.equal(mesh.geometry.attributes.spriteDepthFoot,foot);
+        assert.notEqual(mesh.material.map,base);detail=mesh.material.map;
+        const key=expected[tick>>1],uv=mesh.geometry.attributes.uv;
+        assert.equal(uv.getX(0),key%2/2);assert.equal(uv.getY(0),1-(key>>1)/2);
+      }
+    }
+    let freed=0;detail.addEventListener('dispose',()=>freed++);
+    system.update(actor,{distance:1});
+    assert.equal(freed,1);assert.equal(mesh.material.map,base);
+    assert.equal(system.inspect().resources.length,1);
+    system.update(actor,options);system.detach(actor);
+    assert.ok(jobs[2].owner.controller.signal.aborted);
+    assert.equal(await jobs[2].run(),false);
+    assert.equal(system.inspect().resources.length,0);
+  }finally{system.dispose();Object.assign(globalThis,original)}
+});
+test('both four-key packs retain the native patrol artwork and planted baseline',()=>{
+  const receipts=JSON.parse(readFileSync('assets/characters/closeups/patrol.json'));
+  const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+  for(const name of ['patrol-male','patrol-female']){
+    const spec=receipts[name],bytes=readFileSync('assets/characters/closeups/'+name+'.webp');
+    assert.equal(digest(readFileSync(spec.source)),spec.sourceSha256);
+    assert.equal(digest(bytes),spec.sha256);assert.ok(bytes.length<256*1024);
+    assert.equal(bytes.toString('ascii',12,16),'VP8X');
+    assert.equal(bytes.readUIntLE(24,3)+1,1280);assert.equal(bytes.readUIntLE(27,3)+1,1536);
+    assert.equal(spec.bounds.length,4);
+    for(const [l,t,r,b] of spec.bounds)assert.ok(l>4&&r<636&&Math.abs(t-90)<=2&&Math.abs(b-590)<=2);
+  }
+});
 test('one admitted texture job is shared; final detach aborts it and preserves fallback',()=>{
   const jobs=[],owner={};
   const system=createPoliceSprites({}, {queueAsset:(position,priority,run,lifetime)=>jobs.push({position,priority,run,lifetime}),mobile:true});

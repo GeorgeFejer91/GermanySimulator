@@ -5,7 +5,12 @@ Load them only during a conversation. The world still owns the original body,
 movement and sound. Lip centers are registered in street-character-portrait.js.
 Quiz speakers use their existing waist-up portraits.
 
-The source table gives the top-left origin and side length in native texels.
+The source table gives the top-left origin and side length. For the 13
+registered down views these are working coordinates. Run
+`node tools/pack-street-closeups.mjs` to project them through each
+`registration.json` into the native front painting before encoding. The
+transparent top margin preserves the original framing and lip registration.
+The remaining rows already use native texels.
 Compile each square at native size with libwebp quality 97 and compression
 level 5, keeping alpha. Inspect each decoded face against the current actor.
 

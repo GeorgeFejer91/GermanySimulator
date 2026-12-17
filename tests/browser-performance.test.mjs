@@ -41,12 +41,15 @@ const failedFont=await preparePlacardFont([],{failed:true});
 assert.equal(failedFont.ready,false);assert.equal(failedFont.downloads.length,1);assert.equal(failedFont.added.length,0,'failed face keeps the existing fallback');
 assert.match(game,/if\(atlas\.tourist\)\{atlas\.canvas=img\}/,'accepted images must not be copied into a second full RGBA atlas');
 assert.match(world,/antialias:false/,'default renderer must avoid multisample buffer cost');
-const resize=world.match(/function resize\(\)\{[^\n]+?\}/)?.[0];
+const resize=world.match(/function resize\([^)]*\)\{[\s\S]+?\n  \}/)?.[0];
 assert.ok(resize);
-for(const [width,height,dpr] of [[390,844,3],[844,390,2],[1280,800,2],[3840,2160,2]]){
+for(const streetCloseup of [false,true])for(const [width,height,dpr] of [[390,844,3],[844,390,2],[1096,616,1.75],[1280,800,2],[3840,2160,2]]){
  let ratio,size,hudLayouts=0;
- new Function('renderer','camera','amtCamera','innerWidth','innerHeight','devicePixelRatio','layoutMissionPointer',resize+';resize()')({setPixelRatio:v=>ratio=v,setSize:(w,h)=>size=[Math.floor(w*ratio),Math.floor(h*ratio)]},{updateProjectionMatrix(){}},{updateProjectionMatrix(){}},width,height,dpr,()=>hudLayouts++);
- assert.ok(size[0]*size[1]<=1600000);assert.ok(ratio<=1);
+ const renderer={getPixelRatio:()=>ratio,setDrawingBufferSize(w,h,r){ratio=r;size=[Math.floor(w*r),Math.floor(h*r)]}};
+ new Function('renderer','camera','amtCamera','innerWidth','innerHeight','devicePixelRatio','layoutMissionPointer','streetCloseup',resize+';resize();resize(true)')(renderer,{updateProjectionMatrix(){}},{updateProjectionMatrix(){}},width,height,dpr,()=>hudLayouts++,streetCloseup);
+ assert.ok(size[0]*size[1]<=(streetCloseup?2400000:1600000));
+ assert.ok(ratio<=Math.min(dpr,streetCloseup?3:1));
+ if(streetCloseup&&width===1096)assert.deepEqual(size,[1918,1078]);
  assert.equal(hudLayouts,1,'resize also refreshes the separately tested mission HUD layout');
 }
 

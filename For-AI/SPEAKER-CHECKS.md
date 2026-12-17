@@ -16,6 +16,14 @@ A screenshot of one applicant cannot clear another speaker.
    `tools/browser-ci/node_modules/playwright`. Use `CHROMIUM_PATH` when needed.
    Run `node tools/playtest-three-days.mjs` for the campaign path, including
    its 200% zoom check. Keep test output local.
+   For street rendering changes also run `node tools/check-street-detail.mjs output/site`
+   and repeat with `--live` after deployment. Inspect the officer in the
+   street as well as the portrait. Compare the ticket, warning, resident and
+   blocked texture captures under `output/playwright/detail-{after,live}/`.
+   Check the shoe position and outstretched hand throughout the eight-frame
+   gesture. The 1096 × 616 desktop at 1.75× must resolve to 1918 × 1078
+   during the shot. Confirm that the drawing buffer and texture count return
+   to normal afterwards.
 3. Inspect the new PNGs and report in `output/browser-ci/speakers/` and
    the campaign captures in `output/three-days/city/`. The browser routine
    supplies positions and speakers. It holds office captions open during PNG
