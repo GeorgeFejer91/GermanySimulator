@@ -101,6 +101,14 @@ function stopWelcomeFax(){welcomeSound?.cancel();welcomeSound=null}
 function welcomeFax(){stopWelcomeFax();const dialogue=byId('dialogue');if(document.hidden||dialogue.hidden||!dialogue.classList.contains('welcome'))return;welcomeSound=window.Germany3DBridge?.playFaxTransition()||null}
 window.GermanyHUD={openList:openFile,releaseDialog:()=>modalFocus.sync(null),get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
 
+// Native dialog restoration runs while the busy HUD still hides the list.
+byId('campaign-paper').addEventListener('close',()=>{
+ schedule();
+ requestAnimationFrame(()=>{
+  if(active()&&(document.activeElement===document.body||byId('campaign-paper').contains(document.activeElement)))toggle.focus({preventScroll:true});
+ });
+});
+
 function sync(){
  queued=false;
  const state=window.Germany3DBridge?.getHUDState();if(!state)return;

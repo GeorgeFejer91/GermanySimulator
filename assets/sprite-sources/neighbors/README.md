@@ -39,3 +39,7 @@ Speech has sixteen baked front mouth shapes and registered mouth anchors for fro
 Both encodes are lossless WebP with transparent RGB cleared, at least one transparent pixel around every cell, no mipmaps, and linear filtering. `python tools/verify-neighbor-sprites.py` checks the exact decoded exports, distinct walk phases, gutters and calibrated sole tracks. `tools/playtest-neighbor-animation.mjs` renders the production material and UV selection in an isolated Chromium fixture; it does not replace natural neighborhood-route acceptance. Ordered exact cells, light/dark boards, motion strips, hashes and diagnostic reports are generated under ignored `output/neighbors/`.
 
 Built-in image generation produced the original direction paint and the current adult source sheets. `source-provenance.json` records source hashes, generation output names and summarized authoring briefs. Source PNGs are authoring material; only the atlases and manifest are loaded by the game. The preserved compact gait remains a restrained shuffle, and direction changes select a different view without a separate painted turn clip.
+
+## Close-up delivery
+
+The full-length front paintings in `assets/characters/neighbors/*-detail.webp` are 440-pixel-wide native cells of the original adult sheets, encoded with libwebp quality 97. Left offsets are 55 for Schwabingen, 110 for Inga and 135 for Heiko. The desk and dialogue portraits request these on demand. The small standing and walk atlases remain the city body sources.

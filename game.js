@@ -3053,13 +3053,14 @@ function recordedMouthOpening(clip,mediaTime){
  return Number.isFinite(value)?Math.max(0,Math.min(1,value/255)):0;
 }
 // Only an in-person exchange owns the close-up. Passing remarks and tour travel stay wide.
-function getConversationActor(){
+function getConversationActor(portrait=false){
  if(!state.started||state.gameOver)return null;
  const d=state.dialogue&&state.dialogueData;
- if(d?.roaming||(!d&&state.modal))return null;
+ if((d?.roaming&&!portrait)||(!d&&state.modal))return null;
  const neighbor=state.characterSpeaker;
+ const bark=textOnlyBark||activeStimulus;
  const actor=d?d.actor||d.cameraActor||(neighbor?.jwdRole&&d.speaker===neighbor.name?neighbor:null)
-              :(textOnlyBark||activeStimulus)?.cameraActor;
+              :bark?.cameraActor||(portrait&&bark?.family==="quiz-result"?bark.actor:null);
  return actor&&(npcs.includes(actor)||police.includes(actor))?actor:null;
 }
 function getNeighborDialogue(){

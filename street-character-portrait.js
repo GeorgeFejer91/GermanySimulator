@@ -1,27 +1,92 @@
 /* A visible copy of the current street paint; simulation and speech stay owned. */
+// Mouth center and half-width, in a 200-unit square for the registered crops.
+// The three full-length neighbors retain the source's native coordinates.
+const lips={
+ swabian:[232,142,22],parent:[225,126,21],watcher:[226,112,17],
+ 'stadt-klaus-dieter-klein':[112,86,10],
+ 'stadt-brigitte-mueller':[117,84,10],
+ 'stadt-wolfgang-schulz':[118,101,11],
+ 'stadt-ursula-neumann':[114,95,9],
+ 'stadt-manfred-din':[101,73,9],
+ 'stadt-irmgard-aktenstapel':[110,94,10],
+ 'stadt-guenther-tuev':[102,95,10],
+ 'stadt-hannelore-sparkasse':[116,97,9],
+ 'crowd-brigitte-bueroklammer':[109,119,13],
+ 'crowd-dietmar-din-norm':[104,70,8],
+ 'crowd-guenther-gartenzaun':[108,76,10],
+ 'crowd-hildegard-brotzeit':[104,71,8],
+ 'crowd-horst-hausordnung':[108,77,8],
+ 'crowd-waltraud-wartemarke':[108,79,10],
+ 'stadt-ute-ruhe':[106,80,8],
+ 'crowd-baerbel-brezel':[107,78,10],
+ 'stadt-karl-heinz-post':[113,91,9],
+ 'stadt-renate-termin':[108,85,9],
+ 'patrol-male':[102,82,9],
+ 'patrol-female':[109,82,9],
+ 'child':[101,117,13],
+ 'quiz-dietmar-schulz':[103,64,5],
+ 'quiz-gisela-becker':[102,71,6],
+ 'quiz-hartmut-keller':[103,67,5],
+ 'quiz-heike-hoffmann':[97,69,6],
+ 'quiz-klaus-dieter-wagner':[98,64,5],
+ 'quiz-ruediger-schmidt':[106,67,5],
+ 'quiz-sabine-krueger':[98,75,6],
+ 'quiz-uwe-moeller':[105,70,5],
+ 'quiz-brigitte-neumann':[105,63,5]
+};
+export function portraitPath(id){
+ if(!Object.hasOwn(lips,id))return null;
+ return id.startsWith('quiz-')?'./assets/quiz-characters/'+id.slice(5)+'.webp':'./assets/characters/portraits/'+id+'.webp';
+}
 export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
  const scene=new T.Scene(),camera=new T.OrthographicCamera();let quad=null;
  const viewport=new T.Vector4(),scissor=new T.Vector4(),color=new T.Color(),center=new T.Vector3(),size=new T.Vector3();
  let actor=null,source=null,target=null,canvas=null,context=null,pixels=null,displayPixels=null,last=-Infinity,failed=null,frames=0;
+ let detailQuad;
+ function detailedPortrait({texture,id,opening},mesh){
+  if(!detailQuad){
+   const material=new T.MeshBasicMaterial({map:texture,transparent:true});
+   const mouth=material.userData.opening={value:0};
+   const scale=texture.image.width===texture.image.height?texture.image.width/200:1;
+   const lip=new T.Vector3(...lips[id]).multiplyScalar(scale);
+   material.onBeforeCompile=shader=>{
+    shader.uniforms.opening=mouth;
+    shader.uniforms.lip={value:lip};
+    shader.fragmentShader='uniform float opening; uniform vec3 lip;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+     vec2 offset=(vec2(vMapUv.x,1.0-vMapUv.y)*vec2(textureSize(map,0))-lip.xy);
+     float shape=max(0.0,1.0-pow(abs(offset.x)/lip.z,2.0));
+     float gap=opening*shape*lip.z*.42;
+     float shift=clamp(offset.y,-gap*.25,gap*.75)*(1.0-smoothstep(0.0,lip.z,abs(offset.y)));
+     diffuseColor*=texture2D(map,vMapUv+vec2(0.0,shift/float(textureSize(map,0).y)));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.008,.005),smoothstep(.0,1.2,min(offset.y+gap*.25,gap*.75-offset.y)));
+    `);
+   };
+   detailQuad=new T.Mesh(new T.PlaneGeometry(texture.image.width/texture.image.height,1),material);
+  }
+  detailQuad.material.userData.opening.value=mesh.userData.neighborMouth?.value??opening??0;
+  return detailQuad;
+ }
  const opacity=image?.style.opacity??'';
  // SRGB8_ALPHA8 encodes associated linear light; decode only translucent pixels.
  const linear=Float64Array.from({length:256},(_,byte)=>{const c=byte/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});
  function retire(){
+  detailQuad?.geometry.dispose();detailQuad?.material.dispose();detailQuad=null;
   target?.dispose();target=null;canvas?.remove();canvas=null;context=null;pixels=null;displayPixels=null;
   // Geometry, material, texture and mouth uniforms belong to the street view.
   if(quad)scene.remove(quad);quad=null;actor=null;source=null;last=-Infinity;
   if(image)image.style.opacity=opacity;
  }
  function clear(){retire();failed=null}
- function update(mesh,owner,now){
-  if(!frame||!image||!owner||!mesh?.geometry||!mesh.material?.map?.image||!Number.isFinite(now)){clear();return false}
+ function update(mesh,owner,now,detail=null){
+  if(!frame||!owner||!mesh?.geometry||!mesh.material?.map?.image||!Number.isFinite(now)){clear();return false}
   if(failed?.mesh===mesh&&failed?.actor===owner)return false;
   if(actor!==owner||source!==mesh){clear();actor=owner;source=mesh}
   if(now-last<.04)return !!canvas;
   let previousTarget,autoClear,autoReset,alpha,saved=false;
   try{
+   if(detail?.texture?.image&&Object.hasOwn(lips,detail.id))mesh=detailedPortrait(detail,mesh);
    if(!target){
-    const width=Math.min(192,Math.max(96,Math.round((frame.clientWidth||96)*2))),height=Math.round(width*1.25);
+    const width=256,height=width;
     canvas=frame.ownerDocument.createElement('canvas');canvas.width=width;canvas.height=height;canvas.dataset.actor=owner.id||'';canvas.setAttribute('aria-hidden','true');
     Object.assign(canvas.style,{position:'absolute',inset:'0',display:'block',width:'100%',height:'100%',objectFit:'contain',pointerEvents:'none'});
     context=canvas.getContext('2d',{alpha:true});if(!context)throw Error('Portrait canvas unavailable');
@@ -32,7 +97,12 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    if(!quad){quad=new T.Mesh(mesh.geometry,mesh.material);scene.add(quad)}
    quad.geometry=mesh.geometry;quad.material=mesh.material;quad.scale.copy(mesh.scale);
    quad.geometry.computeBoundingBox();const bounds=quad.geometry.boundingBox.clone();bounds.min.multiply(mesh.scale);bounds.max.multiply(mesh.scale);bounds.getCenter(center);bounds.getSize(size);
-   const aspect=target.width/target.height,halfY=Math.max(size.y/2,size.x/2/aspect)*1.04,halfX=halfY*aspect;
+   // Frame a bust with headroom, including the taller margin on Hartmut.
+   const square=mesh===detailQuad&&detail.texture.image.width===detail.texture.image.height;
+   const quiz=square&&detail.id.startsWith('quiz-');
+   const halfY=size.y*(quiz ? .285 : square ? .5 : owner.jwdRole==='child' ? .255 : .19),halfX=halfY;
+   center.y+=size.y*(square ? .5 : .515)-halfY;
+   canvas.dataset.detail=mesh===detailQuad?detail.id:'live';
    camera.left=-halfX;camera.right=halfX;camera.top=halfY;camera.bottom=-halfY;camera.near=.01;camera.far=20;
    camera.position.set(center.x,center.y,5);camera.lookAt(center.x,center.y,0);camera.updateProjectionMatrix();
    previousTarget=renderer.getRenderTarget();renderer.getViewport(viewport);renderer.getScissor(scissor);
@@ -43,7 +113,7 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    for(let row=0;row<target.height;row++)displayPixels.data.set(pixels.subarray((target.height-1-row)*stride,(target.height-row)*stride),row*stride);
    // Undo association in linear light, then encode straight sRGB for ImageData.
    const rgba=displayPixels.data;for(let i=0;i<rgba.length;i+=4){const alpha=rgba[i+3];if(alpha>0&&alpha<255)for(let c=0;c<3;c++){const value=Math.min(1,linear[rgba[i+c]]*255/alpha);rgba[i+c]=Math.round(255*(value<=.0031308?value*12.92:1.055*value**(1/2.4)-.055))}}
-   context.putImageData(displayPixels,0,0);if(!canvas.parentNode)frame.appendChild(canvas);image.style.opacity='0';last=now;frames++;return true;
+   context.putImageData(displayPixels,0,0);if(!canvas.parentNode)frame.appendChild(canvas);if(image)image.style.opacity='0';last=now;frames++;return true;
   }catch(error){failed={mesh,actor:owner,error:String(error?.message||error)};retire();return false}
   finally{
    if(saved){renderer.setRenderTarget(previousTarget);renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(saved.scissorTest);renderer.setClearColor(color,alpha);renderer.autoClear=autoClear;renderer.info.autoReset=autoReset}

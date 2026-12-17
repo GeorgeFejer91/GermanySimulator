@@ -131,7 +131,12 @@ export async function runBuildingTransitions({page,context,baseURL,profile,itera
    warmMemory.push(await page.evaluate(()=>Germany3D.inspectAssets().memory));
    artifacts.log('check','warmed visit '+JSON.stringify({iteration:i,memory:warmMemory.at(-1),city:await page.evaluate(()=>Germany3D.startupStatus)}));
   }
-  await enter('finanzamt');await page.waitForFunction(()=>Germany3D.indoorLevel==='finanzamt'&&!Germany3D.levelTransition.active);await page.locator('#dialogue').waitFor({state:'visible'});await resizeViewport(page,profile.viewport);await shot('ordinary-office');const officeControls=await verifyDialogueControls(page);artifacts.log('check','ordinary office controls exposed '+JSON.stringify(officeControls));
+  // The campaign defers visits to later paperwork offices. Check that gate
+  // before exercising ordinary room transitions at an unrestricted counter.
+  await enter('finanzamt');
+  await page.locator('#campaign-paper[open] [data-decision="ok"]').click();
+  assert.equal(await page.evaluate(()=>!!Germany3D.indoorLevel||Germany3D.levelTransition.active),false);
+  await enter('post');await page.waitForFunction(()=>Germany3D.indoorLevel==='post'&&!Germany3D.levelTransition.active);await page.locator('#dialogue').waitFor({state:'visible'});await resizeViewport(page,profile.viewport);await shot('ordinary-office');const officeControls=await verifyDialogueControls(page);artifacts.log('check','ordinary office controls exposed '+JSON.stringify(officeControls));
   assert.equal(await page.locator('#dialogue').isVisible(),true);await page.keyboard.press('KeyE');await page.keyboard.press('KeyE');
   await page.waitForFunction(()=>!Germany3D.indoorLevel);assert.equal(await page.evaluate(()=>Germany3D.levelTransition.active),false);
   await enter('buergeramt',80,50);await page.waitForFunction(()=>Germany3D.officeAssetsReady);
@@ -145,16 +150,16 @@ export async function runBuildingTransitions({page,context,baseURL,profile,itera
   if(!reduced){const pull=await shot('amt-pull','pull',.3);assert.ok(Math.abs(pull.sourceCamera.position[0]-amtBefore.x)<.05);await shot('amt-fire','pull',.85);await shot('amt-rebuild','rebuild',.4)}
   await page.waitForFunction(()=>!Germany3D.levelTransition.active&&!BuergeramtLevel.active);
   if(name==='desktop'){
-   await enter('hausverwaltung',28,20);await page.waitForFunction(()=>Germany3D.levelTransition.active&&Germany3D.levelTransition.elapsed>.12);
+   await enter('faxamt',28,20);await page.waitForFunction(()=>Germany3D.levelTransition.active&&Germany3D.levelTransition.elapsed>.12);
    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
    const stopped=await page.evaluate(()=>Germany3D.levelTransition.elapsed);await page.waitForTimeout(200);
    assert.equal(await page.evaluate(()=>Germany3D.levelTransition.elapsed),stopped,'hidden time must not advance the arc');
    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'))});
    await resizeViewport(page,{width:1024,height:720});await page.waitForFunction(()=>Germany3D.levelTransition.stage==='collapse');
    await page.evaluate(()=>{dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))});
-   await page.waitForFunction(()=>Germany3D.indoorLevel==='hausverwaltung'&&!Germany3D.levelTransition.active);await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>Germany3D.indoorLevel==='faxamt'&&!Germany3D.levelTransition.active);await page.keyboard.press('Escape');
    assert.equal(await page.evaluate(()=>!!Germany3D.indoorLevel||Germany3D.levelTransition.active),false);await resizeViewport(page,{width:1280,height:800});
-   await page.evaluate(()=>{window.__failLevelCapture=true});await enter('finanzamt');await page.waitForFunction(()=>Germany3D.indoorLevel==='finanzamt'&&!Germany3D.levelTransition.active);
+   await page.evaluate(()=>{window.__failLevelCapture=true});await enter('post');await page.waitForFunction(()=>Germany3D.indoorLevel==='post'&&!Germany3D.levelTransition.active);
    assert.match(await page.evaluate(()=>Germany3D.levelTransition.failure),/injected level capture failure/);
    await page.evaluate(()=>{window.__failLevelCapture=false});await page.keyboard.press('Escape');
   }

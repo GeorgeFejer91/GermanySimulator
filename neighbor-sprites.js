@@ -208,6 +208,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       };
       material.customProgramCacheKey=()=> 'neighbor-pose-lips-v3';
       sprite=new T.Mesh(geometry,material);installSpriteDepth(T,sprite,[0,-height*(PIVOT/CELL_HEIGHT-.5),0]);sprite.name=`${name} painted neighbor`;
+      sprite.userData.neighborMouth=mouthUniforms.neighborMouth;
       sprite.userData.neighborPaint=true;sprite.visible=false;host.add(sprite);settled=true;resolve(true);
     },error=>{settled=true;failed=true;console.warn('Neighbor animation unavailable; keeping standing paint',error);resolve(false)});
   }),owner);

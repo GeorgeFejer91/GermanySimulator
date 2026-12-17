@@ -13,6 +13,7 @@ test('the camera follows the current conversation, independent of voice playback
   assert.equal(h.getConversationActor(),heiko);
   state.dialogueData.roaming=true;
   assert.equal(h.getConversationActor(),null);
+  assert.equal(h.getConversationActor(true),heiko,'walk-and-talk keeps a portrait without steering the camera');
   state.dialogueData={speaker:'Notice'};
   assert.equal(h.getConversationActor(),null);
   state.dialogueData={actor:local};
@@ -20,6 +21,9 @@ test('the camera follows the current conversation, independent of voice playback
   state.dialogue=false;
   h.activeStimulus={actor:heiko,ambient:true};
   assert.equal(h.getConversationActor(),null);
+  h.textOnlyBark={family:'quiz-result',actor:local};
+  assert.equal(h.getConversationActor(),null);
+  assert.equal(h.getConversationActor(true),local);
   h.textOnlyBark={cameraActor:local};
   assert.equal(h.getConversationActor(),local);
   h.npcs.pop();
