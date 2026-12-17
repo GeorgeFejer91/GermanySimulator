@@ -7,6 +7,7 @@ import buildingData from '../building-catalogue.js';
 import survey from '../parking-survey.js';
 import {createStreetArt} from '../stadtmobiliar.js';
 import {createLevelDoor} from '../level-transitions.js';
+import {outfitLevel,wardrobe} from '../germanness.js';
 
 const window={};
 vm.runInNewContext(readFileSync(new URL('../jwd-gardens.js',import.meta.url),'utf8'),{window});
@@ -121,17 +122,58 @@ test('Berlin civic silhouettes stay on their lots, below the Bundestag and clear
   }
 });
 
-test('satchel, comb-over, hands and shoes preserve body height and articulated joints',()=>{
+function playerRig(){
   const root=new T.Group();
   for(const [name,x,y] of [['la',-.27,.76],['ra',.27,.76],['ll',-.1,.27],['rl',.1,.27]]){
     const joint=root.userData[name]=new T.Group();joint.position.set(x,y,0);root.add(joint);
   }
+  return root;
+}
+
+test('starter clothes, comb-over, hands and shoes preserve body height and articulated joints',()=>{
+  const root=playerRig();
   art.outfit(root);
   const body=root.children.at(-1).geometry.attributes.position;
   for(let i=0;i<body.count;i++)assert.ok(Math.hypot(body.getX(i),body.getZ(i))<=.320001);
   for(const joint of Object.values(root.userData))assert.equal(joint.children.length,1);
   const box=new T.Box3().setFromObject(root,true);
   assert.ok(Math.abs(box.min.y)<1e-5 && Math.abs(box.max.y-1.5)<1e-5);
+});
+
+test('eleven wardrobe ranks retain the 15 point economy and give every gain a distinct garment',()=>{
+  assert.deepEqual(Array.from({length:16},(_,i)=>outfitLevel(i)),[0,1,1,2,3,3,4,5,5,6,7,7,8,9,9,10]);
+  assert.equal(wardrobe.length,11);
+  for(const [level,[at,...copy]] of wardrobe.entries()){
+    assert.equal(outfitLevel(at),level);
+    assert.equal(copy.length,4);assert.ok(copy.every(text=>text.trim()));
+  }
+  const actor=playerRig(),portrait=playerRig(),joints=Object.values(actor.userData);
+  const garments=root=>[root.children.at(-1),...Object.values(root.userData).map(p=>p.children[0])];
+  const seen=[],materials=new Set();
+  for(let score=0;score<=15;score++){
+    art.outfit(actor,score);
+    const pieces=garments(actor);
+    assert.equal(actor.children.length,5);
+    assert.ok(joints.every(j=>j.children.length===1));
+    for(const piece of pieces){inspect(piece);materials.add(piece.material)}
+    const bounds=new T.Box3().setFromObject(actor,true);
+    assert.ok(Math.abs(bounds.min.y)<1e-5 && bounds.max.y>=1.499 && bounds.max.y<1.78,'height '+score);
+    assert.ok(bounds.min.x>-.8&&bounds.max.x<.8,'props '+score);
+    const ids=pieces.map(p=>p.geometry.id);
+    if(score)assert.notDeepEqual(ids,seen.at(-1));
+    seen.push(ids);
+    art.outfit(portrait,15-score);
+    art.outfit(actor,score);
+    assert.ok(garments(actor).every((p,i)=>p===pieces[i]),'preview and steady frames cannot remount the actor');
+  }
+  assert.equal(materials.size,1);
+  assert.equal(new Set(seen.map(ids=>ids.join())).size,16);
+  actor.userData.la.rotation.x=.24;
+  for(let score=15;score>=0;score--){
+    art.outfit(actor,score);
+    assert.deepEqual(garments(actor).map(p=>p.geometry.id),seen[score]);
+    assert.equal(actor.userData.la.rotation.x,.24);
+  }
 });
 
 test('paint projection reuses UVs, respects original positions and separates regional finishes',()=>{

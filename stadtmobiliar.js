@@ -1,4 +1,5 @@
 import {createPatina,enamelWear} from './stadtpatina.js?v=20261217-fassaden';
+import {outfitLevel} from './germanness.js';
 
 // One indexed mesh per assembly. Coordinates in Three world units, +Y up,
 // +Z front. Sun-bleached paint, cold reflections and enamel share one atlas.
@@ -721,48 +722,215 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   }
 
 
-  // Leave the articulated limbs, foot pivot and sightline height alone. A full
-  // Posttasche and the three tabs are readable even when walking away.
-  function outfit(root){
-    const {box,oval,cylinder,rod,finish}=assembly('Hans-Peter / Dienstweg');
-    const skin=0xddac84,hair=0x594431,leather=0x824721;
-    box(milk,0,.948,.152,.184,.259,.017);
-    box(red,0,.922,.166,.057,.216,.018);
-    box(ink,0,1.012,.179,.067,.042,.016);
-    cylinder(skin,0,1.113,0,.082,.134,.082);
-    oval(skin,0,1.29,.033,.195,.184,.185);
-    oval(hair,0,1.359,-.02,.21,.141,.205);
-    oval(hair,-.071,1.413,.094,.14,.067,.105,0,0,.22);
-    oval(skin,0,1.252,.218,.048,.048,.057);
-    box(ink,0,1.311,.223,.118,.015,.017);
-    box(hair,0,1.194,.197,.115,.029,.028);
-    box(0x743c32,0,1.164,.18,.082,.011,.012,0,0,.097);
-    for(const s of sides){
-      oval(skin,.2*s,1.278,0,.034,.056,.031);
-      box(ink,s*.085,1.309,.212,.133,.105,.026,0,s*.23);
-      box(0xc0d7cd,s*.089,1.31,.226,.103,.071,.02,0,s*.23);
-      oval(ink,s*.078,1.313,.24,.013,.022,.008);
-      box(0x674936,s*.078,1.327,.241,.091,.016,.01,0,s*.217,s*.099);
-      box(0x805444,s*.092,1.25,.198,.067,.012,.012,0,s*.33,s*.099);
-      box(ink,.189*s,1.31,.104,.016,.024,.195,0,-s*.32);
-      rod(leather,.027,[s*.113,.668,-.215],[s*.158,1.081,-.121]);
-      box(0x456176,s*.12,.934,.161,.064,.276,.021,0,0,-s*.46);
+  // Hans-Peter's face, stature and four walking pivots stay the same at every rank.
+  // Cache only encountered garments and exchange their geometry on a score change.
+  const wearers=new WeakMap();
+  function outfit(root,score=0){
+    const current=wearers.get(root);
+    if(current?.score===score)return;
+    const level=outfitLevel(score),vest=level>=3,tracht=level>=7,royal=level===10;
+    const skin=0xf2b886,hair=0x5c3927,leather=0x864320,denim=0x355c7c,
+      white=0xfffdf3,berry=0xcf2c25,pine=0x166656,sun=0xffc42c,navy=0x143352;
+    const shirt=tracht?berry:vest?pine:0x91c7d7;
+    const build=(name,draw)=>repeated('wardrobe/'+name,()=>{
+      const parts=assembly('Hans-Peter / '+name,true);draw(parts);return parts.finish();
+    });
+    function body({box,oval,cylinder,rod,add}){
+      // Head and the same wire frames in every edition of the ID photograph.
+      cylinder(skin,0,1.116,0,.088,.148,.088);
+      oval(skin,0,1.29,.033,.202,.187,.192);
+      oval(hair,0,1.344,0,.212,.156,.211);
+      oval(hair,-.071,1.413,.094,.14,.067,.105,0,0,.22);
+      oval(skin,0,1.249,.217,.045,.045,.052);
+      box(ink,0,1.308,.225,.067,.018,.02);
+      box(hair,0,1.203,.211,.115,.025,.02);
+      box(0x743c32,0,1.166,.177,.081,.013,.012,0,0,.097);
+      for(const s of sides){
+        oval(skin,.2*s,1.278,0,.034,.056,.031);
+        box(ink,s*.085,1.309,.212,.133,.105,.026,0,s*.23);
+        box(0xc0e2e1,s*.089,1.31,.226,.103,.071,.02,0,s*.23);
+        oval(ink,s*.078,1.313,.24,.014,.024,.009);
+        box(hair,s*.078,1.34,.238,.091,.017,.01,0,s*.217,s*.099);
+        box(ink,.189*s,1.31,.104,.016,.024,.195,0,-s*.32);
+      }
+      // Fitted shirt, turned collar and separate waistband. Leave a gap between legs.
+      box(shirt,0,.82,0,.422,.512,.305);
+      box(tracht?leather:denim,0,.522,0,.414,.181,.308);
+      cylinder(white,0,1.068,0,.116,.032,.112);
+      for(const s of sides)box(white,.061*s,1.037,.159,.087,.089,.017,0,0,s*.53);
+      if(!vest){
+        box(navy,-.118,.915,.156,.095,.086,.011);
+        box(white,-.118,.953,.166,.095,.017,.01);
+      }else{
+        box(ink,0,.829,.16,.026,.354,.016);
+        for(const s of sides){
+          if(!tracht)for(let i=0;i<4;i++)box(0x308372,s*.117,.736+i*.082,.159,.166,.072,.018);
+          box(ink,.151*s,.784,.168,.093,.149,.023,0,0,-s*.22);
+        }
+        // A belt bag with a contrasting zip. Later it carries the official seal.
+        box(ink,0,.631,0,.434,.075,.317);
+        box(navy,0,.617,.195,.329,.135,.091);
+        box(0xef8f30,0,.642,.244,.295,.021,.015);
+        box(sun,.108,.618,.255,.021,.05,.01);
+        if(score>=8){
+          cylinder(berry,0,.602,.257,.056,.012,.056,half);
+          cylinder(sun,0,.602,.266,.036,.012,.036,half);
+        }
+      }
+      if(tracht){
+        for(const s of sides){
+          for(let i=0;i<4;i++){
+            box(0xffaf9a,s*.154,.75+i*.078,.162,.116,.024,.013);
+            box(0xffaf9a,s*(.04+i*.05),.857,.162,.017,.35,.013);
+          }
+          box(leather,s*.115,.866,.188,.066,.452,.031,0,0,-s*.209);
+          box(sun,s*.134,.964,.21,.077,.055,.021,0,0,-s*.209);
+          box(leather,s*.134,.964,.223,.048,.03,.01,0,0,-s*.209);
+          box(0xde994b,s*.163,.512,.154,.018,.133,.016,0,0,-s*.35);
+        }
+        box(leather,0,.856,.21,.253,.088,.025);
+        for(const s of sides)box(0xa6c452,.067*s,.85,.23,.062,.015,.013,0,0,.43*s);
+        for(let i=0;i<4;i++)box(white,0,.859,.234,.083,.013,.011,0,0,i*Math.PI/4);
+        cylinder(sun,0,.859,.248,.019,.013,.019,half);
+      }
+      if(score>=5){
+        for(const s of sides)box(tracht?leather:navy,.139*s,.86,-.157,.054,.454,.047,0,0,-s*.14);
+        box(navy,0,.781,-.205,.395,.393,.116);
+        box(0x388675,0,.742,-.267,.354,.218,.035);
+        // Pfand return in the side pocket.
+        cylinder(0x239275,-.202,.858,-.225,.06,.265,.06);
+        cylinder(white,-.202,.873,-.225,.061,.092,.061);
+        cylinder(0x239275,-.202,1.005,-.225,.031,.083,.031);
+        cylinder(berry,-.202,1.055,-.225,.037,.026,.037);
+      }
+      if(level>=4){
+        cylinder(0x27aabe,0,1.016,-.224,.087,.56,.087,0,0,half);
+        for(const s of sides){
+          cylinder(white,s*.181,1.016,-.224,.09,.08,.09,0,0,half);
+          cylinder(leather,s*.104,1.016,-.224,.092,.039,.092,0,0,half);
+          cylinder(white,s*.281,1.016,-.224,.057,.007,.057,0,0,half);
+          cylinder(0x27aabe,s*.286,1.016,-.224,.034,.008,.034,0,0,half);
+        }
+      }
+      if(level>=5){
+        // Three binder spines and a laminated blue parking disc facing the camera.
+        for(const [i,c] of [ink,berry,sun].entries()){
+          const x=(i-1)*.117;
+          box(c,x,.762,-.294,.112,.329,.051);
+          box(white,x,.877,-.323,.084,.063,.01);
+          box(ink,x,.882,-.331,.058,.013,.008);
+        }
+        box(white,.014,.731,-.334,.209,.191,.012);
+        box(0x1350ba,.014,.731,-.343,.189,.172,.013);
+        cylinder(white,.014,.752,-.352,.068,.011,.068,half);
+        box(navy,.023,.765,-.36,.015,.052,.009,0,0,-.55);
+        box(berry,.014,.802,-.36,.023,.026,.008,0,0,.78);
+      }
+      if(level>=8){
+        cylinder(pine,0,1.431,-.001,.302,.044,.268);
+        add(new T.CylinderGeometry(.149,.219,.153,12),pine,0,1.515,0,1,1,1);
+        cylinder(royal?ink:0x9aca83,0,1.482,0,.215,.056,.202);
+        rod(milk,.012,[-.195,1.461,0],[-.317,1.674,-.081]);
+        oval(white,-.279,1.61,-.058,.039,.116,.027,-.26,0,.53);
+        oval(ink,-.308,1.665,-.071,.031,.049,.023,-.26,0,.53);
+        oval(berry,-.192,1.487,.052,.049,.049,.056);
+      }
+      if(royal){
+        // Eight little brass crenellations and a tricolour train over the rucksack.
+        cylinder(berry,0,1.528,0,.212,.043,.204);
+        cylinder(sun,0,1.569,0,.22,.043,.21);
+        const finial=new T.SphereGeometry(1,5,4);
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4;
+          box(sun,.189*Math.sin(a),1.615,.189*Math.cos(a),.086,.096,.035,0,a);
+          add(finial,sun,.189*Math.sin(a),1.672,.189*Math.cos(a),.031,.031,.031);
+        }
+        for(const s of sides){
+          for(const [i,c] of [ink,berry,sun].entries())
+            box(c,s*(.223+i*.022),.703-i*.024,-.181,.037,.822,.039,.19,0,s*.185);
+        }
+      }
     }
-    box(leather,0,.743,-.203,.386,.385,.088);
-    box(gold,0,.808,-.255,.348,.21,.023);
-    box(ink,0,.706,-.269,.069,.083,.012);
-    for(const [i,c] of [ink,red,gold].entries()){
-      box(c,0,.663-i*.039,-.25,.358,.04,.019);
-      box(milk,0,.97+i*.029,-.176+i*.027,.31,.152,.021);
-      box(c,(i-1)*.09,1.051+i*.029,-.176+i*.027,.081,.036,.023);
+    function leg({box,oval,cylinder}){
+      const shoe=level>=2,shorts=level>=1,cloth=tracht?leather:denim;
+      cylinder(shorts?white:cloth,0,-.061,0,.079,.322,.079);
+      cylinder(cloth,0,.153,0,.097,shorts?.241:.395,.108);
+      if(shorts){
+        for(const [i,c] of [navy,berry].entries())cylinder(c,0,.011-i*.034,0,.082,.021,.082);
+        cylinder(cloth,0,.054,0,.101,.047,.108);
+        if(tracht)box(0xe4ac61,0,.152,.108,.022,.132,.013);
+        if(score>=11)for(const y of [.123,.19])box(milk,0,y,.119,.052,.052,.013,0,0,.785);
+      }
+      // The white foot is visible between both straps and beyond the front one.
+      oval(shoe?white:navy,0,-.19,.052,.086,.06,.153);
+      box(shoe?0xd89a55:white,0,-.246,.057,.178,.035,.317);
+      box(ink,0,-.262,.057,.181,.016,.318);
+      for(const z of [.044,.125]){
+        box(shoe?leather:milk,0,-.132,z,shoe?.178:.13,.025,shoe?.04:.018);
+        if(shoe){
+          for(const s of sides)box(leather,.082*s,-.18,z,.02,.108,.04);
+          box(sun,.044,-.111,z,.058,.015,.05);
+          box(leather,.044,-.101,z,.033,.009,.023);
+        }
+      }
     }
-    root.add(finish());
-    const hand=assembly('Hände'),shoe=assembly('Schwarz auf Weiß');
-    hand.oval(skin,0,-.253,0,.048,.071,.058);
-    shoe.oval(0x382d23,0,-.218,.031,.083,.052,.125);
-    const palm=hand.finish(),boot=shoe.finish();
-    root.userData.la.add(palm);root.userData.ra.add(palm.clone());
-    root.userData.ll.add(boot);root.userData.rl.add(boot.clone());
+    function arm({box,oval,cylinder,rod,tube},s){
+      cylinder(skin,0,-.112,0,.064,.276,.064);
+      cylinder(tracht?berry:vest?milk:shirt,0,.135,0,.083,.281,.091);
+      oval(tracht?berry:vest?milk:shirt,0,.245,0,.083,.069,.091);
+      cylinder(tracht?milk:vest?pine:navy,0,.021,0,.084,.049,.092);
+      oval(skin,0,-.25,0,.071,.082,.079);
+      oval(skin,-s*.039,-.227,.061,.039,.045,.04);
+      if(s>0&&score>=2){
+        cylinder(ink,0,-.134,0,.071,.067,.071);
+        cylinder(sun,.042,-.13,.061,.056,.024,.056,half);
+        cylinder(white,.042,-.13,.077,.042,.016,.042,half);
+        box(ink,.048,-.122,.087,.013,.046,.006,0,0,-.49);
+      }
+      if(s<0&&level>=6){
+        // Wield a yellow folding rule. Its hinge and handle travel with the palm.
+        const x=-.072;
+        rod(sun,.028,[0,-.263,.043],[x,-.232,.119]);
+        box(sun,x,-.047,.119,.071,.643,.039);
+        box(0xe48422,x+.022,-.047,.097,.05,.624,.012);
+        for(let i=0;i<15;i++)box(ink,x-.016,-.338+i*.041,.142,i%5?.019:.042,.01,.009);
+        box(sun,x-.084,.463,.119,.073,.486,.039,0,0,.41);
+        for(let i=0;i<9;i++)box(ink,x-.023-i*.019,.30+i*.043,.142,i%5?.029:.045,.01,.009,0,0,.41);
+        cylinder(ink,x,.251,.15,.035,.017,.035,half);
+        cylinder(milk,x,.251,.161,.016,.011,.016,half);
+        if(royal){
+          box(sun,x-.177,.772,.124,.063,.274,.033);
+          for(const [i,c] of [ink,berry,sun].entries())
+            box(c,x-.316,.878-i*.061,.122,.251,.062,.032);
+        }
+      }
+      if(s>0&&level>=9){
+        // A proper knot with two holes, crossed strands and coarse salt.
+        const dough=0xd77a24,x=.172,y=.059,z=.103;
+        rod(wood,.027,[.008,-.25,.04],[x,y,z]);
+        tube(dough,.039,[[x-.123,y-.083,z+.017],[x+.041,y+.029,z+.025],[x+.126,y+.118,z],
+          [x+.218,y+.033,z],[x+.174,y-.074,z],[x,y-.125,z],[x-.174,y-.074,z],
+          [x-.218,y+.033,z],[x-.126,y+.118,z],[x-.041,y+.029,z-.027],[x+.123,y-.083,z+.017]],36);
+        for(const side of sides)for(const [dx,dy] of [[.132,.117],[.198,.083],[.215,.005],[.176,-.068],[.081,-.114],[.036,.025]])
+          box(white,x+side*dx,y+dy,z+.037,.026,.023,.019,0,0,side*.35);
+        if(score>=14){
+          for(const c of [-1,1])box(sun,x+c*.054,y-.143,z,.069,.105,.043,0,0,-c*.37);
+          oval(berry,x,y-.118,z+.041,.047,.05,.032);
+        }
+      }
+    }
+    // The last threshold crossed identifies each reusable garment.
+    const variant=(...starts)=>starts.filter(n=>score>=n).length;
+    const parts=[
+      [root,build('Kleidung '+variant(4,5,6,7,8,10,12,15),body)],
+      [root.userData.la,build('Zollstock '+variant(4,9,10,15),p=>arm(p,-1))],
+      [root.userData.ra,build('Brezel '+variant(2,4,10,13,14),p=>arm(p,1))]
+    ];
+    const foot=build('Schuh '+variant(1,3,10,11),leg);
+    parts.push([root.userData.ll,foot],[root.userData.rl,foot.clone()]);
+    if(current)for(const [,mesh] of current.parts)mesh.removeFromParent();
+    for(const [parent,mesh] of parts)parent.add(mesh);
+    wearers.set(root,{parts,score});
   }
 
   // Two low relief street miniatures. The tower and cupolas share the wall's

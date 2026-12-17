@@ -1,5 +1,6 @@
 import {prepareWithSegments,measureLineStats,measureNaturalWidth,setLocale} from './assets/vendor/pretext/dist/layout.js';
 import {createModalFocus} from './modal-focus.js?v=20261020-modal-input-release';
+import {outfitLevel,wardrobe} from './germanness.js';
 
 const byId=id=>document.getElementById(id),file=byId('case-file'),fax=byId('mission-fax'),rail=byId('city-status'),toggle=byId('file-toggle'),notices=byId('city-notices');
 const subtitles=byId('subtitle-toggle'),subtitleAnchor=document.createComment('subtitle control position');subtitles.before(subtitleAnchor);
@@ -66,6 +67,24 @@ function showFax(){
  transitionFax(true,()=>arm(expire,FAX_READ_MS));
 }
 function expire(){if(fax.contains(document.activeElement)){arm(expire,3000);return}hideFax(true,()=>{reminder(true);schedule()})}
+const fitting=byId('outfit-level'),outfitOpen=byId('outfit-open');
+function showOutfit(level,lang=language){
+ const current=window.Germany3DBridge.germanness,live=outfitLevel(current)===level;
+ const en=lang==='en',entry=wardrobe[level],score=live?current:entry[0];
+ const status=live?(en?'You':'Sie'):(en?'Try on':'Anprobe');
+ const caption=status+' · '+(en?'Level ':'Stufe ')+level+'/10 · '+score+(en?' pts':' P.');
+ setText(byId('outfit-state'),caption);
+ setText(byId('outfit-rank'),entry[en?2:1]);
+ setText(byId('outfit-note'),entry[en?4:3]);
+ fitting.value=level;
+ fitting.setAttribute('aria-valuetext',caption+' · '+entry[en?2:1]);
+ const photo=byId('outfit-photo');
+ if(photo.dataset.score!==String(score)&&window.Germany3D?.drawOutfit){
+  window.Germany3D.drawOutfit(photo,score);
+  photo.dataset.score=String(score);
+ }
+}
+fitting.oninput=()=>{showOutfit(fitting.valueAsNumber);schedule()};
 function page(name){
  const changed=file.dataset.page!==name;
  file.dataset.page=name;
@@ -75,17 +94,21 @@ function page(name){
  }
  for(const el of file.querySelectorAll('[data-file-page]'))el.setAttribute('aria-pressed',String(el.dataset.filePage===name));
  if(changed)file.scrollTop=0;
+ if(name==='status')showOutfit(outfitLevel(window.Germany3DBridge.germanness));
  measure();
 }
-function openFile(){
+let returnToOutfit=false;
+function openFile(initial='mission'){
  if(!active()||manual||file.open)return;
+ returnToOutfit=initial==='status';
  hideFax();pending=false;manual=true;window.Germany3DBridge.clearInput();
  file.append(notices);file.querySelector('.file-header').append(meter);byId('file-close').before(subtitles);file.append(subtitleRail);
- file.showModal();toggle.setAttribute('aria-expanded','true');file.dataset.page='';page('mission');file.scrollTop=0;byId('file-close').focus({preventScroll:true});schedule();
+ file.showModal();toggle.setAttribute('aria-expanded','true');file.dataset.page='';page(initial);file.scrollTop=0;byId('file-close').focus({preventScroll:true});schedule();
 }
 function closeFile(){file.close()}
-file.addEventListener('close',()=>{manual=false;noticeAnchor.after(notices);meterAnchor.after(meter);subtitleAnchor.after(subtitles);captionAnchor.after(subtitleRail);toggle.setAttribute('aria-expanded','false');window.Germany3DBridge.clearInput();if(!rail.hidden)toggle.focus({preventScroll:true});if(!document.hidden)reminder(true);schedule()});
-byId('file-close').onclick=closeFile;toggle.onclick=openFile;
+file.addEventListener('close',()=>{manual=false;noticeAnchor.after(notices);meterAnchor.after(meter);subtitleAnchor.after(subtitles);captionAnchor.after(subtitleRail);toggle.setAttribute('aria-expanded','false');window.Germany3DBridge.clearInput();if(!rail.hidden)(returnToOutfit?outfitOpen:toggle).focus({preventScroll:true});if(!document.hidden)reminder(true);schedule()});
+byId('file-close').onclick=closeFile;toggle.onclick=()=>openFile();
+outfitOpen.onclick=()=>file.open?page('status'):openFile('status');
 byId('fax-dismiss').onclick=()=>{pending=false;hideFax(true,()=>reminder(true));toggle.focus({preventScroll:true})};
 for(const el of file.querySelectorAll('[data-file-page]'))el.onclick=()=>{
  const slip=file.classList.contains('slip');
@@ -99,7 +122,7 @@ addEventListener('keydown',event=>{
 },true);
 function stopWelcomeFax(){welcomeSound?.cancel();welcomeSound=null}
 function welcomeFax(){stopWelcomeFax();const dialogue=byId('dialogue');if(document.hidden||dialogue.hidden||!dialogue.classList.contains('welcome'))return;welcomeSound=window.Germany3DBridge?.playFaxTransition()||null}
-window.GermanyHUD={openList:openFile,releaseDialog:()=>modalFocus.sync(null),get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
+window.GermanyHUD={openList:()=>openFile(),releaseDialog:()=>modalFocus.sync(null),get paused(){return manual},refresh:schedule,welcomeFax,stopWelcomeFax};
 
 // Native dialog restoration runs while the busy HUD still hides the list.
 byId('campaign-paper').addEventListener('close',()=>{
@@ -117,6 +140,16 @@ function sync(){
  if(!manual){if(!rail.hidden){if(subtitles.parentElement!==rail)rail.append(subtitles)}else if(subtitles.parentElement===rail)subtitleAnchor.after(subtitles)}
  byId('app').classList.toggle('neighbor-tour',!!state.missionKey?.startsWith('jwd-tour-'));
  const lang=state.lang==='en'?'en':'de';
+ const score=window.Germany3DBridge.germanness;
+ if(score!==undefined){
+  const level=outfitLevel(score);
+  setText(outfitOpen,'GERMANNESS · LV '+level);
+  const title=(lang==='en'?'View outfit':'Kleidung ansehen')+' · '+wardrobe[level][lang==='en'?2:1];
+  if(outfitOpen.title!==title)outfitOpen.title=title;
+  if(file.open&&file.dataset.page==='status'&&language!==lang){
+   showOutfit(fitting.valueAsNumber,lang);
+  }
+ }
  if(language!==lang){language=lang;if(typeof setLocale==='function')setLocale(lang);cache.clear();for(const el of document.querySelectorAll('[data-de]'))setText(el,el.dataset[lang]);byId('fax-dismiss').setAttribute('aria-label',lang==='en'?'Hide mission':'Auftrag ausblenden')}
  byId('app').classList.toggle('has-board',!byId('task-board').hidden);
  const notice=noticeOrder.find(id=>visible(byId(id))&&!byId(id).classList.contains('caption-only'));
@@ -143,7 +176,7 @@ function schedule(){if(queued||document.hidden)return;queued=true;requestAnimati
 
 // Actual, bounded text measurements with the shipped Pretext version. DOM owns
 // wrapping; a long file page scrolls at zoom rather than truncating instructions.
-const fitSelectors=['#daily-tab','.task-sheet h3','.task-sheet strong','.task-lines span','.task-lines small','#task-extra','#task-count','#file-label','#day','#end-imprint strong','#end-imprint span','#campaign-paper small','#campaign-paper h2','#campaign-paper p','#campaign-paper button','#daily-file h3','#daily-file span','#daily-file strong','#end-kicker','#end-title','#end-copy','#restart','#form-modal .paper-head span','#form-title','#form-subtitle','#form-fields .field>span','#form-fields .check>span','#form-error','#bureaucracy-form button','#interact-hint','.dialogue.locked #speaker','.dialogue.locked #dialogue-text','.dialogue.welcome #speaker','.dialogue.welcome #dialogue-text','#humor-requirements .humor-signature>span:not(.humor-signature-pad)','.humor-signature-controls button','.dialogue-actions button','#subtitle-toggle','#city-status button','#energy-warning','.wanted small','#fax-title','#fax-text','.fax-heading>span','#mission-fax button','.file-header h2','.file-header button','.file-tabs button','.file-page button','.mission-body small','#anmeldung-badge','.anmeldung-medal-label','#mission-title','#mission-text','.rule small','#rule-id','#rule-text','.stats span','.germanness>small','#germanness-value','#law-power','.wurst-pass>b','.file-controls dt','.file-controls dd','.file-page>a','#toast','#bark-speaker','#police-bark-text','#violation-law','#violation-title','#violation-text','#city-notices small','#city-notices strong','#city-notices b','#city-notices p','#city-notices em','#city-notices .wurst-alert-body span'];
+const fitSelectors=['#daily-tab','.task-sheet h3','.task-sheet strong','.task-lines span','.task-lines small','#task-extra','#task-count','#file-label','#day','#end-imprint strong','#end-imprint span','#campaign-paper small','#campaign-paper h2','#campaign-paper p','#campaign-paper button','#daily-file h3','#daily-file span','#daily-file strong','#end-kicker','#end-title','#end-copy','#restart','#form-modal .paper-head span','#form-title','#form-subtitle','#form-fields .field>span','#form-fields .check>span','#form-error','#bureaucracy-form button','#interact-hint','.dialogue.locked #speaker','.dialogue.locked #dialogue-text','.dialogue.welcome #speaker','.dialogue.welcome #dialogue-text','#humor-requirements .humor-signature>span:not(.humor-signature-pad)','.humor-signature-controls button','.dialogue-actions button','#subtitle-toggle','#city-status button','#energy-warning','.wanted small','#fax-title','#fax-text','.fax-heading>span','#mission-fax button','.file-header h2','.file-header button','.file-tabs button','.file-page button','.mission-body small','#anmeldung-badge','.anmeldung-medal-label','#mission-title','#mission-text','.rule small','#rule-id','#rule-text','.stats span','#outfit-open','#outfit-state','#outfit-rank','#outfit-note','#germanness-value','#law-power','.wurst-pass>b','.file-controls dt','.file-controls dd','.file-page>a','#toast','#bark-speaker','#police-bark-text','#violation-law','#violation-title','#violation-text','#city-notices small','#city-notices strong','#city-notices b','#city-notices p','#city-notices em','#city-notices .wurst-alert-body span'];
 function measure(notice){
  if(typeof setLocale==='function')setLocale(language||'de');
  const pageZoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
