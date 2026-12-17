@@ -24,6 +24,25 @@ async function settleVisibility(page,id,obstructing){
   throw error;
  }
 }
+async function gardenViews(page,fallback){
+ const views=[];
+ // Each stop is one simulation unit outside the 16-unit player clearance.
+ for(const [id,x,y,obstructing] of [
+  ['laube-2',1006,1809,true],['laube-2',1068,1809,false],
+  ['rasen-schreber-west',715,2272,true],['rasen-schreber-west',715,2330,false]
+ ]){
+  await page.evaluate(({x,y})=>{Object.assign(Germany3DBridge.player,{x,y});Germany3D.sync();Germany3D.prepareNearbyAssets()},{x,y});
+  await page.waitForFunction(({id,obstructing})=>{
+   Germany3D.sync();Germany3D.prepareNearbyAssets();
+   const slot=Germany3D.gardenVisibility.find(s=>s.id===id);
+   return Germany3D.nearbyAssetsReady&&slot.obstructing===obstructing&&(obstructing?slot.opacity<=.04:slot.opacity>=.99);
+  },{id,obstructing},{polling:200,timeout:30000});
+  const state=await page.evaluate(id=>Germany3D.gardenVisibility.find(s=>s.id===id),id);
+  if(id==='laube-2'&&state.fallback!==fallback)throw Error('Incorrect shed variant at '+x+','+y);
+  views.push({x,y,...state});
+ }
+ return views;
+}
 async function awaitCanonicalEntry(page,requestedUrl){
  await page.waitForFunction(()=>window.Germany3D?.ready,null,{timeout:60000});
  await page.waitForFunction(()=>Germany3D.startupReady&&Germany3DBridge.startupAssetsReady,null,{timeout:60000});
@@ -105,7 +124,7 @@ try{
     const bounds=new T.Box3().setFromObject(model);check('3d-body-height-'+i,Math.abs(bounds.max.y-(i?1.8:1.5))<1e-6&&bounds.min.y>=0);
    }
    playerMesh=character('npc');const personScene=new T.Scene();personScene.add(playerMesh);playerMesh.rotation.y=1.2;
-   const forEachStreetBody=visit=>visit(bridge.player,playerMesh),cityAssetSlots=[],jwdScenery=[],trainSlots=[];
+   const forEachStreetBody=visit=>visit(bridge.player,playerMesh),cityAssetSlots=[],gardenSlots=[],jwdScenery=[],trainSlots=[];
    const renderFrustum=new T.Frustum(),renderViewMatrix=new T.Matrix4(),trainRenderSphere=new T.Sphere();
    const updateGroupVisibility=eval(`(${visibility.trim()})`);
    camera.position.set(0,11.5,14);camera.lookAt(0,1,-2.7);updateGroupVisibility();
@@ -200,6 +219,7 @@ try{
   const assets=await page.evaluate(()=>Germany3D.inspectAssets()),landmark=assets.buildings.find(b=>b.id==='bundestag'),rathaus=assets.buildings.find(b=>b.id==='buergeramt');
   if(landmark.bounds.height<8||landmark.bounds.height<=rathaus.bounds.height)throw Error('Bundestag scale hierarchy');
   if(errors.length)throw Error(errors.join('\n'));
+  const garden=await gardenViews(page,false);
   await page.close();
   const direct=await context.newPage();direct.on('pageerror',error=>errors.push(`3d.html: ${error.message}`));
   const requestedAliasUrl=`http://127.0.0.1:${server.address().port}/3d.html`;
@@ -233,9 +253,10 @@ try{
   await fallback.evaluate(()=>{const b=Germany3DBridge.buildings.find(b=>b.id==='akw');Germany3DBridge.player.x=b.x+b.w/2;Germany3DBridge.player.y=b.y-24;Germany3D.sync()});await settleVisibility(fallback,'akw',true);
   const fallbackPlantHall=await fallback.evaluate(()=>Germany3D.buildingVisibility.find(b=>b.id==='akw'));fallbackLandmark.push({view:'lower-body-blocked',...fallbackPlantHall});
   if(fallbackPlantHall.opacity>.04)throw Error(`${name} fallback plant hall hides legs without fading`);
+  const fallbackGarden=await gardenViews(fallback,true);
   await fallback.close();
   if(errors.length)throw Error(errors.join('\n'));
-  report.cases.push({name,entryRoutes:{root:rootEntry,compatibility:aliasEntry,fallback:fallbackEntry},verdict:'PASS',fixture,city,landmark,rathaus,diagnostic,fallbackBlocked,fallbackRestored,fallbackLandmark,render:assets.render});await context.close();console.log(JSON.stringify({stage:'complete',view:name}));
+  report.cases.push({name,entryRoutes:{root:rootEntry,compatibility:aliasEntry,fallback:fallbackEntry},verdict:'PASS',fixture,city,garden,fallbackGarden,landmark,rathaus,diagnostic,fallbackBlocked,fallbackRestored,fallbackLandmark,render:assets.render});await context.close();console.log(JSON.stringify({stage:'complete',view:name}));
   }finally{if(geometryOnly)await context.close();}
  }
  writeFileSync(resolve(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({verdict:'PASS',cases:report.cases.map(c=>({name:c.name,geometryChecks:c.fixture.checks.length})),output,limits:report.limits}));

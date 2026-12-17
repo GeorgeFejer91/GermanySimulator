@@ -215,7 +215,7 @@ const VEHICLE_RENDER_SCALE=1.4;
 const TRAFFIC_MIN_X=-VEHICLE_ENTRY_BUFFER+200,TRAFFIC_MAX_X=WORLD.w+VEHICLE_ENTRY_BUFFER-200,TRAFFIC_LANE_LENGTH=TRAFFIC_MAX_X-TRAFFIC_MIN_X,TRAFFIC_CAR_RADIUS=42,TRAFFIC_STOP_GAP=36,TRAFFIC_BRAKE_DISTANCE=190;
 const wirtschaftswunderSite=Object.freeze({...offsetWorldPoint({x:820,y:1500}),radius:155,collisionRadius:142,siteW:350,siteH:430,roadIndex:1,entryX:1180+RAIL_GUTTER});
 let wirtschaftswunderImpact=0;
-const trafficCars=[],trafficPalettes={beetle:["#b7a06b","#8e463b","#466d72","#d3c6a2","#6e7651"],trabant:["#d7cfaa","#9db5aa","#c8a4a0","#b8b7ad","#8fa4b8"]};
+const trafficCars=[],trafficPalettes={beetle:["#e2a820","#b42b23","#205a50","#f0deb2","#25334a"],trabant:["#f3db9d","#83c5ab","#e29967","#dad5bd","#79aed0"]};
 for(let roadIndex=0;roadIndex<horizontalRoads.length;roadIndex++)for(const dir of [-1,1]){
  const road=horizontalRoads[roadIndex],laneY=road.y+road.h*(dir>0?.75:.25),kind=laneY>BORDER_Y?"beetle":"trabant",count=4;
  for(let i=0;i<count;i++){const color=trafficPalettes[kind][(i+roadIndex*2+(dir>0?1:0))%trafficPalettes[kind].length],offset=(i+(dir>0?.18:.62)+Math.random()*.34)/count;trafficCars.push({id:`verkehr-${roadIndex}-${dir}-${i}`,lane:`${roadIndex}:${dir}`,roadIndex,kind,color,x:RAIL_GUTTER+150+offset*(CITY.w-300),y:laneY,laneY,dir,angle:dir>0?0:Math.PI,cruiseSpeed:105+Math.random()*55,speed:80+Math.random()*32,acceleration:54+Math.random()*28,blockedByPlayer:false,queued:false,hold:0,honkCooldown:0,honkFlash:0,vortexPhase:"road",vortexT:0,vortexSink:0,vortexCrush:0,vortexImpact:0})}
@@ -370,7 +370,7 @@ const props=[
  {x:130,y:1180,asset:"gartenzwerg",w:42,h:64},
  {x:360,y:1260,asset:"gartenzwerg",w:42,h:64},
  {x:590,y:1380,asset:"gartenzwerg",w:42,h:64},
- {x:720,y:1595,asset:"rasen",w:72,h:60},
+ {x:126,y:1450,asset:"rasen",w:72,h:60},
  {x:1150,y:1900,asset:"rasen",w:72,h:60},
  {x:530,y:660,asset:"wartemarke",w:58,h:38},
  {x:1360,y:1180,asset:"muell",w:82,h:54},
@@ -385,10 +385,10 @@ const props=[
  {x:3980,y:2890,asset:"faxbillboard",billboard:faxBillboardPool[0],w:210,h:118,id:"faxbillboard-sued",label:"FAX 3000 PRO"},
  {x:3050,y:700,asset:"faxgeraet",w:66,h:54,id:"faxgeraet",label:"FAX 3000"},
  {x:2650,y:1160,asset:"faxkiosk",w:54,h:86,id:"faxkiosk",label:"ÖFFENTLICHES FAX"},
- {x:2940,y:3340,asset:"polizeigarten",w:94,h:74,id:"polizei-garten-a",label:"RASENKOMPETENZ"},
+ {x:3540,y:3850,asset:"polizeigarten",w:94,h:74,id:"polizei-garten-a",label:"RASENKOMPETENZ"},
  {x:4250,y:3340,asset:"polizeigarten",w:94,h:74,id:"polizei-garten-b",label:"RASENKOMPETENZ"},
- {x:3000,y:3600,asset:"gartenzwerg",w:44,h:66},
- {x:3300,y:3450,asset:"gartenzwerg",w:44,h:66},
+ {x:3020,y:3850,asset:"gartenzwerg",w:44,h:66},
+ {x:3410,y:3850,asset:"gartenzwerg",w:44,h:66},
  {x:4000,y:3700,asset:"gartenzwerg",w:44,h:66},
  {x:5200,y:700,asset:"faxgeraet",w:66,h:54,id:"faxgeraet-ost",label:"FAX-AUSSENSTELLE"},
  {x:6750,y:1880,asset:"faxbillboard",billboard:faxBillboardPool[1],w:210,h:118,id:"faxbillboard-ost",label:"FAX 3000 PRO"},
@@ -2354,10 +2354,42 @@ walkways.push({x:goerlitzerPark.x-56,y:goerlitzerPark.y-56,w:goerlitzerPark.w+11
 for(const station of stations){walkways.push({x:station.x,y:station.y,w:station.w,h:station.h});walkways.push({x:station.accessX,y:station.accessY,w:station.accessW,h:station.accessH})}
 const TREE_RADIUS=38,TREE_ROAD_CLEARANCE=48,trees=Object.freeze([
  [75,3330],[215,3330],[370,3330],[550,3330],[720,3330],[910,3330],
- [260,1750],[680,1840],[2700,650],[3400,680],[4300,650],[5000,680],[6500,650],[8100,680],
+ [389,1668],[680,1840],[2700,650],[3400,680],[4300,650],[5000,680],[6500,650],[8100,680],
  [2700,1800],[4200,1800],[5200,1800],[6800,1800],[8400,1800],[2800,2860],[4200,2860],[5200,2860],
  [6800,2860],[8400,2860],[700,3500],[1800,3500],[4650,3500],[6180,3500],[9380,3345],[9300,3500]
 ].map(([x,y])=>offsetWorldPoint({x,y})).concat(goerlitzerPark.trees,parkingSurvey.trees));
+// The eastern bench and group of gnomes used to stand on bare paving.
+grassAreas.push({x:9810,y:3960,w:510,h:398,privateGarden:true});
+// World coordinates, including the rail margin. Each miniature fence has a
+// solid flower bed beneath it. The paths, doors and parking kerbs stay clear.
+function gardenBed(id,x,y,w=82){
+ const d=24;
+ props.push({id:"rasen-"+id,asset:"beet",interactive:false,x,y,w,d,h:57,
+  collisionRect:{x:x-w/2,y:y-d/2,w,h:d},collisionRadius:Math.hypot(w,d)/2});
+}
+for(const [id,x,y,w] of [
+ ["schreber-west",702,2301],["schreber-ost",1040,2301],
+ ["polizei-west",3500,4430],["polizei-ost",4420,4430],
+ ["linde",635,4100,60],["wald",925,4100],["landhaus",1302,4111],
+ ["fink",702,4476,72],["home",1010,4476,72],["kranz",1338,4476,44],
+ ["vereinsheim",1410,4905],["blinker",464,5310],["puenktlich",483,5570],
+ ["werkstatt",464,5900],["heckenmass",1106,5150],["auslegung",1106,5740],
+ ["ost",10108,4285]
+])gardenBed(id,x,y,w);
+// One of the two verges at each public entrance. At the Faxamt the left
+// verge already holds a billboard. The narrow grass offcuts share a single bed.
+for(const b of buildings){
+ if(b.residential||!grassAreas.some(r=>r.x===b.x&&r.y===b.y+b.h+6&&r.w>=82&&r.h>=36))continue;
+ gardenBed(b.id,b.id==="faxamt"?b.x+b.w-46:b.x+46,b.y+b.h+28);
+}
+for(const [i,[x,y]] of [
+ [737,1829],[850,1936],[1006,1865],[895,2064],
+ [3500,4327],[3620,4327],[3950,4327],[4070,4327],[4700,3920],[4700,4052]
+].entries()){
+ const w=90,d=78;
+ props.push({id:"laube-"+i,asset:"gartenlaube",interactive:false,x,y,w,d,h:90,
+  collisionRect:{x:x-w/2,y:y-d/2,w,h:d},collisionRadius:Math.hypot(w,d)/2});
+}
 const missions=[
 {title:"ANMELDUNG I",text:"Gehen Sie zum Bürgeramt. Beantragen Sie die Erlaubnis, einen Antrag zu stellen.",target:"buergeramt",form:"a38"},
 {title:"ANMELDUNG II",text:"Die Wohnungsgeberbestätigung fehlt natürlich. Holen Sie sie bei der Hausverwaltung.",target:"hausverwaltung",form:"wohnung"},
@@ -3880,12 +3912,12 @@ function updateBorderPourer(n,dt){
  }
 }
 function softWarn(msg){if(state.neighborLevel)return;toast((state.lang==="en"?"WARNING · ":"VERWARNUNG · ")+msg);uiTone(520,.055,"square",.025)}
-function addGermanness(amount,reason){
+function addGermanness(amount,reason,comment=true){
  const before=state.germanness;state.germanness=clamp(state.germanness+amount,0,GERMANNESS_MAX);const sign=amount>0?"+":"";
  if(state.germanness===before){toast(reason+" · GERMANNESS "+state.germanness+"/"+GERMANNESS_MAX);return}
  particles.push({x:player.x,y:player.y,t:1.25,text:sign+amount+" GERMANNESS"});
  if(amount>0)flashGermannessGain();
- const reaction=amount>0?germannessVoice.gain:germannessVoice.loss;showWorldBark("SIE · INNERER KOMMENTAR",reaction.text,amount<0,reaction.recording,"",{family:"quiz-result",candidateVoiceId:player.voiceId,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});
+ const reaction=amount>0?germannessVoice.gain:germannessVoice.loss;if(comment)showWorldBark("SIE · INNERER KOMMENTAR",reaction.text,amount<0,reaction.recording,"",{family:"quiz-result",candidateVoiceId:player.voiceId,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});
  if(!state.lawUnlocked&&before<LAW_POWER_THRESHOLD&&state.germanness>=LAW_POWER_THRESHOLD){
   state.lawUnlocked=true;if(state.neighborLevel){updateHud();return}queueNationalAnthem();uiTone(740,.12,"square",.04);setTimeout(()=>uiTone(988,.18,"square",.035),120);
   const prompt=document.getElementById("law-unlock-prompt");prompt.hidden=false;setTimeout(()=>prompt.hidden=true,6500);
@@ -3969,7 +4001,15 @@ function startCitizenshipQuiz(n){
 }
 function answerCitizenshipQuiz(index){
  const q=state.quizQuestion,copy=state.quizCopy||q,character=state.quizCharacter,quizActor=state.quizNpc;if(!q)return;requestCharacterReaction(state.quizNpc,["review",index===q.answer?"jumping":"failed"]);state.quizVoiceToken=(state.quizVoiceToken||0)+1;document.getElementById("quiz-modal").hidden=true;state.modal=false;state.quizQuestion=null;state.quizCopy=null;state.quizNpc=null;state.quizCharacter=null;
-  if(index===q.answer){uiTone(980,.1,"square",.04);addGermanness(1,"RICHTIG · "+(q.type==="fahrschule"?q.source:"AUFGABE "+q.source))}else{uiTone(170,.16,"sawtooth",.045);const feedback=speechClip("quiz-wrong-answer");showWorldBark(character?character.name+" · "+character.title:"ENTTÄUSCHTER PRÜFUNGSBEAUFTRAGTER",feedback.text,true,character?"":feedback.recording,"",{family:"quiz-result",actor:quizActor,candidateVoiceId:character?.voiceId||feedback.voiceId,subtitle:feedback.english,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});addGermanness(-1,"FALSCH · RICHTIG: "+copy.choices[q.answer])}
+  if(index===q.answer){uiTone(980,.1,"square",.04);addGermanness(1,"RICHTIG · "+(q.type==="fahrschule"?q.source:"AUFGABE "+q.source))}else{
+   uiTone(170,.16,"sawtooth",.045);
+   const topic=q.type==="fahrschule"?"traffic":q.type||"civic";
+   const comments=character?.id&&quizCharacterLibrary.corrections?.[state.region]?.[topic];
+   const feedback=comments?nextVariant("quiz-result-"+state.region+"-"+topic,comments):speechClip("quiz-wrong-answer");
+   showWorldBark(character?character.name+" · "+character.title:"ENTTÄUSCHTER PRÜFUNGSBEAUFTRAGTER",feedback.text,true,character?"":feedback.recording,"",{family:"quiz-result",actor:quizActor,candidateVoiceId:character?.voiceId||feedback.voiceId,subtitle:feedback.english,priority:STIMULUS_PRIORITY.CRITICAL,ambient:false});
+   // Silent barks share a single caption slot. Leave it to the examiner.
+   addGermanness(-1,"FALSCH · RICHTIG: "+copy.choices[q.answer],state.voiceOn||!comments);
+  }
 }
 document.getElementById("quiz-choices").addEventListener("click",event=>{const button=event.target.closest("button[data-answer]");if(button&&!button.disabled)answerCitizenshipQuiz(Number(button.dataset.answer))});
 function quizApproachPace(n){return Math.min(24,Math.max(14,Math.hypot(n.vx||0,n.vy||0)*1.4))}

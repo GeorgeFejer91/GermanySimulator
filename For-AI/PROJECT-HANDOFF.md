@@ -1,3 +1,25 @@
+## November street pass · 16 December 2026
+
+**Local delivery** on `codex/amtliche-alltagskunst`, art revision `94488151`, fitted barrel and regression test `284a8aae`. The [illustrated audit](../assets/models/ALLTAGSKUNST.md) shows the street camera, the 13 parked vehicles, the allotments and the worn finishes. Updated the city renderer, original geometry, brush textures and cache versions. The quiz, voice assets, traffic behaviour, the optional asset kits and the interior scenes retain their existing owners.
+
+- [x] Give the German street objects distinct silhouettes, visible repairs and overzealous rules. Preserve original GLB sources, UI contrast and existing measured footprints.
+- [x] Reproduce and correct the shed barrel overhang. Final clearance is 0.0796 simulation units. `tests/alltagskunst.test.mjs` now tests every fitted shed, projection on shop glass, UV reuse, atlas separation and texture disposal.
+- [x] Exercise the existing approaches in silent Chromium, priming single questions in grammar, traffic and citizenship. Preserve wrong-answer feedback, response ownership and resumption. The portrait encounter also exercised both pages of the Bürgergeld line.
+- [x] Independent reviews passed P1–P2, C1–C5 and scoped X1. The camera reviewer also sampled 1,524 points in 12 sightline sweeps. This pass only changes object detail and rendering, so no change to walking, corner handling, gait, car logic or traffic lifecycle required a new P3–P7 review.
+
+Evidence under local `output/` includes `final-november-node.log` (298 passing), `final-november-depth/report.json` (6 passing), `shed-{desktop,portrait,landscape}.json` (24 passing), `scale.log`, `nov-{exam,civic,traffic,mobile-encounter}.log` and `final-november-bench/report.json`. The full `november-city/report.json` run covered 51 checks per viewport plus city views. The desktop pass was repeated after the glass-name correction in `november-desktop/report.json`. The affected garden views were repeated on all three profiles after the barrel adjustment. Evidence covers the tested scenes, with Android emulated and audio muted. The physical-device and wider release checklist remains open.
+
+## Street art, gardens and quiz feedback · 16 December 2026
+
+**Local delivery** on `codex/amtliche-alltagskunst`, base `2c5830fb`, runtime `84d6f0f3`, verified fixture revision `c7e930fa`. Worktree at `C:/Users/cogpsy-vrlab/.codex/worktrees/amtliche-alltagskunst/GermanySimulator`. No remote change, merge, or deployment. The older primary directory has unavailable cloud placeholders and was left in place.
+
+- [x] Audit the 108 local GLBs, contextual art and procedural props. Implement original street art, vehicle finishes, parked bodies, food and façade details. See [the illustrated audit](../assets/models/ALLTAGSKUNST.md) for all families and colour choices.
+- [x] Cover allotments, police garden, JWD homes, survey houses, public grass verges, eastern bench and the closed park. Keep the hero visible behind the new geometry. Use the existing physics owner for 42 beds and ten sheds.
+- [x] Keep the nine walk-up examiners, all 77 cards and the conversation guards. Add 15 [regional corrections](QUIZ-CHARACTER-DICTIONARY.md#walk-up-corrections) per region with English subtitles. These are currently captioned.
+- [x] Review and repair canopy, lamp, towel and player fit, check garden collisions and test loaded and fallback occlusion. The isolated renderer fixtures now supply the same garden collection as production. Independent physics and camera review found no outstanding defect in the changed cases.
+
+Evidence in local `output/` includes `final-node.log` (277), `depth-node.log` (19), `verified-city/report.json`, `verified-depth/report.json`, `verified-bench/report.json`, `scale.log`, `native.log`, `traffic.log`, `civic.log` and `mobile-check.log`. Prior exploratory logs describe earlier candidates or intentionally blocked GLBs. Desktop and Android emulation are distinct from device evidence. Physical Android, perceived audio quality and the full historical matrix of timed crowd and camera permutations remain unverified. Next release check is a handset pass on the same revision. Keep the wider release checklist below open.
+
 # Current combined release candidate — 19 October 2026
 
 ## Klein-Korinthen and the garden promenade — 16 December 2026

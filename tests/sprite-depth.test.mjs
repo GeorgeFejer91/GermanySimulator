@@ -15,7 +15,7 @@ test('procedural fallback depth stays at the simulation sole through pitch and a
   const fit=new Function('T','personFallbackMaterial','installSpriteDepth',`return (${production('fitStreetFallback')})`)(T,()=>material,installSpriteDepth);
   const root=character('npc'),paint=root.userData.personFallback,camera=new T.PerspectiveCamera();
   root.position.set(3,2,4);root.rotation.y=.7;
-  const update=new Function('citySpriteFacing','T','camera','forEachStreetBody','cityAssetSlots','buildingSlots','jwdScenery','trainSlots','renderFrustum','renderViewMatrix','trainRenderSphere',`return (${production('updateGroupVisibility')})`)(citySpriteFacing,T,camera,visit=>visit({},root),[],[],[],[],new T.Frustum(),new T.Matrix4(),new T.Sphere());
+  const update=new Function('citySpriteFacing','T','camera','forEachStreetBody','cityAssetSlots','buildingSlots','jwdScenery','trainSlots','renderFrustum','renderViewMatrix','trainRenderSphere',`const gardenSlots=[];return (${production('updateGroupVisibility')})`)(citySpriteFacing,T,camera,visit=>visit({},root),[],[],[],[],new T.Frustum(),new T.Matrix4(),new T.Sphere());
   for(const adult of [false,true]){
     if(adult)fit(root,{figureWorldHeight:2.33});
     for(const yaw of [0,.85,-1.2]){

@@ -31,6 +31,14 @@ The JavaScript authority includes a broad `archetypeLexicon` for affectionate Gu
 
 The passerby speaks the remark, factual context, and question as one conversational line, and the card's main paragraph shows that exact line. Keep the context concise and current: § 10(4) StAG generally names B1 for naturalization; B2 requirements depend on the specific course, training provider, or employer; university admission depends on the accepted certificate and program, with TestDaF TDN 4 in every section generally establishing unrestricted admission; the CEFR has A1, A2, B1, B2, C1, and C2, not B3.
 
+## Walk-up corrections
+
+`corrections[region][topic]` supplies the German and Berlin Denglisch texts and English subtitles for an incorrect answer. Choose the shuffled pool from the question the examiner actually asked. The grammar levels share a pool, `fahrschule` uses `traffic`, and untyped cards use `civic`. The Kugellager cards use `technik`. Never infer a topic from the player's identity.
+
+The examiner keeps the actor, name, title and fixed voice throughout. New lines are captioned under the existing missing-recording policy. The correct answer stays in the score notice. With voices off, omit the player's loss quip to keep that one shared caption slot available. With voices on, the broker can queue the player's comment separately. Unbound legacy cards retain the original three-beat response.
+
+See [coverage of all lines and both regions](../tests/quiz-corrections.test.mjs).
+
 ## Visual contract
 
 The nine 512 × 512 WebP dossier portraits live under `assets/quiz-characters/` and are shared by desktop and mobile. They use one raw psychological-expressionist RPG language: broken oil-and-gouache planes, mature asymmetrical faces, restrained eyes, straighter noses, and emotionally contained bureaucratic expressions. Each character sits against the same quiet gray-beige dossier field with no scenery, and every portrait retains a wide top margin that keeps the complete head and hairstyle inside the frame. Desktop keeps a narrow portrait, name, and role column beside the spoken line. Mobile stacks that compact identity above the prompt and choices. The dictionary's office, authority, and specialty remain authoring context rather than card overhead. A missing image falls back to the visible § placeholder without blocking the quiz.

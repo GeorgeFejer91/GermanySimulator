@@ -1,0 +1,252 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import * as T from '../assets/vendor/three/0.186.0/build/three.core.js';
+import buildingData from '../building-catalogue.js';
+import survey from '../parking-survey.js';
+import {createStreetArt} from '../stadtmobiliar.js';
+
+const window={};
+vm.runInNewContext(readFileSync(new URL('../jwd-gardens.js',import.meta.url),'utf8'),{window});
+const testCanvas=()=>({getContext:()=>({
+  fillRect(){},strokeRect(){},fillText(){},arc(){},beginPath(){},fill(){},scale(){},
+  moveTo(){},lineTo(){},closePath(){},drawImage(){},createRadialGradient:()=>({addColorStop(){}})
+})});
+const art=createStreetArt(T,testCanvas);
+function inspect(mesh){
+  const g=mesh.geometry;
+  assert.ok(g.index.count/3<4000,mesh.name);
+  assert.ok(g.attributes.uv.array.every(v=>v>=0&&v<=1),mesh.name+' UV outside the atlas');
+  for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
+  return new T.Box3().setFromObject(mesh,true);
+}
+test('parked cars keep the measured kerb, six distinct bodies and the real registrations',()=>{
+  const cars=[...survey.cars,...window.JwdGardens.props.filter(p=>p.asset==='jwd-car')];
+  const bodies=new Set();
+  for(const car of cars){
+    const mesh=art.parkedCar(car,.02), box=inspect(mesh);
+    bodies.add(mesh.userData.body);
+    if(car.plate)assert.equal(mesh.userData.plate,car.plate);
+    assert.ok(Math.abs(box.min.y)<1e-5 && box.max.y<=car.h*.02+.0001,car.id);
+    for(const side of ['min','max']){
+      assert.ok(Math.abs(Math.abs(box[side].x)-car.w*.01)<1e-5,car.id);
+      assert.ok(Math.abs(box[side].z)<=car.d*.01,car.id);
+    }
+  }
+  assert.deepEqual([...bodies].sort(),['compact','electric','estate','saloon','suv','van']);
+});
+test('props stay in their simulation solids, including after straightening',()=>{
+  for(const [asset,r] of Object.entries({fahrrad:41,ordner:21,wartemarke:34,rasen:34,muell:34,db:34,polizeigarten:34,baustelle:34,'kk-station-A0':34,'kk-station-E31':34,'kk-station-C5':34,hedge:37,bin:26,chairs:31})){
+    const mesh=art.streetProp({asset,id:asset});
+    const box=inspect(mesh),p=mesh.geometry.attributes.position;
+    assert.ok(Math.abs(box.min.y)<1e-5,asset);
+    for(let i=0;i<p.count;i++)assert.ok(Math.hypot(p.getX(i),p.getZ(i))<=r*.02+.0001,asset);
+  }
+});
+test('every rotating snack and regional collectible is bounded and cached',()=>{
+  for(const type of ['brezel','bratwurst','currywurst','nuernberger','frankfurter','thueringer','weisswurst','bockwurst','knackwurst','mettwurst','teewurst','currywurstBadge']){
+    const item={type,wurstType:/^(brezel|bratwurst|currywurst)$/.test(type)?null:type,pieces:type==='nuernberger'?3:2,color:'#bb7733'};
+    const mesh=art.snack(item),box=inspect(mesh);
+    assert.equal(mesh.geometry,art.snack(item).geometry);
+    assert.ok(box.min.y>=0&&box.max.y<.85,type);
+  }
+});
+test('full default prop catalogue fits the shared print sheet, with no imported assets',()=>{
+  const models=[];
+  for(const name of ['city-kit','german-props']){
+    const manifest=JSON.parse(readFileSync(new URL('../assets/models/'+name+'/manifest.json',import.meta.url)));
+    for(const id of Object.keys(manifest.models)){
+      const root=new T.Group();
+      art.dress(root,'./assets/models/'+name+'/'+id+'.glb?v=test');
+      models.push(...root.children);
+    }
+  }
+  for(const id of ['municipal-office','berlin-block','brick-utility','neighborhood-shop']){
+    const root=new T.Group();art.facade(root,id,'buergeramt');models.push(...root.children);
+  }
+  art.streetProp({asset:'baustelle',id:'kk-street-sign'});
+  art.streetProp({asset:'baustelle',id:'baustelle-ost'});
+  assert.ok(models.length>=20);
+  assert.equal(new Set(models.map(mesh=>mesh.material.map)).size,1);
+  for(const mesh of models){
+    inspect(mesh);
+    assert.ok(mesh.geometry.attributes.uv.array.every(v=>v>=0&&v<=1));
+  }
+});
+
+test('satchel, comb-over, hands and shoes preserve body height and articulated joints',()=>{
+  const root=new T.Group();
+  for(const [name,x,y] of [['la',-.27,.76],['ra',.27,.76],['ll',-.1,.27],['rl',.1,.27]]){
+    const joint=root.userData[name]=new T.Group();joint.position.set(x,y,0);root.add(joint);
+  }
+  art.outfit(root);
+  const body=root.children.at(-1).geometry.attributes.position;
+  for(let i=0;i<body.count;i++)assert.ok(Math.hypot(body.getX(i),body.getZ(i))<=.320001);
+  for(const joint of Object.values(root.userData))assert.equal(joint.children.length,1);
+  const box=new T.Box3().setFromObject(root,true);
+  assert.ok(Math.abs(box.min.y)<1e-5 && Math.abs(box.max.y-1.5)<1e-5);
+});
+
+test('paint projection reuses UVs, respects original positions and separates regional finishes',()=>{
+  const kit=createStreetArt(T,testCanvas);
+  const geometry=new T.BoxGeometry(1,1,2),original=geometry.attributes.position.array.slice();
+  geometry.deleteAttribute('uv');
+  const paint=kind=>{
+    const m=new T.MeshStandardMaterial();
+    kit.enamel({geometry},m,{kind,color:'#f0deb2'});
+    return m.map;
+  };
+  const first=paint('beetle'),uv=geometry.attributes.uv;
+  assert.equal(first,paint('beetle'));
+  assert.notEqual(first,paint('trabant'));
+  assert.equal(uv,geometry.attributes.uv);
+  assert.ok(uv.array.every(x=>x>=0&&x<=1));
+  assert.deepEqual(original,geometry.attributes.position.array);
+  kit.dispose();
+});
+
+test('bare shop and municipal windows reflect the same sky without touching authored maps or UVs',()=>{
+  const kit=createStreetArt(T,testCanvas);
+  const mesh=name=>{
+    const obj=new T.Mesh(new T.BoxGeometry(1,2,3),new T.MeshStandardMaterial());
+    obj.material.name=name;obj.geometry.deleteAttribute('uv');return obj;
+  };
+  for(const [name,kind] of [['glass','glass'],['window-glass','glass'],['concrete','plaster'],['slate','iron'],['pale-wood','wood'],['towel-red','cloth']]){
+    const obj=mesh(name),copy=obj.clone(),other=mesh(name);
+    copy.material=obj.material.clone();other.material=obj.material;
+    const points=obj.geometry.attributes.position.array.slice();
+    kit.weather(obj,true);
+    const uv=obj.geometry.attributes.uv;
+    for(const node of [copy,other,obj]){
+      kit.weather(node,true);
+      assert.equal(node.material.map,kit.surface(kind),name);
+      assert.ok(node.geometry.attributes.uv.array.every(Number.isFinite));
+      assert.deepEqual(node.geometry.attributes.position.array,points);
+    }
+    assert.equal(obj.geometry.attributes.uv,uv);
+  }
+  const textured=mesh('glass'),mapped=mesh('wood'),light=mesh('lamp-glass');
+  const authored=textured.material.map=new T.Texture();
+  mapped.geometry=new T.BoxGeometry();
+  for(const node of [textured,mapped,light])kit.weather(node,true);
+  assert.equal(textured.material.map,authored);
+  assert.equal(mapped.material.map,null);assert.equal(light.material.map,null);
+  kit.dispose();
+});
+
+test('street paint is cached and released and the print and brush regions never overlap',()=>{
+  const kit=createStreetArt(T,testCanvas);
+  const released=[],kinds=['asphalt','paving','yard','grass','contact','glass','wood','plaster','iron','cloth','paper','lacquer','clay'];
+  for(const name of kinds){
+    const map=kit.surface(name);
+    assert.equal(map,kit.surface(name));
+    assert.equal(map.colorSpace,T.SRGBColorSpace);
+    map.addEventListener('dispose',()=>released.push(name));
+  }
+  const mesh=kit.lawn(true),uv=mesh.geometry.attributes.uv;
+  assert.equal(mesh.material.map.image.width,1024);
+  const swatch=i=>uv.getX(i)>.75||uv.getY(i)<.25;
+  let prints=0;
+  for(let i=0;i<mesh.geometry.index.count;i+=3){
+    const tri=[0,1,2].map(n=>swatch(mesh.geometry.index.getX(i+n)));
+    assert.ok(tri.every(v=>v===tri[0]));
+    if(!tri[0])prints++;
+  }
+  assert.equal(prints,8,'two lines, both faces, two triangles per line');
+  kit.dispose();
+  assert.deepEqual(released.sort(),kinds.sort());
+});
+
+test('garden watchmen, upright and fallen dwarves share print and collision bounds',()=>{
+  for(const blue of [false,true]){
+    const bed=art.lawn(blue),box=inspect(bed);
+    assert.ok(box.min.y===0&&box.max.y<=1.14);
+    for(const k of ['min','max']){
+      assert.ok(Math.abs(box[k].x)<=.82&&Math.abs(box[k].z)<=.24);
+    }
+    assert.equal(bed.geometry,art.lawn(blue).geometry);
+    const dwarf=inspect(art.gnome(blue));
+    assert.deepEqual(dwarf.min.toArray(),[-.5,0,-.5]);
+    assert.deepEqual(dwarf.max.toArray(),[.5,1,.5]);
+  }
+});
+
+test('trim touches each exported canopy and bands encircle the streetlamp shaft',()=>{
+  for(const [name,material] of [['municipal-office','dark-stone'],['brick-utility','painted-metal'],
+    ['neighborhood-shop','muted-green'],['streetlamp','galvanized-steel']]){
+    const file=readFileSync(new URL('../assets/models/city-kit/'+name+'.glb',import.meta.url));
+    const data=JSON.parse(file.subarray(20,20+file.readUInt32LE(12)).toString());
+    const face=data.meshes[0].primitives.find(p=>data.materials[p.material].name===material);
+    const bounds=data.accessors[face.attributes.POSITION],root=new T.Group();
+    if(name==='streetlamp')art.dress(root,name);
+    else art.facade(root,name,'test');
+    const box=new T.Box3().setFromObject(root,true);
+    if(name==='streetlamp'){
+      assert.ok(Math.abs(box.min.z-bounds.min[2])<.005);
+      assert.ok(Math.abs(box.max.z-bounds.min[2]-.146)<.005);
+    }else{
+      assert.ok(box.max.z>=bounds.max[2]&&box.max.z-bounds.max[2]<.03,name);
+    }
+  }
+});
+
+test('all solid beds and allotment sheds fit their grass and keep doors and paths clear',()=>{
+  const game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
+  const line=prefix=>game.split('\n').find(row=>row.startsWith(prefix));
+  const slice=(a,b)=>game.slice(game.indexOf(a),game.indexOf(b,game.indexOf(a)));
+  const ctx=vm.createContext({window,parkingSurvey:survey,GermanyBuildings:buildingData,stations:[],crossings:[],faxBillboardPool:[]});
+  vm.runInContext(readFileSync(new URL('../goerlitzer-park.js',import.meta.url),'utf8'),ctx);
+  const city=game.match(/CITY=\{w:\d+,h:[^}]+\},RAIL_GUTTER=\d+,WORLD=\{[^;]+\}/)[0];
+  const layout=vm.runInContext([
+    'const '+city+';',line('const offsetWorldPoint='),line('const horizontalRoads='),line('const verticalRoads='),
+    line('const roads='),line('const SIDEWALK_WIDTH='),line('const policeGarden='),line('const policePath='),
+    line('const schreber='),'const goerlitzerPark=window.GoerlitzerPark;',
+    slice('const props=[','const aliceDumpster='),slice('const buildings=','const missions='),
+    '({props,buildings,walkways,roads,grassAreas,trees,policeGarden,policePath,schreber})'
+  ].join('\n'),ctx);
+  const {props,buildings,walkways,roads,grassAreas,trees,policeGarden,policePath,schreber}=layout;
+  const beds=props.filter(p=>p.asset==='beet'),sheds=props.filter(p=>p.asset==='gartenlaube');
+  assert.equal(beds.length,42);assert.equal(sheds.length,10);
+  // Match the loader's uniform fit before adding the local shed details.
+  // A barrel can clear the wall but still project past the collision rectangle.
+  const file=readFileSync(new URL('../assets/models/city-kit/garden-shed.glb',import.meta.url));
+  const glb=JSON.parse(file.subarray(20,20+file.readUInt32LE(12)).toString());
+  const bounds=new T.Box3(),shed=new T.Group();
+  for(const primitive of glb.meshes[0].primitives){
+    const {min,max}=glb.accessors[primitive.attributes.POSITION];
+    bounds.expandByPoint(new T.Vector3(...min));bounds.expandByPoint(new T.Vector3(...max));
+  }
+  const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+  art.dress(shed,'garden-shed');
+  for(const {id,collisionRect:r,h} of sheds){
+    const fit=Math.min(r.w/size.x,h/size.y,r.h/size.z);
+    shed.scale.setScalar(fit);shed.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);
+    const box=new T.Box3().setFromObject(shed,true);
+    for(const side of ['min','max']){
+      assert.ok(Math.abs(box[side].x)<=r.w/2+.01,id+' width');
+      assert.ok(Math.abs(box[side].z)<=r.h/2+.01,id+' depth');
+    }
+    assert.ok(box.min.y>=-.01&&box.max.y<=h+.01,id+' height');
+  }
+  const inside=(r,p)=>p.x>=r.x&&p.x+p.w<=r.x+r.w&&p.y>=r.y&&p.y+p.h<=r.y+r.h;
+  for(const r of [...window.JwdGardens.lots,policeGarden,schreber])assert.ok(beds.some(p=>inside(r,p.collisionRect)));
+  const distance=(r,x,y)=>Math.hypot(Math.max(0,r.x-x,x-r.x-r.w),Math.max(0,r.y-y,y-r.y-r.h));
+  for(const p of survey.props.filter(o=>o.asset==='jwd-gnome')){
+    const radius=vm.runInNewContext('('+slice('function propRadius(p){','// Authored prop dimensions')+')')(p);
+    for(const path of walkways)assert.ok(distance(path,p.x,p.y)>=radius,p.id+' touches a path');
+  }
+  for(const p of [...beds,...sheds]){
+    const r=p.collisionRect;
+    assert.ok([...grassAreas,policeGarden,schreber].some(g=>inside(g,r)),p.id+' fits its lawn');
+    for(const b of buildings)assert.ok(distance(r,b.doorX,b.doorY)>=32,p.id+' near '+b.id);
+    for(const t of trees)assert.ok(distance(r,t.x,t.y)>=38,p.id+' tree');
+    for(const other of [...walkways,...roads,...buildings,...props.filter(o=>o!==p&&o.collisionRect).map(o=>o.collisionRect)]){
+      assert.ok(r.x+r.w<=other.x||other.x+other.w<=r.x||r.y+r.h<=other.y||other.y+other.h<=r.y,p.id+' intersects '+JSON.stringify(other));
+    }
+    for(let i=0;i<=600;i++){
+      const t=i/600,{x1,y1,x2,y2,width}=policePath;
+      assert.ok(distance(r,x1+t*(x2-x1),y1+t*(y2-y1))>=width/2,p.id+' diagonal path');
+    }
+  }
+});
