@@ -19,6 +19,12 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] Campaign replay passed on retry after a screenshot timeout. Reviewed all 15 captures, including the final desk at 200% zoom. The test supplies interview and tour state.
 - [ ] Verify deployment on the ordinary public URL. The cloud checkout at `Documents/GitHub/GermanySimulator` could not hydrate. Used the linked checkout of `GermanySimulator-offline`.
 
+### Welcome fax · 18 December 2026
+
+- [x] On `codex/welcome-fax` from `5f7d7696`, the [welcome](GAMEPLAY.md) requests the original stereo paper-feed recording and retains the synthesized fallback. The official narrator waits briefly for an initially empty OS voice list. The Blender source renders the FAX 3000 PRO housing to an alpha WebP, with the live paper and controls still in the HUD. No world geometry, camera or movement changed, so the two world reviews do not apply.
+- [x] All 34 focused checks passed. In silent desktop Chrome the packaged S shortcut started the 4.087 s recording with nonzero samples, the intro song and both native Katja utterances. Saw the feed and both sheets on desktop and emulated phones. Enlarged landscape text exposed a cramped reading area, so the short-screen welcome now sets aside the score and keeps the subtitle control on one line. No physical phone or listening evidence.
+- [ ] Recheck short screens, normal Start and campaign progression. The first suite passed 2,959 of 2,960 checks with a 15 s quiz request CLI timeout. The original cloud checkout under Documents/GitHub/GermanySimulator is unreadable. Use the attached healthy worktree, reconcile concurrent street and quiz work, then run the release and verify the ordinary live URL.
+
 ### Angry German lawn calls · 17 December 2026
 
 - [x] All 20 witnesses have distinct profiles, normalized reference audio and final MP3s for “Rasenmord!”. Each uses that character's existing performer from the ten German Emo-DB speakers. Checked the original WAVs against the database's anger labels and the saved Voice Cloner originals and normalized files. Kept six existing calls. Replaced eleven calls with non-angry references and three whose references were shared. All 636 other catalog recordings and the ordinary profile assignments stayed unchanged.

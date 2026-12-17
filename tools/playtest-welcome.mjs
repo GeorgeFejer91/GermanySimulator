@@ -10,7 +10,7 @@ const root = resolve('.'), out = resolve('output/playwright/welcome');
 mkdirSync(out, {recursive: true});
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ttf': 'font/ttf'};
-const files = ['game.js', 'game-hud.js', 'game-hud.css', 'styles.css', 'index.html'];
+const files = ['game.js', 'game-hud.js', 'game-hud.css', 'styles.css', 'index.html', 'assets/welcome-fax.webp', 'assets/fax-machine-paper-feed.mp3'];
 const report = {complete: false, hashes: Object.fromEntries(files.map(file => [file,
   createHash('sha256').update(readFileSync(resolve(root, file))).digest('hex')])), cases: [],
   limits: ['S uses the production welcome path while skipping the humor form',
@@ -30,7 +30,7 @@ const server = createServer((req, res) => {
 });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM_PATH,
-  args: ['--mute-audio']});
+  args: ['--mute-audio','--enable-unsafe-swiftshader']});
 const cases = [
   ['desktop', 1280, 800], ['wide', 1920, 1080], ['android-portrait', 390, 844],
   ['android-landscape', 844, 390], ['reflow-320', 320, 640],
@@ -50,7 +50,10 @@ try {
       window.__nativeStarts = [];
       for (const Type of [OscillatorNode, AudioBufferSourceNode]) {
         const start = Type.prototype.start;
-        Type.prototype.start = function (...args) {window.__nativeStarts.push(Type.name);return start.apply(this,args)};
+        Type.prototype.start = function (...args) {
+          window.__nativeStarts.push({type:Type.name,duration:this.buffer?.duration,channels:this.buffer?.numberOfChannels});
+          return start.apply(this,args);
+        };
       }
 
       const play = HTMLMediaElement.prototype.play;
@@ -66,7 +69,7 @@ try {
       window.SpeechSynthesisUtterance = class {constructor(text) {this.text = text}};
       Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {
         speaking: false, pending: false, getVoices: () => [{name:"Microsoft Katja - German (Germany)",lang:"de-DE",localService:true}], cancel() {this.speaking = false},
-        speak(utterance) {this.speaking = true; __spoken.push(utterance)},
+        speak(utterance) {this.speaking = true; __spoken.push(utterance); queueMicrotask(()=>utterance.onstart?.())},
       }});
     });
     try {
@@ -80,8 +83,8 @@ try {
       await page.evaluate(() => {
         window.__faxCues=[];
         const start=Germany3DBridge.playFaxTransition;
-        Germany3DBridge.playFaxTransition=()=>{
-          const at=__nativeStarts.length,handle=start(),receipt={duration:handle.duration,sources:__nativeStarts.slice(at),cancelled:0};
+        Germany3DBridge.playFaxTransition=kind=>{
+          const handle=start(kind),receipt={kind,at:__nativeStarts.length,cancelled:0};
           __faxCues.push(receipt);
           return {...handle,cancel(){receipt.cancelled++;handle.cancel()}};
         };
@@ -93,6 +96,11 @@ try {
         else __welcomeTest.state.voiceOn = false;
         __welcomeTest.openHumorWelcome();
       }, mode);
+      await page.evaluate(async () => {
+        const image = new Image();
+        image.src = getComputedStyle(document.querySelector('.welcome-fax-machine')).backgroundImage.split('"')[1];
+        await image.decode();
+      });
       const motion = await page.evaluate(() => {
         const sheet = document.getElementById('dialogue'), machine = document.querySelector('.welcome-fax-machine');
         const animation = sheet.getAnimations().find(a => a.animationName === 'welcome-fax-feed');
@@ -122,10 +130,10 @@ try {
         }
         await page.evaluate(() => document.getElementById('dialogue').getAnimations()[0].finish());
       }
-      const faxAudio=await page.evaluate(()=>__faxCues.at(-1));
-      assert.equal(faxAudio.duration,1.08,name + ': bounded fax cue');
-      assert.equal(faxAudio.sources.filter(kind=>kind==='OscillatorNode').length,10,name + ': native motor and chirps');
-      assert.equal(faxAudio.sources.filter(kind=>kind==='AudioBufferSourceNode').length,1,name + ': native paper texture');
+      await page.waitForFunction(()=>__nativeStarts.slice(__faxCues.at(-1).at).some(s=>s.channels===2&&s.duration>4&&s.duration<4.2));
+      const faxAudio=await page.evaluate(()=>__nativeStarts.slice(__faxCues.at(-1).at));
+      assert.equal(faxAudio.filter(s=>s.type==='AudioBufferSourceNode'&&s.channels===2).length,1,name + ': recorded feed started once');
+      assert.equal(faxAudio.filter(s=>s.type==='OscillatorNode').length,0,name + ': no simultaneous synthetic feed');
       const pages = [];
       for (let index = 0; index < 2; index++) {
         await page.waitForFunction(() => document.getElementById('dialogue-text').dataset.measurement === 'pretext-0.0.9');
@@ -136,7 +144,7 @@ try {
             bottom: r.bottom, width: r.width, height: r.height}};
           const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
           return {index: __welcomeTest.state.dialogueData.i, text: text.textContent,
-            popup: box(popup), copy: box(copy), next: box(next),
+            popup: box(popup), copy: box(copy), next: box(next), machine: box(document.querySelector('.welcome-fax-machine')),
             viewport: {width: innerWidth, height: innerHeight}, buttons: [...popup.querySelectorAll('button')]
               .filter(el => el.getClientRects().length).map(el => el.textContent),
             measured: [document.getElementById('speaker'), text, next].map(el => el.dataset.measurement),
@@ -157,13 +165,16 @@ try {
         assert(result.popup.top >= -1 && result.next.bottom <= result.viewport.height + 1,
           `${name}: ${JSON.stringify(result)}`);
         assert(result.copy.bottom <= result.next.top + 1, name);
+        assert(Math.abs(result.popup.bottom-result.machine.top-result.machine.height*.08)<2,name+': sheet rests at the rollers');
+        const aspect=result.machine.width/result.machine.height;
+        assert(aspect>4.7 && aspect<6.2,name+': retain the shape of the handset and keys');
+        assert(result.machine.bottom<=result.viewport.height+1 && result.machine.left>=-1 && result.machine.right<=result.viewport.width+1,name+': housing within viewport');
         assert.equal(result.copyOverflowX, false, name);
         assert.equal(result.popupOverflow, false, name);
         assert.equal(result.nextOverflow, false, name);
         assert(result.measured.every(value => value === 'pretext-0.0.9'), name);
         if (mode === 'text') assert(result.enlargedFont >= 34, name);
         if (result.voiceOn) assert(result.requestedSpeech.includes(result.text), `${name}: automatic exact narration`);
-        if (result.voiceOn) await page.evaluate(() => __spoken.at(-1).onstart?.());
         if (result.scrollReading) {
           await page.locator('.dialogue-copy').focus();
           await page.locator('.dialogue-copy').evaluate(el => {el.scrollTop = el.scrollHeight});
@@ -185,20 +196,25 @@ try {
       }
       assert.equal(await page.locator('#dialogue').isVisible(), false, name);
       assert.equal(await page.locator('.welcome-fax-machine').isVisible(), false, name + ': outlet clears with briefing');
+      // The briefing hands control to the first day's order before movement resumes.
+      await page.locator('#campaign-paper[open] [data-decision="continue"]').click();
       assert.equal(await page.evaluate(() => __welcomeTest.state.modal), false, name);
       if (mobile) assert.equal(await page.locator('.control-dock').isVisible(), true, `${name}: controls return`);
       if (name === 'desktop') {
-        await page.evaluate(() => __welcomeTest.openHumorWelcome());
+        await page.evaluate(() => {__welcomeTest.openHumorWelcome()});
         await page.keyboard.press('e'); await page.keyboard.press('e');
         assert.equal(await page.locator('#dialogue').isVisible(), false, 'E can finish during the feed');
         assert.equal(await page.locator('.welcome-fax-machine').isVisible(), false, 'early finish clears the outlet');
       }
       const cueReceipts=await page.evaluate(()=>__faxCues);
-      assert(cueReceipts.every(cue=>cue.cancelled===1),name + ': exit stops every owned fax cue exactly once');
+      const welcomeCues=cueReceipts.filter(cue=>cue.kind==='welcome');
+      assert.equal(welcomeCues.length,1+Number(name==='desktop'||mode==='germany'||mode==='muted'),name + ': one feed per welcome');
+      assert(welcomeCues.every(cue=>cue.cancelled===1),name + ': exit stops every owned fax cue exactly once');
       assert.deepEqual(errors, [], name);
       report.cases.push({name, motion, faxAudio, cueReceipts, pages, errors});
       console.log(`${name}: fax feed, two readable sheets, one action, exact automatic narration`);
     } catch (error) {
+      console.error(error);
       await page.screenshot({path: resolve(out, `${name}-failure.png`)});
       throw error;
     } finally {await context.close()}
@@ -206,6 +222,6 @@ try {
   report.complete = true;
 } finally {
   writeFileSync(resolve(out, 'report.json'), JSON.stringify(report, null, 2));
-  await browser.close(); server.close();
+  server.close(); server.closeAllConnections(); await browser.close();
 }
 async function nextTap(page) {await page.locator('#dialogue-next').tap()}

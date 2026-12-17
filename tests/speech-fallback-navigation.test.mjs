@@ -148,6 +148,22 @@ function syntheticRetryFixture(){
  };
 }
 
+test("an initially empty voice list can still start the exact welcome, never a cancelled page",()=>{
+ const f=syntheticRetryFixture(),synth=f.c.speechSynthesis;
+ let voices=[],onchange;
+ synth.getVoices=()=>voices;
+ synth.addEventListener=(type,fn)=>{assert.equal(type,"voiceschanged");onchange=fn};
+ synth.removeEventListener=(_,fn)=>{if(onchange===fn)onchange=null};
+ function open(){const item={text:"Welcome in Berlin.",candidateVoiceId:"narrator",family:"dialogue"};
+  f.c.activeStimulus=item;f.c.playSyntheticStimulus(item,f.c.stimulusGeneration)}
+ open();assert.deepEqual(f.captions,[]);const stale=onchange;f.c.stopSpeech();
+ assert.equal(onchange,null);open();voices=[hedda];stale();assert.equal(f.spoken.length,0);
+ onchange();assert.equal(f.spoken.length,1);assert.equal(f.spoken[0].voice,hedda);
+ assert.equal(f.spoken[0].text,"Welcome in Berlin.");assert.equal(onchange,null);
+ f.c.stopSpeech();voices=[];open();f.timers.at(-1).callback();
+ assert.equal(onchange,null);assert.deepEqual(f.captions,["Welcome in Berlin."]);
+});
+
 test("obsolete synthetic error cannot retry after cancellation and replacement",()=>{
  const f=syntheticRetryFixture();f.play("Obsolete line");const obsolete=f.spoken.at(-1);
  f.c.stopSpeech();const replacement=f.play("Current line");

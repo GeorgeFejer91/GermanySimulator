@@ -17,6 +17,7 @@ const runtime = readdirSync(root, {withFileTypes:true})
 const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
   'assets/characters/street/manifest.json',
   'assets/characters/street/quiz-ruediger-schmidt/mouths-standing-v1.json',
+  'assets/welcome-fax.webp', 'assets/fax-machine-paper-feed.mp3',
   ...paintings('assets/characters/closeups'),
   'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
   ...JSON.parse(readFileSync('assets/voices/rasenwache/manifest.json')).clips.map(clip=>clip.file),
