@@ -1,5 +1,74 @@
 # Character voice production
 
+## Audio synthesis reality check before publication
+
+Apply this to every new or changed spoken asset, including a change to the
+playback speed, segment order, trigger, speaker assignment or caption. Keep the
+existing family-specific authorization, take limits and stricter acceptance
+rules. A synthesis job finishing successfully says nothing about pronunciation.
+
+1. Match the speaking actor to their fixed production profile, approved reference
+   and renderer. Check for reused recordings, source speakers and indistinguishable
+   deliveries across the cast. Compare the voices side by side. Keep one stable
+   delivery per character across scenes. Never borrow another actor's take.
+2. Keep the display string and the spoken input separate. For the caption
+   **RASENMORD!** synthesize **Rasenmord!** as a German compound with German
+   language selection. Listen for *Ra-sen-mord* in one utterance. Reject spelled
+   letters, a short vowel changing it to *Rassenmord*, a lost ending, a repeated
+   syllable or any surrounding words. Never join individual letters in a
+   transcript to manufacture a match.
+3. Before release, transcribe the **entire final encoded file** locally with
+   multilingual Whisper large-v3, German transcription, temperature zero, no
+   prompt, hints, script, translation or previous text. Repeat at the actual
+   delivery speed and check any assembled line with its joins. Include silence
+   and the tail. Compare the result word by word with the authored spoken
+   language. Preserve raw readings, even for mixed-language lines. Check
+   translations separately. Run an independent whole-word positive control
+   and a deliberate German letter-by-letter negative control in the same pass.
+   If the negative collapses to a word or neither control is clear, stop.
+4. Listen to the full final audio, particularly every onset, stressed vowel,
+   syllable, ending, pause and join. Whisper can normalize spelling, drop a
+   repetition or hallucinate speech. Reject missing or extra syllables,
+   substitutions, spelling, truncated words and audible cues or stray speech.
+   Inspect uncertain portions again in context. Record who listened and what
+   they heard. Label assistant listening separately from human sign-off.
+5. Repair only at verified silence with intact speech and tails. Otherwise
+   resynthesize in the same voice, varying natural phrasing or seed within the
+   authorized budget. If an isolated word needs a lead-in, retain its source
+   receipt and prove the delivered clip contains only the intended word.
+   Re-encode, remeasure levels, duration and mouth cues, update hashes, rerun
+   both controls, transcribe again and listen again. Never edit the expected
+   text to fit an error. Hold unresolved audio and keep accurate captions.
+6. Exercise the real packaged game with silent browser output. Check the
+   speaker, translated captions, playback clock, overlap, interruption, mute
+   and missing-file paths. Compare published bytes to the validated package.
+   Browser-generated voices vary per device. Do not claim a file-based check
+   covers live browser speech.
+
+### Repeat the street audit
+
+Use independent local German recordings of “Rasenmord!” and “R, A, S, E, N,
+M, O, R, D.” Keep them private in `output/voice/`. The December controls
+used a German Windows SAPI voice routed to files. Use local OpenAI Whisper,
+PyTorch, FFmpeg and the large-v3 checkpoint in `~/.cache/whisper/`.
+
+```sh
+python tools/check-street-speech.py --positive output/voice/whole.wav --negative output/voice/spelled.wav
+node tools/curate-voice-library.mjs --check
+node --test tests/street-voice-controls.test.mjs tests/street-speech-actor.test.mjs tests/living-grass.test.mjs
+```
+
+Inspect every row in `output/street-whisper.jsonl`. A partial `--only` run
+is diagnostic. Keep [the street review](./STREET-SPEECH-REVIEW.json) synchronized
+with the final MP3 hashes, source strings, rates, controls and raw transcripts.
+For a recognizer disagreement, document the exact audible evidence. Only a
+confirmed spelling, accent or word-boundary difference can qualify. Review
+each changed decision before updating the SHA-256 over the JSON-serialized
+list of reviewed ID and row pairs in `tools/street-speech.mjs`. No exception
+is allowed for a lawn call. The curator and Pages check these receipts
+offline. The agent doing the audio work runs Whisper and listening before
+publication. The offline checks alone cannot verify new sound.
+
 ## Inga compound spelling in word verification (2026-10-21)
 
 The finite neighbor comparator treats `Vertrauens-Booster` / `Vertrauensbooster`,

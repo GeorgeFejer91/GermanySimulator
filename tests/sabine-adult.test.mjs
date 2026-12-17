@@ -56,7 +56,8 @@ test('Sabine keeps her own existing German recording, voice and measured media c
  const context={window:{}};vm.runInNewContext(readFileSync('For-AI/AUDIO-TEXT-LIBRARY.js','utf8'),context);
  const catalog=context.window.GermanySimulatorAudioText,binding=catalog.productionVoices[p.id];
  assert.equal(binding.profileId,'c6a6e6b4ad1842388b7ac88eb0b71cf6');
- const clips=Object.entries(catalog.recordings).filter(([,clip])=>clip.voiceId===p.id);assert.equal(clips.length,1);
+ const clips=Object.entries(catalog.recordings).filter(([,clip])=>clip.voiceId===p.id&&clip.trigger!=='rasenmord');assert.equal(clips.length,1);
+ assert.ok(catalog.candidateClip(p.id,'RASENMORD!'));
  const [path,clip]=clips[0];assert.equal(clip.sha256,'d6085975baba9c17328052f474b6c9bb54fd7bb3a52b945d7f78aa30eeed4d33');
  assert.equal(hash(asset(path)),clip.sha256);assert.equal(clip.mouthHz,40);assert(clip.mouthEnergy.some(x=>x>0));
  assert.equal(clip.profileId,binding.profileId);assert.equal(catalog.candidateClip(p.id,clip.source),path);

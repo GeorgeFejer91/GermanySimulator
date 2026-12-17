@@ -879,6 +879,13 @@ const streetPlaybackRates=Object.freeze({
 window.GermanySimulatorAudioText=Object.freeze({
  cityDialogue,
  streetPlaybackRates,
+ // The parking survey has live browser dialogue. Keep its deliveries distinct on single-voice devices.
+ surveyVoices:Object.freeze({
+  "kk-dietmar":{rate:.88,pitch:.73},
+  "kk-gisela":{rate:1.04,pitch:1.13},
+  "kk-ronny":{rate:1.06,pitch:.89},
+  "kk-ute":{rate:.92,pitch:1.03}
+ }),
  cityDialogue,
  version:8,
  method:"Known clips use authored/source transcripts; the five station recordings were transcribed and English-segmented locally with OpenAI Whisper small on 2026-09-21, then manually corrected against filenames and audible context.",

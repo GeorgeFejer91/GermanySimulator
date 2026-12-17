@@ -51,7 +51,7 @@ test('club dialogue reacts to actual introductions and reports and awards the ca
     updateHud(){},toast(){},addGermanness:amount=>rewards.push(amount),openDialogue:(...args)=>lines.push(args)};
   vm.runInNewContext(source.slice(source.indexOf('const parkingSurvey='),source.indexOf('const canvas=')),scope);
   const [dietmar,gisela,,ute]=parking.residents;
-  const talk=person=>{scope.talkParkingResident(person);return lines.pop()};
+  const talk=person=>{scope.talkParkingResident(person);const line=lines.pop();if(line)assert.equal(line[4],person.id);return line};
   const initial=talk(dietmar);
   assert.doesNotMatch(initial[1][0],/Heiko/);
   scope.jwd.met.add('jwd-swabian');

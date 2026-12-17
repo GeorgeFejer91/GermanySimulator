@@ -62,7 +62,7 @@ function parkingWaypoint(){
 function chairmanReported(){return parkingProgress.reports.includes("kk-10")}
 function talkParkingResident(resident){
  const step=parkingSurvey.phase(parkingProgress);
- const say=(berlin,de,en,done)=>openDialogue(resident.name,[state.region==="berlin"?berlin:de],"§",done,"",[en],false,false,resident);
+ const say=(berlin,de,en,done)=>openDialogue(resident.name,[state.region==="berlin"?berlin:de],"§",done,resident.id,[en],false,false,resident);
  if(resident.surveyRole==="dietmar"&&step==="arrival"){
   const join=()=>recordParkingAction("join");
   if(jwd.met.has("jwd-parent")){
@@ -3502,6 +3502,8 @@ function playSyntheticStimulus(item,generation){
  const {text,urgent,masculine,voiceKey,lang="de-DE"}=item,u=new SpeechSynthesisUtterance(text),voices=speechSynthesis.getVoices(),languageVoices=voices.filter(v=>lang.startsWith("en")?/^en(-|_)/i.test(v.lang):/^de(-|_)/i.test(v.lang)||/german|deutsch/i.test(v.name)),localVoices=languageVoices.filter(v=>v.localService),availableVoices=localVoices.length?localVoices:languageVoices,h=voiceHash(voiceKey||text),railVoice=/^BAHN/.test(voiceKey||""),subtitleAuthority=/^SUBTITLE AUTHORITY/.test(voiceKey||""),male=masculine||railVoice||subtitleAuthority?availableVoices.find(v=>/conrad|markus|martin|stefan|hans|klaus|thorsten|yannick|male|männlich/i.test(v.name)):null;
  const officialSpeech=item.candidateVoiceId==="narrator"?speechCatalog.voices.narrator.browserSpeech:null;
  u.voice=officialSpeech?officialComputerVoice(languageVoices,officialSpeech[lang.startsWith("en")?"en":"de"]):male||availableVoices[h%Math.max(1,availableVoices.length)]||null;u.lang=lang;u.rate=officialSpeech?.rate??(subtitleAuthority?.72:railVoice?.76:(urgent?.96:.88)+(h%4)*.025);u.pitch=officialSpeech?.pitch??(subtitleAuthority?.55:item.candidateVoiceId==="jwd-theodore-maaslos"?1.18:railVoice?.68:masculine?.68:(urgent?.76:.86)+(h%5)*.035);u.volume=railVoice?.94:1;
+ const resident=speechCatalog.surveyVoices?.[item.candidateVoiceId];
+ if(resident){u.rate=resident.rate;u.pitch=resident.pitch}
  if(officialSpeech&&!u.voice){playCaptionStimulus(item,generation);return}
  let finished=false,started=false,watchdog,captionTimer,startedAt=0,lastBoundaryAt=0,lastBoundaryIndex=-1;
  const current=()=>generation===stimulusGeneration&&activeStimulus===item;

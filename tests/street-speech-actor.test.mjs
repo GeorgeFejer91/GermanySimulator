@@ -47,6 +47,23 @@ function fixture(config={}){
 function actorTest(name,run){
  test(name,async t=>{const f=fixture();t.after(()=>f.dispose());await run(f)});
 }
+actorTest('single browser voice still gives each survey resident a fixed delivery',async f=>{
+ const synth={getVoices:()=>[{name:'Deutsch',lang:'de-DE',localService:true}],speak(u){this.last=u}};
+ f.h.window.speechSynthesis=f.h.speechSynthesis=synth;
+ f.h.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
+ f.h.voiceHash=()=>1;
+ f.h.setInterval=()=>1;f.h.clearInterval=()=>{};
+ const deliveries=new Set();
+ for(const id of ['kk-dietmar','kk-gisela','kk-ronny','kk-ute']){
+  f.h.speak('Guten Tag!',{candidateVoiceId:id,voiceKey:id});
+  const {rate,pitch}=synth.last;
+  assert.equal(rate,f.catalog.surveyVoices[id].rate);
+  assert.equal(pitch,f.catalog.surveyVoices[id].pitch);
+  deliveries.add([rate,pitch].join('/'));
+  synth.last.onstart();synth.last.onend();
+ }
+ assert.equal(deliveries.size,4);
+});
 for(const success of [true,false]){
  actorTest('A lawn call uses its own complete recording or silent captions, decode success '+success,async f=>{
   const id=f.actor.voiceId='quiz-heike-hoffmann';
