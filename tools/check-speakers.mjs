@@ -28,7 +28,7 @@ try{
  await instrument('game.js',[
    // Prevent street events between staged shots while keeping dialogue and rendering live.
    ['if(state.started&&!state.gameOver)updateJwdPerformance(dt);', 'if(window.city?.staging&&!state.dialogue)return;'],
-   ['placement==="law"?8500:', 'options.family==="dialogue"?60000:'],['requestAnimationFrame(loop);\n})();',
+   ['placement==="law"?8500:', 'options.family==="dialogue"?120000:'],['requestAnimationFrame(loop);\n})();',
    'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
  await instrument('world3d.js',[
    ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail};'],
@@ -38,7 +38,7 @@ try{
  // encoding run. Real-time progression is checked by the lifecycle suite.
  await instrument('buergeramt.js',[
    ['window.BuergeramtLevel={','window.office={view,refuseCounter,showCharacter,characters,story};'],
-   ['const owner=attempt,visibleCue=cue,readableMs=speechReadableMs(text,delivery)/timeScale();','delivery.readableMs=60000;']
+   ['const owner=attempt,visibleCue=cue,readableMs=speechReadableMs(text,delivery)/timeScale();','delivery.readableMs=120000;']
  ]);
  let releaseTexture;
  const delay=new Promise(resolve=>{releaseTexture=resolve});
@@ -46,7 +46,7 @@ try{
  const wait=fn=>page.waitForFunction(fn,null,{timeout:90000});
  const shot=async label=>{
   await page.waitForTimeout(220);
-  const bytes=await page.screenshot({path:join(out,label+'.png')});
+  const bytes=await page.screenshot({timeout:90000,path:join(out,label+'.png')});
   const data=await page.evaluate(()=>{
    const world=document.getElementById('world3d');
    const bounds=document.querySelector('#campaign-paper[open]')?.getBoundingClientRect();
@@ -87,6 +87,9 @@ try{
     fov:lens.amtCamera.fov};
   });
   // Sample the delivered pixels including CSS filters and any overlays.
+  // The padded Sandale walking sheets put the eyes higher than the portrait
+  // crops while the detailed painting is still in flight.
+  const faceY=data.shot?.faceY??(label.endsWith('-loading') ? .27 : null);
   const metrics=await page.evaluate(async ({png,box,desk,faceY})=>{
    const image=await createImageBitmap(new Blob([Uint8Array.from(atob(png),c=>c.charCodeAt(0))],{type:'image/png'}));
    const c=document.createElement('canvas'),s=Math.round(box?box.width*.38:innerHeight*(desk ? .13 : .16));
@@ -106,7 +109,7 @@ try{
    }
    const n=s*s;
    return {light:Math.round(light/n),contrast:Math.round(Math.sqrt(squares/n-(light/n)**2)),chroma:Math.round(colour/n),edge:Math.round(100*edges/n)/100};
-  },{png:bytes.toString('base64'),box:data.portrait,desk:!!data.desk,faceY:data.shot?.faceY});
+  },{png:bytes.toString('base64'),box:data.portrait,desk:!!data.desk,faceY});
   Object.assign(data,metrics);
   console.log(label,JSON.stringify(data));results.push({label,...data});
   assert.equal(data.filter,'none',label);

@@ -62,7 +62,8 @@ assert.match(syncChar,/travel=Math\.hypot/,"procedural gait must follow actual m
 assert.doesNotMatch(syncChar,/performance\.now/,"idle characters must not walk in place from wall-clock animation");
 assert.match(world,/const atlasTextureCache=new Map\(\),atlasMaterialCache=new Map\(\)/);
 assert.match(world,/new T\.Mesh\(geometry,material\)/,"atlas actors must share one material and texture per character kind");
-const cameraUpdate=world.indexOf("updateConversationCamera(focused||null");
+const cameraUpdate=world.indexOf("updateConversationCamera(focused,");
+assert.match(world,/const focused=amtReducedMotion\.matches\?null:speaker;/);
 assert.ok(cameraUpdate>=0&&cameraUpdate<world.indexOf("syncStreetPaint(playerMesh,"),
   "finish the current camera move before posing characters");
 
