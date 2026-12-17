@@ -31,7 +31,9 @@ try{
    await page.route('**/'+file+'*',async route=>{
     const response=await route.fetch(),body=(await response.text()).replace(/\r\n/g,'\n');
     if(body!==code)errors.push(file+' differs from build');
-    await route.fulfill({response,body:body.replace(mark,access+mark)});
+    // Hold silent fixture lines through the eight-frame pose check on slow GPUs.
+    const held=file==='game.js'?body.replace('placement==="law"?8500:', 'options.family==="dialogue"?60000:placement==="law"?8500:'):body;
+    await route.fulfill({response,body:held.replace(mark,access+mark)});
    });
   }
   const wait=fn=>page.waitForFunction(fn,null,{timeout:90000});
@@ -64,7 +66,7 @@ try{
      city.policeContact({x:player.x-24,y:player.y+7,facing:0,phase:0,policeVariant:role==='warning'?'female':'male'});
     }
    },role);
-   await wait(()=>lens.camera.zoom>2.2&&lens.speakerPortrait.inspect().active&&document.querySelector('.speaker-frame canvas')?.dataset.detail&&document.querySelector('.speaker-frame canvas').dataset.detail!=='live');
+   await wait(()=>lens.camera.zoom>2.2&&lens.speakerPortrait.inspect().active&&lens.speakerPortrait.inspect().detail&&lens.speakerPortrait.inspect().detail!=='live');
    if(!before&&role!=='missing'&&role!=='resident')await wait(()=>lens.speakerMesh(city.getConversationActor()).userData.closeup);
    if(role!=='resident'){
     if(!mobile)await wait(()=>lens.camera.zoom>3.18);
@@ -86,12 +88,12 @@ try{
    const data=await page.evaluate(()=>{
     const actor=city.getConversationActor(),mesh=lens.speakerMesh(actor);
     const uv=mesh.geometry.attributes.uv,t=mesh.material.map.image;
-    const frame=document.querySelector('.speaker-frame canvas');
+    const shot=lens.speakerPortrait.inspect();
     const p=lens.policePaint.inspect().actors.find(a=>a.pose?.row>=5);
     const result={vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio,w:lens.renderer.domElement.width,
      h:lens.renderer.domElement.height,zoom:lens.camera.zoom,detail:mesh.userData.closeup||null,
      map:[t.width,t.height],cell:Math.round(t.height*Math.abs(uv.getY(0)-uv.getY(2))),
-     actor:frame.dataset.detail,portrait:frame.width,source:lens.speakerDetail(actor).texture.image.width,
+     actor:shot.detail,readback:shot.rgbaBytes,source:lens.speakerDetail(actor).texture.image.width,
      pose:p?.pose,keys:p?Object.fromEntries(keysSeen):undefined};
     return result;
    });
@@ -99,6 +101,7 @@ try{
    console.log(label,JSON.stringify({...data,keys:undefined}));report.push({label,...data});
    await page.screenshot({path:join(out,label+'.png')});
    if(!before){
+    assert.equal(data.readback,0);
     assert.ok(data.w*data.h<=2400000&&data.w>normal);
     if(!mobile)assert.deepEqual([data.w,data.h],[1918,1078]);
     if(role==='missing'){
@@ -119,7 +122,7 @@ try{
     await page.setViewportSize({width:390,height:844});
    }
    await page.evaluate(()=>{window.resumeGesture?.();city.nextDialogue(true)});
-   await wait(()=>!city.state.dialogue&&!document.querySelector('.speaker-frame canvas'));
+   await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
    await wait(()=>lens.camera.zoom<1.04);
    assert.equal(await page.evaluate(()=>lens.renderer.domElement.width),normal);
    assert.ok(await page.evaluate(()=>lens.policePaint.inspect().resources.every(r=>!r.key.startsWith('close-'))));

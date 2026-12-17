@@ -1,4 +1,4 @@
-/* A visible copy of the current street paint; simulation and speech stay owned. */
+/* Street close-ups and quiz faces share the original paint and speech clock. */
 // Mouth center and half-width, in a 200-unit square for the registered crops.
 // The three full-length neighbors retain the source's native coordinates.
 const lips={
@@ -65,17 +65,22 @@ export function installFrontMouth(T,material,kind,grid){
  const anchors=frontLips[kind];
  if(anchors)installMouth(material,new T.Vector3(...anchors[grid.frameHeight?0:1]));
 }
-function installMouth(material,lip){
+function installMouth(material,lip,paintedBackdrop=false){
  const mouth=material.userData.opening={value:0};
  material.onBeforeCompile=shader=>{
   shader.uniforms.opening=mouth;
+  shader.uniforms.paintedBackdrop={value:paintedBackdrop};
   shader.uniforms.lip={value:lip};
-  shader.fragmentShader='uniform float opening; uniform vec3 lip;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+  shader.fragmentShader='uniform float opening; uniform vec3 lip; uniform bool paintedBackdrop;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 offset=(vec2(vMapUv.x,1.0-vMapUv.y)*vec2(textureSize(map,0))-lip.xy);
    float shape=max(0.0,1.0-pow(abs(offset.x)/lip.z,2.0));
    float gap=opening*shape*lip.z*.42;
    float shift=clamp(offset.y,-gap*.25,gap*.75)*(1.0-smoothstep(0.0,lip.z,abs(offset.y)));
    diffuseColor*=texture2D(map,vMapUv+vec2(0.0,shift/float(textureSize(map,0).y)));
+   if(paintedBackdrop){
+    float side=min(vMapUv.x,1.0-vMapUv.x);
+    diffuseColor.a*=smoothstep(0.0,.22,side)*smoothstep(0.0,.11,1.0-vMapUv.y);
+   }
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.008,.005),smoothstep(.0,1.2,min(offset.y+gap*.25,gap*.75-offset.y)));
   `);
  };
@@ -84,12 +89,12 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
  const scene=new T.Scene(),camera=new T.OrthographicCamera();let quad=null;
  const viewport=new T.Vector4(),scissor=new T.Vector4(),color=new T.Color(),center=new T.Vector3(),size=new T.Vector3();
  let actor=null,source=null,target=null,canvas=null,context=null,pixels=null,displayPixels=null,last=-Infinity,failed=null,frames=0;
- let detailQuad;
+ let detailQuad,detailId,faceY;
  function detailedPortrait({texture,id,opening},mesh){
   if(!detailQuad){
    const material=new T.MeshBasicMaterial({map:texture,transparent:true});
    const scale=texture.image.width===texture.image.height?texture.image.width/200:1;
-   installMouth(material,new T.Vector3(...lips[id]).multiplyScalar(scale));
+   installMouth(material,new T.Vector3(...lips[id]).multiplyScalar(scale),!frame&&id.startsWith('quiz-'));
    detailQuad=new T.Mesh(new T.PlaneGeometry(texture.image.width/texture.image.height,1),material);
   }
   detailQuad.material.userData.opening.value=mesh.userData.neighborMouth?.value??opening??0;
@@ -99,22 +104,22 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
  // SRGB8_ALPHA8 encodes associated linear light; decode only translucent pixels.
  const linear=Float64Array.from({length:256},(_,byte)=>{const c=byte/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});
  function retire(){
-  detailQuad?.geometry.dispose();detailQuad?.material.dispose();detailQuad=null;
+  detailId=null;faceY=null;detailQuad?.geometry.dispose();detailQuad?.material.dispose();detailQuad=null;
   target?.dispose();target=null;canvas?.remove();canvas=null;context=null;pixels=null;displayPixels=null;
   // Geometry, material, texture and mouth uniforms belong to the street view.
   if(quad)scene.remove(quad);quad=null;actor=null;source=null;last=-Infinity;
   if(image)image.style.opacity=opacity;
  }
  function clear(){retire();failed=null}
- function update(mesh,owner,now,detail=null){
-  if(!frame||!owner||!mesh?.geometry||!mesh.material?.map?.image||!Number.isFinite(now)){clear();return false}
+ function update(mesh,owner,now,detail=null,shot=null){
+  if((!frame&&!shot)||!owner||!mesh?.geometry||!mesh.material?.map?.image||!Number.isFinite(now)){clear();return false}
   if(failed?.mesh===mesh&&failed?.actor===owner)return false;
   if(actor!==owner||source!==mesh){clear();actor=owner;source=mesh}
-  if(now-last<.04)return !!canvas;
+  if(!shot&&now-last<.04)return !!canvas;
   let previousTarget,autoClear,autoReset,alpha,saved=false;
   try{
    if(detail?.texture?.image&&Object.hasOwn(lips,detail.id))mesh=detailedPortrait(detail,mesh);
-   if(!target){
+   if(!shot&&!target){
     const width=Math.min(384,Math.max(256,Math.ceil(128*(globalThis.devicePixelRatio||1)))),height=width;
     canvas=frame.ownerDocument.createElement('canvas');canvas.width=width;canvas.height=height;canvas.dataset.actor=owner.id||'';canvas.setAttribute('aria-hidden','true');
     Object.assign(canvas.style,{position:'absolute',inset:'0',display:'block',width:'100%',height:'100%',objectFit:'contain',pointerEvents:'none'});
@@ -136,7 +141,36 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    // The Sandale atlas reserves extra space above each walking frame.
    const top=square ? .5 : owner.sandale ? .34 : frontLips[owner.special] ? (mesh.userData.grid.frameHeight ? .35 : .47) : .515;
    center.y+=size.y*top-halfY;
-   canvas.dataset.detail=mesh===detailQuad?detail.id:'live';
+   detailId=mesh===detailQuad?detail.id:'live';
+   if(shot){
+    // Fill the main drawing buffer directly. No inset canvas, square crop,
+    // pixel readback or resampling through the quiz's small render target.
+    const {aspect,progress,bottom}=shot;
+    const visible=Math.max(.48,bottom);
+    const zoom=.78+.22*progress;
+    const height=(owner.special?size.y*.77:halfY*2)/(zoom*visible);
+    if(square){
+     center.x=size.x*(lips[detail.id][0]/200-.5);
+     // A cropped painting ends behind the caption rail or touch controls.
+     // Leave headroom and allow for extra hair on the larger silhouettes.
+     const scale=(quiz?1.02:Math.min(.86,Math.max(.64,aspect/visible*1.05)))*zoom;
+     const framing=size.y/(visible*scale);
+     center.y=framing*(visible-.5)-size.y*.5;
+     camera.top=framing/2;
+    }else{
+     center.y+=halfY-height/2;
+     camera.top=height/2;
+    }
+    camera.left=-camera.top*aspect;camera.right=-camera.left;camera.bottom=-camera.top;
+    camera.position.set(center.x,center.y,5);camera.updateProjectionMatrix();
+    // Expose the projected cheek position for rendered checks across crops.
+    if(square){
+     const [,mouthY,radius]=lips[detail.id];
+     faceY=.5+(center.y+size.y*((mouthY-2*radius)/200-.5))/(2*camera.top);
+    }else faceY=null;
+    return true;
+   }
+   canvas.dataset.detail=detailId;
    camera.left=-halfX;camera.right=halfX;camera.top=halfY;camera.bottom=-halfY;camera.near=.01;camera.far=20;
    camera.position.set(center.x,center.y,5);camera.lookAt(center.x,center.y,0);camera.updateProjectionMatrix();
    previousTarget=renderer.getRenderTarget();renderer.getViewport(viewport);renderer.getScissor(scissor);
@@ -155,5 +189,12 @@ export function createStreetPortraitDisplay({THREE:T,renderer,frame,image}){
    if(saved){renderer.setRenderTarget(previousTarget);renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(saved.scissorTest);renderer.setClearColor(color,alpha);renderer.autoClear=autoClear;renderer.info.autoReset=autoReset}
   }
  }
- return{update,clear,dispose:clear,inspect:()=>({active:!!target,actorId:actor?.id||null,frames,failed:!!failed,error:failed?.error||null,width:target?.width||0,height:target?.height||0,rgbaBytes:target?target.width*target.height*4:0})};
+ function draw(){
+  const {autoClear}=renderer,autoReset=renderer.info.autoReset;
+  try{
+   renderer.autoClear=false;renderer.info.autoReset=false;
+   renderer.clearDepth();renderer.render(scene,camera);
+  }finally{renderer.autoClear=autoClear;renderer.info.autoReset=autoReset}
+ }
+ return{update,draw,clear,dispose:clear,inspect:()=>({active:!!quad,detail:detailId,faceY,actorId:actor?.id||null,frames,failed:!!failed,error:failed?.error||null,width:target?.width||0,height:target?.height||0,rgbaBytes:target?target.width*target.height*4:0})};
 }

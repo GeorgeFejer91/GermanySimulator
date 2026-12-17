@@ -39,7 +39,7 @@ function harness(region='germany',voiceOn=true){
  });
  vm.runInContext(readFileSync(resolve(sourceRoot,'street-wisdom.js'),'utf8'),scope);scope.StreetWisdom=scope.window.StreetWisdom;
  const declarations=['crowdNames','crowdVoiceIds'].map(name=>game.match(new RegExp(`const ${name}=[^\\n]+;`))[0]).join('\n');
- const names=['updateJwdPerformance','leaveStreetChat','addCrowdPedestrian','personalCrowdDialogue','worldNpcLine','cityInteractionTarget','interact','openDialogue','setDialogueVoiceBusy','speakDialogueLine','renderDialogue','nextDialogue','speak','queueStimulus','stimulusEligible','citySpeechAllowed','stopSpeech','finishStimulus','playCaptionStimulus','playSyntheticStimulus'];
+ const names=['updateJwdPerformance','leaveStreetChat','addCrowdPedestrian','personalCrowdDialogue','cityNpcDialogue','cityInteractionTarget','interact','openDialogue','setDialogueVoiceBusy','speakDialogueLine','renderDialogue','nextDialogue','speak','queueStimulus','stimulusEligible','citySpeechAllowed','stopSpeech','finishStimulus','playCaptionStimulus','playSyntheticStimulus'];
  vm.runInContext(`let crowdIndex=0,stimulusQueue=[],activeStimulus=null,stimulusTimer=null,stimulusGeneration=1,recordedSpeechSource=null,recordedSpeechGain=null,nextAmbientAt=0,textOnlyBark=null;
  const quizCharacterLibrary={characters:[]};
  ${crowdData}\n${declarations}\n${names.map(name=>functionSource(name)).join('\n')}
@@ -50,22 +50,24 @@ function harness(region='germany',voiceOn=true){
  `,scope,{timeout:2000});
  return {scope,state,elements,timers,history,events,actor:voice=>scope.fixture.choose(voice),run:script=>vm.runInContext(script,scope,{timeout:1000}),fixture:scope.fixture};
 }
-test('actual E target/handler opens all nine ordinary profiles with exact regional source and English pairs',()=>{
+test('E selects an approved German line and its own translation for each ordinary speaker in both regions',()=>{
  const authority=vm.createContext({});vm.runInContext(crowdData+'\nglobalThis.personal=crowdCharacterBarks',authority);
  for(const region of ['germany','berlin'])for(const voiceId of Object.keys(authority.personal)){
   const h=harness(region),actor=h.actor(voiceId);h.run('interact()');
   assert.equal(h.state.dialogue,true);assert.equal(h.state.modal,true);assert.equal(h.state.dialogueData.actor,actor);assert.equal(h.state.dialogueData.voiceId,voiceId);
-  assert.deepEqual(Array.from(h.state.dialogueData.lines),Array.from(authority.personal[voiceId][region]));
-  assert.deepEqual(Array.from(h.state.dialogueData.subtitles),Array.from(catalog.pools.crowdPersonalized[voiceId][region]));
+  const slot=authority.personal[voiceId].germany.findIndex(text=>catalog.candidateClip(voiceId,text));
+  assert.ok(slot>=0);
+  assert.deepEqual(Array.from(h.state.dialogueData.lines),[authority.personal[voiceId].germany[slot]]);
+  assert.deepEqual(Array.from(h.state.dialogueData.subtitles),[catalog.pools.crowdPersonalized[voiceId].germany[slot]]);
   assert.equal(h.history.length,1);const request=h.history[0];
   assert.equal(request.actor,actor);assert.equal(request.actorId,actor.id);assert.equal(request.actorVoiceId,voiceId);assert.equal(request.actorProfileId,catalog.productionVoices[voiceId].profileId);
-  assert.equal(request.subtitle,catalog.pools.crowdPersonalized[voiceId][region][0]);
-  assert.equal(request.recording,catalog.candidateClip(voiceId,authority.personal[voiceId][region][0]));
+  assert.equal(request.subtitle,catalog.pools.crowdPersonalized[voiceId].germany[slot]);
+  assert.equal(request.recording,catalog.candidateClip(voiceId,authority.personal[voiceId].germany[slot]));
   assert.equal(h.state.mission,2);assert.equal(h.state.forms,1);assert.equal(h.state.wanted,0);
  }
 });
-test('E toggles a nearby speaker without interrupting or queuing another line',()=>{
- const h=harness(),actor=h.actor('crowd-baerbel-brezel'),line=h.fixture.installAmbient(actor);
+test('outside talking range E can focus a passing voice without interrupting it',()=>{
+ const h=harness(),actor=h.actor('crowd-baerbel-brezel'),line=h.fixture.installAmbient(actor);actor.x=120;
  for(const focused of [actor,null,actor]){
   h.run('interact()');
   assert.equal(h.fixture.active(),line);assert.equal(line.cameraActor,focused);
@@ -81,7 +83,9 @@ test('a direct chat advances only on its own receipts, without a confirmation pa
  h.run('updateJwdPerformance(30)');assert.equal(h.state.dialogueData.i,0);
  assert.equal(h.elements.get('dialogue').hidden,true);
  h.fixture.finish(first);h.run('updateJwdPerformance(.05)');
- assert.equal(h.state.dialogueData.i,1);assert.equal(h.history.length,2);const second=h.history[1];
+ assert.equal(h.state.dialogue,false);assert.equal(h.state.modal,false);
+ h.run('interact()');assert.equal(h.history.length,2);const second=h.history[1];
+ assert.notEqual(first.text,second.text);assert.equal(first.actor,second.actor);
  assert.notEqual(first.cueToken,second.cueToken);assert.equal(h.state.dialogueVoiceBusy,true);
  first.start?.();first.done?.();h.fixture.finish(first,generation);
  assert.equal(h.fixture.active(),second);assert.equal(h.state.dialogueData.lineComplete,false);
@@ -94,16 +98,35 @@ test('moving out of a direct exchange abandons its remaining lines and rejects l
  first.done();h.run('updateJwdPerformance(10)');
  assert.equal(h.state.modal,false);assert.equal(h.state.dialogue,false);assert.equal(h.history.length,1);
 });
-test('held first line uses current caption fallback and next exact line keeps the same individual profile',()=>{
- const h=harness(),actor=h.actor('crowd-irmgard-aktenordner');h.run('interact()');const first=h.history[0];
- assert.equal(first.recording,null);assert.equal(catalog.productionVoices[actor.voiceId].fallback,'captions');assert.equal(first.subtitleMode,'silent');assert.equal(h.elements.get('dialogue').hidden,true);
- assert.equal(h.events.filter(row=>row.kind==='subtitle').at(-1).english,catalog.pools.crowdPersonalized[actor.voiceId].germany[0]);
- h.fixture.finish(first);h.run('updateJwdPerformance(.05)');const second=h.history[1];assert.equal(second.actorVoiceId,actor.voiceId);assert.equal(second.actorProfileId,first.actorProfileId);assert.equal(second.recording,catalog.candidateClip(actor.voiceId,h.state.dialogueData.lines[1]));assert.ok(second.recording);
+test('a passerby cannot steal E and a held take cannot silence the chosen speaker',()=>{
+ const h=harness(),actor=h.actor('crowd-irmgard-aktenordner');
+ const passerby=h.actor('crowd-baerbel-brezel');passerby.x=50;
+ const old=h.fixture.installAmbient(passerby);
+ h.run('interact()');
+ assert.equal(old.actorSpeechStatus,'cancelled');
+ const first=h.history[0];
+ assert.equal(first.actor,actor);assert.ok(first.recording);
+ assert.equal(first.subtitle,catalog.pools.crowdPersonalized[actor.voiceId].germany[1]);
+ h.run('interact()');assert.equal(h.history[1].actor,actor);assert.ok(h.history[1].recording);
+});
+test('all named speakers rotate their own two recorded German lines on E',()=>{
+ for(const [id,owned] of Object.entries(catalog.cityDialogue)){
+  const h=harness('berlin'),actor=h.actor('crowd-brigitte-bueroklammer');
+  Object.assign(actor,{id,voiceId:owned.voiceId});
+  for(const row of owned.germany){
+   h.run('interact()');
+   const request=h.history.at(-1);
+   assert.equal(request.actor,actor);assert.ok(request.recording);
+   assert.equal(request.text,row.text);assert.equal(request.subtitle,row.english);
+   h.fixture.start(request);h.fixture.finish(request);h.run('updateJwdPerformance(.05)');
+   assert.equal(h.state.dialogue,false);assert.equal(h.elements.get('dialogue').hidden,true);
+  }
+ }
 });
 test('voice-off remains readable; unrelated targets and invalid ownership keep existing routes',()=>{
  const h=harness('berlin',false),actor=h.actor('crowd-hildegard-brotzeit');h.run('interact()');
  assert.equal(h.history.length,0);assert.equal(h.elements.get('dialogue').hidden,true);assert.equal(h.state.dialogueData.actor,actor);assert.equal(h.state.dialogueData.voiceId,actor.voiceId);
- const silent=h.events.find(row=>row.kind==='silent-caption');assert.equal(silent.text,h.state.dialogueData.lines[0]);assert.equal(silent.options.subtitle,catalog.pools.crowdPersonalized[actor.voiceId].berlin[0]);
+ const silent=h.events.find(row=>row.kind==='silent-caption');assert.equal(silent.text,h.state.dialogueData.lines[0]);assert.equal(silent.options.subtitle,catalog.pools.crowdPersonalized[actor.voiceId].germany[0]);
  for(const property of ['quizzer','quizCharacterId','wisdomId','jwdRole','special']){
   const plain=harness(),n=plain.actor('crowd-baerbel-brezel');n[property]=true;plain.scope.person=n;assert.equal(plain.run('personalCrowdDialogue(person)'),null);
  }
@@ -111,5 +134,5 @@ test('voice-off remains readable; unrelated targets and invalid ownership keep e
  for(const property of ['arrested','lawPending']){const invalid=harness(),n=invalid.actor('crowd-baerbel-brezel');n[property]=true;invalid.run('interact()');assert.equal(invalid.state.dialogue,false);assert.equal(invalid.history.length,0)}
  const malformed=harness(),n=malformed.actor('crowd-baerbel-brezel');malformed.scope.person=n;
  malformed.scope.speechCatalog={...catalog,pools:{...catalog.pools,crowdPersonalized:{...catalog.pools.crowdPersonalized,[n.voiceId]:{...catalog.pools.crowdPersonalized[n.voiceId],germany:['INCOMPLETE_TRANSLATION_FIXTURE']}}}};
- assert.equal(malformed.run('personalCrowdDialogue(person)'),null);malformed.run('interact()');assert.deepEqual(Array.from(malformed.state.dialogueData.lines),[malformed.scope.npcLines[n.line],malformed.scope.npcLines[(n.line+3)%malformed.scope.npcLines.length]]);
+ assert.equal(malformed.run('personalCrowdDialogue(person)'),null);malformed.run('interact()');assert.deepEqual(Array.from(malformed.state.dialogueData.lines),[malformed.scope.npcLines[n.line]]);
 });

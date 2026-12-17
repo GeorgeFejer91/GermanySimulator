@@ -17,8 +17,8 @@ A screenshot of one applicant cannot clear another speaker.
    Run `node tools/playtest-three-days.mjs` for the campaign path, including
    its 200% zoom check. Keep test output local.
    For street rendering changes also run `node tools/check-street-detail.mjs output/site`
-   and repeat with `--live` after deployment. Inspect the officer in the
-   street as well as the portrait. Compare the ticket, warning, resident and
+   and repeat with `--live` after deployment. Check the full-size officer on the main canvas.
+   Confirm that the walking figure and corner inset are absent. Compare the ticket, warning, resident and
    blocked texture captures under `output/playwright/detail-{after,live}/`.
    Check the shoe position and outstretched hand throughout the eight-frame
    gesture. The 1096 × 616 desktop at 1.75× must resolve to 1918 × 1078
@@ -59,7 +59,7 @@ A screenshot of one applicant cannot clear another speaker.
   controls and the caption rail.
 - Cover ordinary residents, advisers, named dialogue, adult and child
   neighbors, tours and walking lines, police contact, quiz questions and
-  feedback. The portrait follows the actual actor and their speech. It must
+  feedback. The main shot follows the speaking actor. It must
   remain readable under reduced motion, turn-taking and occlusion. Preserve
   the wider view for unsolicited speech, walking, reading and off-screen cues.
   Respect any existing authored camera sequence.

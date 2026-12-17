@@ -310,7 +310,7 @@ The 42 recorded street profiles share 24 reference recordings from ten original 
 
 ## Personal ordinary crowd interaction
 
-The nine ordinary crowd identities use the existing `game.js crowdCharacterBarks[voiceId][region]` pairs for both unsolicited personal barks and direct E conversations. `personalCrowdDialogue()` requires two current-region source strings and two English entries from the same voice’s `pools.crowdPersonalized` before the ordinary NPC branch opens them. It keeps the actor object and selected voice on the existing dialogue broker; accepted exact recordings and held-line captions follow current catalog policy. Generic fallback, ambient scheduling, quiz identities, advisers, neighbors and named city dialogue remain separate. This routes existing authored lines and creates no new recordings or profile bindings.
+Ambient street remarks retain their regional variants. For E, the 19 named residents and nine ordinary crowd profiles rotate their own German lines, preferring approved recordings. The selected line keeps its paired English subtitle. A missing recording follows the speaker's existing fallback policy. The two Sandale visitors use their towel-reservation remarks. Manual neighbor conversations may repeat on a new visit, while redraws and automatic tour cues retain their existing speech tickets.
 
 Neighbor speech follows the [storyboard](../levels/neighbors/For-AI/STORYBOARD.md): actor/voice/source tickets prevent repeated playback, and only the owning current line can accept a completion receipt. Interrupted lines retain caption fallback.
 

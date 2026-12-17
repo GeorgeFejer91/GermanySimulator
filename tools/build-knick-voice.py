@@ -688,18 +688,10 @@ def validate_named_reactive_request(requested, authored, voice):
 def city_dialogue_sources():
     """Owned city slots cross-checked against the actual caller and public export."""
     source = (ROOT / "game.js").read_text(encoding="utf-8")
-    selector = 'function cityNpcDialogue(n){const owned=speechCatalog.cityDialogue?.[n.id],rows=owned?.[state.region];if(owned?.voiceId!==n.voiceId||!Array.isArray(rows)||rows.length!==2||rows.some(row=>typeof row.text!=="string"||!row.text.trim()||typeof row.english!=="string"||!row.english.trim()))return null;return rows}'
-    caller_alternatives = (
-        (' }else if(n.id?.startsWith("city-")){\n'
-         '   const rows=cityNpcDialogue(n);if(!rows)return;\n'
-         '   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english));\n'),
-        (' }else if(n.id?.startsWith("city-")){\n'
-         '   const rows=cityNpcDialogue(n);if(!rows)return;\n'
-         '   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english),false,false,n);\n'),
-        (' }else if(n.id?.startsWith("city-")){\n'
-         '   const rows=cityNpcDialogue(n);if(!rows)return;\n'
-         '   openDialogue(n.name,rows.map(row=>row.text),"!",null,n.voiceId,rows.map(row=>row.english),false,false,n,{streetChat:true});\n'))
-    assert selector in source and sum(caller in source for caller in caller_alternatives) == 1, "Owned city selector/caller/caption contract changed"
+    selector = 'function cityNpcDialogue(n,region=state.region){const owned=speechCatalog.cityDialogue?.[n.id],rows=owned?.[region];if(owned?.voiceId!==n.voiceId||!Array.isArray(rows)||rows.length!==2||rows.some(row=>typeof row.text!=="string"||!row.text.trim()||typeof row.english!=="string"||!row.english.trim()))return null;return rows}'
+    caller = 'n.id?.startsWith("city-")?cityNpcDialogue(n,"germany"):personalCrowdDialogue(n,"germany")'
+    delivery = 'openDialogue(n.name,[line.text||line],"!",null,n.voiceId,line.english?[line.english]:null,false,false,n,{streetChat:true})'
+    assert selector in source and caller in source and delivery in source, "Owned city selector/caller/caption contract changed"
     start = source.index("const npcs=[")
     stop = source.index("].map(n=>", start)
     actors = re.findall(r'\{[^\n{}]*id:"(city-[a-z-]+)"[^\n{}]*fullName:"([^\"]+)"[^\n{}]*voiceId:"([^\"]+)"[^\n{}]*line:\d+[^\n{}]*\}', source[start:stop])

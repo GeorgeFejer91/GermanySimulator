@@ -2017,13 +2017,10 @@ export function verifyCityAdmissionTarget(cast,authoringRoot,destinationRoot=roo
 }
 export function cityDialogueSources(cast,sourceRoot=root){
  const source=readFileSync(resolve(sourceRoot,'game.js'),'utf8'),window={},expected=cityDialogueTable(cast);
- const selector='function cityNpcDialogue(n){const owned=speechCatalog.cityDialogue?.[n.id],rows=owned?.[state.region];if(owned?.voiceId!==n.voiceId||!Array.isArray(rows)||rows.length!==2||rows.some(row=>typeof row.text!=="string"||!row.text.trim()||typeof row.english!=="string"||!row.english.trim()))return null;return rows}';
- const callers=[
-  ' }else if(n.id?.startsWith("city-")){\n   const rows=cityNpcDialogue(n);if(!rows)return;\n   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english));\n',
-  ' }else if(n.id?.startsWith("city-")){\n   const rows=cityNpcDialogue(n);if(!rows)return;\n   openDialogue(n.name,rows.map(row=>row.text),"!",()=>innerMonologue("lost",.55),n.voiceId,rows.map(row=>row.english),false,false,n);\n',
-  ' }else if(n.id?.startsWith("city-")){\n   const rows=cityNpcDialogue(n);if(!rows)return;\n   openDialogue(n.name,rows.map(row=>row.text),"!",null,n.voiceId,rows.map(row=>row.english),false,false,n,{streetChat:true});\n'
- ];
- requireMatch(source.includes(selector)&&callers.filter(caller=>source.includes(caller)).length===1,'Owned city selector/caller/caption contract changed');
+ const selector='function cityNpcDialogue(n,region=state.region){const owned=speechCatalog.cityDialogue?.[n.id],rows=owned?.[region];if(owned?.voiceId!==n.voiceId||!Array.isArray(rows)||rows.length!==2||rows.some(row=>typeof row.text!=="string"||!row.text.trim()||typeof row.english!=="string"||!row.english.trim()))return null;return rows}';
+ const caller='n.id?.startsWith("city-")?cityNpcDialogue(n,"germany"):personalCrowdDialogue(n,"germany")';
+ const delivery='openDialogue(n.name,[line.text||line],"!",null,n.voiceId,line.english?[line.english]:null,false,false,n,{streetChat:true})';
+ requireMatch(source.includes(selector)&&source.includes(caller)&&source.includes(delivery),'Owned city selector/caller/caption contract changed');
  vm.runInNewContext(readFileSync(resolve(sourceRoot,'For-AI/AUDIO-TEXT-LIBRARY.js'),'utf8'),{window});
  requireMatch(sameJson(window.GermanySimulatorAudioText.cityDialogue,expected),'Missing/stale owned city public export');
  const start=source.indexOf('const npcs=['),stop=source.indexOf('].map(n=>',start);requireMatch(start>=0&&stop>start,'Missing city actor declaration');
