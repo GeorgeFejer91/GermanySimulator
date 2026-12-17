@@ -6,17 +6,16 @@ import {enterFirstDay, runSuite,isMain,resizeViewport} from './browser-harness.m
 export async function verifyDialogueControls(page){
  const geometry=await page.evaluate(()=>{
   const caption=document.getElementById('english-subtitle'),c=caption.getBoundingClientRect(),captionVisible=!caption.hidden&&c.width>0&&c.height>0;
-  const controls=[...document.querySelectorAll('#dialogue .dialogue-actions button')].map(button=>{
-   const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-   return {id:button.id,label:button.textContent,top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height,
-    measurement:button.dataset.measurement,fit:button.dataset.pretextFit,
-    onScreen:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,
-    exposed:!!hit&&button.contains(hit),overlap:captionVisible&&r.right>c.left&&r.left<c.right&&r.bottom>c.top&&r.top<c.bottom};
-  });
-  return {viewport:[innerWidth,innerHeight],captionVisible,caption:{top:c.top,bottom:c.bottom,height:c.height},controls};
+  const controls=[...document.querySelectorAll('#dialogue .dialogue-actions button')]
+    .map(button=>({id:button.id,hidden:button.hidden,rendered:!!button.getClientRects().length}));
+  const onScreen=c.left>=-1&&c.top>=-1&&c.right<=innerWidth+1&&c.bottom<=innerHeight+1;
+  return {viewport:[innerWidth,innerHeight],captionVisible,caption:{top:c.top,bottom:c.bottom,
+    text:caption.textContent.trim(),onScreen},controls};
  });
  assert.equal(geometry.captionVisible,true,'office readability check requires a visible spoken caption');
- assert.ok(geometry.controls.length===2&&geometry.controls.every(button=>button.width>0&&button.height>0&&button.onScreen&&button.exposed&&!button.overlap),'office actions must remain exposed above captions: '+JSON.stringify(geometry));
+ assert.ok(geometry.caption.text&&geometry.caption.onScreen,'the automatic office line must fit on screen '+JSON.stringify(geometry));
+ assert.ok(geometry.controls.length===2&&geometry.controls.every(button=>button.hidden&&!button.rendered),
+  'an automatic office line must not ask for acknowledgement '+JSON.stringify(geometry));
  return geometry;
 }
 
@@ -136,8 +135,13 @@ export async function runBuildingTransitions({page,context,baseURL,profile,itera
   await enter('finanzamt');
   await page.locator('#campaign-paper[open] [data-decision="ok"]').click();
   assert.equal(await page.evaluate(()=>!!Germany3D.indoorLevel||Germany3D.levelTransition.active),false);
-  await enter('post');await page.waitForFunction(()=>Germany3D.indoorLevel==='post'&&!Germany3D.levelTransition.active);await page.locator('#dialogue').waitFor({state:'visible'});await resizeViewport(page,profile.viewport);await shot('ordinary-office');const officeControls=await verifyDialogueControls(page);artifacts.log('check','ordinary office controls exposed '+JSON.stringify(officeControls));
-  assert.equal(await page.locator('#dialogue').isVisible(),true);await page.keyboard.press('KeyE');await page.keyboard.press('KeyE');
+  await resizeViewport(page,profile.viewport);
+  await enter('post');await page.waitForFunction(()=>Germany3D.indoorLevel==='post'&&!Germany3D.levelTransition.active);
+  await page.locator('#english-subtitle').waitFor({state:'visible'});
+  const officeControls=await verifyDialogueControls(page);
+  artifacts.log('check','automatic Post caption '+JSON.stringify(officeControls));
+  await shot('ordinary-office');
+  // The actual completion cue returns to the street without an E press.
   await page.waitForFunction(()=>!Germany3D.indoorLevel);assert.equal(await page.evaluate(()=>Germany3D.levelTransition.active),false);
   await enter('buergeramt',80,50);await page.waitForFunction(()=>Germany3D.officeAssetsReady);
   await page.waitForFunction(()=>BuergeramtLevel.active&&!Germany3D.levelTransition.active);
