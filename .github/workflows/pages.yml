@@ -26,6 +26,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Check the combined campaign, city and character systems
+        run: >-
+          node --test tests/campaign-*.test.mjs tests/buergeramt-campaign.test.mjs
+          tests/parking-survey.test.mjs tests/living-grass.test.mjs tests/alltagskunst.test.mjs
+          tests/quiz-corrections.test.mjs tests/city-daylight.test.mjs tests/conversation-camera.test.mjs
+          tests/street-character-portrait.test.mjs tests/street-painted-occlusion.test.mjs
+          tests/denkmal-busts.test.mjs tests/denkmal-hologram.test.mjs tests/sandale-native-mouth.test.mjs
       - name: Check fullscreen and modal focus lifecycle
         run: node --test tests/fullscreen.test.mjs tests/modal-focus.test.mjs
       - name: Check Schwabingen dialogue props
@@ -111,6 +118,13 @@ jobs:
         run: |
           npm ci --prefix tools/browser-ci --ignore-scripts
           node tools/browser-ci/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Check speaker detail, camera framing and visibility in the package
+        timeout-minutes: 12
+        env:
+          PLAYWRIGHT_MODULE: ${{ github.workspace }}/tools/browser-ci/node_modules/playwright
+          CHROMIUM_MESA: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a node tools/check-speakers.mjs output/site
       - name: Check built site in silent desktop and Android-emulated Chromium
         timeout-minutes: 35
         env:
@@ -155,3 +169,5 @@ jobs:
           path: output/site
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the deployed game against the Pages artifact
+        run: node tools/verify-pages.mjs output/site
