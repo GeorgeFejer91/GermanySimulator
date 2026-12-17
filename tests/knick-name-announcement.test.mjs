@@ -46,8 +46,8 @@ function register(h,name='Erika Mustermann',peer='phone-1',received=true){
 }
 async function ready(request,extra={}){request.resolve({status:'ready',text:`${request.name}, bitte zu Schalter ${words[request.counter]}!`,english:`${request.name}, please go to counter ${request.counter}!`,...extra});await Promise.resolve();await Promise.resolve()}
 function voiceToggle(h){
- const state={voiceOn:true};Object.assign(h.context,{state,stopSpeech(){},setDialogueVoiceBusy(){}});h.config.voiceOn=()=>state.voiceOn;
- const assignment=source('game.js').split(/\r?\n/).find(line=>line.startsWith('document.getElementById("voice-toggle").onclick='));
+ const state={voiceOn:true};Object.assign(h.context,{state,activeStimulus:null,stopSpeech(){},setDialogueVoiceBusy(){}});h.config.voiceOn=()=>state.voiceOn;
+ const assignment=source('game.js').match(/^document\.getElementById\("voice-toggle"\)\.onclick=[\s\S]*?\};\r?$/m)?.[0];
  assert(assignment);vm.runInContext(assignment,h.context);return h.node('voice-toggle');
 }
 function loadSpeechManager(h){
