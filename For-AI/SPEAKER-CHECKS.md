@@ -29,7 +29,7 @@ A screenshot of one applicant cannot clear another speaker.
    supplies positions and speakers. It holds office captions open during PNG
    capture on slow hardware. Use the lifecycle suite for real-time transitions.
    Both suites exercise the real renderer and HUD.
-   At this release the 98 frames cover all 40 registered street identities in a
+   At this release the 102 frames cover all 40 registered street identities in a
    new game, both Sandale walking atlases, all four counters, eight moving
    and three seated office characters, all four applicants and the other
    interaction cases.
