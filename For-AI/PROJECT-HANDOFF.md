@@ -1,9 +1,16 @@
-# Integrated release · 17 December 2026
+# Integrated release · 18 December 2026
 
 **Release goal** Keep one launchable game on main, reconcile the linked
 development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
+
+### Wrong quiz answers · 18 December 2026
+
+- [x] On `codex/quiz-nein` from `5f7d7696`, a wrong answer consumes the card once and queues the original `quiz-wrong-answer.mp3` before the examiner correction. The score notice still shows the answer. Tested both regions, all topics, duplicate input, absent examiner recordings, voice off and correct answers. No changes to world geometry, cameras or movement.
+- [x] In silent Chromium on the package, used controlled encounters and clicked or tapped the real choices. The MP3 started and ended once at normal speed for both a desktop mistake and a 390 × 844 mistake at zero points. Saw the German and English captions, then the original examiner. Correct and muted answers started no clip. No physical phone test. Assistant listening confirmed three clear “Nein”s in the unchanged 1.365 s MP3. After an interrupted local Whisper rerun, matched both fresh controls and all 147 existing large-v3 results against the package and reviewed speeds.
+- [x] Campaign replay passed on retry after a screenshot timeout. Reviewed all 15 captures, including the final desk at 200% zoom. The test supplies interview and tour state.
+- [ ] Verify deployment on the ordinary public URL. The cloud checkout at `Documents/GitHub/GermanySimulator` could not hydrate. Used the linked checkout of `GermanySimulator-offline`.
 
 ### Angry German lawn calls · 17 December 2026
 

@@ -14,14 +14,14 @@ for (const region of ['germany','berlin']) {
       const topic=category.split('-')[0];
       f.npcs.length=0;
       const {actor}=f.knownActor(id);
-      for(const row of pools[topic]){
+      for(const row of pools[topic])for(const voiceOn of [true,false]){
         scope.nextVariant=(key,pool)=>{
           if(!key.startsWith('quiz-result-'))return pool[0];
           assert.equal(pool,pools[topic]);
           return row;
         };
         actor.x=115;actor.vx=14;actor.quizAsked=false;
-        state.quizTimer=0;state.voiceOn=false;
+        state.quizTimer=0;state.voiceOn=voiceOn;
         const q=f.seedQuestion(category);
         scope.updateQuizEncounters(.1);
         assert.equal(state.quizApproach,actor);
@@ -33,7 +33,16 @@ for (const region of ['germany','berlin']) {
         scope.answerCitizenshipQuiz(q.answer);
         assert.equal(effects.points.length,1);
         assert.deepEqual(effects.points.pop(),{delta:-1,label:'FALSCH · RICHTIG: '+correct});
-        assert.equal(effects.feedback.length,1);
+        assert.equal(effects.feedback.length,voiceOn?2:1);
+        if(voiceOn){
+          const [,line,,recording,,cue]=effects.feedback.shift();
+          assert.equal(recording,'./assets/voices/quiz-wrong-answer.mp3');
+          assert.equal(line,'Nein! Nein! Nein!');
+          assert.equal(cue.subtitle,'No! No! No!');
+          assert.equal(cue.family,'quiz-result');
+          assert.equal(cue.ambient,false);
+          assert.equal(cue.actor,undefined);
+        }
         const [speaker,text,,clip,,options]=effects.feedback.pop();
         assert.ok(speaker.startsWith(actor.name));
         assert.equal(options.actor,actor);

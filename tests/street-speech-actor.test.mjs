@@ -186,8 +186,11 @@ actorTest('Dialogue actor default cannot inherit stale pointer; explicit noncity
 });
 actorTest('Actual quiz answer captures physical owner before clear and keeps rewards/text',async f=>{
  const events=[];Object.assign(f.h,{uiTone(){},addGermanness:(n,label)=>events.push({n,label}),requestCharacterReaction(){},speechClip:id=>f.catalog.clips[id],showWorldBark:(...args)=>events.push({bark:args})});
- vm.runInContext(fn(source,'answerCitizenshipQuiz'),f.h);const q={answer:1,type:'civic',source:'OWNED',choices:['A','B','C','D']};Object.assign(f.h.state,{quizQuestion:q,quizCopy:q,quizCharacter:{name:'Owned Persona',title:'Own Title',voiceId:f.actor.voiceId},quizNpc:f.actor});f.h.answerCitizenshipQuiz(0);f.h.answerCitizenshipQuiz(0);
- const bark=events.find(e=>e.bark).bark;assert.equal(bark[5].actor,f.actor);assert.equal(bark[5].candidateVoiceId,f.actor.voiceId);assert.equal(f.h.state.quizNpc,null);assert.equal(events.filter(e=>e.n).length,1);assert.equal(events.find(e=>e.n).n,-1);
+ Object.assign(f.h,{quizCharacterLibrary:{corrections:{germany:{civic:[{text:"Falsch!",english:"Wrong!"}]}}},nextVariant:(_,pool)=>pool[0]});
+ vm.runInContext(fn(source,'answerCitizenshipQuiz'),f.h);const q={answer:1,type:'civic',source:'OWNED',choices:['A','B','C','D']};Object.assign(f.h.state,{quizQuestion:q,quizCopy:q,quizCharacter:{id:'owned',name:'Owned Persona',title:'Own Title',voiceId:f.actor.voiceId},quizNpc:f.actor});f.h.answerCitizenshipQuiz(0);f.h.answerCitizenshipQuiz(0);
+ const [sting,bark]=events.filter(e=>e.bark).map(e=>e.bark);
+ assert.equal(sting[3],f.catalog.clips['quiz-wrong-answer'].recording);assert.equal(sting[5].actor,undefined);
+ assert.equal(bark[5].actor,f.actor);assert.equal(bark[5].candidateVoiceId,f.actor.voiceId);assert.equal(f.h.state.quizNpc,null);assert.equal(events.filter(e=>e.n).length,1);assert.equal(events.find(e=>e.n).n,-1);
  return{capturedBeforeClear:true,wrongAnswerOnce:true,bodyOrRewardChanges:false};
 });
 

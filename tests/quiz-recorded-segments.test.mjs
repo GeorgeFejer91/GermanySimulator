@@ -74,7 +74,8 @@ assert.equal(events.at(-1),"whole quiz prompt","a missing segment must retain th
 for(const candidate of ["character.mp3",null]){
  const barks=[],lookups=[];
  const answer=vm.createContext({citySpeechAllowed:()=>true,
-  state:{voiceOn:true,quizQuestion:{answer:1},quizCopy:{choices:["A","B"]},quizCharacter:{name:"Brigitte Neumann",title:"STADTBILDWACHT",voiceId:"quiz-brigitte-neumann"},quizNpc:{},quizVoiceToken:0,modal:true},
+  state:{voiceOn:true,region:"germany",quizQuestion:{answer:1},quizCopy:{choices:["A","B"]},quizCharacter:{id:"brigitte-neumann",name:"Brigitte Neumann",title:"STADTBILDWACHT",voiceId:"quiz-brigitte-neumann"},quizNpc:{},quizVoiceToken:0,modal:true},
+  quizCharacterLibrary:{corrections:{germany:{civic:[{text:"Falsch!",english:"Wrong!"}]}}},nextVariant:(_,pool)=>pool[0],
   document:{getElementById:()=>({hidden:false})},
   speechCatalog:{candidateClip:(voiceId,text)=>{lookups.push([voiceId,text]);return candidate}},
   speechClip:()=>({text:"Nein! Nein! Nein!",english:"No! No! No!",voiceId:"quiz-sting",recording:"legacy.mp3"}),
@@ -82,11 +83,14 @@ for(const candidate of ["character.mp3",null]){
   STIMULUS_PRIORITY:{CRITICAL:1}
  });
  vm.runInContext(`${sourceOf(game,"showWorldBark")};${sourceOf(game,"answerCitizenshipQuiz")};answerCitizenshipQuiz(0)`,answer);
- assert.deepEqual(Array.from(lookups[0]),["quiz-brigitte-neumann","Nein! Nein! Nein!"],"feedback lookup must use the shown quiz character and exact words");
- assert.equal(barks[0].path,candidate,"a known character never borrows the generic sting when their take is missing");
+ assert.deepEqual(lookups,[["quiz-brigitte-neumann","Falsch!"]],"only the correction uses the examiner's recording lookup");
+ assert.equal(barks.length,2);
+ assert.equal(barks[0].path,"legacy.mp3");
  assert.equal(barks[0].text,"Nein! Nein! Nein!");
- assert.equal(barks[0].options.candidateVoiceId,"quiz-brigitte-neumann","missing and successful takes retain the selected speaker");
- assert.equal(barks[0].options.subtitle,"No! No! No!","caption ownership survives missing recordings");
+ assert.equal(barks[0].options.subtitle,"No! No! No!");
+ assert.equal(barks[1].path,candidate);
+ assert.equal(barks[1].options.candidateVoiceId,"quiz-brigitte-neumann","missing and successful takes retain the selected speaker");
+ assert.equal(barks[1].options.subtitle,"Wrong!","caption ownership survives missing recordings");
 }
 
 console.log("Composite quiz recording and fallback contracts OK");

@@ -35,7 +35,7 @@ The passerby speaks the remark, factual context, and question as one conversatio
 
 `corrections[region][topic]` supplies the German and Berlin Denglisch texts and English subtitles for an incorrect answer. Choose the shuffled pool from the question the examiner actually asked. The grammar levels share a pool, `fahrschule` uses `traffic`, and untyped cards use `civic`. The Kugellager cards use `technik`. Never infer a topic from the player's identity.
 
-The examiner keeps the actor, name, title and fixed voice throughout. New lines are captioned under the existing missing-recording policy. The correct answer stays in the score notice. With voices off, omit the player's loss quip to keep that one shared caption slot available. With voices on, the broker can queue the player's comment separately. Unbound legacy cards retain the original three-beat response.
+With voices on, queue the original `quiz-wrong-answer` recording once before any correction or player comment. The recording has its own “Nein! Nein! Nein!” caption and no street actor. The examiner keeps the actor, name, title and fixed voice for the correction. Missing takes retain captions. The score notice shows the right answer. With voices off, reserve the shared caption slot for the correction or, on unbound cards, the three-beat response.
 
 See [coverage of all lines and both regions](../tests/quiz-corrections.test.mjs).
 
