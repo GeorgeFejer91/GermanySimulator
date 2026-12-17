@@ -5,6 +5,16 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Angry German lawn calls · 17 December 2026
+
+- [x] All 20 witnesses have distinct profiles, normalized reference audio and final MP3s for “Rasenmord!”. Each uses that character's existing performer from the ten German Emo-DB speakers. Checked the original WAVs against the database's anger labels and the saved Voice Cloner originals and normalized files. Kept six existing calls. Replaced eleven calls with non-angry references and three whose references were shared. All 636 other catalog recordings and the ordinary profile assignments stayed unchanged.
+- [x] Follow the [German pedestrian protocol](VOICE-SYNTH-PROTOCOL.md#german-pedestrian-calls-of-rasenmord) for every new take. Profile, reference and output hashes are checked by the curator. The speech controller uses the selected profile for both playback and mouth cues. Missing audio leaves the caption visible.
+- [x] Listened to the encoded calls and checked German Whisper large-v3 without a prompt. All 20 were the single word. The full audit covered 94 files, 51 additional playback speeds and the two independent controls. All 147 rows matched the [review](STREET-SPEECH-REVIEW.json). Rechecked nine other lines with documented recognizer differences by ear. This was assistant listening. Private evidence is in `output/anger/`, including `all-final.jsonl` and the cast reel.
+- [x] The packaged game decoded all 20 files, matched the angry profile on a real Web Audio start and covered muted, missing and interrupted speech. Reviewed 102 speaker captures. The street-to-office test now checks the subtitle at entry, before the queue chime uses the same element, and observes recorded clerk speech. Both desktop and mobile emulation passed. Browser checks ran silently. Physical phones remain untested.
+
+- [x] All 2,957 Node tests passed with the integrated quiz and office checks. The campaign rerun completed seven receipts, three inspections, final desk at 200% zoom and restart with the supplied interview and tour state. The first restart timed out during concurrent tests. Street detail passed the 1918 × 1078 desktop case, mobile rotation and missing-texture fallback.
+- [ ] Publish the integrated build after the branch audit. Verify that the ordinary live URL decodes the same twenty files with `node tools/playtest-street-voices.mjs --live` and recheck street detail.
+
 ### Face-to-face street conversations · 17 December 2026
 
 - [x] On `codex/street-face-to-face`, `cc9e5200` draws a single speaking resident on the main canvas. [Street chat and quiz timing](GAMEPLAY.md) cover repeat E and automatic return to play. Originals determine sharpness. An unavailable take uses the caption path. The earlier walking image can look soft until its portrait arrives.

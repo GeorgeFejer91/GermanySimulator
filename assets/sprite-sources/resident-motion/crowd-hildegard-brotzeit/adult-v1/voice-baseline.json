@@ -23,8 +23,8 @@
     }
   ],
   "hashes": {
-    "For-AI/AUDIO-TEXT-LIBRARY.js": "cff43f338b1af5fa91f3352520e5d5e1b826c8f4b4eab26b3349e2fd4f365af9",
-    "For-AI/VOICE-CAST.json": "0914723a66ad852e48ca23218529fea5f77eb99b2ecc24043e3604905516d170",
+    "For-AI/AUDIO-TEXT-LIBRARY.js": "1f3316b1d28becf703e7ab095d1da6930c235925aca44a41c39c637f0aca8aac",
+    "For-AI/VOICE-CAST.json": "d314521de520604f20126bd73baadf26dace66ddf7f3832c7220b0712fdb00f0",
     "assets/voices/candidate-dialogue/crowd-hildegard-brotzeit-01.mp3": "4e1533c4e5e2eaa58bc9b86791d04fa1906edb660840202299d49b13ef2a2034",
     "assets/voices/candidate-dialogue/crowd-hildegard-brotzeit-02.mp3": "ef5006f4e6ed11f0452d67968a04cff2280586d5dc3761cf6956fd579853a526",
     "assets/voices/candidate-dialogue/crowd-hildegard-brotzeit-03.mp3": "95d6d66abd7829c6b666376210effdd9360c511bb1a570f7a23627b7ef6f26d3",

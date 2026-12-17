@@ -27,11 +27,11 @@ try{
    'window.probe={state,player,npcs,turf,lawnWitnesses,eligibleWitness,approachLawnWitness,stopSpeech,nextDialogue,speak,getStreetSpeech,get item(){return activeStimulus},get source(){return recordedSpeechSource}};'+seam)});
  });
  const wait=fn=>page.waitForFunction(fn,null,{timeout:90000});
- await page.goto(new URL('3d.html?voiceTest=1#street',url).href,{waitUntil:'domcontentloaded'});
+ await page.goto(live?url:new URL('3d.html?voiceTest=1#street',url).href,{waitUntil:'domcontentloaded'});
  await wait(()=>window.Germany3D?.startupReady&&window.probe&&!document.body.classList.contains('preloading'));
- assert.equal(new URL(page.url()).search,'?voiceTest=1');
- assert.equal(new URL(page.url()).hash,'#street');
- assert.equal(new URL(page.url()).pathname,'/index.html');
+ assert.equal(new URL(page.url()).search,live?'':'?voiceTest=1');
+ assert.equal(new URL(page.url()).hash,live?'':'#street');
+ assert.equal(new URL(page.url()).pathname,live?'/':'/index.html');
  await page.keyboard.press('s');
  await wait(()=>probe.state.dialogue);
  await page.evaluate(()=>{
@@ -66,7 +66,8 @@ try{
   AudioBufferSourceNode.prototype.start=function(...args){
    const result=orig.apply(this,args),item=p.item;
    if(item?.clip?.voiceId===item?.actor?.voiceId&&item?.actor){
-    const delivery={id:item.actor.voiceId,rate:this.playbackRate.value,duration:this.buffer.duration,
+    const delivery={id:item.actor.voiceId,profile:item.actorProfileId,reference:item.actorReferenceSha256,
+     emotion:item.clip.emotion,rate:this.playbackRate.value,duration:this.buffer.duration,
      expected:item.clip.durationMs,hash:item.clip.sha256,word:item.text};
     queueMicrotask(()=>{
      const rail=document.getElementById('english-subtitle');
@@ -81,6 +82,11 @@ try{
  await page.screenshot({path:join(out,'witness.png')});
  const delivery=await page.evaluate(()=>probe.starts[0]);
  assert.equal(delivery.id,id);assert.equal(delivery.word,'RASENMORD!');
+ const manifest=JSON.parse(readFileSync(join(root,'assets/voices/rasenwache/manifest.json'),'utf8'));
+ const selected=manifest.clips.find(c=>c.voiceId===id);
+ assert.equal(delivery.emotion,'anger');
+ assert.equal(delivery.profile,selected.profileId);
+ assert.equal(delivery.reference,selected.referenceSha256);
  assert.equal(delivery.language,'de');assert.match(delivery.caption,/RASENMORD!/);
  assert.equal(delivery.rate,1);
  assert.ok(Math.abs(delivery.duration*1000-delivery.expected)<50);
@@ -112,8 +118,31 @@ try{
   p.stopSpeech();return result;
  });
  assert.equal(actual.id,target.id);assert.ok(Math.abs(actual.rate-target.rate)<.00001);
+ await page.unroute('**/voices/rasenwache/**');
+ // Exercise every actor even if the current randomized crowd omits them.
+ const calls=await page.evaluate(async rows=>{
+  const c=window.GermanySimulatorAudioText,decoder=new OfflineAudioContext(1,1,48000);
+  const results=[];
+  for(const row of rows){
+   const path=c.candidateClip(row.voiceId,'RASENMORD!'),clip=c.recordings[path];
+   const binding=c.streetVoice(row.voiceId,clip);
+   const response=await fetch(path+'?voice='+clip.sha256);
+   if(!response.ok)throw Error('Missing angry call for '+row.voiceId);
+   const bytes=await response.arrayBuffer();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   const buffer=await decoder.decodeAudioData(bytes);
+   results.push([row.voiceId,binding.profileId,binding.referenceSha256,hash,clip.emotion,Math.round(buffer.duration*1000)]);
+  }
+  return results;
+ },manifest.clips);
+ assert.equal(calls.length,20);
+ for(const [index,row] of manifest.clips.entries()){
+  const call=calls[index];
+  assert.deepEqual(call.slice(0,5),[row.voiceId,row.profileId,row.referenceSha256,row.sha256,'anger']);
+  assert.ok(Math.abs(call[5]-row.durationSeconds*1000)<50,row.voiceId);
+ }
  assert.deepEqual(errors,[]);
- console.log({url,id,delivery,failed,interrupted:actual});
+ console.log({url,id,delivery,failed,interrupted:actual,decodedAngryCalls:calls.length});
 }finally{
  await browser.close();await server?.close();
 }

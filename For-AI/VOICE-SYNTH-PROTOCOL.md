@@ -45,6 +45,43 @@ rules. A synthesis job finishing successfully says nothing about pronunciation.
    Browser-generated voices vary per device. Do not claim a file-based check
    covers live browser speech.
 
+### German pedestrian calls of “Rasenmord!”
+
+Always clone this call from an **angry German Emo-DB recording of that
+pedestrian's own speaker**. This applies to every eligible witness, including
+quiz and towel characters, future additions, replacements and retakes. The
+actor is angrily confronting the player for trampling grass. Direct the line
+with negative valence, high arousal and a single forceful stress on “Ra”.
+Keep the actor's usual profile for other dialogue. Changing pitch, speed,
+loudness, capitalization or the prompt cannot supply an angry reference.
+
+1. Match the actor's speaker ID to the original Emo-DB speaker and file
+   tables. Verify each component against the gold-standard `anger` label
+   in the emotion table and local audio index. Listen for a forceful,
+   intelligible delivery. Use only same-speaker speech from `wav/`. Keep
+   references private and preserve the original source paths and hashes.
+2. Resolve `angryLawnVoices` in [street-speech.mjs](../tools/street-speech.mjs)
+   before rendering. If the usual actor profile already uses the approved
+   anger reference, use it. Otherwise save a dedicated profile with that
+   speaker and add a single `productionExceptions` entry for
+   `rasenmord-<voiceId>` in [the cast](./VOICE-CAST.json). Verify its saved
+   ID, original and normalized hashes in Voice Cloner. When adding a binding,
+   update the source fingerprint only after repeating those checks. Each
+   actor owns a distinct profile, normalized reference and take. When two
+   roles have the same performer, choose different angry source recordings
+   for their calls and compare the results by ear. Never borrow another
+   person's delivery or change their normal dialogue to make this line work.
+3. Use German input `Rasenmord!` and keep `RASENMORD!` for the display.
+   Apply all pronunciation, silence, whole-file Whisper, control and
+   listening checks above. Listen for anger as well as a complete word.
+   Reject a flat delivery even if the transcript matches. Capture the
+   selected profile ID and normalized reference hash with the final MP3
+   hash in the street review. Preserve the actor's delivery rate exactly
+   once, regenerate mouth cues, run the curator and test real playback.
+4. If any required reference or verified recording is absent, use silent
+   captions for that call. Never substitute browser speech, a default
+   neutral take or a speaker chosen at random.
+
 ### Repeat the street audit
 
 Use independent local German recordings of “Rasenmord!” and “R, A, S, E, N,
@@ -436,7 +473,9 @@ joins the existing player answer and portrait supplements through the same
 exact lookup. The accepted take is 8.56 seconds, independently word-checked at
 −18.18 LUFS / −2.22 dBTP. Perceptual listening remains unperformed.
 
-Read this section before using the older production history below. A character keeps one stable game `voiceId` and one selected Secret Tunnel UUID, original-audio hash, normalized-reference hash, renderer, model revision, and processing recipe in `productionVoices`. Names help people browse; UUIDs and hashes establish identity. Never generate by a loosely matched name. Historical `secretTunnel`/`secretTunnelProfileId` records in the cast preserve earlier source provenance; runtime `voices`, `castVoices` and `roleVoices` all expose the current production binding. Historical IDs are not permission to select an older voice. `productionExceptions` permits only the explicitly approved Horst omen clip to use his second official profile. His preserved first candidate remains available for review.
+Read this section before using the older production history below. A character keeps one stable game `voiceId` and one selected Secret Tunnel UUID, original-audio hash, normalized-reference hash, renderer, model revision, and processing recipe in `productionVoices`. Names help people browse. UUIDs and hashes establish identity. Never generate by a loosely matched name. Historical `secretTunnel`/`secretTunnelProfileId` records in the cast preserve earlier source provenance. Runtime `voices`, `castVoices` and `roleVoices` all expose the current production binding. Historical IDs are not permission to select an older voice.
+
+Use `productionExceptions` only for Horst's approved omen and the [angry pedestrian calls](#german-pedestrian-calls-of-rasenmord). Each entry applies only to its exact character and clip. Horst's preserved first candidate remains available for review.
 
 Brunhilde Knick's selected voice is the existing approved fever profile `b080c7d95ecd418fb428282461d7fbe7`, now named `GS Brunhilde Knick (amt-brunhilde-knick)`. Reuse her approved exact lines. New questions, replies, phone warnings and arguments must use that reference, the pinned Chatterbox Multilingual V2 renderer and the same quiet undertone. Switching engine with the same UUID is a voice change requiring a deliberate whole-character review. Default, preview and fever-preview lookup must all reject her earlier primary takes. Knick uses `fallback: "captions"`: unavailable, rejected or failed recordings and dynamic ticket/name strings remain exact visible text without a different browser voice. Other characters follow the current fallback authority above; a production profile binding alone does not prove complete recorded coverage. All four desk slots are the same Knick identity and use this voice. Their render-slot IDs are placement/animation ownership, not separate people.
 

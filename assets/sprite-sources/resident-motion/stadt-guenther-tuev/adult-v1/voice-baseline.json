@@ -17,8 +17,8 @@
     }
   ],
   "hashes": {
-    "For-AI/AUDIO-TEXT-LIBRARY.js": "cff43f338b1af5fa91f3352520e5d5e1b826c8f4b4eab26b3349e2fd4f365af9",
-    "For-AI/VOICE-CAST.json": "0914723a66ad852e48ca23218529fea5f77eb99b2ecc24043e3604905516d170",
+    "For-AI/AUDIO-TEXT-LIBRARY.js": "1f3316b1d28becf703e7ab095d1da6930c235925aca44a41c39c637f0aca8aac",
+    "For-AI/VOICE-CAST.json": "d314521de520604f20126bd73baadf26dace66ddf7f3832c7220b0712fdb00f0",
     "assets/voices/city-dialogue/stadt-guenther-tuev-01.mp3": "5bf1d92fdba97c79b1f2d1b386bc94ca3cb690b66aba9c5aa0051f6f2dc6b864",
     "assets/voices/city-dialogue/stadt-guenther-tuev-02.mp3": "804029066f075f0d2858d6515282061a2b831a3357f2cb8237017dac471f4a12",
     "assets/voices/city-dialogue/stadt-guenther-tuev-manifest.json": "d99b0dd6d1c4ca01e3978dd980583cc1405a57a81b225ed24f966f421488d504"

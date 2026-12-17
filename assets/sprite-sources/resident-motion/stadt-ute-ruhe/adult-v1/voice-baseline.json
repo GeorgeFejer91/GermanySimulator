@@ -35,8 +35,8 @@
     }
   ],
   "hashes": {
-    "For-AI/AUDIO-TEXT-LIBRARY.js": "cff43f338b1af5fa91f3352520e5d5e1b826c8f4b4eab26b3349e2fd4f365af9",
-    "For-AI/VOICE-CAST.json": "0914723a66ad852e48ca23218529fea5f77eb99b2ecc24043e3604905516d170",
+    "For-AI/AUDIO-TEXT-LIBRARY.js": "1f3316b1d28becf703e7ab095d1da6930c235925aca44a41c39c637f0aca8aac",
+    "For-AI/VOICE-CAST.json": "d314521de520604f20126bd73baadf26dace66ddf7f3832c7220b0712fdb00f0",
     "assets/voices/candidate-dialogue/stadt-ute-ruhe-01.mp3": "ddcc1691df8fdf3ab088b38c24798e8544f470e1e9e977b15ba36afa0d87f00f",
     "assets/voices/candidate-dialogue/stadt-ute-ruhe-02.mp3": "2f07d247545f03dd0d66758616070d1b002752c3a17b38cc15560c61444b5829",
     "assets/voices/candidate-dialogue/stadt-ute-ruhe-03.mp3": "d11d950e6f34f5d496edd3377aa478b2498476d034dcbbc62caa3751db74f186",

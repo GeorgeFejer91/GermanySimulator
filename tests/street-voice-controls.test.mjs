@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {wholeCall,lawnRecordingsBlock,verifyStreetSpeech} from '../tools/street-speech.mjs';
+import {wholeCall,angryLawnVoices,lawnRecordingsBlock,verifyStreetSpeech} from '../tools/street-speech.mjs';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url));
 const cast=JSON.parse(read('For-AI/VOICE-CAST.json'));
@@ -37,13 +37,21 @@ test('each eligible witness has an owned German word, with no cross-speaker or p
  const ordinary=Object.keys(vm.runInNewContext(game.slice(game.indexOf('const crowdCharacterBarks='),game.indexOf('const crowdArchetypeById='))+';crowdCharacterBarks'));
  const witnesses=actors.map(c=>c.voiceId).filter(id=>ordinary.includes(id)||/^(quiz-|tourist)/.test(id));
  assert.equal(witnesses.length,20);
- const hashes=new Set();
+ const hashes=new Set(),bindings=angryLawnVoices(cast,witnesses);
+ assert.equal(new Set([...bindings.values()].map(b=>b.referenceSha256)).size,witnesses.length);
  for(const voiceId of witnesses){
   const path=catalog.candidateClip(voiceId,'RASENMORD!');
   assert.ok(path,voiceId);
   const clip=catalog.recordings[path];
   assert.equal(clip.voiceId,voiceId);
-  assert.equal(clip.profileId,cast.productionVoices[voiceId].profileId);
+  const binding=bindings.get(voiceId);
+  assert.equal(clip.profileId,binding.profileId);
+  assert.equal(clip.emotion,'anger');
+  assert.equal(clip.referenceSha256,binding.referenceSha256);
+  assert.equal(catalog.streetVoice(voiceId,clip).profileId,clip.profileId);
+  assert.equal(catalog.streetVoice(voiceId,null).profileId,cast.productionVoices[voiceId].profileId);
+  assert.equal(catalog.streetVoice(voiceId,{...clip,emotion:'neutral'}),null);
+  assert.equal(catalog.streetVoice(voiceId,{...clip,voiceId:'different'}),null);
   assert.equal(clip.renderedRate,catalog.streetPlaybackRates[voiceId]);
   assert.equal(clip.english,'LAWN MURDER!');
   assert.equal(clip.sha256,createHash('sha256').update(read(path)).digest('hex'));
@@ -52,6 +60,30 @@ test('each eligible witness has an owned German word, with no cross-speaker or p
   assert.equal(catalog.candidateClip(voiceId,'R A S E N M O R D'),null);
  }
  assert.equal(catalog.candidateClip('RASENWACHE','RASENMORD!'),null);
+});
+
+test('a neutral default, another performer or a relabelled reference cannot be used for the angry call',()=>{
+ const manifest=JSON.parse(read('assets/voices/rasenwache/manifest.json'));
+ const v='crowd-baerbel-brezel',id='rasenmord-'+v;
+ const ordinary=cast.productionVoices[v];
+ const selected=c=>c.productionExceptions.find(r=>r.clipId===id);
+ assert.notEqual(selected(cast).profileId,ordinary.profileId);
+ for(const change of [
+  c=>{c.productionExceptions=c.productionExceptions.filter(r=>r.clipId!==id)},
+  c=>{selected(c).reference.emotionLabel='neutral'},
+  c=>{selected(c).reference.speakerId='16'},
+  c=>{selected(c).reference.sourceFiles[0].sha256='0'.repeat(64)},
+  c=>{selected(c).referenceSha256=c.productionVoices['crowd-guenther-gartenzaun'].referenceSha256},
+  c=>{c.productionExceptions.push(selected(c))}
+ ]){
+  const stale=structuredClone(cast);change(stale);
+  assert.throws(()=>lawnRecordingsBlock(stale,manifest,root));
+ }
+ const path=catalog.candidateClip(v,'RASENMORD!'),clip=catalog.recordings[path];
+ assert.equal(catalog.streetVoice(v,{...clip,...ordinary}),null);
+ for(const line of Object.values(catalog.recordings).filter(r=>r.voiceId===v&&r.trigger!=='rasenmord')){
+  assert.equal(catalog.streetVoice(v,line).profileId,ordinary.profileId);
+ }
 });
 
 test('whole-word controls reject letters, split compounds, substitutions and extra or missing sounds',()=>{
@@ -73,6 +105,8 @@ test('the release receipt covers every byte, delivery speed, control and raw rea
   r=>{r.controls.whole.asr='R A S E N M O R D'},
   r=>{delete r.lines[id]},
   r=>{r.lines[id].listened=false},
+  r=>{r.lines[id].angerProfileId='wrong'},
+  r=>{r.lines[id].referenceSha256='0'.repeat(64)},
   r=>{r.lines[id].asr='Rasenmord! Ah'},
   r=>{r.lines[id].sha256='0'.repeat(64)},
   r=>{r.lines[id].rate=1.1},

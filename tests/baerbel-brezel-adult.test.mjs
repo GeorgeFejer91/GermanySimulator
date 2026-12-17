@@ -53,5 +53,5 @@ test('Bärbel production family keeps fixed voice, original recordings and exact
  const clips=Object.entries(catalog.recordings).filter(([,value])=>value.voiceId===person.id);
  assert.equal(clips.filter(([,c])=>c.trigger!=='rasenmord').length,baseline.selectedRecordingCount);
  assert.equal(clips.filter(([,c])=>c.trigger==='rasenmord').length,1);
- for(const [path,clip] of clips){assert.equal(hash(asset(path)),clip.sha256);assert.equal(clip.profileId,baseline.profileId);assert.equal(catalog.candidateClip(person.id,clip.source),path)}
+ for(const [path,clip] of clips){assert.equal(hash(asset(path)),clip.sha256);assert.equal(clip.profileId,clip.trigger==='rasenmord'?catalog.productionExceptions[clip.id].profileId:baseline.profileId);assert.equal(catalog.candidateClip(person.id,clip.source),path)}
 });

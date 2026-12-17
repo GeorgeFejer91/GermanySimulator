@@ -37,7 +37,14 @@ try{
   const context=await browser.newContext({viewport,isMobile:name==='mobile',hasTouch:name==='mobile'});
   const page=await context.newPage(),errors=[];
   await page.addInitScript(()=>{
-   const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){this.muted=true;this.volume=0;return play.apply(this,args)};
+   const play=HTMLMediaElement.prototype.play;
+   HTMLMediaElement.prototype.play=function(...args){
+    this.muted=true;this.volume=0;
+    if(this.amtVolumeScale!==undefined)this.addEventListener('playing',()=>{
+     window.__officeSpeech.push({recording:this.currentSrc,at:performance.now()});
+    },{once:true});
+    return play.apply(this,args);
+   };
    const connect=AudioNode.prototype.connect;AudioNode.prototype.connect=function(target,...args){if(target===this.context.destination){const mute=this.context.createGain();mute.gain.value=0;connect.call(mute,target);return connect.call(this,mute,...args)}return connect.call(this,target,...args)};
    window.__officeSpeech=[];
    window.__audioContexts=0;
@@ -62,12 +69,15 @@ try{
   const result=await page.evaluate(()=>{
    const probe=window.__amtAudioHandoff,before=window.__officeSpeech.length,audioContexts=window.__audioContexts;
    probe.enter();
+   // Check cancellation before advancing the office clock. The queue chime
+   // and the recorded clerk both legitimately use the same subtitle element.
+   const entry=probe.snapshot();
    const level=window.BuergeramtLevel;
    dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));for(let i=0;i<16;i++)level.update(.05);dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
    for(let i=0;i<90;i++)level.update(.1);
-   return{before,after:window.__officeSpeech.length,audioContexts,afterAudioContexts:window.__audioContexts,...probe.snapshot()};
+   return{before,after:window.__officeSpeech.length,audioContexts,afterAudioContexts:window.__audioContexts,entry,...probe.snapshot()};
   });
-  if(result.cityBusy||result.family==='train'||!result.trainTextHidden||result.afterAudioContexts!==result.audioContexts+1||result.trainEndedAt!==null||errors.length)throw new Error(name+': city audio did not cancel cleanly: '+JSON.stringify({result,errors}));
+  if(result.entry.cityBusy||!result.entry.trainTextHidden||result.cityBusy||result.family==='train'||result.afterAudioContexts!==result.audioContexts+1||result.trainEndedAt!==null||errors.length)throw new Error(name+': city audio did not cancel cleanly: '+JSON.stringify({result,errors}));
   await page.waitForFunction(()=>window.__officeSpeech.length>0,null,{timeout:10000});
   const final=await page.evaluate(()=>window.__amtAudioHandoff.snapshot());
   if(final.cityBusy||final.family==='train'||final.trainEndedAt!==null||errors.length)throw new Error(name+': stale train ownership after entry: '+JSON.stringify({final,errors}));

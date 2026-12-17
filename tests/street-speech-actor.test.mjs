@@ -75,6 +75,8 @@ for(const success of [true,false]){
    await f.start();
    assert.equal(f.sources[0].playbackRate.value,1);
    assert.equal(f.h.activeStimulus.subtitleMode,'recorded');
+   assert.equal(f.h.activeStimulus.actorProfileId,f.catalog.productionExceptions['rasenmord-'+id].profileId);
+   assert.equal(f.h.getStreetSpeech(f.actor).voiceId,id);
   }else{
    f.deferred[0].reject(Error('missing file'));await f.flush();await f.flush();
    assert.equal(f.sources.length,0);

@@ -672,25 +672,31 @@
       "voiceId": "crowd-baerbel-brezel",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "a7ec9e8b52933de0ca6c029fbfc647426aa97b39263ef3a9b6563a75b6c92240",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "7eca8d3b3de2d4255a4046db641c8c74984d1e22a836bad46e504ec4ce163a73",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "b507923b11c341989e1fbeea8f83c3f6",
+      "referenceSha256": "6335136b6417c09bb93055745734bf4c1fcbf5b2fb1e155d3baeb8206d558753"
     },
     "rasenmord-crowd-brigitte-bueroklammer": {
       "voiceId": "crowd-brigitte-bueroklammer",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "c7a289681d71309fec00e5e2ed2421716da820bb35dd1256d3caead378459c4c",
+      "sha256": "be67caa83817fc77fecafbbee6085e18a8943829e8224dba5347e540a52219cc",
       "asr": "Rasenmord",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "6c1b3a47b434420d822a25ef89cf3824",
+      "referenceSha256": "e66a56848ab376e9faa0578ccb6957f316e07e46f4c62ebe6567c733a954fb75"
     },
     "rasenmord-crowd-elfriede-eingabe": {
       "voiceId": "crowd-elfriede-eingabe",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "91a15607fd64b469f75fbf19e210c06e79a037575ebc58003a7da19672af4a57",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "c21f24652f8fce06f166f5f0f2b1b1dddf70b051bd2896e8e6ecf3a4d07663e6",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "3da7ee17562144ca90ccd0b617ea8c0a",
+      "referenceSha256": "f6e4ea71dcf0ac09fcffb3d3eeca3e90ac346726b38c4927b60d970d3555ae73"
     },
     "rasenmord-crowd-guenther-gartenzaun": {
       "voiceId": "crowd-guenther-gartenzaun",
@@ -698,23 +704,29 @@
       "rate": 1,
       "sha256": "f577a7a79ab8c1d7df51626d2549c24805a0b7b00ea8d219f384ec60f7326be9",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "919104cf497a4368a57052f75dc0d82f",
+      "referenceSha256": "58112da05093de4c6451f222bb9b71b64df01f0474af992fe8cbc5bfdb62fd66"
     },
     "rasenmord-crowd-hildegard-brotzeit": {
       "voiceId": "crowd-hildegard-brotzeit",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "3ba91b26eb164b2a40524c5ddd8e025bf72dc6c5b3b038434cf81190e51cd923",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "2b28d7dd98acc7d0d7cfc6645bdd8bd5dc7a555f7aeeaa210d53d5cee56d2ab1",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "ec97c09ef5bf4581a5dc1353b6326808",
+      "referenceSha256": "b5864e09799326e854ff690e8805c889793e3ec9955233ce8bf442f1e5e0d6eb"
     },
     "rasenmord-crowd-irmgard-aktenordner": {
       "voiceId": "crowd-irmgard-aktenordner",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "ed8fe1751b843de77e49f6d778d6b4a018b442a795eae81c20651092b9dc52b7",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "2a698d63a8fd1d8f60a3a807ee3af55c4cf7b46aca2c46b2721b78925224c386",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "bb9762ae7cb942bc93f5d494695c9641",
+      "referenceSha256": "532d04fde1f07796061975db520e9d9eb9f4250da2fc2ca8809e022a72680d1d"
     },
     "rasenmord-crowd-klaus-dieter-knoedel": {
       "voiceId": "crowd-klaus-dieter-knoedel",
@@ -722,15 +734,19 @@
       "rate": 1,
       "sha256": "01335d9bf4300cc040a7d1d8985bcd3b9d6239730d06da451a9bd55fdb860b1e",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "d785d0c650e44bba95477261f890747b",
+      "referenceSha256": "abd1b50a64b82e4ec6ff903c4d286094fb9cbca2f756a1b35e45f6b455729ee7"
     },
     "rasenmord-crowd-manfred-mittagsruhe": {
       "voiceId": "crowd-manfred-mittagsruhe",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "0933b90d82b1c74007f377deca0cb976bb1a5aec2137c742bb594c6c9a9458db",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "98b6b93636f5c63dbeb06caba2e4c430d7303caa654a277646f8a563f37d0d8e",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "d2991c1fb8f043e0bc1e6e8f899b454a",
+      "referenceSha256": "1014cb643353759024bfe300e4322fb7d1731a808d0c29e691a3a050c13fac07"
     },
     "rasenmord-crowd-ruediger-rasenkante": {
       "voiceId": "crowd-ruediger-rasenkante",
@@ -738,63 +754,79 @@
       "rate": 1,
       "sha256": "9d5e8ca330627eca6182362c1b488dd9eabc22ee2031fea8c852b09f5277f9b7",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "3cc9340471d3480ba090545b5a9024c9",
+      "referenceSha256": "8db1f5eae831948b72cdc608f3bf358592369b70a4bb27aab102ecb27c23a8f1"
     },
     "rasenmord-quiz-brigitte-neumann": {
       "voiceId": "quiz-brigitte-neumann",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "2a076f9fd07cbba963c5a7719ab5c1ae9020f578df104b351a63334df372a063",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "22259c16492b973f17730130393db54543f57aa4858bef47b9bd8815a872bd50",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "dde6e46607434fe2b48c0fb31a4e070b",
+      "referenceSha256": "f17cc19520ce928e8e8e0f12b90c60e6c84d58ed8fe0215daadac3fda93fef73"
     },
     "rasenmord-quiz-dietmar-schulz": {
       "voiceId": "quiz-dietmar-schulz",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "7c5f90ec333d9e60c2ad7fee1988d9a380d2d09110f9726bb69d4d8e03b43295",
+      "sha256": "3d1054c2460fe64128f54489d0be2c410e16f347bd3a82a110e8d3b5b5fb9c37",
       "asr": "Rasenmord",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "3a4fe167f5e142e983b8c6a555c80a46",
+      "referenceSha256": "9776921d400f3b1410dbf1d78ff95d0233e1e3d56854ca04ca725d4145aab350"
     },
     "rasenmord-quiz-gisela-becker": {
       "voiceId": "quiz-gisela-becker",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "0a68b21afe97e263a1c8fc39f1f3da3d0c6cd8aa510129300e9229cae5b967db",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "e7f72d24367ae408bb509726cdb0d151df274e34275b1ffe48e8f62902797b2c",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "41232cb78853411ba063ac354638306f",
+      "referenceSha256": "1ead40ebe8244c6194c1dac3e7bea358adf4f5be3e34696f31229d398e4bf8ca"
     },
     "rasenmord-quiz-hartmut-keller": {
       "voiceId": "quiz-hartmut-keller",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "f5475761bd98b50298553c603896e9b7cd7c93c4da42aab3e75efa002a114b03",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "ee3fe1511549c50300562dd75531d93d90d026f94a7e5a498e6d21bd3c4bd8d2",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "b58b60607d6b4c1b9b870c195f8fd43e",
+      "referenceSha256": "4f955d019782c981c3f65a984afbbdc11315bef870ecfe194f8f1e9b873dbb84"
     },
     "rasenmord-quiz-heike-hoffmann": {
       "voiceId": "quiz-heike-hoffmann",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "82dff15b65aa05a0b9aefc470b73709bd47519eebbd822904ca47030d8ed9ebe",
-      "asr": "Rasenmord",
-      "listened": true
+      "sha256": "f1fd00ed749b95185fa2a9b1d36eb9a8fe532c1da5265fa309240da8702d9e68",
+      "asr": "Rasenmord!",
+      "listened": true,
+      "angerProfileId": "e3bb22ede5784c3b8c64622ddbe03f4c",
+      "referenceSha256": "2fa27063dcc5682046abb24d6dc2ff212b928286ed5b3c964e49565130d90b2f"
     },
     "rasenmord-quiz-klaus-dieter-wagner": {
       "voiceId": "quiz-klaus-dieter-wagner",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "fb4d08ad2c670920c58c1c191069cd499c92e9242fdcbb0c2cfb6ae256133e08",
+      "sha256": "8d9c347eda67ac2bfdcd5e0e0041ea29e279c934cdf8449d7bed3f9ac83aa38e",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "fbd10a87f925439086d043bf74e86f5c",
+      "referenceSha256": "7803dc415117c0ac07a9435919235070019c7e184e3965f9f9fe3eea0611b77d"
     },
     "rasenmord-quiz-ruediger-schmidt": {
       "voiceId": "quiz-ruediger-schmidt",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "302972ff86c48a5867a1c4bb3379cb0a6c435d38d583ad785d741513e3e2e19e",
+      "sha256": "2de9025299a62ed2dbd0f76625dc08d7a4522d0a2f70ccb2d14cf92b47f455f7",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "900a520f51164554b9e986115b7d7357",
+      "referenceSha256": "337264c03d41748f597971fb1d0873cc9df9e3b737710f90a4eb333df7f17ce8"
     },
     "rasenmord-quiz-sabine-krueger": {
       "voiceId": "quiz-sabine-krueger",
@@ -802,15 +834,19 @@
       "rate": 1,
       "sha256": "cccd666258297b1c9f69fd1740f4d78773231ff290de18d4fa574dcbddf19bd7",
       "asr": "Rasenmord",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "c6a6e6b4ad1842388b7ac88eb0b71cf6",
+      "referenceSha256": "c9c4164bc0cdfd07490a934a1b42beda0a046894263cb19229c5468303e5f3d6"
     },
     "rasenmord-quiz-uwe-moeller": {
       "voiceId": "quiz-uwe-moeller",
       "text": "RASENMORD!",
       "rate": 1,
-      "sha256": "f9481757835a452da05dc27c11f2aff9427b7bd1ccd97defd93f65652fef638b",
+      "sha256": "b9db8d2db0da934e3d37a2f120c776d2847444b905fb421f6ab5f3e8ae81bb04",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "ccfb01c1d99847e9a679d6e7b81b0990",
+      "referenceSha256": "d5868f0666f11da34adfca0cc240f79046282689c667e9849a58f5230949f33a"
     },
     "rasenmord-tourist-guenther-liegestuhl": {
       "voiceId": "tourist-guenther-liegestuhl",
@@ -818,7 +854,9 @@
       "rate": 1,
       "sha256": "fa9ec834eb86ed4507a69dd721b2986b4b2c56670b3c4bf02265f0f5ca3f9be2",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "196f20cf54614e868116839d40080cde",
+      "referenceSha256": "13ce940fbe69a9d8575a258710ee2b57cc85784230c22d2428461d97cdf35cdb"
     },
     "rasenmord-touristin-walburga-handtuch": {
       "voiceId": "touristin-walburga-handtuch",
@@ -826,7 +864,9 @@
       "rate": 1,
       "sha256": "286975985483f0022bd06160604fbceabdb57ddad787fe91d3acc31a0cf77c87",
       "asr": "Rasenmord!",
-      "listened": true
+      "listened": true,
+      "angerProfileId": "70e7d03d3a3d4792baf87a12d95d6dca",
+      "referenceSha256": "f8a8787c6361d0a0a6d6620d9cddba223b777e06a5c4fea009f3adf64643b99a"
     }
   }
 }

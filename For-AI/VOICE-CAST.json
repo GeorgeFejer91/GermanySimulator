@@ -5255,6 +5255,590 @@
       "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
       "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
       "reason": "Explicit user-selected official omen; all other Horst lines use his selected production voice."
+    },
+    {
+      "voiceId": "crowd-baerbel-brezel",
+      "clipId": "rasenmord-crowd-baerbel-brezel",
+      "profileId": "b507923b11c341989e1fbeea8f83c3f6",
+      "profileName": "GS Bärbel Brezel · Rasenmord (crowd-baerbel-brezel)",
+      "originalSha256": "173e5cef7b328f5a27e6b20642cc9ff8bd8be60308693b1202d046acd7d1aca1",
+      "referenceSha256": "6335136b6417c09bb93055745734bf4c1fcbf5b2fb1e155d3baeb8206d558753",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "13",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/13b02Wa.wav",
+            "sha256": "e06b350ca2246f8b4049010307b97effbf46a5d26a7426ddd5b542dbf74fa7c2",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/13b10Wa.wav",
+            "sha256": "e8537714b6bd22500dd307d80c9a6e164b5df4b2c9cc3e807a06312b35dc5946",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/13b03Wc.wav",
+            "sha256": "6968d20720e1bd8b9f98cbb55fdecda6fd5a9c3bee003ca4d5111bc7f95db07b",
+            "emotion_confidence": "0.9523999999999999"
+          }
+        ],
+        "referenceTranscript": "Sie haben’s gerade hochgetragen und jetzt gehen sie wieder runter. Die wird auf dem Platz sein, wo wir sie immer hinlegen. An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht.",
+        "referenceDurationSeconds": 8.4635,
+        "workingReferenceSha256": "173e5cef7b328f5a27e6b20642cc9ff8bd8be60308693b1202d046acd7d1aca1"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "crowd-brigitte-bueroklammer",
+      "clipId": "rasenmord-crowd-brigitte-bueroklammer",
+      "profileId": "6c1b3a47b434420d822a25ef89cf3824",
+      "profileName": "GS Brigitte Büroklammer · Rasenmord (crowd-brigitte-bueroklammer)",
+      "originalSha256": "8f13daa84e946c44153d106f5dae6416356b9f0d0023798954b2a84dfe97a1e1",
+      "referenceSha256": "e66a56848ab376e9faa0578ccb6957f316e07e46f4c62ebe6567c733a954fb75",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "9",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a01Wb.wav",
+            "sha256": "29c31ff5f3e2f53a013d05139f5b86bca0a4c5e5e643fce6532d71356fe5fb17",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a02Wb.wav",
+            "sha256": "f8068b676885448d1f7bc8e81721254e694bdd773768824f4cbe3a40c859bf00",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a04Wa.wav",
+            "sha256": "0ebbba469917bd5b43b8999f0e4f8708457193c0519a93b72a63d702be2e84fb",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a05Wb.wav",
+            "sha256": "1f84c76202bf6341258868a082550259ba99bc1a23f25711a942245103dcb7c0",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Der Lappen liegt auf dem Eisschrank. Das will sie am Mittwoch abgeben. Heute Abend könnte ich es ihm sagen. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück.",
+        "referenceDurationSeconds": 8.9538125,
+        "workingReferenceSha256": "8f13daa84e946c44153d106f5dae6416356b9f0d0023798954b2a84dfe97a1e1"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "crowd-elfriede-eingabe",
+      "clipId": "rasenmord-crowd-elfriede-eingabe",
+      "profileId": "3da7ee17562144ca90ccd0b617ea8c0a",
+      "profileName": "GS Elfriede Eingabe · Rasenmord (crowd-elfriede-eingabe)",
+      "originalSha256": "bd9be7ee0c54e849c3b275fcb1c2da0a2958e9974e2c033f28004d3edd96f181",
+      "referenceSha256": "f6e4ea71dcf0ac09fcffb3d3eeca3e90ac346726b38c4927b60d970d3555ae73",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "16",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/16a01Wb.wav",
+            "sha256": "3d6ddf5e38f39163a75b2a8083d46dbf1fbfdc4a6a9e3e0367bffccf047fdd8f",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/16a02Wb.wav",
+            "sha256": "b3293d070a55ec7646dba26bc6f0e8905690f2a69692e5651f12b6d9a7c0e5a5",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/16a04Wb.wav",
+            "sha256": "570bfe0e197e391cf76818d72ab66692b7f2ed29a8b8dec4bcf4cb3d16081ce8",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/16a05Wb.wav",
+            "sha256": "7c495b183f583765805078a1903d1f0470402b2b192f733c8921cbf5551a15ec",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Der Lappen liegt auf dem Eisschrank. Das will sie am Mittwoch abgeben. Heute Abend könnte ich es ihm sagen. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück.",
+        "referenceDurationSeconds": 10.6329375,
+        "workingReferenceSha256": "bd9be7ee0c54e849c3b275fcb1c2da0a2958e9974e2c033f28004d3edd96f181"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "crowd-hildegard-brotzeit",
+      "clipId": "rasenmord-crowd-hildegard-brotzeit",
+      "profileId": "ec97c09ef5bf4581a5dc1353b6326808",
+      "profileName": "GS Hildegard Brotzeit · Rasenmord (crowd-hildegard-brotzeit)",
+      "originalSha256": "d79d8318e34da26d259af4fc8526fc9258507d5f763d75f8a7584827ddab80c4",
+      "referenceSha256": "b5864e09799326e854ff690e8805c889793e3ec9955233ce8bf442f1e5e0d6eb",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "14",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/14a04Wc.wav",
+            "sha256": "06842e8e3682ca4ccea8b4d2340df8efba4b8e08ffa7e2cfc403019215e556e4",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/14a05Wb.wav",
+            "sha256": "39cd7966d03b2f289f8a00d3f96b299d600effa56cc63df36b17bf901024ea91",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/14b03Wb.wav",
+            "sha256": "3d31cc00960e6ce998d7f36a316a3e01758335efecd16b2d1decb7deb3b056c4",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Heute Abend könnte ich es ihm sagen. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück. An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht.",
+        "referenceDurationSeconds": 9.6903125,
+        "workingReferenceSha256": "d79d8318e34da26d259af4fc8526fc9258507d5f763d75f8a7584827ddab80c4"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "crowd-irmgard-aktenordner",
+      "clipId": "rasenmord-crowd-irmgard-aktenordner",
+      "profileId": "bb9762ae7cb942bc93f5d494695c9641",
+      "profileName": "GS Irmgard Aktenordner · Rasenmord (crowd-irmgard-aktenordner)",
+      "originalSha256": "b072fd5b5328ef3f4dc484e75c8ee5bd34b17c97c20cb3a8c8197e0418a24285",
+      "referenceSha256": "532d04fde1f07796061975db520e9d9eb9f4250da2fc2ca8809e022a72680d1d",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "8",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/08a01Wc.wav",
+            "sha256": "032c574dae5a7b4ccf3cf05ed03065b6b225dbd93c23a9354c38e68327abdb74",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/08a02Wc.wav",
+            "sha256": "3c5060949a0d71bd78144e46d22d3f07d969332e5f85f868af4d317762398a5b",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/08a04Wc.wav",
+            "sha256": "1f53df6fde5d881149f400c4783f3875757da0709611770745baac00f23292be",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/08a05Wa.wav",
+            "sha256": "e811739caed61c17ff6e80ba6fa4c2d206ae4815b88360d98b93fb0092a0332f",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Der Lappen liegt auf dem Eisschrank. Das will sie am Mittwoch abgeben. Heute Abend könnte ich es ihm sagen. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück.",
+        "referenceDurationSeconds": 8.6523125,
+        "workingReferenceSha256": "b072fd5b5328ef3f4dc484e75c8ee5bd34b17c97c20cb3a8c8197e0418a24285"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "crowd-manfred-mittagsruhe",
+      "clipId": "rasenmord-crowd-manfred-mittagsruhe",
+      "profileId": "d2991c1fb8f043e0bc1e6e8f899b454a",
+      "profileName": "GS Manfred Mittagsruhe · Rasenmord (crowd-manfred-mittagsruhe)",
+      "originalSha256": "bc1dda228d7dbbfb9f695b64bd32a5385a4a5cf09cf185f004a49f1a2b1d7e21",
+      "referenceSha256": "1014cb643353759024bfe300e4322fb7d1731a808d0c29e691a3a050c13fac07",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "11",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/11a01Wc.wav",
+            "sha256": "75bf1a9b1636aae85910f3a281beb5217d34a09a54d9587f3e536e711af18a7d",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/11a02Wc.wav",
+            "sha256": "0bd26d6e99ccaa7b222e01cafaffd6b19372c464819342f340885b26e45afde4",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/11a05Wd.wav",
+            "sha256": "11831a22639c0bbc6bac2593a5aaf727a13e74d44241f8a7981e051c5450404d",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Der Lappen liegt auf dem Eisschrank. Das will sie am Mittwoch abgeben. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück.",
+        "referenceDurationSeconds": 8.6239375,
+        "workingReferenceSha256": "bc1dda228d7dbbfb9f695b64bd32a5385a4a5cf09cf185f004a49f1a2b1d7e21"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-brigitte-neumann",
+      "clipId": "rasenmord-quiz-brigitte-neumann",
+      "profileId": "dde6e46607434fe2b48c0fb31a4e070b",
+      "profileName": "GS Brigitte Neumann · Rasenmord (quiz-brigitte-neumann)",
+      "originalSha256": "dfa8f839c6f4aa954ebaf754c1a3d66ad006a5d2c170d7848579faf7e915522c",
+      "referenceSha256": "f17cc19520ce928e8e8e0f12b90c60e6c84d58ed8fe0215daadac3fda93fef73",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "9",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a07Wb.wav",
+            "sha256": "70c9f89b1fea3e03b9979ab8ed0d4700f1d2f68f0bfc216852733993f34aee11",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09b03Wb.wav",
+            "sha256": "c4cce9543603b47e19b8e7de80353b96f9f93af782accca85c5e0c9ca1823077",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09b10Wa.wav",
+            "sha256": "cc7a3dffa0f5020d8d077c6fb3eee01c880a772b9776d92408508a9d5fc2df39",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "In sieben Stunden wird es soweit sein. An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht. Die wird auf dem Platz sein, wo wir sie immer hinlegen.",
+        "referenceDurationSeconds": 8.1293125,
+        "workingReferenceSha256": "dfa8f839c6f4aa954ebaf754c1a3d66ad006a5d2c170d7848579faf7e915522c"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-dietmar-schulz",
+      "clipId": "rasenmord-quiz-dietmar-schulz",
+      "profileId": "3a4fe167f5e142e983b8c6a555c80a46",
+      "profileName": "GS Dietmar Schulz · Rasenmord (quiz-dietmar-schulz)",
+      "originalSha256": "f0a80ce8a2c4b8cbc31e67c2a9249d55d0629e9bd2d39b31018990d863579709",
+      "referenceSha256": "9776921d400f3b1410dbf1d78ff95d0233e1e3d56854ca04ca725d4145aab350",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "11",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/11b03Wa.wav",
+            "sha256": "0d0fc87dada1c1465b5597317c669aa8e8582fbee2274d227ec72509fcc9172b",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/11b01Wd.wav",
+            "sha256": "bbd5213135a938298621f00727c36dbf7a6ad80ff703983063dbaf4dcf13f738",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/11b02Wb.wav",
+            "sha256": "de094a9316643f7b0ad173548eae0c1bf9843b0e8f390c7eeff7c4bb3fc361bf",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht. Was sind denn das für Tüten, die da unter dem Tisch stehen? Sie haben es gerade hochgetragen und jetzt gehen sie wieder runter.",
+        "referenceDurationSeconds": 10.368125,
+        "workingReferenceSha256": "f0a80ce8a2c4b8cbc31e67c2a9249d55d0629e9bd2d39b31018990d863579709"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-gisela-becker",
+      "clipId": "rasenmord-quiz-gisela-becker",
+      "profileId": "41232cb78853411ba063ac354638306f",
+      "profileName": "GS Gisela Becker · Rasenmord (quiz-gisela-becker)",
+      "originalSha256": "e8013c7bf671ccbc4d4ad7cba65fddcf61bb2083cecae2bc878aa416435c369b",
+      "referenceSha256": "1ead40ebe8244c6194c1dac3e7bea358adf4f5be3e34696f31229d398e4bf8ca",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "13",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/13a02Wa.wav",
+            "sha256": "102c6def43800c8d610b539a31286e843a56d1d33b440f4cba6168353ee8ba60",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/13a05Wa.wav",
+            "sha256": "a15910d57b515a1ae1ba25cc802be319c7967fd95debd6752743509c569690bb",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/13b09Wa.wav",
+            "sha256": "62268b688f41f8d3e2cc185934b7ce1535e804d9e857663290eb0eb791f03299",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "Das will sie am Mittwoch abgeben. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück. Ich will das eben wegbringen und dann mit Karl was trinken gehen.",
+        "referenceDurationSeconds": 7.1931875,
+        "workingReferenceSha256": "e8013c7bf671ccbc4d4ad7cba65fddcf61bb2083cecae2bc878aa416435c369b"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-hartmut-keller",
+      "clipId": "rasenmord-quiz-hartmut-keller",
+      "profileId": "b58b60607d6b4c1b9b870c195f8fd43e",
+      "profileName": "GS Hartmut Keller · Rasenmord (quiz-hartmut-keller)",
+      "originalSha256": "409172f62d0391a8692e00d5bd2487d90652165e5c45787474c4e26757863aa7",
+      "referenceSha256": "4f955d019782c981c3f65a984afbbdc11315bef870ecfe194f8f1e9b873dbb84",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "12",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/12b02Wb.wav",
+            "sha256": "72318ba88efa9664873a42167823572e31a643243cf840afd9d1bc7be14e4d37",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/12a05Wb.wav",
+            "sha256": "9d2c0782ae27f90d15ed05cc05a7497d1945261415ddc11760e6933601a4928e",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/12b01Wa.wav",
+            "sha256": "ee708f3c2e197b64901ed9adc8b6cde7b8df1ccf845fe8054e120205d4e90634",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "Sie haben’s gerade hochgetragen und jetzt gehen sie wieder runter. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück. Was sind denn das für Tüten, die da unter dem Tisch stehen?",
+        "referenceDurationSeconds": 8.766625,
+        "workingReferenceSha256": "409172f62d0391a8692e00d5bd2487d90652165e5c45787474c4e26757863aa7"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-heike-hoffmann",
+      "clipId": "rasenmord-quiz-heike-hoffmann",
+      "profileId": "e3bb22ede5784c3b8c64622ddbe03f4c",
+      "profileName": "GS Heike Hoffmann · Rasenmord (quiz-heike-hoffmann)",
+      "originalSha256": "b8b6abc7cefa69163bfd0af1f61e5732cafe82e178f682df7b97d29386156acd",
+      "referenceSha256": "2fa27063dcc5682046abb24d6dc2ff212b928286ed5b3c964e49565130d90b2f",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "8",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/08b01Wa.wav",
+            "sha256": "028a73ec24b00d8a50fcc931914faa872bf51003d5f5bdd50ddcfa184a564417",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/08b02Wd.wav",
+            "sha256": "58f433eb0924d1143d8499f58570e83f288c8825f4de942255fb57caf0023850",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Was sind denn das für Tüten, die da unter dem Tisch stehen? Sie haben’s gerade hochgetragen und jetzt gehen sie wieder runter.",
+        "referenceDurationSeconds": 7.0125,
+        "workingReferenceSha256": "b8b6abc7cefa69163bfd0af1f61e5732cafe82e178f682df7b97d29386156acd"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-klaus-dieter-wagner",
+      "clipId": "rasenmord-quiz-klaus-dieter-wagner",
+      "profileId": "fbd10a87f925439086d043bf74e86f5c",
+      "profileName": "GS Klaus-Dieter Wagner · Rasenmord (quiz-klaus-dieter-wagner)",
+      "originalSha256": "6e12301a39e7bdb2e65f8429b583dc852467d85223510a963e816ad12ac39533",
+      "referenceSha256": "7803dc415117c0ac07a9435919235070019c7e184e3965f9f9fe3eea0611b77d",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "10",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/10a04Wb.wav",
+            "sha256": "07911f7828a76d5548514d8cb1597e0bbe1d056a9372957119103ec7cba03d41",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/10b09Wb.wav",
+            "sha256": "b1b9e77ee70bc6610815ed58182dd62d478306c115fe2049ed7e589baf3ba856",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/10b10Wa.wav",
+            "sha256": "76dbb772d7b71e1352411e2c6079a90482394acaf8db790460b975aa33803356",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Heute Abend könnte ich es ihm sagen. Ich will das eben wegbringen und dann mit Karl was trinken gehen. Die wird auf dem Platz sein, wo wir sie immer hinlegen.",
+        "referenceDurationSeconds": 7.9110625,
+        "workingReferenceSha256": "6e12301a39e7bdb2e65f8429b583dc852467d85223510a963e816ad12ac39533"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-ruediger-schmidt",
+      "clipId": "rasenmord-quiz-ruediger-schmidt",
+      "profileId": "900a520f51164554b9e986115b7d7357",
+      "profileName": "GS Rüdiger Schmidt · Rasenmord (quiz-ruediger-schmidt)",
+      "originalSha256": "3cc7ed638f4a3fd4192d3b619a0d0ed0523002189db835ccfbee7d397ca88c4d",
+      "referenceSha256": "337264c03d41748f597971fb1d0873cc9df9e3b737710f90a4eb333df7f17ce8",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "3",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/03a02Wc.wav",
+            "sha256": "8713dec0f98cc1b60660c722a4166f9004d72c46ba6ae88a1f1926fd34db1bf2",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/03a05Wb.wav",
+            "sha256": "31ecb2ad5acf9f8a0cd1efdd095d9091ae7ce5d52e22a772d6c3b4fe817a399a",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/03b10Wc.wav",
+            "sha256": "35d0a8204aa15c0ac21ebb7c52dc21cfb73ac79353a305c021377607c8bf9deb",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Das will sie am Mittwoch abgeben. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück. Die wird auf dem Platz sein, wo wir sie immer hinlegen.",
+        "referenceDurationSeconds": 7.1423125,
+        "workingReferenceSha256": "3cc7ed638f4a3fd4192d3b619a0d0ed0523002189db835ccfbee7d397ca88c4d"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "quiz-uwe-moeller",
+      "clipId": "rasenmord-quiz-uwe-moeller",
+      "profileId": "ccfb01c1d99847e9a679d6e7b81b0990",
+      "profileName": "GS Uwe Möller · Rasenmord (quiz-uwe-moeller)",
+      "originalSha256": "23c425cd7bef4cf26a6620ddb4c5f86f90935d00e39f76bd07f52bae615ff6e9",
+      "referenceSha256": "d5868f0666f11da34adfca0cc240f79046282689c667e9849a58f5230949f33a",
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "15",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/15a02Wd.wav",
+            "sha256": "412ed121d01207bccf2d12ad3d9ae8f610476ba9f5ad14601be51e50ca4ef428",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/15a04Wb.wav",
+            "sha256": "2d58111399a3e7c97fcfd93d5eb16688822d27b3108eb419db24910e121a63f2",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/15b03Wa.wav",
+            "sha256": "5ad5b317bd328105c2d654fc6bea9bc1613e2b030dfafa541c8d4330f65910e5",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Das will sie am Mittwoch abgeben. Heute Abend könnte ich es ihm sagen. An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht.",
+        "referenceDurationSeconds": 7.2348125,
+        "workingReferenceSha256": "23c425cd7bef4cf26a6620ddb4c5f86f90935d00e39f76bd07f52bae615ff6e9"
+      },
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
     }
   ],
   "preservedProfileIds": [
