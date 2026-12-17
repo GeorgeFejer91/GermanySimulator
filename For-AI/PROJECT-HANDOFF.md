@@ -34,6 +34,30 @@ The local evidence is in `output/parking-survey/` in the
 from `1b172094`. Verify the root and `3d.html` after Pages deploys and
 keep the receipt with the task.
 
+## Denkmal portrait busts — 16 December 2026
+
+Local revision `77949c11` on `codex/denkmal-sculptures` follows `1b172094`.
+The [portrait record](../assets/models/denkmal/PROVENANCE.md) lists the eight
+photographic references, modeling decisions and rebuild steps. The GLBs total
+2,345,600 bytes. The local archive listening guide and recordings stay outside
+the game and the published asset tree. No speech synthesis is involved.
+
+The 13 focused Node tests passed. Physics and camera reviews passed on the same
+revision. Silent Chromium checks covered all eight portraits on desktop, both
+entry pages, keyboard and touch plaque access, resizing, Android portrait and
+landscape emulation, and forced photo fallback with reduced motion. The startup
+queue requested no busts before approach. Each of six cold browser runs accepted
+nine movement inputs. All 51 object checks passed on each of three profiles.
+The package built 31 level pages plus aliases and preserved all eight GLBs.
+A desktop player placed 380 units south walked to the monument and opened the
+matching plaque in that package. See local `output/denkmal` and
+`output/object-consistency/report.json`.
+
+This check used controlled placement and Android emulation. Physical Android,
+the full mission chain and perceptual listening remain untested. No deployment
+was performed for this revision. Next, check portrait detail on an Android
+device when available. Keep archival recordings separate pending reuse rights.
+
 ## Living lawns and Rasenmord witnesses — 16 December 2026
 
 Scoped successor to `2c5830fb` on `codex/living-grass`. See [city rules](GAMEPLAY.md#systems)

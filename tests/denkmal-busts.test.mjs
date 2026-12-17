@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
+import {BufferAttribute, BufferGeometry, Mesh, Raycaster, Vector3} from '../assets/vendor/three/0.186.0/build/three.module.min.js';
 
 test('all Denkmal busts share the same pivot, height and local GPU-ready format', () => {
   const people = ['kiesinger', 'goppel', 'roeder', 'lemke', 'bartram', 'reinert', 'filbinger', 'carstens'];
@@ -31,6 +32,23 @@ test('all Denkmal busts share the same pivot, height and local GPU-ready format'
     assert.ok(min[0] < 0 && max[0] > 0 && max[0] - min[0] < 6.5, id);
     assert.ok(max[2] - min[2] > 2, id);
     assert.ok(gltf.accessors[indices].count < 60_000, id);
+
+    // Empty or inward-facing eye inserts used to pass the bounds check.
+    // Probe the visible side of both orbital regions on the shipped mesh.
+    const index = gltf.accessors[indices];
+    assert.equal(index.componentType, 5123);
+    const offset = 28 + jsonLength + (gltf.bufferViews[index.bufferView].byteOffset ?? 0) + (index.byteOffset ?? 0);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(bytes.buffer, bytes.byteOffset + bank, positions.count * 3), 3));
+    geometry.setIndex(new BufferAttribute(new Uint16Array(bytes.buffer, bytes.byteOffset + offset, index.count), 1));
+    const bust = new Mesh(geometry);
+    const probe = new Raycaster(new Vector3(), new Vector3(0, 0, -1), 0, 2.8);
+    for (const side of [-1, 1]) {
+      for (let y = 4.25; y < 4.9; y += .04) {
+        probe.ray.origin.set(side * .41, y, 3);
+        assert.ok(probe.intersectObject(bust, false).length, id + ' has an open eye socket at ' + probe.ray.origin.toArray());
+      }
+    }
   }
   assert.ok(total < 2_500_000, `asset set exceeded 2.5 MB: ${total}`);
 });

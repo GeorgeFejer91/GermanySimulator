@@ -1,7 +1,7 @@
 import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261209-door-height';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
-import {createDenkmalHologram} from './denkmal-hologram.js?v=20261209-denkmal-roster';
+import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
 import {createStreetPortraitDisplay} from './street-character-portrait.js';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
@@ -989,7 +989,7 @@ function showRendererFailure(error){
     for(const profile of bridge.denkmalProfiles){
       queueCityAsset(()=>({x:X(site.x),z:Z(site.y)}),4,async({signal}={})=>{
         if(modelLoader){
-          const gltf=await loadLocalModel("./assets/models/denkmal/"+profile.id+".glb",signal);
+          const gltf=await loadLocalModel("./assets/models/denkmal/"+profile.id+".glb?v=20261216-denkmal",signal);
           if(signal?.aborted)return false;
           if(gltf&&hologram.setBust(profile.id,gltf.scene))return true;
         }

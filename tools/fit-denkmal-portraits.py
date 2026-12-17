@@ -83,6 +83,7 @@ def fit_portrait(detector, source, crop, canonical, mirrors, *, sample_tones=Tru
         "crop": crop,
         "vertices": points.round(5).tolist(),
         "tone": tone.round(4).tolist(),
+        **({"photoXY": lm[:, :2].round(6).tolist()} if sample_tones else {}),
     }
 
 
