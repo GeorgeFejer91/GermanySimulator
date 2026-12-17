@@ -8,7 +8,7 @@ import {installSpriteDepth} from '../sprite-depth.js';
 import {createAtlasCharacterMouth} from '../atlas-character-mouth.js';
 
 test('both accepted Sandale atlases have complete source-bound mouth coverage',()=>{
- for(const[kind,visible,sha]of [['towelMan',106,'e63653a5ecca3b683114e440b2632586a6396af1d41dbcaffbbc58570d94e4a3'],['towelWoman',105,'7d8613902f1dc4c15479a2acd83247247918f30dc60946b6d1b898746e769c50']]){
+ for(const[kind,visible,sha]of [['towelMan',106,'889338681142f47c148b9c892f00b75bfd3fdcefd83ceeacf1b1206042449aa2'],['towelWoman',105,'9cb881ab3cc62d6c123a862005c5ca45938f059c762b1166d406c5a172925009']]){
   const manifest=JSON.parse(readFileSync(`assets/tourists/${kind}/manifest.json`));
   assert(manifest.mouthPaint,kind+' mouth metadata');assert.equal(manifest.mouthPaint.sourceSha256,manifest.sha256);
   assert.equal(manifest.sha256,createHash('sha256').update(readFileSync(`assets/tourists/${kind}/character-atlas.png`)).digest('hex'));

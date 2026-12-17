@@ -1,5 +1,36 @@
 # Street character redesign — sequential character releases
 
+## Sandales and standing street cast, 16 December 2026
+
+- [x] Repaint Herr and Frau Sandale and all 19 standing-only registry entries.
+  Preserve the 24 existing animated street families, politicians, child,
+  interior cast and 3D player. The player and police registry portraits
+  remain separate from their gameplay models. Archived Ede stays inactive.
+- [x] Preserve four eight-phase walks, all directed transitions, the seven
+  reaction sequences and 16 gaze directions per Sandale. Refit 211 mouth
+  registrations and the standing fits for Klaus-Dieter Wagner, Uwe Möller
+  and Brigitte Neumann. Keep the existing voices and controllers.
+- [x] Check the [repainted assets](../../assets/tourists/PROVENANCE.md),
+  304 focused tests and exact delivery decoding. The 43 standing images
+  total 510,338 bytes. The two complete tourist WebPs total 3,235,148 bytes.
+- [x] Exercise the local game in silent Chromium on desktop and in portrait
+  and landscape mobile emulation. The staged controller runs reached all
+  125 active cells per tourist, including pause and return to walking.
+  Both delivery stages loaded in each profile. The 19 standing assets
+  decoded and selected residents were checked in the city.
+- [x] Independent Physics and Camera reviews on base 6de7f866 plus the
+  42 file digests in output/sandale-paint/review.json. The corrected
+  left-facing contact samples match the exported soles. P4 and P5 retained
+  behavior and C4, C5 and X1 checks passed within the staged scope.
+  Geometry checks passed 51 cases per viewport. Routing, vehicles, camera
+  rules and collision were unchanged. No physical Android run, full natural
+  mission traversal, live deployment or perceptual speech check is claimed.
+
+The local work uses GermanySimulator-offline because the older primary
+checkout has unavailable cloud placeholders. Browser captures, hash lists,
+the motion preview and generation prompts are under output/sandale-paint/.
+Full walking families for the standing-only entries remain a separate goal.
+
 ## Door-relative height — 9 December 2026
 
 The current height target is a 1.80-world-unit adult street NPC beside a

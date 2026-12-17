@@ -39,7 +39,7 @@ test('all forty-three installed standing sprites match shipped manifest hashes a
       assert.equal(resolveStreetCharacter({ id: alias }), id);
     }
   }
-  assert.equal(encodedBytes, 605262);
+  assert.equal(encodedBytes, 510338);
   assert.equal(resolveStreetCharacter({ id: 'player-default' }), 'spieler-hans-peter-mustermann');
   assert.equal(resolveStreetCharacter({ voiceId: 'polizei-heinrich-wachtmeister', id: 'police-27' }), 'polizei-heinrich-wachtmeister');
   assert.equal(resolveStreetCharacter({ id: 'crowd-baerbel-brezel-7' }), null);

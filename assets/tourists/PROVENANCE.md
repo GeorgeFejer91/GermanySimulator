@@ -1,12 +1,41 @@
-# Accepted animations: Germans on vacation
+# Herr and Frau Sandale
+
+## Painted street characters, December 2026
+
+The built-in OpenAI ImageGen tool repainted the game's own Sandale turnaround,
+gesture and gaze references. The other street residents supplied the adult
+proportions and expressionist brushwork. Herr Sandale keeps his straw hat,
+moustache, sunglasses, blue polo and rolled blue towel with an ochre band.
+Frau Sandale keeps her silver curls, visor, coral jacket and striped towel.
+Each carries the towel on the anatomical right and wears socks and sandals.
+
+Both PNG masters have 8 × 19 cells of 192 × 208 pixels. Each has 32 walk
+samples, 16 planted turns, 20 stop/start poses, 41 reactions and 16 gaze
+directions. The refreshed walking layers use the original eight phases,
+viewer-right foreground foot, distance clock and fixed pivot at (96, 203).
+The original manifest still determines all 12 directed paths, action durations
+and return routes. The two jump arcs lift the shoes by 34 and 23 pixels.
+The [contact measurements](../characters/gait-calibration.json) use screen
+extrema with negative x for leftward travel.
+
+The runtime loads movement-atlas.webp and admits character-atlas.webp on
+demand. The movement image contains the first ten rows of the complete
+painting, with transparent reaction rows. Both WebPs decode losslessly.
+The manifest records the current hashes. Use tools/build-character-delivery.py
+with --check for the delivery comparison and tools/build-sandale-mouths.py
+for the [new cell registrations](../sprite-sources/sandale-mouths/README.md).
+The historical base64 parts and earlier approvals below describe the previous
+artwork. They do not reconstruct the repainted PNGs.
+
+## Original vacation animations and historical review
 
 These are the two user-approved Germany Simulator Germans on vacation, Herr and Frau Sandale, carrying towels. The user requested their new four-direction walks and corner turns as the standard game manifestation. The original front figures came from the game's retained pre-rig towel sprites; missing whole-body views were produced with built-in ImageGen, corrected against accepted neighbouring views, then animated from intact painted source pixels. The towel remains on the anatomical right arm. Fixed viewer-right foreground footwear is the user's accepted choice for this pair.
 
-Each current atlas is1536×3952 RGBA with192×208 cells. Its first ten rows preserve all68 accepted walking/turn/bridge cells pixel for pixel:32 walk phases,16 planted turning poses and20 stop/start bridge frames. Nine appended rows contain57 reaction/look cells, for125 active cells per character. Timing, shared pivot[96,203], all12 directed paths and context-free transition cores are in each manifest. Walking advances from actual ground distance; complete the stride, freeze the ground position through the timed core, then resume target phase0. This uses the existing Three.js sprite texture path, with the original archived images as missing-file fallback. No new engine, backend, skeleton runtime, morphing or ghosting crossfade is involved.
+Each original atlas is1536×3952 RGBA with192×208 cells. Its first ten rows preserve all68 accepted walking/turn/bridge cells pixel for pixel:32 walk phases,16 planted turning poses and20 stop/start bridge frames. Nine appended rows contain57 reaction/look cells, for125 active cells per character. Timing, shared pivot[96,203], all12 directed paths and context-free transition cores are in each manifest. Walking advances from actual ground distance; complete the stride, freeze the ground position through the timed core, then resume target phase0. This uses the existing Three.js sprite texture path, with the original archived images as missing-file fallback. No new engine, backend, skeleton runtime, morphing or ghosting crossfade is involved.
 
 The originally reviewed PNG bytes were reassembled from their static base64 transfer parts for publication. The six shipped atlases are now direct static PNG files with exactly the manifest SHA-256 hashes; the loader checks the fetched bytes when Web Crypto is available. Authoring Python libraries do not ship to the game.
 
-Accepted walking-core PNG SHA-256 (pixels retained in current atlas):
+Accepted walking-core PNG SHA-256 (original version):
 
 - towelMan:57b2538b0ca08a82f0af25d310d8da3130c03d6980a0958eed8169de5115f6eb
 - towelWoman:72a2560752fb2275d3ff2d2fa223bcb14cd8a12318cbfd43a76c9f7a1e62687a

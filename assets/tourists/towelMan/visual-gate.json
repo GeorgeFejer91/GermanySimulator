@@ -1,7 +1,5 @@
 {
-  "ok": true,
-  "errors": [],
-  "export_sha256": "57b2538b0ca08a82f0af25d310d8da3130c03d6980a0958eed8169de5115f6eb",
+  "export_sha256": "c26827f03082566e63ab429bdb7977394b012521834062ea7c74caf342b8238b",
   "frames_analyzed": 68,
   "categories": [
     "identity",
@@ -13,5 +11,5 @@
     "anatomy_occlusion",
     "motion"
   ],
-  "limitation": "Provenance and completeness gate; visual quality depends on actual image analysis."
+  "limitation": "Local review of the painted atlas. Prior approvals refer to the original sprites. See PROVENANCE.md for scope."
 }

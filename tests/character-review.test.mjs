@@ -68,7 +68,11 @@ for(const person of profiles){
 }
 for(const [kind,atlas] of Object.entries(atlases)){
   const path=resolve(root,atlas.manifest),m=JSON.parse(readFileSync(path,"utf8"));
-  const png=Buffer.from(m.png_parts.map(part=>JSON.parse(readFileSync(resolve(dirname(path),part),"utf8")).base64).join(""),"base64");
+  const png=readFileSync(resolve(dirname(path),m.image));
+  if(m.png_parts){
+    const parts=m.png_parts.map(part=>JSON.parse(readFileSync(resolve(dirname(path),part),"utf8")).base64);
+    assert.deepEqual(Buffer.from(parts.join(""),"base64"),png,`${kind} legacy transfer matches master`);
+  }else assert.equal(m.image_encoding,"png");
   assert.equal(createHash("sha256").update(png).digest("hex"),m.sha256,`${kind} current artwork hash`);
   assert.equal(png.readUInt32BE(16),m.image_size[0]);assert.equal(png.readUInt32BE(20),m.image_size[1]);
   assert.ok(m.cycle_distance>0,`${kind} needs a measured cycle distance`);

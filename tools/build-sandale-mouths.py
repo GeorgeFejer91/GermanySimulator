@@ -20,7 +20,7 @@ def digest(path):
 
 def build(kind):
     folder = ROOT / 'assets/sprite-sources/sandale-mouths'
-    inventory = json.loads((folder / f'{kind}-remaining-v1.registration.json').read_text())
+    inventory = json.loads((folder / f'{kind}-painted-v2.registration.json').read_text())
     manifest = json.loads((ROOT / f'assets/tourists/{kind}/manifest.json').read_text())
     assert inventory['sourceSha256'] == manifest['sha256']
     assert inventory['cell'] == manifest['frame_size']
@@ -33,7 +33,7 @@ def build(kind):
             assert cell.get('registration') is None
             frames.append(None)
             continue
-        reference = cell.get('registrationFile', (folder / f'{kind}-remaining-v1.registration.json').relative_to(ROOT).as_posix())
+        reference = cell.get('registrationFile', (folder / f'{kind}-painted-v2.registration.json').relative_to(ROOT).as_posix())
         if reference not in loaded:
             source = ROOT / reference
             loaded[reference] = json.loads(source.read_text())

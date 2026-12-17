@@ -1,4 +1,16 @@
-# Sandale mouth source candidates
+# Sandale speech registration
+
+The current *-painted-v2.registration.json files contain the native mouth
+centres, axes and contours for the December paintings. Each file covers
+152 slots, including explicit nulls for unused cells and hidden mouths.
+Herr Sandale has 106 visible registrations and Frau Sandale has 105.
+The poses retain the corresponding earlier lip curves, fitted to the new
+faces and the smaller profile mouths. The exterior game uses the compiled
+mouthPaint entry in each [tourist manifest](../../tourists/PROVENANCE.md).
+Run tools/build-sandale-mouths.py to reproduce those entries and verify
+the source hashes. The v1 files below are retained for the original art.
+
+## Historical source candidates
 
 These registrations reference the exact accepted PNG masters under
 `assets/tourists/{towelMan,towelWoman}/`; their lossless delivery pixels remain

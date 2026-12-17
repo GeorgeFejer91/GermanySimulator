@@ -1,5 +1,12 @@
 # Germany Simulator credits
 
+## Sandales and street residents
+
+The [Sandales](assets/tourists/PROVENANCE.md) and 19 standing street figures
+were repainted with OpenAI ImageGen using the game's own characters,
+costumes and pose sheets. The art direction draws on the expressionist
+painting of Disco Elysium and the existing Berlin street cast.
+
 ## Prussian heraldic mouse cursor
 
 The weathered ivory glove, Prussian-blue officer's cuff and brass eagle seal are

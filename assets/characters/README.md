@@ -1,6 +1,6 @@
 # City character animation assets
 
-These six approved painted sprite sheets are part of the root Germany Simulator game. Each directory contains `character-atlas.png`, `manifest.json` and its exact-frame `visual-report.json`. The game uses these direct PNG files; old transfer parts are historical transport data.
+These six painted sprite sheets are part of the root Germany Simulator game. Each directory contains `character-atlas.png`, `manifest.json` and its exact-frame `visual-report.json`. The game loads lossless WebPs from the PNG masters. Old transfer parts are historical transport data.
 
 | Character | Manifest and PNG directory | Accepted cells | Extra actions |
 | --- | --- | ---: | --- |
@@ -46,4 +46,4 @@ Finish any active planted turn before starting the reaction; freeze translation 
 
 Read [animate-2d-characters](../../.agents/skills/animate-2d-characters/SKILL.md) and [the project protocol](../../For-AI/SPRITE-GENERATION-PROTOCOL.md#accepted-city-walking-atlases). Reuse the manifest/player contract and movement method; build approved artwork for the new character's own proportions, clothing, shoes and props. New pixel exports must pass source comparison, native/enlarged light/dark review, ordered motion and the existing hash-bound gate before entering the game. Do not copy another character's limbs or replace connected anatomy with a crossfade.
 
-All 626 cells retain the approved export pixels. Their manifest SHA-256 values identify those exports; the corresponding published PNG Git blob hashes were checked against the original local exports. This confirms saved artwork identity, not a new native Tower gameplay or visual-quality claim. Desktop companions are not a game dependency.
+The original 376 politician cells remain unchanged. The [Sandale repaint](../tourists/PROVENANCE.md) replaces 250 cells while preserving their layout, motion paths and timing.
