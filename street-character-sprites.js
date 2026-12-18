@@ -919,6 +919,10 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
   let rig=null,rigLease=null;
   let mouth=null;
   let delivery=null,movementTexture=null,showingDetail=false;
+  // Asset callbacks can run between two rendered frames. Reapply the last
+  // presentation so a late walk sheet cannot interrupt a close-up.
+  let facingSpeaker=false,speakerTexture=null,speakerOpening=0;
+  function refreshPaint(){sync(false,facingSpeaker,speakerTexture,speakerOpening)}
   let mouthPaintData=null,mouthDefinitionLease=null,mouthJob=null,mouthRequested=false,mouthSettled=false,mouthFailed=false,mouthError=null;
   const mouthSamples=new WeakMap();
   let occlusionPoints=null,atlasMotionLease=null;
@@ -934,7 +938,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
         mouthDefinitionLease=acquireMouthDefinition(person.mouthPaint,signal);
         const definition=await mouthDefinitionLease.promise;
         if(owner.retired||signal?.aborted)return false;
-        mouthPaintData=validateExternalMouthPaint(definition,person);sync(false);return true;
+        mouthPaintData=validateExternalMouthPaint(definition,person);refreshPaint();return true;
       }catch(cause){
         if(!owner.retired){mouthFailed=true;mouthError=String(cause?.message||cause)}
         mouthPaintData=null;mouthDefinitionLease?.release();mouthDefinitionLease=null;
@@ -965,6 +969,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
     mouth.sync({texture,registration,opening:pose.mouthCue,speaking:pose.speechStatus==='playing'&&pose.speaking===true});
   }
   function removePaint(){
+    speakerTexture=null;
     if(sprite){
       const previous=sprite;sprite=null;
       fallback?.sprites.delete(previous);host.remove(previous);
@@ -978,6 +983,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
   }
   function sync(admit=true,front=false,detail=null,dialogueOpening=0){
     if(owner.retired||!sprite)return;
+    facingSpeaker=front;speakerTexture=detail;speakerOpening=dialogueOpening;
     let pose=person.atlasMotion&&stage==='motion'&&!atlasMotionLease&&playbackByActor.get(actor)?.atlasMotion?.person!==person?atlasNeutral(person):sample();
     // Keep the speaker facing the player between gestures, even if the
     // walking controller is already turning back to the original route.
@@ -1047,7 +1053,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
           sync();return stage==='rig';
         }
         const previous={map:sprite.material.map,stage,position:sprite.position.clone(),quaternion:sprite.quaternion.clone(),visible:sprite.visible,uv:sprite.geometry.attributes.uv.array.slice()};
-        try{movementTexture=texture;sprite.material.map=texture;stage='motion';sync(false)}
+        try{movementTexture=texture;sprite.material.map=texture;stage='motion';refreshPaint()}
         catch(cause){
           movementTexture=null;sprite.material.map=previous.map;stage=previous.stage;sprite.position.copy(previous.position);sprite.quaternion.copy(previous.quaternion);sprite.visible=previous.visible;
           sprite.geometry.attributes.uv.array.set(previous.uv);sprite.geometry.attributes.uv.needsUpdate=true;throw cause;
@@ -1080,7 +1086,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
       mouthPaintData=person.mouthPaint?.file?null:person.mouthPaint??null;
       mouthSettled=!!mouthPaintData;
       if(person.motionDelivery)delivery=createStreetMotionDelivery({person,variant,owner,queueAsset,position,acquireDefinition:acquireDeliveryDefinition,
-        acquireImage:(atlas,signal)=>acquireTexture(T,id,variant,atlas,signal),intent:()=>playbackByActor.get(actor),onChange:()=>sync(false)});
+        acquireImage:(atlas,signal)=>acquireTexture(T,id,variant,atlas,signal),intent:()=>playbackByActor.get(actor),onChange:refreshPaint});
       if(person.standingOnly===true){motionRequested=false;motionSettled=true}
       idlePose={slot:person.standingOnly===true?0:person.clips.idle.offset,visible:true};
       stage=person.standing?'standing':'motion';

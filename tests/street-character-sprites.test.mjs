@@ -406,6 +406,22 @@ test('oversized and HTTP-failed manifests cannot allocate textures or replace th
   }
 });
 
+test('a late walking texture cannot replace a focused speaker between renders',async()=>{
+  const n=standingSetup(),f=rendererFixture(),host=f.host();
+  const paint=createStreetCharacterSprite(f.T,n,host,f.queueAsset,f.camera);
+  const initial=f.queue[0].task();await Promise.resolve();
+  f.finish(0,128,160);await initial;
+  const mesh=host.children[1],motion=paint.prepareMotion().task();
+  const detail=new THREE.Texture({width:512,height:640});
+  paint.sync(true,true,detail);
+  const walking=f.finish(1);assert.equal(await motion,true);
+  assert.equal(mesh.material.map,detail);
+  assert.deepEqual(Array.from(mesh.geometry.attributes.uv.array),[0,1,1,1,0,0,1,0]);
+  paint.sync();
+  assert.equal(mesh.material.map,walking);
+  paint.dispose();detail.dispose();
+});
+
 test('standing admission stays small until explicit motion preparation, using immutable image URLs',async()=>{
   const n=standingSetup(),f=rendererFixture(),host=f.host(),body=host.children[0];
   const adapter=createStreetCharacterSprite(f.T,n,host,f.queueAsset,f.camera);
