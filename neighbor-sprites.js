@@ -193,7 +193,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
           vec2 neighborUv=vMapUv;
           float neighborCavity=0.0;
           if(neighborMouth>0.0){
-            vec2 p=vec2((vMapUv.x*16.0-neighborCell.x)*128.0,(1.0-(vMapUv.y*neighborRows-neighborCell.y))*192.0);
+            vec2 p=vec2((vMapUv.x*(neighborRows==1.0?1.0:16.0)-neighborCell.x)*128.0,(1.0-(vMapUv.y*neighborRows-neighborCell.y))*192.0);
             float f=clamp((p.x-neighborLip.x)/(neighborLip.y-neighborLip.x),0.0,1.0);
             float joined=pow(sin(f*3.14159265),2.0);
             float guard=exp(-pow((p.y-neighborLip.z)/4.0,4.0));
@@ -217,7 +217,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
     mesh.position.set(0,height*(PIVOT/CELL_HEIGHT-.5),0).applyQuaternion(mesh.quaternion);
   }
   return {
-    sync(now,hud,dialogue,reducedMotion){
+    sync(now,hud,dialogue,reducedMotion,detail=null){
       const dt=lastTime==null?0:Math.min(.1,Math.max(0,now-lastTime));lastTime=now;
       const running=!!hud?.started&&!hud.paused&&!document.hidden&&(!hud.busy||dialogue?.id===actor.id);
       const pose=neighborFrame(actor,playback,dialogue,dt,running,reducedMotion);lastPose=pose;
@@ -232,18 +232,28 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       sprite.visible=pose.visible;
       if(!pose.visible)return;
       for(const mesh of fallback)mesh.visible=false;
-      const rows=actor.jwdRole==='parent'?20:ROWS;
+      // Only frontal listening and talking cells share the standing registration.
+      const close=detail&&pose.row>=4&&pose.row<=6;
+      sprite.material.map=close?detail:texture;
+      const rows=close?1:actor.jwdRole==='parent'?20:ROWS;
+      mouthUniforms.neighborRows.value=rows;
       const sourceFrame=pose.row===5?0:pose.frame;
       const slot=(pose.row>=12?NOTEBOOK_OFFSETS[pose.row-12]:CLIP_OFFSETS[pose.row])+sourceFrame,column=slot%COLUMNS,atlasRow=Math.floor(slot/COLUMNS);
       const uv=sprite.geometry.attributes.uv,u0=column/COLUMNS,v0=1-(atlasRow+1)/rows;
       cameraRight.set(1,0,0).applyQuaternion(billboard);
       lastMirrored=neighborWorkMirrored(actor,pose.row,cameraRight);
       const left=lastMirrored?u0+1/COLUMNS:u0,right=lastMirrored?u0:u0+1/COLUMNS;
-      uv.setXY(0,left,v0+1/rows);uv.setXY(1,right,v0+1/rows);
-      uv.setXY(2,left,v0);uv.setXY(3,right,v0);uv.needsUpdate=true;
-      mouthUniforms.neighborCell.value.set(column,rows-atlasRow-1);
+      if(close){
+        uv.setXY(0,0,1);uv.setXY(1,1,1);uv.setXY(2,0,0);uv.setXY(3,1,0);
+        mouthUniforms.neighborCell.value.set(0,0);
+      }else{
+        uv.setXY(0,left,v0+1/rows);uv.setXY(1,right,v0+1/rows);
+        uv.setXY(2,left,v0);uv.setXY(3,right,v0);
+        mouthUniforms.neighborCell.value.set(column,rows-atlasRow-1);
+      }
+      uv.needsUpdate=true;
       const lip=neighborMouthProfile(actor,pose);
-      if(lip)mouthUniforms.neighborLip.value.set(...lip);
+      if(lip)mouthUniforms.neighborLip.value.set(...(close?MOUTHS[actor.jwdRole]:lip));
       mouthUniforms.neighborMouth.value=lip?pose.mouthOpen:0;
       align(sprite);
     },

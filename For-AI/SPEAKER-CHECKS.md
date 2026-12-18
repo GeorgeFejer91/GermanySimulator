@@ -18,7 +18,8 @@ A screenshot of one applicant cannot clear another speaker.
    its 200% zoom check. Keep test output local.
    For street rendering changes also run `node tools/check-street-detail.mjs output/site`
    and repeat with `--live` after deployment. Check the full-size officer on the main canvas.
-   Confirm that the walking figure and corner inset are absent. Compare the ticket, warning, resident and
+   Confirm that the officer's original body performs the gesture in the city, with
+   one visible officer and no inset. Compare the ticket, warning, resident and
    blocked texture captures under `output/playwright/detail-{after,live}/`.
    Check the shoe position and outstretched hand throughout the eight-frame
    gesture. The 1096 × 616 desktop at 1.75× must resolve to 1918 × 1078
@@ -29,7 +30,7 @@ A screenshot of one applicant cannot clear another speaker.
    supplies positions and speakers. It holds office captions open during PNG
    capture on slow hardware. Use the lifecycle suite for real-time transitions.
    Both suites exercise the real renderer and HUD.
-   At this release the 102 frames cover all 40 registered street identities in a
+   The 102 frames cover all 40 registered street identities in a
    new game, both Sandale walking atlases, all four counters, eight moving
    and three seated office characters, all four applicants and the other
    interaction cases.
@@ -37,6 +38,9 @@ A screenshot of one applicant cannot clear another speaker.
    of the rear wall for both entrance routes. Inspect both Sandale characters
    from hat to chin. Extra padding on their walking sheets must not push the
    face below the frame, even when the high-resolution request is delayed.
+   Inspect the foreground signals by the Bavarian speaker and the lampposts
+   near Herr Mietnachweis and Herr Fundsache. Check the same street mesh
+   before and after the sharper image arrives and again on dismissal.
    Also walk into each changed encounter in the running game. Cover German and
    English, voice on in a muted browser, captions without voice, speaker
    changes, interruption, dismissal, pause, re-entry and rotation. Use real
@@ -44,7 +48,7 @@ A screenshot of one applicant cannot clear another speaker.
    untested device or audio coverage explicitly.
 4. Repeat the affected interaction on the public build after deployment and
    check the deployed script, stylesheet and texture bytes against the package.
-   The release command compares all shipped conversation portraits, quiz
+   The release command compares all shipped street detail cells, conversation portraits, quiz
    portraits, applicant details and new witness recordings. Also run
    `node tools/playtest-street-voices.mjs --live` for spoken delivery.
    Repair failures and rerun before signing off.
@@ -56,9 +60,10 @@ A screenshot of one applicant cannot clear another speaker.
   expression and mouth in actual pixels. Require a clear, correctly identified
   face, natural skin and shadow detail, and a readable subtitle with usable
   actions. Look for intersections with notifications, signs, scenery, papers,
-  controls and the caption rail. For every quiz examiner, check the original
-  city mesh, its own moving lips and an unobstructed face. Keep the separate
-  portrait off the street and on the answer sheet only.
+  controls and the caption rail. For direct conversations and quiz prompts,
+  check the original city mesh, its own moving lips and an unobstructed face.
+  The player remains in the city even when outside the crop. Keep the separate
+  quiz portrait on the answer sheet only.
 - Cover ordinary residents, advisers, named dialogue, adult and child
   neighbors, tours and walking lines, police contact, quiz questions and
   feedback. The main shot follows the speaking actor. It must
@@ -81,6 +86,18 @@ A screenshot of one applicant cannot clear another speaker.
   navigation, player input or mission state.
 
 ## Automated failure conditions
+
+The street probe waits for the camera to settle on the active actor and checks
+the projected face, the city scene hierarchy, the player and the texture size.
+The 40 standard speakers use 512 × 640 full-body WebPs. The optional
+`details` table in the street manifest binds each to the matching ID and hash.
+The source is the corresponding front view from the resident or street speaker
+masters, Berlin street art or original standing sheets. Fit the opaque bounds
+to the 128 × 160 standing cell scaled by four, aligning the horizontal center
+and bottom edge. Keep full-cell UVs and scale the mouth axes with the texture.
+Neighbor front views are 512 × 768 and Sandale front views are 384 × 416.
+Keep the original action sheets for poses with different hand or body positions.
+Delay or block a request and check that the original actor stays visible.
 
 The browser probe verifies a 700-texel minimum for full-length desk textures,
 at least 60 CSS pixels and one backing pixel per CSS pixel for portrait widths,

@@ -25,11 +25,13 @@ export function createAtlasCharacterMouth(T,mesh,actor){
    frames=converted;
   }catch(error){definitionError=String(error.message||error)}
  }
- function sync(grid,pose,speech,paused=false){
+ function sync(grid,pose,speech,paused=false,detail=false){
   if(disposed)return false;
   prepare(grid);
   const row=pose?.spriteRow??0,col=pose?.spriteFrame??0,image=material.map?.image;
-  const selected=frames&&Number.isInteger(row)&&Number.isInteger(col)&&row>=0&&row<rows&&col>=0&&col<cols&&
+  const front=detail&&frames&&grid.mouthPaint.frames[0];
+  const selected=front&&image?.width===width*2&&image?.height===height*2?
+   {...front,axes:front.axes.map(n=>n*2)}:frames&&Number.isInteger(row)&&Number.isInteger(col)&&row>=0&&row<rows&&col>=0&&col<cols&&
    (image?.naturalWidth||image?.width)===cols*width&&(image?.naturalHeight||image?.height)===rows*height?frames[row*cols+col]:null;
   const speaking=!!(speech&&speech.actorId===actor.id&&speech.voiceId===actor.voiceId&&speech.cueToken&&speech.speechStatus==='playing'&&Number.isFinite(speech.mouthOpen));
   return paint.sync({texture:material.map,registration:selected,speaking,opening:speaking?speech.mouthOpen:0,paused:paused||speech?.paused===true});

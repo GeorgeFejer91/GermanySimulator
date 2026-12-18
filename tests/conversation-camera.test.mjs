@@ -62,17 +62,25 @@ test('featured mouth follows only the current speaker and decoded voice, includi
 
 function fixture(aspect=1.6){
   const camera=new T.PerspectiveCamera(48,aspect,.1,150);
-  const h=vm.createContext({T,camera,S:.02,bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});
+  const h=vm.createContext({T,camera,S:.02,ADULT_STREET_HEIGHT:1.8,CHILD_STREET_HEIGHT:1.088,bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});
   vm.runInContext(world.slice(world.indexOf('  const conversationView='),world.indexOf('  function prepareLevelExterior(')),h);
   function frame(actor,dt=1/60,shallow=false,bottom=1,reduced=false){
     camera.position.set(0,11.5,14);
     camera.lookAt(0,1,-2.7);
-    h.updateConversationCamera(actor,dt,0,0,0,shallow,bottom,reduced);
+    h.updateConversationCamera(actor,dt,0,0,bottom,reduced);
     camera.updateMatrixWorld();
     return camera.zoom;
   }
   return {camera,frame};
 }
+
+test('street conversations use the original city render without hiding or redrawing either character',()=>{
+  const sync=world.slice(world.indexOf('  },sync(){'),world.indexOf('  },layoutMissionPointer'));
+  assert.match(sync,/updateConversationCamera\(speaker,/);
+  assert.doesNotMatch(sync,/speakerPortrait|playerMesh\.visible\s*=|speakerDetail\(/);
+  assert.doesNotMatch(world,/\bspeakerPortrait\b/);
+  assert.equal(sync.match(/renderer\.render\(scene,camera\)/g)?.length,1);
+});
 
 test('a quiz frames the actual street body above the captions from either side of the player',()=>{
   for(const [aspect,bottom] of [[16/9,1],[390/844,.84],[844/390,.66],[844/390,337/390]]){
@@ -83,7 +91,7 @@ test('a quiz frames the actual street body above the captions from either side o
       const face=project(1.58),crown=project(1.8);
       assert.ok(Math.abs(face.x)<.01&&crown.y<.92&&face.y>1-bottom*.76);
       assert.ok(crown.y-project(0).y>bottom*1.25);
-      assert.ok(project(0).y>1-bottom*1.86,'feet above the caption rail');
+      assert.ok(project(1).y>1-bottom*1.45,'upper body above the caption rail');
       frame(null,1/60,false,bottom,true);
       assert.equal(camera.zoom,1);
       frame(actor,1/60,false,bottom,true);
@@ -103,14 +111,14 @@ test('the close-up eases in, reverses on dismissal, and restores the current cit
   assert.equal(frame(speaker,0),halfway);
   // A reversal should brake before changing direction, even on a quick dismissal.
   const next=frame(null);
-  assert.ok(next>=halfway&&next/halfway<1.025);
+  assert.ok(next>=halfway&&next/halfway<Math.exp(2.8/60));
   for(let i=0;i<60;i++)frame(null);
   assert.ok(camera.zoom<halfway);
   for(let i=0;i<240;i++)frame(speaker);
   assert.ok(camera.zoom>2.5);
   const full=camera.zoom;
   assert.ok(frame({x:400,y:0})<full);
-  for(let i=0;i<240;i++)frame(null);
+  for(let i=0;i<270;i++)frame(null);
   assert.equal(camera.zoom,1);
   assert.ok(camera.quaternion.equals(normal)&&camera.projectionMatrix.equals(projection));
   assert.equal(frame({x:400,y:0}),1);
@@ -125,8 +133,8 @@ test('zoom takes time in both directions and keeps the same pace at 30, 60 and 1
       for(let f=1;f<=4*fps;f++){
         const before=camera.zoom,zoom=frame(speaker,1/fps);
         const speed=Math.log(zoom/before)*fps*sign;
-        assert.ok(speed>=-1e-8&&speed<1.45,'out-of-range zoom speed: '+speed);
-        if(f===fps)assert.ok(zoom>1.1&&zoom<2.8);
+        assert.ok(speed>=-1e-8&&speed<2.8,'out-of-range zoom speed: '+speed);
+        if(f===fps)assert.ok(zoom>1.3&&zoom<8);
         if(f%(fps/2)===0)samples.push(zoom);
       }
     }
@@ -146,18 +154,20 @@ test('a change of speaker, rotated phone or delayed frame cannot snap the lens o
   assert.ok(Math.abs(Math.log(camera.zoom/oldZoom))<.01);
   assert.ok(oldAim.angleTo(camera.quaternion)<.002);
   for(let i=0;i<120;i++)frame(b);
-  assert.ok(camera.zoom>1.55&&camera.zoom<1.8);
+  assert.ok(camera.zoom>6&&camera.zoom<8);
 });
 
-test('both people fit across approach angles, portrait and shallow landscape',()=>{
+test('the lens follows the speaking person, even across a crowd or a change of height',()=>{
   for(const aspect of [1.6,390/844,844/390]){
-    for(const [x,y] of [[100,0],[-100,0],[0,105],[0,-105],[60,-60]]){
+    for(const [x,y] of [[100,0],[-100,0],[0,105],[0,-105],[60,-60]])for(const child of [false,true]){
       const {camera,frame}=fixture(aspect);
-      for(let f=0;f<120;f++)frame({x,y},1/30,aspect>2);
-      assert.ok(camera.zoom>1.45);
-      for(const [u,v] of [[0,0],[x,y]])for(const height of [0,2])for(const side of [-.45,.45]){
-        const p=new T.Vector3(u*.02+side,height,v*.02).project(camera);
-        assert.ok(Math.abs(p.x)<.95&&p.y<.85&&p.y>(aspect>2?-.32:-.6),JSON.stringify({aspect,x,y,p}));
+      const bottom=aspect>2?.69:.88,actor={x,y,jwdRole:child?'child':null},height=child?1.088:1.8;
+      for(let f=0;f<120;f++)frame(actor,1/30,false,bottom);
+      assert.ok(camera.zoom>4);
+      assert.deepEqual(camera.position.toArray(),[0,11.5,14]);
+      for(const h of [.48,.89,1])for(const side of [-.22,0,.22]){
+        const p=new T.Vector3(x*.02+side*height,h*height,y*.02).project(camera);
+        assert.ok(Math.abs(p.x)<(side?.95:.01)&&p.y<.96&&p.y>1-1.93*bottom,JSON.stringify({aspect,x,y,p}));
       }
     }
   }
@@ -173,13 +183,16 @@ test('speaker rays extend the live silhouette without contaminating exterior tra
   h.streetPlayerSightlineTargets=()=>null;
   assert.equal(h.conversationSightlines(null),null);
   const articulated=h.conversationSightlines({x:3,y:7});
-  assert.equal(articulated.length,8);
+  assert.equal(articulated.length,10);
   assert.deepEqual(articulated[0].toArray(),[1,4.2,2]);
   assert.deepEqual(articulated[6].toArray(),[3,5.8,7]);
   h.streetPlayerSightlineTargets=()=>player;
+  const wide=h.conversationSightlines({x:3,y:7,special:'bayern'});
+  assert.ok(wide[3].x<wide[1].x&&wide[4].x>wide[1].x);
+  assert.match(world,/buildingSlots.concat\(signSlots,gardenSlots,trafficLightSlots,lampSlots\)/);
   for(const [jwdRole,height] of [['parent',2],['child',1]]){
     const points=h.conversationSightlines({x:3,y:7,jwdRole});
-    assert.equal(points.length,3);assert.equal(points[0],player[0]);assert.equal(player.length,1);
+    assert.equal(points.length,5);assert.equal(points[0],player[0]);assert.equal(player.length,1);
     assert.deepEqual(points[1].toArray(),[3,4+height*.9,7]);
     assert.ok(points[2].y<points[1].y&&points[2].y>4);
   }

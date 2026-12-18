@@ -5,6 +5,14 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Direct conversations on the street · 18 December 2026
+
+- [x] On `codex/street-sprite-speaker` the city camera follows the actual person in direct dialogue, including quizzes. The same mesh takes a higher resolution standing texture and returns to regular street paint. The player remains in the scene. The quiz answer sheet, desk and office keep their own presentations.
+- [x] The 40 registered speakers use 512 × 640 images from the existing character masters. Four neighbors and two Sandale visitors use matching front views. Gestures and prop poses keep their own animation frames. Foreground lamps and signals fade along the speaker's sightlines. No change to movement, collisions, missions or voice selection.
+- [x] Checked 102 staged frames, delayed and missing textures, police gestures, the three-day campaign through the final desk and 51 geometry checks per viewport in desktop, portrait and landscape Chromium. Inspected the two lamppost cases and the Bavarian speaker again. The final texture table is separate from movement records to preserve their delivery hashes.
+- [x] In the package, E beside Herr Klein kept one mesh through 181 sampled dialogue frames, zoomed to 7.7× and returned to 1×. German G-B2-04 with Rüdiger used the same mesh at 128 × 160 and 512 × 640. Exercised keyboard approach, simulated speech timing, caption-only playback, interruption, re-entry and touch and keyboard answers. Used controlled starting positions and silent Chromium with phone emulation. No physical phone or listening check.
+- [ ] Check the final suite, independent camera and physics reports and the production receipt in local `output/street-focus-release.md`. The linked worktree uses the healthy offline repository. The test snapshot supplies the omitted authoring sources from the clean sibling at the same base. The local package shares unchanged binary files with the checkout to conserve disk space.
+
 ### Examiners speaking on the street · 18 December 2026
 
 - [x] On `codex/street-sprite-speaker`, `427f2afb` keeps the city mesh and its own speech cues for all nine examiners. Rüdiger now has a mouth registered to his standing sprite. `925b0c3e` measures the caption rail for short landscape screens. The answer sheet retains the dossier portrait.

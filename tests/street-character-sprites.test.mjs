@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as THREE from '../assets/vendor/three/0.186.0/build/three.core.js';
 import {ShaderChunk} from '../assets/vendor/three/0.186.0/build/three.module.min.js';
+import {createStreetDetail} from '../street-character-sprites.js';
 import {sampleStreetCharacterRig,orderStreetCharacterRigPacket,projectStreetCharacterRigPacket,STREET_RIG_LIMITS} from '../street-character-rig.js';
 import {registerStreetCharacterManifest,resolveStreetCharacter,requestStreetReaction,cancelStreetReaction,advanceStreetAnimation,createStreetCharacterSprite,createStreetCharacterCanvasSprite} from '../street-character-sprites.js';
 
@@ -37,6 +38,41 @@ function rendererFixture(){
   function host(){const group=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());group.add(body);return group}
   return {T,requests,textures,queue,queueAsset,finish,host,camera:new THREE.PerspectiveCamera()};
 }
+
+test('street detail sharpens the original mesh in place and releases it on speaker changes',async()=>{
+  const f=rendererFixture(),n=standingSetup(),host=f.host();
+  const paint=createStreetCharacterSprite(f.T,n,host,f.queueAsset,f.camera);
+  const task=f.queue.shift().task();await new Promise(resolve=>setImmediate(resolve));
+  const low=f.finish(0,128,160);await task;
+  const mesh=host.children.find(child=>child.userData.streetPaint),material=mesh.material;
+  const focus=createStreetDetail(f.T,f.queueAsset,a=>a);
+  const asset={file:'./assets/characters/street/detail/test.webp',width:512,height:640,sha256:'c'.repeat(64)};
+  assert.equal(focus(null),null);
+  assert.equal(f.queue.length,0);
+  assert.equal(focus(n,asset),null);
+  const initial=f.queue.shift().task();
+  assert.equal(focus(n,asset),null);
+  assert.equal(f.queue.length,0);
+  const first=f.finish(1,512,640);await initial;
+  const foot=mesh.position.clone();
+  paint.sync(true,true,focus(n,asset));
+  assert.equal(material.map,first);
+  assert.equal(mesh.material,material);
+  assert.ok(mesh.position.equals(foot));
+  assert.deepEqual(host.children.filter(m=>m.visible),[mesh]);
+  const next={id:'someone-else'};
+  assert.equal(focus(next,asset),null);
+  paint.sync();
+  assert.equal(material.map,low);
+  assert.equal(first.disposals,1);
+  const stale=f.queue.shift().task();
+  focus(null);
+  const late=f.finish(2,512,640);
+  assert.equal(await stale,false);
+  assert.equal(late.disposals,1);
+  assert.equal(material.map,low);
+  paint.dispose();
+});
 
 function canvasFixture(){
   const previous=globalThis.Image,requests=[],images=[],queue=[],draws=[];
@@ -338,7 +374,7 @@ test('manifest is lazy and deduplicated across admitted actors',async()=>{
   const priorFetch=globalThis.fetch,priorCast=globalThis.GermanySimulatorQuizCharacters;
   let calls=0;
   globalThis.GermanySimulatorQuizCharacters={characters:[{id:'test-person',voiceId:'quiz-test-person'}]};
-  globalThis.fetch=async url=>{calls++;assert.equal(url,'./assets/characters/street/manifest.json?v=20261217-quiz-sprite');return {ok:true,text:async()=>JSON.stringify(manifest())}};
+  globalThis.fetch=async url=>{calls++;assert.equal(url,'./assets/characters/street/manifest.json?v=20261218-street-focus');return {ok:true,text:async()=>JSON.stringify(manifest())}};
   try{
     registerStreetCharacterManifest({schemaVersion:1,characters:{}});
     const f=rendererFixture(),first=createStreetCharacterSprite(f.T,actor(),f.host(),f.queueAsset,f.camera),second=createStreetCharacterSprite(f.T,actor(),f.host(),f.queueAsset,f.camera);
@@ -554,7 +590,7 @@ test('public cold startup loads actual city metadata once before either factory,
     const cold=await import('../street-character-sprites.js?public-cold-city');
     const body=await readFile(new URL('./fixtures/street-legacy-candidate-manifest.json',import.meta.url),'utf8');
     let requests=0,respond;
-    globalThis.fetch=(url,options)=>{requests++;assert.equal(url,'./assets/characters/street/manifest.json?v=20261217-quiz-sprite');assert(options.signal);return new Promise(resolve=>respond=resolve)};
+    globalThis.fetch=(url,options)=>{requests++;assert.equal(url,'./assets/characters/street/manifest.json?v=20261218-street-focus');assert(options.signal);return new Promise(resolve=>respond=resolve)};
     const cityActor={id:'crowd-0',quizCharacterId:'hartmut-keller',voiceId:'quiz-hartmut-keller',x:885,y:1060};
     assert.equal(cold.resolveStreetCharacter(cityActor),null,'fresh ordinary city identity has no global alias bootstrap');
     const gate=cold.loadStreetCharacterManifest();assert.equal(cold.loadStreetCharacterManifest(),gate);assert.equal(requests,1);
@@ -607,7 +643,7 @@ test('ordinary city-key cold bootstrap needs only fetched test metadata, with no
     metadata.characters={'stadt-klaus-dieter-klein':{...person,id:'klaus-dieter-klein',actorId:'stadt-klaus-dieter-klein',aliases:[],name:'Test-only city identity metadata'}};
     metadata.fixturePurpose='Synthetic parser/registration fixture only; test.webp supplies no actual Klein artwork or live cast binding.';
     let requests=0;
-    globalThis.fetch=async url=>{requests++;assert.equal(url,'./assets/characters/street/manifest.json?v=20261217-quiz-sprite');return {ok:true,text:async()=>JSON.stringify(metadata)}};
+    globalThis.fetch=async url=>{requests++;assert.equal(url,'./assets/characters/street/manifest.json?v=20261218-street-focus');return {ok:true,text:async()=>JSON.stringify(metadata)}};
     const cityActor={id:'stadt-klaus-dieter-klein',voiceId:'stadt-klaus-dieter-klein',x:100,y:200};
     assert.equal(cold.resolveStreetCharacter(cityActor),null);
     assert.equal(cold.createStreetCharacterCanvasSprite(cityActor,f.queueAsset),null);

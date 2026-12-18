@@ -4,7 +4,7 @@ import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261106-horst-adult-v1';
 import {validateStreetMotionDelivery,createStreetMotionDelivery} from './street-motion-delivery.js?v=20261021-compact-motion';
-const MANIFEST_URL='./assets/characters/street/manifest.json?v=20261217-quiz-sprite';
+const MANIFEST_URL='./assets/characters/street/manifest.json?v=20261218-street-focus';
 const playbackByActor=new WeakMap(),texturesByThree=new WeakMap(),imagesByConstructor=new WeakMap(),fallbackByHost=new WeakMap();
 const rigDefinitions=new Map(),mouthDefinitions=new Map(),deliveryDefinitions=new Map(),rigForwards={down:[0,0,1],right:[1,0,0],up:[0,0,-1],left:[-1,0,0]};
 const rigCameraAxes=['right','up','forward'];
@@ -158,6 +158,15 @@ export function registerStreetCharacterManifest(manifest){
       validateImage(person.standing);
       if(person.standing.width!==person.cell[0]||person.standing.height!==person.cell[1])throw new RangeError('Street standing image must match the original cell');
     }
+    }
+    const detail=manifest.details?.[voiceId];
+    if(detail!==undefined){
+      validateImage(detail);
+      if(!person.standing||detail.file!=='./assets/characters/street/detail/'+voiceId+'.webp'||
+        detail.width!==person.cell[0]*4||detail.height!==person.cell[1]*4)
+        throw new TypeError('Street detail does not match the standing sprite');
+      // Keep motion authoring records byte-compatible with their delivery packs.
+      manifest.characters[voiceId]={...person,detail};
     }
     if(person.atlasMotion!==undefined)validateAtlasMotion(person);
     validateOcclusionSamples(person);
@@ -839,7 +848,7 @@ function acquireTexture(T,id,variant,atlas,signal){
   let entry=cache.get(key);
   if(!entry){
     entry={references:1,texture:null,promise:null,controller:signal?new AbortController():null};cache.set(key,entry);
-    const url=`${atlas.file}?v=${atlas.sha256}`;
+    const url=`${atlas.file}?v=${atlas.sha256||atlas.version}`;
     const load=(ok,fail)=>entry.controller?loadThreeTexture(T,url,entry.controller.signal).then(ok,fail):new T.TextureLoader().load(url,ok,undefined,fail);
     entry.promise=new Promise((resolve,reject)=>load(texture=>{
       if(texture.image?.width!==atlas.width||texture.image?.height!==atlas.height){texture.dispose();if(cache.get(key)===entry)cache.delete(key);reject(new RangeError('Street atlas dimensions do not match manifest'));return}
@@ -854,6 +863,35 @@ function acquireTexture(T,id,variant,atlas,signal){
     if(released)return;released=true;entry.references--;
     if(!entry.references){entry.controller?.abort();entry.texture?.dispose();if(cache.get(key)===entry)cache.delete(key)}
   }},signal);
+}
+
+// One optional texture for the current speaker. A late decode can never
+// replace the next actor's paint or keep a retired conversation alive.
+export function createStreetDetail(T,queueAsset,position){
+  let current=null;
+  return function focus(actor,asset){
+    if(current&&(actor!==current.actor||asset!==current.asset)){
+      current.retired=true;current.lease?.release();current=null;
+    }
+    if(!actor||!asset)return null;
+    if(!current){
+      const owner=current={actor,asset,retired:false,texture:null};
+      queueAsset(()=>position(actor),2,async({signal}={})=>{
+        if(owner.retired||signal?.aborted)return false;
+        try{
+          owner.lease=acquireTexture(T,actor.id,'detail',asset,signal);
+          const texture=await owner.lease.promise;
+          if(owner.retired||signal?.aborted)return false;
+          owner.texture=texture;
+          return true;
+        }catch(error){
+          if(!owner.retired)console.warn('Retaining original street texture',asset.file,error);
+          return false;
+        }
+      },owner);
+    }
+    return current.texture;
+  };
 }
 
 function faceStreetPaint(sprite,person,host,camera){
@@ -878,7 +916,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
   let motionJob=null,motionLease=null,motionRequested=false,motionSettled=false,motionFailed=false,motionError=null;
   let rig=null,rigLease=null;
   let mouth=null;
-  let delivery=null,movementTexture=null;
+  let delivery=null,movementTexture=null,showingDetail=false;
   let mouthPaintData=null,mouthDefinitionLease=null,mouthJob=null,mouthRequested=false,mouthSettled=false,mouthFailed=false,mouthError=null;
   const mouthSamples=new WeakMap();
   let occlusionPoints=null,atlasMotionLease=null;
@@ -903,10 +941,10 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
     },owner);
     return mouthJob;
   }
-  function syncMouth(pose,selection=null){
+  function syncMouth(pose,selection=null,standing=stage==='standing'){
     if(!mouth)return;
     if(pose.speechStatus==='playing'&&pose.speaking===true&&person.mouthPaint.file)prepareMouth();
-    const texture=sprite.material.map,standing=stage==='standing';
+    const texture=sprite.material.map;
     const source=standing?mouthPaintData?.standing:mouthPaintData?.frames?.[pose.slot];
     let registration=null;
     if(source){
@@ -936,16 +974,25 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
     }
     fallback=null;
   }
-  function sync(admit=true,front=false){
+  function sync(admit=true,front=false,detail=null,dialogueOpening=0){
     if(owner.retired||!sprite)return;
     let pose=person.atlasMotion&&stage==='motion'&&!atlasMotionLease&&playbackByActor.get(actor)?.atlasMotion?.person!==person?atlasNeutral(person):sample();
-    // Keep the examiner facing the player between gestures, even if the
+    // Keep the speaker facing the player between gestures, even if the
     // walking controller is already turning back to the original route.
     // Only the rendered cell changes. Its own mouth uses the live cue.
     if(front&&stage==='motion'&&person.atlasMotion&&pose.clip!=='reaction')
       pose={...pose,slot:atlasNeutral(person).slot};
     sprite.visible=pose.visible!==false;
-    if(stage==='rig'){
+    const wasDetailed=showingDetail;
+    showingDetail=!!(front&&detail&&stage!=='rig'&&pose.clip!=='reaction');
+    if(showingDetail){
+      // The four-times cell has the same normalized UVs, pivot and mouth.
+      // Only the texture changes. Keep this mesh and its live depth shader.
+      sprite.material.map=detail;
+      applyPose(sprite,person,pose,host,camera,true);
+      // Older dialogue can own the camera without a native animation cue.
+      syncMouth(dialogueOpening>0?{...pose,speechStatus:'playing',speaking:true,mouthCue:dialogueOpening}:pose,null,true);
+    }else if(stage==='rig'){
       try{applyThreeRig(sprite,rig,actor,host,camera)}
       catch(cause){
         failed=motionFailed=true;error=motionError=String(cause?.message||cause);
@@ -957,10 +1004,14 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
       const selection=stage==='motion'?delivery?.pick(pose.slot):null;
       if(delivery&&stage==='motion'&&!selection){
         // A pending reaction holds the previous texture cell, never its viewing angle.
-        faceStreetPaint(sprite,person,host,camera);
+        if(wasDetailed){
+          const neutral=atlasNeutral(person);
+          sprite.material.map=movementTexture;
+          applyPose(sprite,person,neutral,host,camera,false,delivery.pick(neutral.slot));
+        }else faceStreetPaint(sprite,person,host,camera);
         mouth?.sync({texture:sprite.material.map,registration:null,opening:0,speaking:false});return;
       }
-      if(selection)sprite.material.map=selection.image||movementTexture;
+      sprite.material.map=selection?.image||movementTexture||sprite.userData.standingTexture;
       applyPose(sprite,person,pose,host,camera,stage==='standing',selection);syncMouth(pose,selection);
       if(selection&&!selection.image)delivery.releaseUnused();
     }
@@ -1040,7 +1091,8 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
       sprite=new T.Mesh(initialGeometry,initialMaterial);initialGeometry=null;initialMaterial=null;
       if(!person.motionRig)installSpriteDepth(T,sprite,[(person.pivot[0]-person.cell[0]/2)*scale,(person.cell[1]/2-person.pivot[1])*scale,0]);
       if(person.mouthPaint)mouth=attachStreetCharacterMouth(T,sprite.material);
-      if(person.motionRig){sprite.frustumCulled=false;sprite.userData.standingTexture=texture}
+      sprite.userData.standingTexture=texture;
+      if(person.motionRig)sprite.frustumCulled=false;
       sprite.name=`${person.name||id} painted street character`;sprite.userData.streetPaint=true;host.add(sprite);
       fallback=fallbackByHost.get(host);
       if(!fallback){fallback={meshes:host.children.filter(mesh=>!mesh.userData.streetPaint).map(mesh=>({mesh,visible:mesh.visible})),sprites:new Set()};fallbackByHost.set(host,fallback)}

@@ -18,11 +18,11 @@ import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v
 import {createCityDaylight} from './city-daylight.js';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261217-closeup';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261218-street-focus';
 import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
-import {createAtlasCharacterMouth} from './atlas-character-mouth.js';
-import {loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261217-quiz-sprite';
+import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261218-street-focus';
+import {createStreetDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-street-focus';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -401,7 +401,14 @@ function showRendererFailure(error){
   function pedestrianSign(s){const g=new T.Group(),post=new T.Mesh(new T.CylinderGeometry(.035,.045,1.55,8),M.metal);post.position.y=.775;g.add(post);box(.58,.58,.06,M.cross,0,1.64,0,g);box(.48,.48,.07,M.blue,0,1.64,.04,g);const tri=new T.Mesh(new T.ConeGeometry(.19,.38,3),M.cross);tri.rotation.z=Math.PI;tri.position.set(0,1.64,.09);g.add(tri);g.position.set(X(s.x),0,Z(s.y));g.rotation.y=(s.turn||0)*Math.PI/2;world.add(g)}
   bridge.crossingSigns.forEach(pedestrianSign);
   const trafficLightSlots=[];
-  function pedestrianLight(light){const g=new T.Group(),post=new T.Mesh(new T.CylinderGeometry(.035,.045,1.45,8),M.metal),red=new T.MeshBasicMaterial({color:0xdf332c}),green=new T.MeshBasicMaterial({color:0x284b31});post.position.y=.725;g.add(post);box(.42,.82,.22,M.dark,0,1.62,0,g);const redLamp=new T.Mesh(new T.SphereGeometry(.115,10,7),red),greenLamp=new T.Mesh(new T.SphereGeometry(.115,10,7),green);redLamp.position.set(0,1.82,.13);greenLamp.position.set(0,1.44,.13);g.add(redLamp,greenLamp);if(light.sign){box(.46,.46,.06,M.cross,0,2.26,0,g);box(.37,.37,.07,M.blue,0,2.26,.04,g);const tri=new T.Mesh(new T.ConeGeometry(.145,.29,3),M.cross);tri.rotation.z=Math.PI;tri.position.set(0,2.26,.09);g.add(tri)}g.position.set(X(light.x),0,Z(light.y));g.rotation.y=(light.turn||0)*Math.PI/2;world.add(g);trafficLightSlots.push({light,red,green})}
+  function pedestrianLight(light){const g=new T.Group(),post=new T.Mesh(new T.CylinderGeometry(.035,.045,1.45,8),M.metal),red=new T.MeshBasicMaterial({color:0xdf332c}),green=new T.MeshBasicMaterial({color:0x284b31});post.position.y=.725;g.add(post);box(.42,.82,.22,M.dark,0,1.62,0,g);const redLamp=new T.Mesh(new T.SphereGeometry(.115,10,7),red),greenLamp=new T.Mesh(new T.SphereGeometry(.115,10,7),green);redLamp.position.set(0,1.82,.13);greenLamp.position.set(0,1.44,.13);g.add(redLamp,greenLamp);if(light.sign){box(.46,.46,.06,M.cross,0,2.26,0,g);box(.37,.37,.07,M.blue,0,2.26,.04,g);const tri=new T.Mesh(new T.ConeGeometry(.145,.29,3),M.cross);tri.rotation.z=Math.PI;tri.position.set(0,2.26,.09);g.add(tri)}g.position.set(X(light.x),0,Z(light.y));g.rotation.y=(light.turn||0)*Math.PI/2;world.add(g);
+    // Lamps can sit directly in front of a speaker. Isolate their materials
+    // so only the obstructing signal fades, including its animated lamps.
+    const slot={light,group:g,materials:new Set(),opacity:1};
+    registerMaterials(g,slot);
+    slot.red=redLamp.material;slot.green=greenLamp.material;
+    trafficLightSlots.push(slot);
+  }
   (bridge.trafficLights||[]).forEach(pedestrianLight);
   const cityModelRoot="./assets/models/city-kit/",cityModelUrl=file=>cityModelRoot+file+".glb?v=20260926-city1";
   const germanPropUrl=file=>"./assets/models/german-props/"+file+".glb?v=20260929-props1";
@@ -546,6 +553,7 @@ function showRendererFailure(error){
         const c=m.clone();
         c.userData.baseOpacity=m.opacity;c.userData.baseTransparent=m.transparent;c.userData.baseDepthWrite=m.depthWrite;
         if(c.name==="window-glass")slot.lightWindow?.(c);
+        if(c.name==="lamp-glass")daylight.lamp(c);
         copies.set(m,c);slot.materials.add(c);return c;
       };
       o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);
@@ -1127,16 +1135,18 @@ function showRendererFailure(error){
   }
   fence(bridge.policeGarden);
   // Use each road's already-offset coordinates: the old raw-city lamp list missed the rail gutter.
-  const lampGlass=mat(0xb2b1a2,.35);
-  daylight.lamp(lampGlass);
+  const lampSlots=[],lampGlass=mat(0xb2b1a2,.35);
+  lampGlass.name="lamp-glass";
   function lightStreetlamp(model){
     if(!detailPropLoader)art.dress(model,"streetlamp");
-    model.traverse(node=>{if(node.material?.name==="lamp-glass")daylight.lamp(node.material)});
   }
   bridge.roads.filter(r=>r.w>r.h&&!r.localOnly).forEach((r,row)=>[700,1450,2800,4050,5200,6750,8300].filter((_,i)=>row===0||i!==1).forEach(x=>{
     const g=new T.Group(),fallback=new T.Group(),p=new T.Mesh(new T.CylinderGeometry(.04,.05,2.5,8),M.metal);p.position.y=1.25;fallback.add(p);box(.45,.05,.05,M.metal,.12,2.4,0,fallback);
     box(.22,.075,.16,lampGlass,.24,2.34,0,fallback);
-    g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75},null,lightStreetlamp);
+    g.add(fallback);g.position.set(X(r.x+x),0,Z(r.y-sidewalk*.72));world.add(g);
+    const slot={group:g,materials:new Set(),opacity:1};
+    registerMaterials(g,slot);lampSlots.push(slot);
+    installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75},null,lightStreetlamp,slot);
   }));
   (bridge.trees||[]).forEach(({x,y},i)=>{const g=new T.Group(),fallback=new T.Group(),tr=new T.Mesh(new T.CylinderGeometry(.12,.16,1.3,7),mat(0x65594a));tr.position.y=.65;fallback.add(tr);const crown=new T.Mesh(new T.IcosahedronGeometry(.75,1),mat(0x4e5949));crown.position.y=1.7;fallback.add(crown);g.add(fallback);g.position.set(X(x),0,Z(y));g.rotation.y=i*2.39996;world.add(g);installCityModel(g,fallback,"deciduous-tree",{x:1.5,y:3.3,z:1.5})});
   const desktopBillboards={matches:!amtDirectRoute&&matchMedia("(min-width: 700px)").matches};
@@ -1464,14 +1474,24 @@ function showRendererFailure(error){
     return sprite;
   }
   function npcAppearance(n){return n.jwdRole?jwdCharacter(n):npcSprite(n)||character(n.special||n.politician?"npc":"adult")}
-  function syncAtlasSprite(q,o,height,front=false){
+  function syncAtlasSprite(q,o,height,front=false,detail=null){
     const ground=bridge.stationElevation(o.x,o.y),p=q.userData.plantedHeight;
     atlasDepthFoot.set(X(o.x),ground,Z(o.y));
     q.quaternion.copy(citySpriteFacing(camera,atlasDepthFoot,!q.userData.adultStreet&&!q.userData.streetFallbackHeight));
     q.position.set(0,p??height,0).applyQuaternion(q.quaternion).add(atlasDepthFoot);
     if(q.userData.streetFallbackHeight)return;
+    if(q.userData.atlasMouth)q.material.map=atlasTextureCache.get(o.spriteKind);
     const source=bridge.getNpcSpriteCanvas?.(o.spriteKind||o.special);if(source&&q.material.map.image!==source){q.material.map.image=source;q.material.map.needsUpdate=true}
     const grid=q.userData.grid,frame=front?0:o.spriteFrame||0,row=front?0:o.spriteRow||0,flip=!front&&!!o.spriteFlip;
+    if(detail){
+      q.material.map=detail;
+      if(q.userData.spriteFrame!==-2){
+        q.geometry.attributes.uv.copyArray(q.userData.baseUv);q.geometry.attributes.uv.needsUpdate=true;
+        q.userData.spriteFrame=-2; // Restore atlas UVs on the first frame back.
+      }
+      q.userData.atlasMouth.sync(grid,o,bridge.getStreetSpeech?.(o),bridge.getHUDState?.()?.paused===true,true);
+      return;
+    }
     if(q.material.userData.opening)q.material.userData.opening.value=front?bridge.getConversationOpening(o):0;
     if(frame!==q.userData.spriteFrame||row!==q.userData.spriteRow||flip!==q.userData.spriteFlip){const uv=q.geometry.attributes.uv,base=q.userData.baseUv,u0=frame/grid.cols,v0=1-(row+1)/grid.rows;for(let i=0;i<uv.count;i++){const bx=base[i*2],by=base[i*2+1];uv.setXY(i,u0+(flip?1-bx:bx)/grid.cols,v0+by/grid.rows)}uv.needsUpdate=true;q.userData.spriteFrame=frame;q.userData.spriteRow=row;q.userData.spriteFlip=flip}
     if(grid.groundProjection)projectBillboardFeet(q,camera,ground+.012);
@@ -1575,7 +1595,7 @@ function showRendererFailure(error){
       if(motionAllowed&&streetPaintManifest[id].standingOnly!==true&&current.paint.inspect().loaded)current.paint.prepareMotion();
     });
   }
-  function syncStreetPaint(root,actor,dt,front=false){
+  function syncStreetPaint(root,actor,dt,front=false,detail=null){
     const view=root.userData.streetPaintView;if(!view)return false;
     const hud=bridge.getHUDState?.(),paused=document.hidden||!!hud?.paused||hud?.started===false;
     const dx=actor.x-view.x,dy=actor.y-view.y;
@@ -1589,7 +1609,8 @@ function showRendererFailure(error){
     }
     if(!acceptsStreetSimulation(actor)||!inspectStreetSimulation(actor).owned)advanceStreetAnimation(actor,paused||dt<=0?0:Math.hypot(dx,dy),Math.max(0,Math.min(.1,dt)),options);
     view.host.position.set(X(actor.x),bridge.stationElevation(actor.x,actor.y),Z(actor.y));
-    view.paint.sync(true,front);
+    const opening=front&&detail&&!speech?bridge.getConversationOpening?.(actor):0;
+    view.paint.sync(true,front,detail,opening);
     const loaded=view.paint.inspect().loaded;
     if(loaded){root.userData.worldX=actor.x;root.userData.worldY=actor.y;}
     view.host.visible=loaded&&view.fallbackVisible;root.visible=loaded?false:view.fallbackVisible;
@@ -1607,15 +1628,21 @@ function showRendererFailure(error){
     });
     return ready;
   }
-  // Share the original paint, pose and mouth clock with the close-up.
-  const speakerPortrait=createStreetPortraitDisplay({THREE:T,renderer});
+  // Focus the existing body in the city. Only the answer sheet owns a portrait.
+  const extraDetails=new Map();
+  for(const name of ['heiko','inga','schwabingen','theodore','towelMan','towelWoman']){
+    const tourist=name.startsWith('towel');
+    extraDetails.set(name,{file:'./assets/characters/street/detail/'+name+'.webp',width:tourist?384:512,height:tourist?416:768,version:'20261218-street-focus'});
+  }
+  const streetDetail=createStreetDetail(T,queueCityAsset,actor=>({x:X(actor.x),z:Z(actor.y)}));
+  addEventListener('pagehide',()=>streetDetail(null));
   const touchDock=document.querySelector('.control-dock');
   const captionRail=document.getElementById('english-subtitle');
-  let shotBottom=1,examinerBottom=1;
+  let shotBottom=1;
   function fitConversation(){
     const dock=touchDock.getBoundingClientRect();
-    shotBottom=dock.height?dock.top/innerHeight:1;
-    examinerBottom=Math.min(shotBottom,captionRail.getBoundingClientRect().top/innerHeight);
+    const rail=captionRail.getBoundingClientRect();
+    shotBottom=Math.min(dock.height?dock.top/innerHeight:1,rail.height?rail.top/innerHeight:1);
   }
   const shotBounds=new ResizeObserver(fitConversation);
   shotBounds.observe(touchDock);
@@ -1638,6 +1665,7 @@ function showRendererFailure(error){
   }
   function displayedStreetRoot(root){const view=root.userData.streetPaintView;return view?.host.visible?view.host:root}
   const speakerHead=new T.Vector3(),speakerChest=new T.Vector3();
+  const speakerLeft=new T.Vector3(),speakerRight=new T.Vector3();
   const silhouette=[[0,0.2],[0,0.65],[0,0.9],[-0.12,0.9],[0.12,0.9],[0,1.4]];
   const bodyTargets=silhouette.map(()=>new T.Vector3());
   function conversationSightlines(speaker){
@@ -1652,7 +1680,11 @@ function showRendererFailure(error){
     const ground=bridge.stationElevation(speaker.x,speaker.y);
     speakerHead.set(X(speaker.x),ground+height*.9,Z(speaker.y));
     speakerChest.copy(speakerHead);speakerChest.y-=height*.22;
-    return [...(points||bodyTargets),speakerHead,speakerChest];
+    // Narrow poles can cover just one eye. The featured cast has wider heads.
+    const side=height*(speaker.special ? .14 : .05);
+    speakerLeft.copy(speakerHead);speakerLeft.x-=side;
+    speakerRight.copy(speakerHead);speakerRight.x+=side;
+    return [...(points||bodyTargets),speakerHead,speakerChest,speakerLeft,speakerRight];
   }
   function streetPlayerSightlineTargets(){
     const view=playerMesh.userData.streetPaintView;
@@ -1766,7 +1798,7 @@ function showRendererFailure(error){
   bridge.getNPCs().forEach(n=>{const q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)});
   bridge.pickups.forEach(p=>{const q=pickup(p);scene.add(q);pickupMeshes.set(p,q)});
   const buildingSightline=new T.Raycaster(),sightlineTarget=new T.Vector3(),sightlineDirection=new T.Vector3();
-  const streetOccluders=buildingSlots.concat(signSlots,gardenSlots);
+  const streetOccluders=buildingSlots.concat(signSlots,gardenSlots,trafficLightSlots,lampSlots);
   let previousOcclusionTime=performance.now();
   function buildingObstructsPlayer(slot,paintTargets=null){
     const px=X(bridge.player.x),pz=Z(bridge.player.y),ground=bridge.stationElevation(bridge.player.x,bridge.player.y);
@@ -2687,36 +2719,29 @@ function showRendererFailure(error){
   // Pitch, yaw, log magnification and blend with the current city view.
   const conversationView=new T.Vector4(0,0,0,0),conversationVelocity=new T.Vector4(0,0,0,0);
   const conversationTarget=new T.Vector4(),conversationStep=new T.Vector4(),cityAngles=new T.Euler(0,0,0,'YXZ');
-  function updateConversationCamera(actor,dt,px,pz,elevation,shallow,bottom=1,reduced=false){
+  function updateConversationCamera(actor,dt,px,pz,bottom=1,reduced=false){
     const view=conversationView,velocity=conversationVelocity;
     if(!actor&&!view.w)return;
     const goal=conversationTarget.set(0,0,0,0);
     const dx=actor?X(actor.x)-px:0,dz=actor?Z(actor.y)-pz:0;
     if(actor&&Math.hypot(dx,dz)<=145*S){
-      const dy=bridge.stationElevation(actor.x,actor.y)-elevation;
-      if(actor.quizCharacterId){
-        // Keep the eye and the examiner's feet fixed. Aim at the street sprite
-        // and fit the whole figure in the space above the touch controls.
-        const x=px+dx-camera.position.x,y=elevation+dy+.95-camera.position.y,z=pz+dz-camera.position.z;
-        const distance=Math.hypot(x,y,z),flat=Math.hypot(x,z);
-        const span=Math.max(1.94/Math.max(.48,bottom),1.02/camera.aspect);
-        const fit=distance*Math.tan(camera.fov*Math.PI/360)*2/span;
-        const pitch=Math.atan2(y,flat)-Math.atan((1-bottom)*span/(2*distance));
-        goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
-      }else{
-        const width=1.35+Math.abs(dx),height=2+Math.abs(dy)+.6*Math.abs(dz);
-        const fit=Math.max(1,Math.min(3.32,12*camera.aspect/width,(shallow?6.8:8)/height));
-        const x=px+dx/2-camera.position.x,y=elevation+.9+dy/2-camera.position.y,z=pz+dz/2-camera.position.z;
-        const pitch=Math.atan2(y,Math.hypot(x,z))-Math.atan((shallow ? .11 : .045)/fit);
-        goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
-      }
+      // Pan to the actual speaker's upper body and narrow the field of view.
+      // Neither the eye, the feet nor the scale of either character moves.
+      const height=actor.jwdRole==='child'?CHILD_STREET_HEIGHT:ADULT_STREET_HEIGHT;
+      const x=px+dx-camera.position.x,z=pz+dz-camera.position.z;
+      const y=bridge.stationElevation(actor.x,actor.y)+height*(actor.special ? .8 : .69)-camera.position.y;
+      const distance=Math.hypot(x,y,z),flat=Math.hypot(x,z);
+      const span=Math.max(height*(actor.special?1.36:.76)/Math.max(.48,bottom),height*.56/camera.aspect);
+      const fit=distance*Math.tan(camera.fov*Math.PI/360)*2/span;
+      const pitch=Math.atan2(y,flat)-Math.atan((1-bottom)*span/(2*distance));
+      goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
     }
     // A critically damped spring retains velocity on interruptions. Reach 95% in
-    // about 1.5 s, and slow down after dropped frames instead of jumping ahead.
+    // about 1.7 s, and slow down after dropped frames instead of jumping ahead.
     if(reduced){
       view.copy(goal);velocity.set(0,0,0,0);
     }else if(dt>0){
-      const rate=3.2,step=Math.min(dt,1/30),decay=Math.exp(-rate*step);
+      const rate=2.8,step=Math.min(dt,1/30),decay=Math.exp(-rate*step);
       view.sub(goal);
       const change=conversationStep.copy(view).multiplyScalar(rate).add(velocity).multiplyScalar(step);
       view.add(change).multiplyScalar(decay);
@@ -2798,12 +2823,11 @@ function showRendererFailure(error){
     const inCity=!level?.active&&!amtDirectRoute&&!buildingLevels.active&&!buildingLevels.office&&!jobcenter.active&&!campaign?.desk;
     const actor=inCity&&!document.hidden&&!window.GermanyHUD?.paused&&bridge.getConversationActor?.();
     const speaker=actor&&Math.hypot(actor.x-bridge.player.x,actor.y-bridge.player.y)<=145?actor:null;
-    const examiner=!!speaker?.quizCharacterId;
-    const onStreet=examiner&&npcMeshes.get(speaker)?.userData.streetPaintView?.host.visible;
-    const focused=(examiner?onStreet:!amtReducedMotion.matches)?speaker:null;
+    const detail=speaker&&(streetPaintManifest?.[registeredStreetPaint(speaker)]?.detail||
+      extraDetails.get(speaker.sandale?speaker.spriteKind:speaker.jwdRole==='child'?'theodore':neighborDetails[speaker.jwdRole]));
+    const focusTexture=streetDetail(speaker,detail);
     if(streetCloseup!==!!speaker){streetCloseup=!!speaker;app.classList.toggle("face-to-face",streetCloseup);resize(true)}
     canvas.classList.toggle("speaking",!!(speaker||campaign?.desk||level?.active&&level.characterMood||bridge.getQuizActor?.()));
-    if(!speaker||examiner)speakerPortrait.clear();
     if(!cityModelsEnabled()||jobcenter.active||buildingLevels.office)releaseStreetPaintViews();
     if(!bridge.getQuizActor?.()||document.hidden||window.GermanyHUD?.paused||buildingLevels.active||buildingLevels.office||jobcenter.active||window.BuergeramtLevel?.active||amtDirectRoute)quizPortrait.clear();
     if(buildingLevels.render()){showMissionPointer(false);previousOcclusionTime=presentationNow;return}
@@ -2846,7 +2870,7 @@ function showRendererFailure(error){
     parkCameraFrame+=(parkTarget-parkCameraFrame)*(1-Math.exp(-6*cameraStep));previousCameraTime=now;
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
     if(Math.max(lawPickupCameraFrame,neighborTourCameraFrame)>.001)camera.rotateX(-.16*Math.max(lawPickupCameraFrame,neighborTourCameraFrame));
-    updateConversationCamera(focused,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,playerElevation,shallowPhone,examinerBottom,amtReducedMotion.matches);
+    updateConversationCamera(speaker,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,shotBottom,amtReducedMotion.matches);
 
     syncNeighborHalo();
     syncSurveyTape();
@@ -2859,13 +2883,16 @@ function showRendererFailure(error){
       let q=npcMeshes.get(n),kind=n.special||n.spriteKind;
       if(kind&&!q?.userData[kind+"Sprite"]&&!q?.userData.streetPaintView?.paint.inspect().loaded){const sprite=npcSprite(n);if(sprite){if(q){if(q.userData.streetPaintView){sprite.userData.streetPaintView=q.userData.streetPaintView;delete q.userData.streetPaintView}retireNpcMesh(q)}q=sprite;scene.add(q);npcMeshes.set(n,q)}}
       if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
-      if(syncStreetPaint(q,n,presentationDt,examiner&&speaker===n))return;
-      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches)}
+      if(syncStreetPaint(q,n,presentationDt,speaker===n,speaker===n?focusTexture:null))return;
+      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches,speaker===n?focusTexture:null)}
       else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,speaker===n);
       else if(q.userData.merkelSprite)syncMerkel(q,n,speaker===n);
       else if(q.userData.bayernSprite)syncBayern(q,n,speaker===n);
       else if(q.userData.aliceSprite)syncAlice(q,n,speaker===n);
-      else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"])syncAtlasSprite(q,n,1.21);
+      else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"]){
+        const facing=n.sandale&&speaker===n&&!n.characterInteraction;
+        syncAtlasSprite(q,n,1.21,facing,facing?focusTexture:null);
+      }
       else if(q.userData.grid)syncAtlasSprite(q,{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip},1.21);
       else syncChar(q,n);
     });
@@ -2887,23 +2914,8 @@ function showRendererFailure(error){
     updateGroupVisibility();
     livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
     updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);
-    const mesh=speaker&&!examiner&&speakerMesh(speaker);
-    const shot=speaker&&!examiner&&speakerPortrait.update(mesh,speaker,now/1000,speakerDetail(speaker),{
-      aspect:camera.aspect,bottom:shotBottom,progress:amtReducedMotion.matches?1:conversationView.w
-    });
-    if(shot||onStreet){
-      // Only a separate portrait replaces its actor. A quiz renders the
-      // original speaker in the city, with its own depth, pose and mouth.
-      const playerVisible=playerMesh.visible;
-      if(shot)mesh.visible=false;
-      playerMesh.visible=false;
-      try{renderer.render(scene,camera)}
-      finally{if(shot)mesh.visible=true;playerMesh.visible=playerVisible}
-      if(shot)speakerPortrait.draw();
-    }else{
-      renderer.render(scene,camera);
-      if(missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
-    }
+    renderer.render(scene,camera);
+    if(!speaker&&missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     syncQuizPortrait(now);
   },layoutMissionPointer,inspectAssets,setAmtQr,get denkmalProfileIndex(){return denkmal?.index??0},get denkmal(){return denkmal?.inspect()??null},get amtLipSplat(){return amtMouthSplat?.inspect()||null},get amtGaussian(){return amtGaussian.inspect()},get amtCinematicReady(){const status=amtOmenSplat?.inspect();return amtOmenSkipped||!!status?.ready||!!status?.failure},get amtOmenSplat(){return {visit:amtOmenVisit,loading:!!amtOmenRequest,skipped:amtOmenSkipped,failure:amtOmenFailure,...(amtOmenSplat?.inspect()||{ready:false,visible:false})}},get amtOmenStaging(){return {isolation:amtIsolation.value,environmentVisible:amtEnvironment.visible}},get amtOffice(){return officeDetail?.inspect()||null},get amtCharacters(){return [...amtCharacters.map(actor=>({name:actor.name,id:actor.animationId??actor.id,...amtSnapshot(actor),frame:actor.frame,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value})),...amtMoving.map(actor=>({name:actor.id,...amtSnapshot(actor),frame:actor.cell,loaded:!!actor.mesh.material.map?.image,mapped:!!actor.mesh.material.map,visible:actor.mesh.visible,detail:actor.mesh.material.map===actor.detail||actor.mesh.material.map===actor.walkDetail||actor.mesh.material.map===actor.turnDetail,turnPrepared:!!actor.turnDetail,turnReady:!!actor.turnDetail?.image,texelHeight:actor.mesh.material.map?.image?.height||0,breath:actor.mesh.material.userData.breath.value,tint:actor.mesh.material.color.getHexString(),position:[actor.mesh.position.x,actor.mesh.position.z]}))]}};
   app.classList.add("three-ready");

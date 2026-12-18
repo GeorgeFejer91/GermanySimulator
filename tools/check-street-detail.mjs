@@ -1,4 +1,4 @@
-// Inspect what reaches the main camera at desktop display scaling, not just the portrait canvas.
+// Inspect the street body in the main city camera at desktop and mobile display scaling.
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -24,7 +24,7 @@ try{
   if(!live)await page.route('https://**',route=>route.abort());
   for(const [file,mark,access] of [
    ['game.js','requestAnimationFrame(loop);\n})();','window.city={state,npcs,player,nextDialogue,openDialogue,stopSpeech,policeContact,getConversationActor,requestCharacterReaction};'],
-   ['world3d.js','window.Germany3D={','window.lens={camera,renderer,policePaint,speakerPortrait,speakerMesh,speakerDetail};']
+   ['world3d.js','window.Germany3D={','window.lens={camera,renderer,policePaint,speakerMesh,registeredStreetPaint,scene,playerMesh,conversationVelocity};']
   ]){
    const code=readFileSync(join(root,file),'utf8').replace(/\r\n/g,'\n');
    assert.ok(code.includes(mark),file);
@@ -66,7 +66,7 @@ try{
      city.policeContact({x:player.x-24,y:player.y+7,facing:0,phase:0,policeVariant:role==='warning'?'female':'male'});
     }
    },role);
-   await wait(()=>lens.camera.zoom>2.2&&lens.speakerPortrait.inspect().active&&lens.speakerPortrait.inspect().detail&&lens.speakerPortrait.inspect().detail!=='live');
+   await wait(()=>lens.camera.zoom>4&&lens.conversationVelocity.length()<.05&&lens.speakerMesh(city.getConversationActor())?.visible);
    if(!before&&role!=='missing'&&role!=='resident')await wait(()=>lens.speakerMesh(city.getConversationActor()).userData.closeup);
    if(role!=='resident'){
     if(!mobile)await wait(()=>lens.camera.zoom>3.18);
@@ -84,16 +84,17 @@ try{
      window.resumeGesture=()=>{lens.policePaint.update=update};
      return true;
     });
-   }else await page.waitForTimeout(1400);
+   }else await wait(()=>lens.speakerMesh(city.getConversationActor()).material.map.image.width===512);
    const data=await page.evaluate(()=>{
     const actor=city.getConversationActor(),mesh=lens.speakerMesh(actor);
     const uv=mesh.geometry.attributes.uv,t=mesh.material.map.image;
-    const shot=lens.speakerPortrait.inspect();
+    if(mesh.parent.parent!==lens.scene||!mesh.parent.visible||!lens.playerMesh.visible||Germany3D.quizPortrait.active)
+     throw Error('Expected only the live city bodies during speech');
     const p=lens.policePaint.inspect().actors.find(a=>a.pose?.row>=5);
     const result={vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio,w:lens.renderer.domElement.width,
      h:lens.renderer.domElement.height,zoom:lens.camera.zoom,detail:mesh.userData.closeup||null,
      map:[t.width,t.height],cell:Math.round(t.height*Math.abs(uv.getY(0)-uv.getY(2))),
-     actor:shot.detail,readback:shot.rgbaBytes,source:lens.speakerDetail(actor).texture.image.width,
+     actor:lens.registeredStreetPaint(actor)||'patrol-'+actor.policeVariant,source:t.width,
      pose:p?.pose,keys:p?Object.fromEntries(keysSeen):undefined};
     return result;
    });
@@ -101,12 +102,14 @@ try{
    console.log(label,JSON.stringify({...data,keys:undefined}));report.push({label,...data});
    await page.screenshot({path:join(out,label+'.png')});
    if(!before){
-    assert.equal(data.readback,0);
     assert.ok(data.w*data.h<=2400000&&data.w>normal);
     if(!mobile)assert.deepEqual([data.w,data.h],[1918,1078]);
     if(role==='missing'){
      assert.equal(data.detail,null);assert.equal(data.cell,mobile?144:192);
-    }else if(role==='resident')assert.equal(data.source,335);
+    }else if(role==='resident'){
+     assert.equal(data.actor,'stadt-klaus-dieter-klein');
+     assert.deepEqual(data.map,[512,640]);
+    }
     else {
      assert.ok(data.cell===768&&data.detail===data.actor);
      const hold=role==='ticket'?3:2;
@@ -122,7 +125,7 @@ try{
     await page.setViewportSize({width:390,height:844});
    }
    await page.evaluate(()=>{window.resumeGesture?.();city.nextDialogue(true)});
-   await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
+   await wait(()=>!city.state.dialogue&&!city.getConversationActor());
    await wait(()=>lens.camera.zoom<1.04);
    assert.equal(await page.evaluate(()=>lens.renderer.domElement.width),normal);
    assert.ok(await page.evaluate(()=>lens.policePaint.inspect().resources.every(r=>!r.key.startsWith('close-'))));

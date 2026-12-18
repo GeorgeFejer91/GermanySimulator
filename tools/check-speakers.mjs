@@ -31,7 +31,7 @@ try{
    ['placement==="law"?8500:', 'options.family==="dialogue"?120000:'],['requestAnimationFrame(loop);\n})();',
    'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
  await instrument('world3d.js',[
-   ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerPortrait,speakerMesh,neighborDetail,scene,conversationVelocity};'],
+   ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerMesh,playerMesh,scene,conversationVelocity,conversationView,conversationTarget,bridge};'],
    ['sitter.rotation.y=Math.PI;', 'window.lens.sitter=sitter;']
  ]);
  // Keep each caption open while software rendering, texture IO and PNG
@@ -42,8 +42,15 @@ try{
  ]);
  let releaseTexture;
  const delay=new Promise(resolve=>{releaseTexture=resolve});
- await page.route('**/schwabingen-detail.webp*',async route=>{await delay;await route.continue()});
+ await page.route('**/street/detail/schwabingen.webp*',async route=>{await delay;await route.continue()});
  const wait=fn=>page.waitForFunction(fn,null,{timeout:90000});
+ // Wait for this actor's actual camera and texture, including after a resize.
+ const settle=async (width=0)=>page.waitForFunction(width=>{
+  const actor=city.getConversationActor(),mesh=actor&&lens.speakerMesh(actor);
+  return !!mesh&&(!width||mesh.material.map.image.width===width)&&
+    lens.conversationTarget.w===1&&lens.conversationView.clone().sub(lens.conversationTarget).lengthSq()<.00025&&
+    lens.conversationVelocity.length()<.045;
+ },width,{timeout:60000});
  const shot=async label=>{
   await page.waitForTimeout(220);
   const bytes=await page.screenshot({timeout:90000,path:join(out,label+'.png')});
@@ -51,15 +58,22 @@ try{
    const world=document.getElementById('world3d');
    const bounds=document.querySelector('#campaign-paper[open]')?.getBoundingClientRect();
    if(document.querySelector('.speaker-frame'))throw Error('Unexpected duplicate street portrait');
-   const shot=lens.speakerPortrait.inspect();
    const actor=city.getConversationActor();
    let street=null;
-   if(actor?.quizCharacterId){
+   if(actor){
     const mesh=lens.speakerMesh(actor);
-    if(shot.active||!mesh?.userData.streetPaint||!mesh.parent.visible||mesh.parent.parent!==lens.scene)
-     throw Error('Examiner must remain on the street without an overlay');
-    const head=mesh.parent.position.clone();head.y+=1.6;head.project(lens.camera);
-    street={id:lens.registeredStreetPaint(actor),faceY:(1-head.y)/2,x:head.x};
+    if(!mesh?.visible||!mesh.parent?.visible||!lens.playerMesh.visible||
+       mesh.parent!==lens.scene&&mesh.parent.parent!==lens.scene)
+      throw Error('Speaker and player must remain in the city scene');
+    const id=lens.registeredStreetPaint(actor);
+    const head=mesh.parent===lens.scene?mesh.position.clone():mesh.parent.position.clone();
+    if(id&&!mesh.userData.streetPaint)throw Error('Missing registered body '+id);
+    if(mesh.parent===lens.scene)head.add(mesh.position.clone().set(0,.3*mesh.geometry.parameters.height,0).applyQuaternion(mesh.quaternion));
+    else head.y+=actor.jwdRole==='child' ? .88 : 1.6;
+    head.project(lens.camera);
+    const texture=mesh.material.map.image;
+    street={id:id||actor.special||actor.jwdRole||actor.spriteKind||actor.policeVariant,faceY:(1-head.y)/2,x:head.x,
+      pixels:world.width,texture:[texture.width,texture.height],uuid:mesh.uuid};
    }
    const face=document.querySelector('.quiz-portrait-frame canvas');
    const r=face?.getBoundingClientRect();
@@ -90,15 +104,12 @@ try{
     centerInk/=samples;
    }
    return {filter:getComputedStyle(world).filter,w:innerWidth,h:innerHeight,zoom:lens.camera.zoom,street,
-    shot:shot.active?{detail:shot.detail,faceY:shot.faceY,pixels:world.width,readback:shot.rgbaBytes}:null,
     portrait:r&&{obscured,detail:face.dataset.detail,pixels:face.width,left:r.left,width:r.width,top:r.top,bottom:r.bottom,ink,centerInk},
     desk:bounds&&{texels:lens.sitter.material.map.image.height,top:bounds.top,bottom:bounds.bottom},
     fov:lens.amtCamera.fov};
   });
   // Sample the delivered pixels including CSS filters and any overlays.
-  // The padded Sandale walking sheets put the eyes higher than the portrait
-  // crops while the detailed painting is still in flight.
-  const faceY=data.street?.faceY??data.shot?.faceY??(label.endsWith('-loading') ? .27 : null);
+  const faceY=data.street?.faceY??null;
   const metrics=await page.evaluate(async ({png,box,desk,faceY})=>{
    const image=await createImageBitmap(new Blob([Uint8Array.from(atob(png),c=>c.charCodeAt(0))],{type:'image/png'}));
    const c=document.createElement('canvas'),s=Math.round(box?box.width*.38:innerHeight*(desk ? .13 : .16));
@@ -123,8 +134,9 @@ try{
   console.log(label,JSON.stringify(data));results.push({label,...data});
   assert.equal(data.filter,'none',label);
   assert.ok(metrics.light>45&&metrics.light<235&&metrics.contrast>10&&metrics.chroma>13&&metrics.edge>1.3,label+' face lost detail or colour');
-  if(data.shot){
-   assert.ok(data.shot.pixels>=data.w&&data.shot.readback===0&&data.shot.detail,label+' missing full-size WebGL speaker');
+  if(data.street){
+   const {x,faceY,pixels}=data.street;
+   assert.ok(pixels>=data.w&&Math.abs(x)<.12&&faceY>.06&&faceY<.48,label+' street framing');
   }
   if(data.portrait){
    const {ink,pixels,width,left,top,bottom}=data.portrait;
@@ -153,78 +165,74 @@ try{
    const n=npcs.find(a=>role==='street'?a.id?.startsWith('city-'):a.jwdRole===role||a.special===role);
    if(!n)throw Error('Missing actor '+role);
    Object.assign(player,{x:n.x+45,y:n.y+36});
+   if(n.jwdRole)state.characterSpeaker=n;
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },role);
-  await wait(()=>lens.camera.zoom>1.8&&lens.speakerPortrait.inspect().active);
-  if(role==='police')await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.closeup==='patrol-male');
-  if(await page.evaluate(()=>!!city.getConversationActor()?.special)){
-   await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.grid);
-   assert.deepEqual(await page.evaluate(()=>{const pose=lens.speakerMesh(city.getConversationActor()).userData;return[pose.spriteRow,pose.spriteFrame]}),[0,0]);
-   assert.equal((await shot(role)).shot.detail,'live');
-   await page.evaluate(()=>city.nextDialogue(true));
-   await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
-   continue;
-  }
   if(role==='swabian'){
+   await settle();
    const fallback=await shot('waiting-for-detail');
-   assert.equal(fallback.shot.detail,'live');releaseTexture();
-  }
-  await wait(()=>lens.speakerPortrait.inspect().detail&&lens.speakerPortrait.inspect().detail!=='live');
-  assert.ok((await shot(role)).shot);
+   assert.notEqual(fallback.street.texture[0],512);releaseTexture();
+   await settle(512);
+   assert.equal(await page.evaluate(()=>lens.speakerMesh(city.getConversationActor()).uuid),fallback.street.uuid);
+  }else if(role==='police'){
+   await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.closeup==='patrol-male');
+   await settle();
+  }else if(await page.evaluate(()=>!!city.getConversationActor()?.special)){
+   await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.grid);
+   await settle();
+   assert.deepEqual(await page.evaluate(()=>{const pose=lens.speakerMesh(city.getConversationActor()).userData;return[pose.spriteRow,pose.spriteFrame]}),[0,0]);
+  }else await settle(512);
+  assert.ok((await shot(role)).street);
   if(['swabian','street','police'].includes(role)){
    for(const [width,height] of [[320,568],[844,390]]){
-    await page.setViewportSize({width,height});await shot(role+'-talk-'+width);
+    await page.setViewportSize({width,height});await page.waitForTimeout(100);await settle();await shot(role+'-talk-'+width);
    }
    await page.setViewportSize({width:960,height:640});
   }
   await page.evaluate(()=>city.nextDialogue(true));
-  await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
+  await wait(()=>!city.state.dialogue&&!city.getConversationActor());
  }
  // Exercise each registered resident independently of the randomized quiz bag.
  await page.setViewportSize({width:390,height:844});
  const ids=await page.evaluate(()=>[...new Set(city.npcs.map(lens.registeredStreetPaint).filter(Boolean))]);
  assert.ok(ids.length>=40,'street roster incomplete');
  for(const id of ids){
-  // Two consecutive examiners can inherit the previous speaker's high zoom
-  // and near-zero velocity. Start each examiner measurement from street view.
+  // A preceding conversation can still own the lens during the return spring.
   if(id.startsWith('quiz-'))await wait(()=>lens.camera.zoom<1.01);
   await page.evaluate(id=>{
    const n=city.npcs.find(a=>lens.registeredStreetPaint(a)===id);
    Object.assign(city.player,{x:n.x+45,y:n.y+36});
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },id);
-  if(id.startsWith('quiz-')){
-   await wait(()=>lens.camera.zoom>4&&lens.conversationVelocity.length()<.025&&lens.speakerMesh(city.getConversationActor())?.userData.streetPaint);
-   const data=await shot(id);
-   assert.equal(data.street.id,id);
-   assert.ok(Math.abs(data.street.x)<.12&&data.street.faceY>.08&&data.street.faceY<.45,id);
-  }else{
-   try{await page.waitForFunction(id=>lens.speakerPortrait.inspect().detail===id,id,{timeout:45000})}
-   catch(error){console.error('Missing portrait',id,await page.evaluate(()=>({actor:city.getConversationActor()?.id,dialogue:city.state.dialogue,detail:lens.speakerPortrait.inspect().detail})));throw error}
-   const data=await shot(id);assert.equal(data.shot.detail,id);
-  }
+  await settle(512);
+  const data=await shot(id);
+  assert.equal(data.street.id,id);
+  assert.deepEqual(data.street.texture,[512,640]);
+  assert.ok(Math.abs(data.street.x)<.12&&data.street.faceY>.08&&data.street.faceY<.45,id);
   await page.evaluate(()=>city.nextDialogue(true));
-  await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
+  await wait(()=>!city.state.dialogue&&!city.getConversationActor());
  }
  // Sandale uses padded turn sheets instead of the registered street renderer.
  for(const kind of ['towelMan','towelWoman']){
   let resume;
   const delayed=new Promise(resolve=>{resume=resolve});
-  await page.route('**/portraits/'+kind+'.webp*',async route=>{await delayed;await route.continue()});
+  await page.route('**/street/detail/'+kind+'.webp*',async route=>{await delayed;await route.continue()});
   await page.evaluate(kind=>{
    const n=city.npcs.find(a=>a.sandale&&a.spriteKind===kind);
    Object.assign(city.player,{x:n.x+45,y:n.y+36});
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },kind);
   try{
-   await wait(()=>lens.camera.zoom>1.8&&lens.speakerPortrait.inspect().active);
-   assert.equal((await shot(kind+'-loading')).shot.detail,'live');
+   await settle();
+   const fallback=await shot(kind+'-loading');
+   assert.notEqual(fallback.street.texture[0],384);
   }finally{resume()}
-  await page.waitForFunction(kind=>lens.speakerPortrait.inspect().detail===kind,kind,{timeout:30000});
+  await settle(384);
   const data=await shot(kind);
-  assert.equal(data.shot.detail,kind);
+  assert.equal(data.street.id,kind);
+  assert.deepEqual(data.street.texture,[384,416]);
   await page.evaluate(()=>city.nextDialogue(true));
-  await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
+  await wait(()=>!city.state.dialogue&&!city.getConversationActor());
  }
  await page.setViewportSize({width:960,height:640});
  await wait(()=>lens.camera.zoom<1.01);
@@ -232,12 +240,13 @@ try{
  await page.evaluate(()=>{
   const n=city.npcs.find(a=>a.jwdRole==='parent');
   Object.assign(city.player,{x:n.x+45,y:n.y+36});
+  city.state.characterSpeaker=n;
   city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
  });
- await wait(()=>lens.speakerPortrait.inspect().detail==='parent');
- assert.ok((await shot('reduced-motion')).zoom<1.01);
+ await settle(512);
+ assert.ok((await shot('reduced-motion')).zoom>4);
  await page.evaluate(()=>city.nextDialogue(true));
- await wait(()=>!city.state.dialogue&&!lens.speakerPortrait.inspect().active);
+ await wait(()=>!city.state.dialogue&&!city.getConversationActor());
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.evaluate(()=>{
   for(const n of city.npcs){
