@@ -32,6 +32,7 @@ try{
    'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
  await instrument('world3d.js',[
    ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerMesh,playerMesh,scene,conversationVelocity,conversationView,conversationTarget,bridge};'],
+   ['updateConversationCamera(speaker,','window.lens.frame={speaker,width:innerWidth,height:innerHeight};'],
    ['sitter.rotation.y=Math.PI;', 'window.lens.sitter=sitter;']
  ]);
  // Keep each caption open while software rendering, texture IO and PNG
@@ -47,6 +48,9 @@ try{
  // Wait for this actor's actual camera and texture, including after a resize.
  const settle=async (width=0)=>page.waitForFunction(width=>{
   const actor=city.getConversationActor(),mesh=actor&&lens.speakerMesh(actor);
+  // The dialogue can switch before the renderer has seen the new actor.
+  const frame=lens.frame;
+  if(!frame||frame.speaker!==actor||frame.width!==innerWidth||frame.height!==innerHeight)return false;
   if(!mesh||(width&&mesh.material.map.image.width!==width))return false;
   // A small angular error after a landscape-to-portrait switch can still
   // move a highly magnified face several dozen pixels across the screen.
