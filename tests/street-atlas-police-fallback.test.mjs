@@ -33,6 +33,28 @@ function fixture(){
   return {scope,person,actor,originalImage,adultImage,adultMaterial,camera};
 }
 
+test('a featured speaker keeps its mesh, registered lips and original atlas on return',()=>{
+  const {scope}=fixture();
+  scope.bridge.getConversationOpening=()=>.4;
+  const actor={x:20,y:10,special:'bayern',spriteKind:'towelMan',spriteRow:1,spriteFrame:1};
+  const root=scope.npcSprite(actor),geometry=root.geometry,material=root.material,atlas=material.map;
+  const detail=new T.Texture({width:768,height:832});
+  scope.syncAtlasSprite(root,actor,1.455);
+  const walking=geometry.attributes.uv.array.slice();
+  for(let i=0;i<2;i++)scope.syncAtlasSprite(root,actor,1.455,true,detail);
+  assert.equal(root.geometry,geometry);
+  assert.equal(root.material,material);
+  assert.equal(material.map,detail);
+  assert.deepEqual([...geometry.attributes.uv.array],[...root.userData.baseUv]);
+  assert.deepEqual(material.userData.frontLip.lip.toArray(),[388,376,32]);
+  assert.equal(material.userData.opening.value,.4);
+  scope.syncAtlasSprite(root,actor,1.455);
+  assert.equal(material.map,atlas);
+  assert.deepEqual(geometry.attributes.uv.array,walking);
+  assert.deepEqual(material.userData.frontLip.lip.toArray(),[97,94,8]);
+  assert.equal(material.userData.opening.value,0);
+});
+
 test('late registered quiz atlas roots use the adult fallback before their first sync',()=>{
   const f=fixture(),root=f.scope.npcSprite(f.actor);
   assert.equal(root.material,f.adultMaterial);

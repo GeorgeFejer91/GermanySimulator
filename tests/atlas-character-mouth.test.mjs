@@ -15,6 +15,14 @@ function fixture(){
  return{texture,base,actor,other,grid,mesh,mouth,speech};
 }
 
+test('the enlarged tourist front cell uses the same normalized lip registration',()=>{
+ const f=fixture();
+ f.mesh.material.map=new T.Texture({width:512,height:640});
+ assert.equal(f.mouth.sync(f.grid,{spriteRow:0,spriteFrame:0},f.speech,false,true),true);
+ assert.equal(f.mouth.sync(f.grid,{spriteRow:0,spriteFrame:0},f.speech,false,false),false);
+ f.mouth.dispose();
+});
+
 test('native atlas mouth owns one material while keeping the shared texture and geometry',()=>{
  const f=fixture(),second=new T.Mesh(f.mesh.geometry,f.base),other=createAtlasCharacterMouth(T,second,f.other);
  assert.notEqual(f.mesh.material,f.base);assert.notEqual(f.mesh.material,second.material);

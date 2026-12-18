@@ -1,5 +1,6 @@
 import {createPatina,enamelWear} from './stadtpatina.js?v=20261217-fassaden';
 import {outfitLevel} from './germanness.js';
+import {installCharacterPaint} from './sprite-depth.js?v=20261218-character-color';
 
 // One indexed mesh per assembly. Coordinates in Three world units, +Y up,
 // +Z front. Sun-bleached paint, cold reflections and enamel share one atlas.
@@ -16,6 +17,8 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
   const texture=new T.CanvasTexture(atlas);
   texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
   const material=new T.MeshStandardMaterial({map:texture,vertexColors:true,roughness:.88});
+  // The wardrobe shares the atlas with buildings, but has its own color pass.
+  const wardrobeMaterial=installCharacterPaint(material.clone());
 
   function print(text,bg,fg){
     const key=[text,bg,fg].join('|');
@@ -733,7 +736,8 @@ export function createStreetArt(T,canvas=()=>document.createElement('canvas')){
       white=0xfffdf3,berry=0xcf2c25,pine=0x166656,sun=0xffc42c,navy=0x143352;
     const shirt=tracht?berry:vest?pine:0x91c7d7;
     const build=(name,draw)=>repeated('wardrobe/'+name,()=>{
-      const parts=assembly('Hans-Peter / '+name,true);draw(parts);return parts.finish();
+      const parts=assembly('Hans-Peter / '+name,true);draw(parts);
+      const mesh=parts.finish();mesh.material=wardrobeMaterial;return mesh;
     });
     function body({box,oval,cylinder,rod,add}){
       // Head and the same wire frames in every edition of the ID photograph.

@@ -89,15 +89,30 @@ A screenshot of one applicant cannot clear another speaker.
 
 The street probe waits for the camera to settle on the active actor and checks
 the projected face, the city scene hierarchy, the player and the texture size.
-The 40 standard speakers use 512 × 640 full-body WebPs. The optional
+The 40 standard speakers use 1024 × 1280 full-body WebPs. The optional
 `details` table in the street manifest binds each to the matching ID and hash.
 The source is the corresponding front view from the resident or street speaker
 masters, Berlin street art or original standing sheets. Fit the opaque bounds
-to the 128 × 160 standing cell scaled by four, aligning the horizontal center
+to the 128 × 160 standing cell scaled by eight, aligning the horizontal center
 and bottom edge. Keep full-cell UVs and scale the mouth axes with the texture.
-Neighbor front views are 512 × 768 and Sandale front views are 384 × 416.
+Use the larger matching cardinal view where available. Several older masters
+still need enlargement, so review the actual face as well as file dimensions.
+
+Neighbor front views are 1024 × 1536. The two Sandale visitors and four
+featured characters use their front frame at four times its native dimensions,
+768 × 832 or 896 × 896. The latter four use the matching head from their
+own rig parts, registered to the first frame when baking the full-body WebP.
+Check the mouth center at both resolutions, the sole pivot and the return
+to the original sheet, including the first frame after dismissal.
 Keep the original action sheets for poses with different hand or body positions.
 Delay or block a request and check that the original actor stays visible.
+
+Inspect the character colors during the approach as well as during speech.
+The street canvas has a desaturation filter outside dialogue. Character
+materials compensate more strongly while that filter is on. Check skin,
+cloth and saturated highlights against the environment, and verify that
+the shared wardrobe atlas leaves scenery unchanged. Check edges around
+hair, transparent props and moving mouths at both display densities.
 
 The browser probe verifies a 700-texel minimum for full-length desk textures,
 at least 60 CSS pixels and one backing pixel per CSS pixel for portrait widths,

@@ -4,7 +4,28 @@ import {readFileSync} from 'node:fs';
 import * as T from '../assets/vendor/three/0.186.0/build/three.module.min.js';
 import {citySpriteFacing} from '../billboard-ground.js';
 import {installFrontMouth} from '../street-character-portrait.js';
-import {installSpriteDepth} from '../sprite-depth.js';
+import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from '../sprite-depth.js';
+
+test('street and desk character paint shares the scene filter setting without touching scenery',()=>{
+  const street=new T.Mesh(new T.PlaneGeometry(1,2),new T.MeshBasicMaterial());
+  installSpriteDepth(T,street,[0,-1,0]);
+  const desk=installCharacterPaint(new T.MeshBasicMaterial());
+  const compile=material=>{
+    const shader={uniforms:{},vertexShader:T.ShaderLib.basic.vertexShader,fragmentShader:T.ShaderLib.basic.fragmentShader};
+    material.onBeforeCompile(shader);return shader;
+  };
+  const city=compile(street.material),office=compile(desk),building=compile(new T.MeshBasicMaterial());
+  assert.equal(building.uniforms.characterStreetFilter,undefined);
+  assert.equal(city.uniforms.characterStreetFilter,office.uniforms.characterStreetFilter);
+  assert.match(city.fragmentShader,/paintFootprint/);
+  assert.match(office.fragmentShader,/paintFootprint/);
+  assert.doesNotMatch(office.fragmentShader,/spriteDenominator/);
+  assert.equal(city.fragmentShader.match(/uniform float characterStreetFilter/g).length,1);
+  try{
+    setStreetPaintFilter(true);assert.equal(city.uniforms.characterStreetFilter.value,1);
+    setStreetPaintFilter(false);assert.equal(city.uniforms.characterStreetFilter.value,0);
+  }finally{setStreetPaintFilter(false)}
+});
 import {createNeighborSprite} from '../neighbor-sprites.js';
 import {createAtlasCharacterMouth} from '../atlas-character-mouth.js';
 

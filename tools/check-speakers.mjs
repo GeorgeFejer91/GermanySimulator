@@ -51,7 +51,12 @@ try{
   // The dialogue can switch before the renderer has seen the new actor.
   const frame=lens.frame;
   if(!frame||frame.speaker!==actor||frame.width!==innerWidth||frame.height!==innerHeight)return false;
-  if(!mesh||(width&&mesh.material.map.image.width!==width))return false;
+  if(!mesh)return false;
+  if(width){
+   const image=mesh.material.map.image;
+   const height=actor.jwdRole?1536:actor.special==='borderPourer'?896:actor.sandale||actor.special?832:1280;
+   if(image.width!==width||image.height!==height)return false;
+  }
   // A small angular error after a landscape-to-portrait switch can still
   // move a highly magnified face several dozen pixels across the screen.
   if(lens.registeredStreetPaint(actor)){
@@ -181,17 +186,17 @@ try{
   if(role==='swabian'){
    await settle();
    const fallback=await shot('waiting-for-detail');
-   assert.notEqual(fallback.street.texture[0],512);releaseTexture();
-   await settle(512);
+   assert.notEqual(fallback.street.texture[0],1024);releaseTexture();
+   await settle(1024);
    assert.equal(await page.evaluate(()=>lens.speakerMesh(city.getConversationActor()).uuid),fallback.street.uuid);
   }else if(role==='police'){
    await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.closeup==='patrol-male');
    await settle();
   }else if(await page.evaluate(()=>!!city.getConversationActor()?.special)){
    await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.grid);
-   await settle();
+   await settle(role==='borderPourer'?896:768);
    assert.deepEqual(await page.evaluate(()=>{const pose=lens.speakerMesh(city.getConversationActor()).userData;return[pose.spriteRow,pose.spriteFrame]}),[0,0]);
-  }else await settle(512);
+  }else await settle(1024);
   assert.ok((await shot(role)).street);
   if(['swabian','street','police'].includes(role)){
    for(const [width,height] of [[320,568],[844,390]]){
@@ -214,10 +219,10 @@ try{
    Object.assign(city.player,{x:n.x+45,y:n.y+36});
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },id);
-  await settle(512);
+  await settle(1024);
   const data=await shot(id);
   assert.equal(data.street.id,id);
-  assert.deepEqual(data.street.texture,[512,640]);
+  assert.deepEqual(data.street.texture,[1024,1280]);
   assert.ok(Math.abs(data.street.x)<.12&&data.street.faceY>.08&&data.street.faceY<.45,id);
   await page.evaluate(()=>city.nextDialogue(true));
   await wait(()=>!city.state.dialogue&&!city.getConversationActor());
@@ -235,12 +240,12 @@ try{
   try{
    await settle();
    const fallback=await shot(kind+'-loading');
-   assert.notEqual(fallback.street.texture[0],384);
+   assert.notEqual(fallback.street.texture[0],768);
   }finally{resume()}
-  await settle(384);
+  await settle(768);
   const data=await shot(kind);
   assert.equal(data.street.id,kind);
-  assert.deepEqual(data.street.texture,[384,416]);
+  assert.deepEqual(data.street.texture,[768,832]);
   await page.evaluate(()=>city.nextDialogue(true));
   await wait(()=>!city.state.dialogue&&!city.getConversationActor());
  }
@@ -253,7 +258,7 @@ try{
   city.state.characterSpeaker=n;
   city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
  });
- await settle(512);
+ await settle(1024);
  assert.ok((await shot('reduced-motion')).zoom>4);
  await page.evaluate(()=>city.nextDialogue(true));
  await wait(()=>!city.state.dialogue&&!city.getConversationActor());

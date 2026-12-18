@@ -45,7 +45,7 @@ test('all forty-three installed standing sprites match shipped manifest hashes a
   assert.equal(resolveStreetCharacter({ id: 'crowd-baerbel-brezel-7' }), null);
 });
 
-test('every active registered street speaker has a matching four-times full-body cell',async()=>{
+test('every active registered street speaker has a matching eight-times full-body cell',async()=>{
   const active=entries.filter(([id])=>!['spieler-hans-peter-mustermann','polizei-heinrich-wachtmeister','jwd-ede-einbruch'].includes(id));
   assert.equal(active.length,40);
   registerStreetCharacterManifest(manifest);
@@ -55,7 +55,7 @@ test('every active registered street speaker has a matching four-times full-body
     assert.deepEqual(streetCharacterDetail(id),manifest.details[id]);
     assert.ok(p.mouthPaint?.file||p.mouthPaint?.standing,id+' needs a registered mouth');
     assert.equal(file,'./assets/characters/street/detail/'+id+'.webp');
-    assert.deepEqual([width,height],p.cell.map(n=>4*n));
+    assert.deepEqual([width,height],p.cell.map(n=>8*n));
     const bytes=await readFile(new URL('../'+file.slice(2),import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256,id);
     assert.equal(bytes.toString('ascii',12,16),'VP8X');
@@ -63,6 +63,19 @@ test('every active registered street speaker has a matching four-times full-body
     hashes.add(sha256);
   }
   assert.equal(hashes.size,active.length);
+});
+
+test('neighbors, beach visitors and featured cast ship matching front cells',async()=>{
+  const groups=[
+    [['heiko','inga','schwabingen','theodore'],1024,1536],
+    [['towelMan','towelWoman','alice','merkel','bayern'],768,832],
+    [['borderPourer'],896,896]
+  ];
+  for(const [ids,width,height] of groups)for(const id of ids){
+    const bytes=await readFile(new URL('../assets/characters/street/detail/'+id+'.webp',import.meta.url));
+    assert.equal(bytes.toString('ascii',12,16),'VP8X');
+    assert.deepEqual([bytes.readUIntLE(24,3)+1,bytes.readUIntLE(27,3)+1],[width,height],id);
+  }
 });
 
 test('all nine examiners can speak on their own standing and front-facing street frames',async()=>{

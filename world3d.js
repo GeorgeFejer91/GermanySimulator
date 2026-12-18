@@ -1,9 +1,9 @@
-import {createStreetArt} from './stadtmobiliar.js?v=20261217-tracht';
+import {createStreetArt} from './stadtmobiliar.js?v=20261218-character-color';
 import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261217-detail';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261218-character-color';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
-import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261217-quiz-sprite';
+import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261218-character-color';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
 import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261023-realtime-performance';
@@ -18,11 +18,11 @@ import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v
 import {createCityDaylight} from './city-daylight.js';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261218-street-focus';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261218-character-color';
 import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
-import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
-import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261218-street-focus';
-import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-street-focus';
+import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from './sprite-depth.js?v=20261218-character-color';
+import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261218-character-color';
+import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-character-color';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -1461,7 +1461,7 @@ function showRendererFailure(error){
     // Sandale masters use a 161 px neutral span. Their archive fallback uses 110 px.
     if(adultStreet)scale=ADULT_STREET_HEIGHT*(grid.frameHeight?grid.frameHeight/161:128/110);
     const pivot=grid.pivot?grid.pivot[1]/grid.frameHeight:adultStreet?121/128:null;
-    const geometry=new T.PlaneGeometry(scale*(grid.frameWidth&&grid.frameHeight?grid.frameWidth/grid.frameHeight:1),scale,1,grid.groundProjection?32:1),uv=geometry.attributes.uv,q=new T.Mesh(geometry,material);q.userData={[kind+"Sprite"]:true,grid,adultStreet,plantedHeight:pivot===null?null:scale*(pivot-.5),baseUv:Float32Array.from(uv.array),spriteFrame:-1,spriteRow:-1,spriteFlip:null};installSpriteDepth(T,q,[0,-(q.userData.plantedHeight??scale/2),0]);return q
+    const geometry=new T.PlaneGeometry(scale*(grid.frameWidth&&grid.frameHeight?grid.frameWidth/grid.frameHeight:1),scale,1,grid.groundProjection?32:1),uv=geometry.attributes.uv,q=new T.Mesh(geometry,material);q.userData={[kind+"Sprite"]:true,atlasKind:kind,grid,adultStreet,plantedHeight:pivot===null?null:scale*(pivot-.5),baseUv:Float32Array.from(uv.array),spriteFrame:-1,spriteRow:-1,spriteFlip:null};installSpriteDepth(T,q,[0,-(q.userData.plantedHeight??scale/2),0]);return q
   }
   function specialSprite(n){return n.special==="borderPourer"?atlasSprite("borderPourer",Germany3DBridge.npcSpriteGrids.borderPourer.pivot?2.62*224/208:2.62):n.special==="merkel"?atlasSprite("merkel",2.42):n.special==="bayern"?atlasSprite("bayern",2.91):n.special==="alice"?atlasSprite("alice",2.42):null}
   function npcSprite(n){
@@ -1480,27 +1480,35 @@ function showRendererFailure(error){
     q.quaternion.copy(citySpriteFacing(camera,atlasDepthFoot,!q.userData.adultStreet&&!q.userData.streetFallbackHeight));
     q.position.set(0,p??height,0).applyQuaternion(q.quaternion).add(atlasDepthFoot);
     if(q.userData.streetFallbackHeight)return;
-    if(q.userData.atlasMouth)q.material.map=atlasTextureCache.get(o.spriteKind);
-    const source=bridge.getNpcSpriteCanvas?.(o.spriteKind||o.special);if(source&&q.material.map.image!==source){q.material.map.image=source;q.material.map.needsUpdate=true}
     const grid=q.userData.grid,frame=front?0:o.spriteFrame||0,row=front?0:o.spriteRow||0,flip=!front&&!!o.spriteFlip;
+    const anchor=q.material.userData.frontLip;
+    if(q.material.userData.opening)q.material.userData.opening.value=front?bridge.getConversationOpening(o):0;
+    if(!grid.frameHeight)detail=null;
     if(detail){
       q.material.map=detail;
-      if(q.userData.spriteFrame!==-2){
+      if(!q.userData.detailActive){
         q.geometry.attributes.uv.copyArray(q.userData.baseUv);q.geometry.attributes.uv.needsUpdate=true;
-        q.userData.spriteFrame=-2; // Restore atlas UVs on the first frame back.
+        q.userData.detailActive=true;
+        q.userData.spriteFrame=q.userData.spriteRow=0;q.userData.spriteFlip=false;
+        if(anchor)anchor.lip.copy(anchor.native).multiplyScalar(detail.image.width/grid.frameWidth);
       }
-      q.userData.atlasMouth.sync(grid,o,bridge.getStreetSpeech?.(o),bridge.getHUDState?.()?.paused===true,true);
-      return;
+      q.userData.atlasMouth?.sync(grid,o,bridge.getStreetSpeech?.(o),bridge.getHUDState?.()?.paused===true,true);
+    }else{
+      if(q.userData.detailActive){
+        q.userData.detailActive=false;q.userData.spriteFrame=-1;
+        q.material.map=atlasTextureCache.get(q.userData.atlasKind);
+        if(anchor)anchor.lip.copy(anchor.native);
+      }
+      const source=bridge.getNpcSpriteCanvas?.(q.userData.atlasKind);if(source&&q.material.map.image!==source){q.material.map.image=source;q.material.map.needsUpdate=true}
+      if(frame!==q.userData.spriteFrame||row!==q.userData.spriteRow||flip!==q.userData.spriteFlip){const uv=q.geometry.attributes.uv,base=q.userData.baseUv,u0=frame/grid.cols,v0=1-(row+1)/grid.rows;for(let i=0;i<uv.count;i++){const bx=base[i*2],by=base[i*2+1];uv.setXY(i,u0+(flip?1-bx:bx)/grid.cols,v0+by/grid.rows)}uv.needsUpdate=true;q.userData.spriteFrame=frame;q.userData.spriteRow=row;q.userData.spriteFlip=flip}
+      q.userData.atlasMouth?.sync(grid,o,bridge.getStreetSpeech?.(o),bridge.getHUDState?.()?.paused===true);
     }
-    if(q.material.userData.opening)q.material.userData.opening.value=front?bridge.getConversationOpening(o):0;
-    if(frame!==q.userData.spriteFrame||row!==q.userData.spriteRow||flip!==q.userData.spriteFlip){const uv=q.geometry.attributes.uv,base=q.userData.baseUv,u0=frame/grid.cols,v0=1-(row+1)/grid.rows;for(let i=0;i<uv.count;i++){const bx=base[i*2],by=base[i*2+1];uv.setXY(i,u0+(flip?1-bx:bx)/grid.cols,v0+by/grid.rows)}uv.needsUpdate=true;q.userData.spriteFrame=frame;q.userData.spriteRow=row;q.userData.spriteFlip=flip}
     if(grid.groundProjection)projectBillboardFeet(q,camera,ground+.012);
-    q.userData.atlasMouth?.sync(grid,o,bridge.getStreetSpeech?.(o),bridge.getHUDState?.()?.paused===true);
   }
-  function syncMerkel(q,o,front){syncAtlasSprite(q,o,1.21,front)}
-  function syncBayern(q,o,front){syncAtlasSprite(q,o,1.455,front)}
-  function syncAlice(q,o,front){syncAtlasSprite(q,o,1.21,front)}
-  function syncBorderPourer(q,o,front){syncAtlasSprite(q,o,1.31,front)}
+  function syncMerkel(q,o,front,detail){syncAtlasSprite(q,o,1.21,front,front?detail:null)}
+  function syncBayern(q,o,front,detail){syncAtlasSprite(q,o,1.455,front,front?detail:null)}
+  function syncAlice(q,o,front,detail){syncAtlasSprite(q,o,1.21,front,front?detail:null)}
+  function syncBorderPourer(q,o,front,detail){syncAtlasSprite(q,o,1.31,front,front?detail:null)}
   function pickup(item){const type=item.type,g=new T.Group();if(type==="pfand"){const m=new T.Mesh(new T.CylinderGeometry(.07,.09,.5,9),mat(0x566153)),fallback=new T.Group();m.position.y=.25;fallback.add(m);g.add(fallback);installCityModel(g,fallback,"pfand-bottle",{x:.18,y:.55,z:.18},item,detailPropLoader?null:model=>art.dress(model,"pfand-bottle"))}else g.add(art.snack(item));return g}
 
   let streetPaintManifest=null,streetPaintManifestError=null;
@@ -1630,9 +1638,10 @@ function showRendererFailure(error){
   }
   // Focus the existing body in the city. Only the answer sheet owns a portrait.
   const extraDetails=new Map();
-  for(const name of ['heiko','inga','schwabingen','theodore','towelMan','towelWoman']){
-    const tourist=name.startsWith('towel');
-    extraDetails.set(name,{file:'./assets/characters/street/detail/'+name+'.webp',width:tourist?384:512,height:tourist?416:768,version:'20261218-street-focus'});
+  for(const name of ['heiko','inga','schwabingen','theodore','towelMan','towelWoman','borderPourer','alice','merkel','bayern']){
+    const grid=bridge.npcSpriteGrids?.[name];
+    const width=grid?.frameWidth?grid.frameWidth*4:1024,height=grid?.frameHeight?grid.frameHeight*4:1536;
+    extraDetails.set(name,{file:'./assets/characters/street/detail/'+name+'.webp',width,height,version:'20261218-character-color'});
   }
   const streetDetail=createStreetDetail(T,queueCityAsset,actor=>({x:X(actor.x),z:Z(actor.y)}));
   addEventListener('pagehide',()=>streetDetail(null));
@@ -1958,7 +1967,7 @@ function showRendererFailure(error){
         "#include <map_fragment>\nfloat amtLightness=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(amtLightness),diffuseColor.rgb,1.085+.055*amtBreath)*(1.015+.035*amtBreath);");
       shader.fragmentShader="uniform float amtBreath;\n"+shader.fragmentShader;
     };
-    return material;
+    return installCharacterPaint(material);
   }
   function amtTexture(url,onLoad,onError,required=false){
     let retired=false;
@@ -2824,10 +2833,12 @@ function showRendererFailure(error){
     const actor=inCity&&!document.hidden&&!window.GermanyHUD?.paused&&bridge.getConversationActor?.();
     const speaker=actor&&Math.hypot(actor.x-bridge.player.x,actor.y-bridge.player.y)<=145?actor:null;
     const detail=speaker&&(streetCharacterDetail(registeredStreetPaint(speaker))||
-      extraDetails.get(speaker.sandale?speaker.spriteKind:speaker.jwdRole==='child'?'theodore':neighborDetails[speaker.jwdRole]));
+      extraDetails.get(speaker.special||(speaker.sandale?speaker.spriteKind:speaker.jwdRole==='child'?'theodore':neighborDetails[speaker.jwdRole])));
     const focusTexture=streetDetail(speaker,detail);
     if(streetCloseup!==!!speaker){streetCloseup=!!speaker;app.classList.toggle("face-to-face",streetCloseup);resize(true)}
-    canvas.classList.toggle("speaking",!!(speaker||campaign?.desk||level?.active&&level.characterMood||bridge.getQuizActor?.()));
+    const speaking=!!(speaker||campaign?.desk||level?.active&&level.characterMood||bridge.getQuizActor?.());
+    canvas.classList.toggle("speaking",speaking);
+    setStreetPaintFilter(!speaking);
     if(!cityModelsEnabled()||jobcenter.active||buildingLevels.office)releaseStreetPaintViews();
     if(!bridge.getQuizActor?.()||document.hidden||window.GermanyHUD?.paused||buildingLevels.active||buildingLevels.office||jobcenter.active||window.BuergeramtLevel?.active||amtDirectRoute)quizPortrait.clear();
     if(buildingLevels.render()){showMissionPointer(false);previousOcclusionTime=presentationNow;return}
@@ -2885,10 +2896,10 @@ function showRendererFailure(error){
       if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
       if(syncStreetPaint(q,n,presentationDt,speaker===n,speaker===n?focusTexture:null))return;
       if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches,speaker===n?focusTexture:null)}
-      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,speaker===n);
-      else if(q.userData.merkelSprite)syncMerkel(q,n,speaker===n);
-      else if(q.userData.bayernSprite)syncBayern(q,n,speaker===n);
-      else if(q.userData.aliceSprite)syncAlice(q,n,speaker===n);
+      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,speaker===n,focusTexture);
+      else if(q.userData.merkelSprite)syncMerkel(q,n,speaker===n,focusTexture);
+      else if(q.userData.bayernSprite)syncBayern(q,n,speaker===n,focusTexture);
+      else if(q.userData.aliceSprite)syncAlice(q,n,speaker===n,focusTexture);
       else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"]){
         const facing=n.sandale&&speaker===n&&!n.characterInteraction;
         syncAtlasSprite(q,n,1.21,facing,facing?focusTexture:null);

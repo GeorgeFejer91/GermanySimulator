@@ -84,7 +84,10 @@ try{
      window.resumeGesture=()=>{lens.policePaint.update=update};
      return true;
     });
-   }else await wait(()=>lens.speakerMesh(city.getConversationActor()).material.map.image.width===512);
+   }else await wait(()=>{
+    const image=lens.speakerMesh(city.getConversationActor())?.material.map.image;
+    return image?.width===1024&&image.height===1280;
+   });
    const data=await page.evaluate(()=>{
     const actor=city.getConversationActor(),mesh=lens.speakerMesh(actor);
     const uv=mesh.geometry.attributes.uv,t=mesh.material.map.image;
@@ -108,7 +111,7 @@ try{
      assert.equal(data.detail,null);assert.equal(data.cell,mobile?144:192);
     }else if(role==='resident'){
      assert.equal(data.actor,'stadt-klaus-dieter-klein');
-     assert.deepEqual(data.map,[512,640]);
+     assert.deepEqual(data.map,[1024,1280]);
     }
     else {
      assert.ok(data.cell===768&&data.detail===data.actor);

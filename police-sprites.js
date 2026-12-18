@@ -1,7 +1,7 @@
 import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
 import {ADULT_STREET_HEIGHT} from './street-stature.js';
 import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
-import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
+import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color';
 
 export const POLICE_TIERS=Object.freeze(['patrol','protective','riot','heavy']);
 // Same source keys and holds as adult_rows in tools/build-police-sprites.py.

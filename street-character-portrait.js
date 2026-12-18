@@ -63,7 +63,11 @@ const frontLips={
 };
 export function installFrontMouth(T,material,kind,grid){
  const anchors=frontLips[kind];
- if(anchors)installMouth(material,new T.Vector3(...anchors[grid.frameHeight?0:1]));
+ if(anchors){
+  const native=new T.Vector3(...anchors[grid.frameHeight?0:1]),lip=native.clone();
+  material.userData.frontLip={native,lip};
+  installMouth(material,lip);
+ }
 }
 function installMouth(material,lip){
  const mouth=material.userData.opening={value:0};

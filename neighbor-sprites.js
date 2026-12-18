@@ -1,6 +1,6 @@
 import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
 import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-schwabingen-adult';
-import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
+import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color';
 import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT} from './street-stature.js';
 const NEIGHBOR_PAINT={parent:'heiko',watcher:'inga',swabian:'schwabingen',child:'theodore'};
