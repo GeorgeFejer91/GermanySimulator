@@ -33,7 +33,11 @@ function finishCharacterPaint(shader){
     diffuseColor.rgb*=1.+strength*clamp(gain,vec3(-.45),vec3(.45));
   }
 #endif`)
-    .replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+    .replace('#include <colorspace_fragment>',`
+  // Office saturation can drive individual linear channels below zero.
+  // Keep the sRGB transfer finite before combining channels for vibrance.
+  gl_FragColor.rgb=max(gl_FragColor.rgb,vec3(0.));
+  #include <colorspace_fragment>
   vec3 paint=gl_FragColor.rgb;
   float tone=dot(paint,vec3(.2126,.7152,.0722));
   float chroma=max(paint.r,max(paint.g,paint.b))-min(paint.r,min(paint.g,paint.b));

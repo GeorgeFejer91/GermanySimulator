@@ -19,6 +19,7 @@ test('street and desk character paint shares the scene filter setting without to
   assert.equal(city.uniforms.characterStreetFilter,office.uniforms.characterStreetFilter);
   assert.match(city.fragmentShader,/paintFootprint/);
   assert.match(office.fragmentShader,/paintFootprint/);
+  assert.match(office.fragmentShader,/gl_FragColor\.rgb=max\(gl_FragColor\.rgb,vec3\(0\.\)\);\s*#include <colorspace_fragment>/);
   assert.doesNotMatch(office.fragmentShader,/spriteDenominator/);
   assert.equal(city.fragmentShader.match(/uniform float characterStreetFilter/g).length,1);
   try{

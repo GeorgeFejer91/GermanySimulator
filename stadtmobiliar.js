@@ -1,6 +1,6 @@
 import {createPatina,enamelWear} from './stadtpatina.js?v=20261217-fassaden';
 import {outfitLevel} from './germanness.js';
-import {installCharacterPaint} from './sprite-depth.js?v=20261218-character-color';
+import {installCharacterPaint} from './sprite-depth.js?v=20261218-character-color-v2';
 
 // One indexed mesh per assembly. Coordinates in Three world units, +Y up,
 // +Z front. Sun-bleached paint, cold reflections and enamel share one atlas.

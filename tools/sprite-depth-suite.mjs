@@ -17,7 +17,7 @@ export default {
       await page.goto(`${baseURL}/sprite-depth-fixture`);
       const report=await page.evaluate(async ({atlas,npcPaint,officePaint,officeProp,baseURL})=>{
         const T=await import(`${baseURL}/assets/vendor/three/0.186.0/build/three.module.min.js`);
-        const {installSpriteDepth}=await import(`${baseURL}/sprite-depth.js`);
+        const {installCharacterPaint,installSpriteDepth}=await import(`${baseURL}/sprite-depth.js`);
         const {installFrontMouth}=await import(`${baseURL}/street-character-portrait.js`);
         const {ADULT_STREET_HEIGHT}=await import(`${baseURL}/street-stature.js`);
         const paint=document.createElement('canvas');paint.width=paint.height=32;
@@ -157,6 +157,7 @@ export default {
       await page.goto(`${baseURL}/spark-depth-fixture`);
       const report=await page.evaluate(async ({baseURL,paintSource})=>{
         const T=await import(`${baseURL}/assets/vendor/three/0.186.0/build/three.module.min.js`);
+        const {installCharacterPaint}=await import(`${baseURL}/sprite-depth.js`);
         const {createAmtSplatOwner,createOmenSplat}=await import(`${baseURL}/buergeramt-splat.js`);
         const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true}),scale=Math.min(1,512/Math.max(innerWidth,innerHeight));
         renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale));renderer.outputColorSpace=T.SRGBColorSpace;document.body.append(renderer.domElement);

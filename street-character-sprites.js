@@ -1,6 +1,6 @@
 import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261020-bounded-assets';
 import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
-import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color';
+import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261106-horst-adult-v1';
 import {validateStreetMotionDelivery,createStreetMotionDelivery} from './street-motion-delivery.js?v=20261021-compact-motion';

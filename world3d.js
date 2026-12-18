@@ -1,6 +1,6 @@
-import {createStreetArt} from './stadtmobiliar.js?v=20261218-character-color';
+import {createStreetArt} from './stadtmobiliar.js?v=20261218-character-color-v2';
 import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261218-character-color';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261218-character-color-v2';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
 import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261218-character-color';
@@ -18,11 +18,11 @@ import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v
 import {createCityDaylight} from './city-daylight.js';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261218-character-color';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261218-character-color-v2';
 import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
-import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from './sprite-depth.js?v=20261218-character-color';
+import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from './sprite-depth.js?v=20261218-character-color-v2';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261218-character-color';
-import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-character-color';
+import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-character-color-v2';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){

@@ -113,6 +113,15 @@ materials compensate more strongly while that filter is on. Check skin,
 cloth and saturated highlights against the environment, and verify that
 the shared wardrobe atlas leaves scenery unchanged. Check edges around
 hair, transparent props and moving mouths at both display densities.
+For changes to character shading or its imports, run the packaged depth
+scenes on the final build before publishing. Both isolated scenes evaluate
+the office material and need its production imports in scope. Confirm that
+the saturated foreground sample stays green and the occluded sample stays
+behind its prop or Gaussian body.
+
+```sh
+node tools/test-browser.mjs stress --root output/site --suite ./tools/sprite-depth-suite.mjs --output output/browser-ci/sprite-depth
+```
 
 The browser probe verifies a 700-texel minimum for full-length desk textures,
 at least 60 CSS pixels and one backing pixel per CSS pixel for portrait widths,
