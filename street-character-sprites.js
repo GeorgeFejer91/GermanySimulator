@@ -9,7 +9,9 @@ const playbackByActor=new WeakMap(),texturesByThree=new WeakMap(),imagesByConstr
 const rigDefinitions=new Map(),mouthDefinitions=new Map(),deliveryDefinitions=new Map(),rigForwards={down:[0,0,1],right:[1,0,0],up:[0,0,-1],left:[-1,0,0]};
 const rigCameraAxes=['right','up','forward'];
 const RIG_BUFFER_LIMITS=Object.freeze({vertices:256,triangles:128});
-let characters={},aliases=new Map(),manifestPromise=null;
+let characters={},aliases=new Map(),streetDetails=new Map(),manifestPromise=null;
+
+export function streetCharacterDetail(voiceId){return streetDetails.get(voiceId)}
 let rigModulePromise=null;
 // The city renderer caps its drawing buffer at one pixel per CSS pixel.
 const streetClientVariant=()=>Math.min(globalThis.innerWidth||1024,globalThis.innerHeight||1024)<=600?'mobile':'desktop';
@@ -130,7 +132,7 @@ function validateExternalMouthPaint(definition,person){
 export function registerStreetCharacterManifest(manifest){
   if(manifest?.schemaVersion!==1||!manifest.characters||Array.isArray(manifest.characters))throw new TypeError('Invalid street character manifest');
   manifest=expandStreetManifest(manifest);
-  const entries=Object.entries(manifest.characters),nextAliases=new Map();
+  const entries=Object.entries(manifest.characters),nextAliases=new Map(),nextDetails=new Map();
   if(entries.length>64)throw new RangeError('Street cast exceeds manifest bound');
   for(const [voiceId,person] of entries){
     if(person?.standingOnly!==undefined&&typeof person.standingOnly!=='boolean')throw new TypeError('Street standingOnly capability must be boolean');
@@ -166,7 +168,7 @@ export function registerStreetCharacterManifest(manifest){
         detail.width!==person.cell[0]*4||detail.height!==person.cell[1]*4)
         throw new TypeError('Street detail does not match the standing sprite');
       // Keep motion authoring records byte-compatible with their delivery packs.
-      manifest.characters[voiceId]={...person,detail};
+      nextDetails.set(voiceId,{...detail});
     }
     if(person.atlasMotion!==undefined)validateAtlasMotion(person);
     validateOcclusionSamples(person);
@@ -177,7 +179,7 @@ export function registerStreetCharacterManifest(manifest){
       nextAliases.set(alias,voiceId);
     }
   }
-  characters=JSON.parse(JSON.stringify(manifest.characters));aliases=nextAliases;
+  characters=JSON.parse(JSON.stringify(manifest.characters));aliases=nextAliases;streetDetails=nextDetails;
   return characters;
 }
 

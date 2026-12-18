@@ -22,7 +22,7 @@ import {createNeighborSprite} from './neighbor-sprites.js?v=20261218-street-focu
 import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261216-sprite-facing';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261218-street-focus';
-import {createStreetDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-street-focus';
+import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-street-focus';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -2823,7 +2823,7 @@ function showRendererFailure(error){
     const inCity=!level?.active&&!amtDirectRoute&&!buildingLevels.active&&!buildingLevels.office&&!jobcenter.active&&!campaign?.desk;
     const actor=inCity&&!document.hidden&&!window.GermanyHUD?.paused&&bridge.getConversationActor?.();
     const speaker=actor&&Math.hypot(actor.x-bridge.player.x,actor.y-bridge.player.y)<=145?actor:null;
-    const detail=speaker&&(streetPaintManifest?.[registeredStreetPaint(speaker)]?.detail||
+    const detail=speaker&&(streetCharacterDetail(registeredStreetPaint(speaker))||
       extraDetails.get(speaker.sandale?speaker.spriteKind:speaker.jwdRole==='child'?'theodore':neighborDetails[speaker.jwdRole]));
     const focusTexture=streetDetail(speaker,detail);
     if(streetCloseup!==!!speaker){streetCloseup=!!speaker;app.classList.toggle("face-to-face",streetCloseup);resize(true)}

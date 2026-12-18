@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { registerStreetCharacterManifest, resolveStreetCharacter, advanceStreetAnimation, requestStreetReaction } from '../street-character-sprites.js';
+import { registerStreetCharacterManifest, streetCharacterDetail, resolveStreetCharacter, advanceStreetAnimation, requestStreetReaction } from '../street-character-sprites.js';
 
 const manifestText = await readFile(new URL('../assets/characters/street/manifest.json', import.meta.url), 'utf8');
 const manifest = expandStreetManifest(JSON.parse(manifestText));
@@ -48,11 +48,11 @@ test('all forty-three installed standing sprites match shipped manifest hashes a
 test('every active registered street speaker has a matching four-times full-body cell',async()=>{
   const active=entries.filter(([id])=>!['spieler-hans-peter-mustermann','polizei-heinrich-wachtmeister','jwd-ede-einbruch'].includes(id));
   assert.equal(active.length,40);
-  const registered=registerStreetCharacterManifest(manifest);
+  registerStreetCharacterManifest(manifest);
   const hashes=new Set();
   for(const [id,p] of active){
-    const {file,width,height,sha256}=registered[id].detail;
-    assert.deepEqual(registered[id].detail,manifest.details[id]);
+    const {file,width,height,sha256}=streetCharacterDetail(id);
+    assert.deepEqual(streetCharacterDetail(id),manifest.details[id]);
     assert.ok(p.mouthPaint?.file||p.mouthPaint?.standing,id+' needs a registered mouth');
     assert.equal(file,'./assets/characters/street/detail/'+id+'.webp');
     assert.deepEqual([width,height],p.cell.map(n=>4*n));
