@@ -47,8 +47,14 @@ try{
  // Wait for this actor's actual camera and texture, including after a resize.
  const settle=async (width=0)=>page.waitForFunction(width=>{
   const actor=city.getConversationActor(),mesh=actor&&lens.speakerMesh(actor);
-  return !!mesh&&(!width||mesh.material.map.image.width===width)&&
-    lens.conversationTarget.w===1&&lens.conversationView.clone().sub(lens.conversationTarget).lengthSq()<.00025&&
+  if(!mesh||(width&&mesh.material.map.image.width!==width))return false;
+  // A small angular error after a landscape-to-portrait switch can still
+  // move a highly magnified face several dozen pixels across the screen.
+  if(lens.registeredStreetPaint(actor)){
+   const head=mesh.parent.position.clone();head.y+=1.6;
+   if(Math.abs(head.project(lens.camera).x)>.035)return false;
+  }
+  return lens.conversationTarget.w===1&&lens.conversationView.clone().sub(lens.conversationTarget).lengthSq()<.00025&&
     lens.conversationVelocity.length()<.045;
  },width,{timeout:60000});
  const shot=async label=>{
