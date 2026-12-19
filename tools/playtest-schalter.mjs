@@ -47,10 +47,11 @@ try{
    await office.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
    const state=await office.evaluate(()=>{
     const flag=document.getElementById('amt-progress'),box=flag.parentNode.getBoundingClientRect();
-    const overlaps=[...document.querySelectorAll('#amt-actions button,#english-subtitle')].some(el=>{
-     if(el.hidden)return false;
+    const rail=document.getElementById('english-subtitle').getBoundingClientRect();
+    const overlaps=box.bottom>rail.top||[...document.querySelectorAll('#amt-actions button')].some(el=>{
      const r=el.getBoundingClientRect();
-     return r.width&&r.height&&r.left<box.right&&r.right>box.left&&r.top<box.bottom&&r.bottom>box.top;
+     return r.width&&r.height&&(r.bottom>rail.top||
+      (r.left<box.right&&r.right>box.left&&r.top<box.bottom&&r.bottom>box.top));
     });
     const cam=window.__deskLens;
     return {box:box.toJSON(),overlaps,lens:[...cam.position.toArray(),...cam.quaternion.toArray(),cam.fov],

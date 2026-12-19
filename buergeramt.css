@@ -6,12 +6,13 @@
 .amt-sequence #amt-counter-notice{display:none}
 .amt-inside #english-subtitle{z-index:232}
 .amt-inside #english-subtitle.amt-overlap{white-space:pre-line;height:calc(5.12em + 18px + env(safe-area-inset-bottom))}
-.amt-inside #app.subtitles-visible #amt-walk-hud.sequence{--subtitle-height:var(--amt-subtitle-clearance,69px)}
 #amt-walk-hud{--subtitle-height:0px}
 .amt-inside #app.subtitles-visible #amt-walk-hud{--subtitle-height:69px}
 .amt-walk-hud.sequence :is(.amt-walk-top,.amt-reticle,.amt-walk-bottom,.amt-touch-controls,.amt-look-zone){display:none}
 .amt-reticle{visibility:hidden}
-/* Keep the flag above the subtitle rail and any bottom-row answers. */
+/* Reserve the measured rail between lines too, including the handoff
+   from the clerk to the player's receipt comment. */
+.amt-inside #app #amt-walk-hud.sequence{--subtitle-height:var(--amt-subtitle-clearance,69px)}
 #amt-walk-hud.sequence{
  display:flex;flex-direction:column-reverse;align-items:center;gap:12px;
  box-sizing:border-box;padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--subtitle-height))

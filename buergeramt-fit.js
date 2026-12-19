@@ -68,7 +68,7 @@ function measure(){
   const touch=document.querySelector('.amt-touch-controls');
   const touchClearance=touch?.getClientRects().length?(innerHeight-touch.getBoundingClientRect().top)/zoom+12:140;
   const caption=document.getElementById('english-subtitle');
-  const values={'--amt-subtitle-width':subtitle.getBoundingClientRect().width/zoom,'--amt-toolbar-bottom':toolbar,'--amt-info-bottom':toolbar,'--amt-touch-clearance':touchClearance,'--amt-subtitle-clearance':caption&&!caption.hidden?caption.getBoundingClientRect().height/zoom:0,'--amt-viewport-width':innerWidth/zoom,'--amt-viewport-height':innerHeight/zoom};
+  const values={'--amt-subtitle-width':subtitle.getBoundingClientRect().width/zoom,'--amt-toolbar-bottom':toolbar,'--amt-info-bottom':toolbar,'--amt-touch-clearance':touchClearance,'--amt-subtitle-clearance':caption&&(sequence||!caption.hidden)?caption.getBoundingClientRect().height/zoom:0,'--amt-viewport-width':innerWidth/zoom,'--amt-viewport-height':innerHeight/zoom};
   for(const [key,number] of Object.entries(values)){const next=number+'px';if(document.body.style.getPropertyValue(key)!==next)document.body.style.setProperty(key,next)}
  }
 }
