@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {webcrypto} from 'node:crypto';
+import {createHash,webcrypto} from 'node:crypto';
 
 function profile(navigator={},search=''){
  const scope={navigator,location:{search},URLSearchParams,AbortController,setTimeout,clearTimeout};
@@ -54,7 +54,34 @@ test('compact train uses the bundled coach and preserves the full-length fit',()
   const data=readFileSync(path),gltf=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)));
   return gltf.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+gltf.accessors[p.indices??p.attributes.POSITION].count/3,0);
  };
- assert.ok(triangles(coach(true))<=1500);
+ const compact=coach(true),data=readFileSync(compact);
+ assert.match(compact,/n-wagen-coach-compact\.glb$/);
+ assert.ok(triangles(compact)<=500&&data.length<=30000);
+ const headerSize=data.readUInt32LE(12),doc=JSON.parse(data.subarray(20,20+headerSize));
+ assert.equal(doc.meshes.length,1);
+ assert.equal(doc.meshes[0].primitives.length,1);
+ assert.equal(doc.materials.length,1);
+ assert.equal(doc.extensionsRequired,undefined);
+ assert.equal(doc.images,undefined);
+ const license=readFileSync('assets/models/open-l-gauge-nwagen/LICENSES.md','utf8');
+ assert.ok(license.includes(createHash('sha256').update(data).digest('hex')));
+ // Bounds alone missed an earlier stubby cabin with a tall roof collector.
+ // Verify that the roof runs almost the full length and the side band has windows.
+ const positions=doc.accessors[doc.meshes[0].primitives[0].attributes.POSITION];
+ const view=doc.bufferViews[positions.bufferView];
+ const points=Array.from({length:positions.count},(_,i)=>{
+  const o=28+headerSize+(view.byteOffset||0)+(positions.byteOffset||0)+i*view.byteStride;
+  return [data.readFloatLE(o),data.readFloatLE(o+4),data.readFloatLE(o+8)];
+ });
+ for(const s of [-1,1]){
+  assert.ok(points.some(([x,y])=>s*x>2.29&&y>=1.27));
+  const windows=points.filter(([,y,z])=>s*z>.49&&Math.abs(y-.73)<.001);
+  assert.ok(new Set(windows.map(([x])=>x)).size>=18);
+ }
+ for(const [axis,extent] of [4.82,1.28,1.12].entries()){
+  const values=points.map(p=>p[axis]);
+  assert.ok(Math.abs(Math.max(...values)-Math.min(...values)-extent)<1e-5);
+ }
  assert.ok(triangles(coach(false))>40000);
  assert.match(source,/sourceIndex===1\?\{x:1\.12,y:1\.28,z:4\.82\}/);
 });

@@ -822,9 +822,15 @@ after hiding and resuming. Keep the hardware target open until measured on that 
 - Use the existing compact resident, neighbor, police and office textures.
   Limit background streaming to one queue slot on this profile so timely
   requests can use the second. Await native image decode where supported.
+  Prepare compact background office shaders in batches of up to 12 renderable
+  roots per pass. Keep the original material, scene lights, reflection target and
+  camera masks. Yield between batches using idle callbacks with a 60 ms timeout
+  or a 16 ms timer fallback. An explicit door request stops further idle delays.
   Keep cancellation, shared leases and source retirement with their existing
-  owners. Use the bundled Kenney middle coach with the same fitted dimensions
-  and four simpler blades per tuft. Preserve each train car and grass cell.
+  owners. Use the 430-triangle compact n-Wagen with its original fitted dimensions,
+  roof profile and window band. Keep one material, no extra runtime decoder
+  and the [coach attribution](../assets/models/open-l-gauge-nwagen/LICENSES.md).
+  Use four simpler blades per tuft. Preserve each train car and grass cell.
 - The WebGL 2 renderer, WebP for the complete artwork, ES modules, modern JS
   syntax and the text layout engine's Intl.Segmenter remain prerequisites for
   full fidelity. Browsers without import maps may fall back to procedural
@@ -835,8 +841,12 @@ after hiding and resuming. Keep the hardware target open until measured on that 
   `node tools/benchmark-browser.mjs` from the complete candidate. The proxy
   uses 1366 × 768, DPR 1 and four-core / 4 GiB hints. It checks startup,
   movement, correct variant selection and the same background office loader
-  during active play, with a direct preparation trigger. The benchmark measures
-  renderer sync intervals on the host. It cannot reproduce the reference GPU,
+  during active play, with a direct preparation trigger. Keep moving with
+  alternating arrow keys until both the sample and loading have finished.
+  Check the 30 Hz and 33.3 ms p95 targets independently across the full
+  window and from dispatch until the first sync with all jobs settled.
+  Require actual movement and an input response in that shorter interval.
+  The benchmark measures renderer sync intervals on the host. It cannot reproduce the reference GPU,
   operating system or displayed frames. Keep the physical test separate.
 
 ### Maintaining browser playability
@@ -1217,7 +1227,7 @@ The Denkmal carries the original two `CDU / AB 1948` banners and the dated 1933�
 ## Local 3D perimeter trains
 
 - `game.js` owns the two rounded-loop paths around the 10,960 × 5,360 world, the 560-unit city-to-rail gutter, twelve train centers, 84 articulated car transforms, per-train speed and acceleration, unexplained pauses, contact stops and reversals, same-lane spacing, player obstruction, and announcement timing. Each seven-car array belongs to one logical train. `world3d.js` only renders that state and must not run a second train simulation in the canonical game.
-- The WebGL renderer loads each rolling-stock source once and clones them into the twelve articulated consists, using one Kenney front, five full-length middle coaches (Open L-Gauge n-Wagen by default, Kenney city B on [older laptops](#older-laptops-and-real-time-loading)), one Kenney rear, and short procedural flexible gangways. Each car follows its shared semantic transform independently through curves. Keep geometry, the n-Wagen's tiny embedded palette, and all runtime assets local; there is no runtime asset host.
+- The WebGL renderer loads each rolling-stock source once and clones them into the twelve articulated consists, using one Kenney front, five full-length Open L-Gauge n-Wagen coaches (a low-polygon adaptation on [older laptops](#older-laptops-and-real-time-loading)), one Kenney rear, and short procedural flexible gangways. Each car follows its shared semantic transform independently through curves. Keep geometry, the n-Wagen's tiny embedded palette, and all runtime assets local; there is no runtime asset host.
 - Missing-model paths use full-length procedural 3D red-and-white cars. Both GLB and procedural representations must preserve two continuous tracks around the full perimeter, broad rounded corners, coupled cars, oriented solid coach bodies, and the hard no-overlap/no-passing rule. A collision clamps both consists at the minimum gap, exposes a brief visual bump, stops both, and reverses their motion after a fixed pause without flipping or splitting their physical car order.
 - Four photo-referenced, code-native station platforms share the existing world renderer and crowd sprites. DB InfraGO's [Hubertushöhe platform photographs](https://www.bahnhof.de/hubertushoehe/zukunftsbahnhof), [Mettenheim signage photographs](https://www.bahnhof.de/mettenheim/zukunftsbahnhof), and [Eisleben platform photograph](https://halle-eichenberg.deutschebahn.com/das-projekt/errichtung-von-elektronischen-stellwerken/tangierende-projekte/komplexumbau-bahnhof-eisleben.html) informed the shelter, tactile edge, clock, blue signs, and departure boards. The photos are references only; no photograph, logo, or externally hosted station asset loads at runtime.
 - Four general train recordings become eligible on or within 85 world units of a station platform. Inside the platform they use `NEARBY` broker priority; just outside they are ambient. The Buxtehude recording is reserved for the player's presence on a rail loop or a new player-caused train stop, which remains a critical request. Every admitted recording remains a fixed-level foreground `audio-text` event with the existing cooldown and ducking. Train recordings never open the dialogue textbox, still follow the voice toggle, and do not synthesize or display transcripts. EBO obstruction hints remain exact visible-and-spoken gameplay warnings through the same broker.

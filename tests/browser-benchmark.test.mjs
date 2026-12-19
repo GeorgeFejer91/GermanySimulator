@@ -30,3 +30,50 @@ assert.equal(result.frameMs.p50,250);assert.ok(within(result));
 expectedDuration=10000;
 const steady=await sample(expectedDuration);assert.equal(steady.elapsedMs,11250);assert.equal(steady.syncCalls,4);assert.ok(within(steady));
 console.log('Measured opening-screen duration, delayed receipts and real excess cadence checks OK');
+
+// A fast idle tail must never hide a stall during real movement and loading.
+const assess=source.match(/function airTimingWithinBudget\([\s\S]*?\n\}/)?.[0];
+assert.ok(assess);
+const airWithin=vm.runInNewContext(`(${assess})`);
+const smooth={elapsedMs:1000,syncCalls:60,frameMs:{p95:18}};
+const busy={...smooth,movingFrames:45,inputResponses:3};
+assert.ok(airWithin({...smooth,loading:busy}));
+for(const bad of [{movingFrames:0},{inputResponses:0},{syncCalls:29},{frameMs:{p95:45}},{frameMs:{p95:null}}]){
+ assert.equal(airWithin({...smooth,loading:{...busy,...bad}}),false);
+}
+assert.equal(airWithin({...smooth,loading:null}),false);
+assert.equal(airWithin({...smooth,syncCalls:24,loading:busy}),false);
+
+// Simulate the real sync hook while browser time advances in keyboard holds.
+// Five frames after 80 ms of initial blocking, then a long steady tail.
+let key=null,position=0,triggered=false;
+Object.assign(scope,{
+ __inputPose:()=>({x:position,y:0}),__inputLatencies:[],
+ Germany3D:{inspectAssets:()=>({render:{},memory:{}}),officeAssetsReady:false,
+  prepareOfficeAssets:({background})=>{assert.equal(background,true);triggered=true;now+=80},
+  sync:()=>{scope.__frames.push(now);if(key){position++;if(!scope.__inputLatencies.length)scope.__inputLatencies.push(16)}}
+ }
+});
+const originalSync=scope.Germany3D.sync;
+scope.page={
+ evaluate:(callback,arg)=>vm.runInNewContext(`(${callback.toString()})(${JSON.stringify(arg)})`,scope),
+ keyboard:{down:async k=>{assert.equal(key,null);key=k},up:async k=>{assert.equal(key,k);key=null}},
+ waitForTimeout:async ms=>{
+  assert.ok(triggered);
+  for(let i=0;i<ms;i+=16){
+   now+=16;
+   if(scope.__frames.length>=4)scope.Germany3D.officeAssetsReady=true;
+   scope.Germany3D.sync();
+  }
+ }
+};
+const streaming=await sample(3000,true);
+assert.equal(key,null);assert.equal(scope.Germany3D.sync,originalSync);
+assert.equal(streaming.loading.syncCalls,5);
+assert.equal(streaming.loading.movingFrames,5);
+assert.equal(streaming.loading.elapsedMs,160);
+assert.equal(streaming.loading.frameMs.max,96);
+assert.equal(streaming.loading.frameMs.over50,1);
+assert.equal(streaming.frameMs.p95,16);
+assert.equal(airWithin(streaming),false);
+console.log('Real keyboard overlap and isolated loading-window budget OK');

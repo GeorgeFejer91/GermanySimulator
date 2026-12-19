@@ -28,6 +28,37 @@ test('office paint prepares both outputs with the requested fog and rejects a re
  const ready=compile(root,true);assert.deepEqual(calls,[['main',true,2]]);assert.equal(amtCamera.layers.mask,9,'restore camera before awaiting');root.material.fog=false;release();await ready;assert.deepEqual(calls,[['main',true,2],['mirror',true,6]]);assert.equal(amtCamera.layers.mask,9);assert.equal(root.material.fog,false,'each synchronous compile restores current source state');
  const retired=compile(root,false);root.parent=null;release();await assert.rejects(retired,{name:'AbortError'});assert.equal(calls.filter(c=>c[0]==='mirror').length,1,'retirement must not prepare a stale reflection');
 });
+test('compact background shaders share the live scene lights without reparenting or holding the camera between slices',async()=>{
+ const root=new THREE.Scene(),parent=new THREE.Group(),camera=new THREE.PerspectiveCamera();
+ root.add(parent);camera.layers.mask=9;
+ const geometry=new THREE.BoxGeometry(),material=new THREE.MeshBasicMaterial();
+ for(let i=0;i<27;i++)parent.add(new THREE.Mesh(geometry,material));
+ const idle=[],calls=[];
+ const record=(view,group,cam,scene)=>{
+  assert.equal(scene,root);assert.equal(cam,camera);assert.equal(cam.layers.mask,1);
+  assert.ok(group.children.every(node=>node.parent===parent));
+  calls.push([view,group.children.slice()]);return Promise.resolve();
+ };
+ const renderer={compileAsync:(...args)=>record('main',...args)};
+ const mirror={prepare:(_, ...args)=>record('mirror',...args)};
+ const compile=new Function('renderer','amtPotatoMirror','amtScene','amtCamera','T','globalThis',
+  'const lowPower=true,officePreparationBackground=true;'+take(world,'compileAmtPaint').replace('function compileAmtPaint','async function compileAmtPaint')+';return compileAmtPaint'
+ )(renderer,mirror,root,camera,THREE,{requestIdleCallback:fn=>idle.push(fn)});
+ const controller=new AbortController();
+ const ready=compile(root,undefined,controller.signal);
+ for(let i=0;i<6;i++){
+  assert.equal(camera.layers.mask,9);
+  assert.equal(idle.length,1);idle.shift()();await new Promise(setImmediate);
+ }
+ await ready;
+ assert.deepEqual(calls.map(c=>c[1].length),[12,12,3,12,12,3]);
+ for(const view of ['main','mirror'])assert.deepEqual(calls.filter(c=>c[0]===view).flatMap(c=>c[1]),parent.children);
+ const retired=compile(root,undefined,controller.signal);
+ controller.abort();idle.shift()();
+ await assert.rejects(retired,{name:'AbortError'});
+ assert.equal(calls.length,6);
+ geometry.dispose();material.dispose();
+});
 test('fixed rail obstacles reuse exact sampled projections, while live bodies and moved scenery stay current',()=>{
  const nearest=new Function(`${take(game,'nearestRailLocation')};return nearestRailLocation`)();let reads=0;
  const points=Array.from({length:400},(_,i)=>({get x(){reads++;return Math.sin(i/400*Math.PI*2)*1000},y:Math.cos(i/400*Math.PI*2)*1000,progress:i*55})),loop={samples:points};

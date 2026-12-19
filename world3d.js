@@ -572,8 +572,8 @@ function showRendererFailure(error){
   }
   const trainModelUrls=[
     "./assets/models/kenney-trains/train-electric-city-a.glb",
-    // Same fitted length and train transforms, 1,500 vs 46,603 triangles per coach.
-    lowPower?"./assets/models/kenney-trains/train-electric-city-b.glb":
+    // Both coaches use the same roof profile and fit. The compact shell is one draw.
+    lowPower?"./assets/models/open-l-gauge-nwagen/n-wagen-coach-compact.glb":
       "./assets/models/open-l-gauge-nwagen/n-wagen-coach.glb?v=20260920-1",
     "./assets/models/kenney-trains/train-electric-city-c.glb"
   ];
@@ -2038,29 +2038,53 @@ function showRendererFailure(error){
   amtPaintedProp(3,1.15,2.85,7.55,1.55,.2,-Math.PI/2);
   let amtImagesRequested=false,officeDetail=null,officeAssetPending=0,officeAssetFailures=0,officeAssetTotal=0,officePreparationBackground=false,officeShadersRequested=false;
   const amtStationaryDetails=new Map();
-  async function compileAmtPaint(root,fog=root.material?.fog){
-    const compile=reflection=>{
+  async function compileAmtPaint(root,fog=root.material?.fog,signal){
+    const compile=(reflection,part=root)=>{
       if(root!==amtScene&&!root.parent)throw new DOMException('Retired office paint','AbortError');
       const material=root.material,previous=material?.fog,mask=amtCamera.layers.mask;if(material)material.fog=fog;
       // Light counts also participate in Basic-material program keys. Match
       // the real room, actor, and reflected-actor passes, then restore now.
       amtCamera.layers.mask=root===amtScene?1:reflection?6:2;
-      try{return reflection?amtPotatoMirror.prepare(renderer,root,amtCamera,amtScene):renderer.compileAsync(root,amtCamera,amtScene)}
+      try{return reflection?amtPotatoMirror.prepare(renderer,part,amtCamera,amtScene):renderer.compileAsync(part,amtCamera,amtScene)}
       finally{if(material)material.fog=previous;amtCamera.layers.mask=mask}
     };
+    if(root===amtScene&&lowPower&&officePreparationBackground){
+      // Three traverses every mesh synchronously before it can poll shader
+      // completion. Give the city frames between small groups, with the real
+      // scene as the light source. Only read the original meshes and parents.
+      const objects=[];
+      function collect(node){
+        if(node.material)objects.push(node); // compile also visits its descendants
+        else node.children.forEach(collect);
+      }
+      collect(root);
+      for(const reflection of [false,true])for(let i=0;i<objects.length;i+=12){
+        if(officePreparationBackground)await new Promise(resolve=>{
+          if(globalThis.requestIdleCallback)globalThis.requestIdleCallback(resolve,{timeout:60});
+          else setTimeout(resolve,16);
+        });
+        if(signal?.aborted)throw signal.reason||new DOMException('Office preparation cancelled','AbortError');
+        const batch=new T.Group();
+        // Borrow references for compile only. add() would detach live objects.
+        batch.children=objects.slice(i,i+12);
+        await compile(reflection,batch);
+      }
+      return;
+    }
     await compile(false);await compile(true);
   }
   function officeAssetSettled(){
     officeAssetPending--;
     if(officeAssetPending||officeShadersRequested)return;
     officeShadersRequested=true;officeAssetTotal++;officeAssetPending++;
-    const prepare=async()=>{await compileAmtPaint(amtScene);await compileAmtPaint(amtActorEnvironment)};
+    const prepare=async({signal}={})=>{await compileAmtPaint(amtScene,undefined,signal);if(!signal?.aborted)await compileAmtPaint(amtActorEnvironment)};
     (bridge.queueAssetLoad?bridge.queueAssetLoad(prepare,{background:officePreparationBackground}):prepare())
       .catch(error=>{officeAssetFailures++;console.warn('Bürgeramt shader preparation unavailable',error)})
       .finally(()=>officeAssetPending--);
   }
   function loadAmtImages({background=false}={}){
-    if(amtImagesRequested)return;amtImagesRequested=true;officePreparationBackground=background;
+    if(amtImagesRequested){if(!background)officePreparationBackground=false;return}
+    amtImagesRequested=true;officePreparationBackground=background;
     officeAssetTotal++;officeAssetPending++;
     const loadLipProfiles=async({signal}={})=>{
       const response=await fetch('./assets/buergeramt/characters/mouth-profiles.json?v=20261013-mouth-audit',{signal});
