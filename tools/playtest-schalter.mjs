@@ -33,7 +33,9 @@ try{
   await office.evaluate(()=>{__schalterState.voiceOn=false;window.__normalUpdate=BuergeramtLevel.update;BuergeramtLevel.update=()=>{}});
   const url=await office.evaluate(()=>BuergeramtLevel.phoneUrl);await phone.goto(url,{waitUntil:'domcontentloaded'});await phone.waitForFunction(()=>window.__channel);ready=true;for(const m of pending)await phone.evaluate(m=>__channel.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(m)})),m);
   await phone.locator('#phone-submit:not([disabled])').waitFor();await phone.locator('#phone-name').fill('Erika Anmeldung');await phone.locator('#phone-submit').click();await office.waitForFunction(()=>BuergeramtLevel.activated);
-  await office.evaluate(()=>__schalter.approach());await office.keyboard.press('e');await phone.locator('#phone-call:not([hidden])').waitFor();
+  await office.evaluate(()=>__schalter.approach());await office.keyboard.press('e');
+  await office.evaluate(()=>{BuergeramtLevel.update=__normalUpdate});
+  await phone.locator('#phone-call:not([hidden])').waitFor();
   await office.waitForFunction(()=>BuergeramtLevel.registration.warnings===1);assert.equal(await office.getByRole('button',{name:'Telefon auf lautlos schalten.',exact:true}).count(),0);
   await phone.screenshot({path:resolve(out,name+'-incoming.png')});
   // The unanswered call keeps ringing. Decline and hide the companion.
@@ -72,8 +74,9 @@ try{
    const native=name==='desktop'&&questions===1;
    if(native)await office.evaluate(()=>{
     __media.length=0;__schalterState.voiceOn=true;
-    window.__shots=[];
+    window.__shots=[];window.__poses=new Set();
     requestAnimationFrame(function sample(){
+     __poses.add(BuergeramtLevel.clerkPerformance.row);
      __shots.push([...__deskLens.position.toArray(),...__deskLens.quaternion.toArray(),__deskLens.fov]);
      if(__schalterState.voiceOn)requestAnimationFrame(sample);
     });
@@ -83,11 +86,11 @@ try{
    if(native){
     const playback=await office.evaluate(lens=>{
      __schalterState.voiceOn=false;
-     return {frames:__shots.length,steady:__shots.every(v=>v.every((x,i)=>x===lens[i])),
+     return {frames:__shots.length,poses:[...__poses],steady:__shots.every(v=>v.every((x,i)=>x===lens[i])),
       clips:__media.filter(m=>m.src.startsWith('blob:')).map(m=>({duration:m.duration,time:m.currentTime,ended:m.ended,muted:m.muted}))};
     },initial.lens);
     report.playback=playback;
-    assert(playback.frames>3&&playback.steady);
+    assert(playback.frames>3&&playback.steady&&playback.poses.length>1,JSON.stringify(playback));
     assert.equal(playback.clips.length,3);
     assert(playback.clips.every(c=>c.muted&&c.ended&&c.duration>0&&Math.abs(c.time-c.duration)<.002));
    }
