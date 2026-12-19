@@ -1,7 +1,7 @@
 import {measureLineStats,measureNaturalWidth,prepareWithSegments} from './assets/vendor/pretext/dist/layout.js';
 
 // Keep the bounded Amt labels readable as the phone, browser zoom, or German copy changes.
-const selectors=['#start','#amt-objective','#amt-nearby','#amt-title','#amt-line','#amt-status','#amt-progress','#amt-verdict','#amt-ambient','#amt-actions button','#amt-leave','#amt-exit','#amt-direct-reset','#amt-direct-result-title','#amt-direct-result-copy','.amt-direct-result a','#amt-mix summary','#amt-mix label','#amt-compact-reset','#phone-expired-stamp','#phone-expired-copy','#phone-number','#phone-status','#phone-admission-status','.phone-brand strong','.phone-breadcrumb','.phone-title','#phone-form h2','#phone-form p','#phone-form label','#phone-submit','#phone-caller','#phone-call-state','#phone-time','#phone-answer-label','#phone-decline-label','#phone-swipe-label','#phone-hangup-label','.phone-keep'];
+const selectors=['#start','#amt-objective','#amt-nearby','#amt-title','#amt-line','#amt-status','#amt-verdict','#amt-ambient','#amt-actions button','#amt-leave','#amt-exit','#amt-direct-reset','#amt-direct-result-title','#amt-direct-result-copy','.amt-direct-result a','#amt-mix summary','#amt-mix label','#amt-compact-reset','#phone-expired-stamp','#phone-expired-copy','#phone-number','#phone-status','#phone-admission-status','.phone-brand strong','.phone-breadcrumb','.phone-title','#phone-form h2','#phone-form p','#phone-form label','#phone-submit','#phone-caller','#phone-call-state','#phone-time','#phone-answer-label','#phone-decline-label','#phone-swipe-label','#phone-hangup-label','.phone-keep'];
 selectors.push('.control-dock button','.amt-nav-label','.amt-walk-bottom > span');
 selectors.push('#ble-pairing h1','#ble-pairing button','#ble-pairing label','#ble-status');
 let queued=false;
@@ -16,9 +16,6 @@ function measure(){
  if(sequence){
   const top=sequence.getBoundingClientRect().top;
   const controls=[...document.querySelectorAll('#amt-mix,.subtitle-toggle,#amt-leave')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
-  const status=document.getElementById('amt-registration');
-  sequence.style.setProperty('--amt-status-top',`${Math.ceil(Math.max(0,...controls.map(el=>(el.getBoundingClientRect().bottom-top)/zoom))+8)}px`);
-  if(status&&!status.hidden)controls.push(status);
   const replies=document.getElementById('amt-actions');
   const lowered=document.body.classList.contains('amt-replies-low');
   const sideReplies=replies.children.length&&replies.classList.contains('side-choices')&&!lowered;

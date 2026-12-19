@@ -5,6 +5,14 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Frau Knick at the Schalter · 19 December 2026
+
+- [x] On `codex/knick-schalter` from `bb23b9f3`, counter recordings taper at the sample boundaries. Ordinary turns keep at least 160 ms of quiet at the end. The on-demand WAV stays below 1.55 MB in the tested set. No new shipped assets. Intentional call interruptions, source MP3s, lip cues, rewards and score receipts are unchanged.
+- [x] Admission fixes the lens on the assigned clerk through the player’s reply and receipt. Each delivered milestone fills another tenth of the lower-left tricolor. Corrections hold the fill and verified silence still gates issuance. The status and accepted verdict share that corner.
+- [x] Silent Chromium processed 287 files from the clerk and player folders, including 26 with a last sample above 0.01 in magnitude. All processed endpoints reached zero. Ordinary registration clips retained at least 160 ms below 0.01. No shorter clips. The desktop playback check tracked 2,970 frames without camera movement and three native completions. See local `output/audio.log` and `output/playwright/schalter/report.json`.
+- [x] The paired probe used simulated signaling, keyboard and touch, seeded approach and accelerated captions outside the desktop recording sequence. It passed ten questions each at 1280 × 800, 390 × 844, 844 × 390 and 200% zoom, and 52 at 320 × 720. The first 320 px pass caught a transient overlap. Shared flex layout fixed it. Phone emulation only, no listening judgment.
+- [ ] Record the integrated checks, review revisions and deployment in the local release receipt. The attached cloud folder was unreadable. The healthy offline checkout provided this worktree with shared unchanged asset files because C had less than 130 MB free.
+
 ### Sharper speakers and richer character colors · 18 December 2026
 
 - [x] On `codex/street-sprite-speaker` after `13cd5680`, 40 speakers now have 1024 × 1280 full-body cells. Four neighbors use 1024 × 1536. The Sandale pair and four featured speakers use four times their normal front frame dimensions. The camera, sole pivot, mesh and speech clock stay with the street character. Higher resolution matching source art was used where available. Some older originals still require enlargement. Action poses retain their matching hand and prop frames.

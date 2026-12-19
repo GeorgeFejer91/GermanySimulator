@@ -6,12 +6,14 @@ const speaker=root.querySelector("#amt-speaker"),line=root.querySelector("#amt-l
 const status=root.querySelector("#amt-status");
 // Choices belong to the scene HUD; the legacy paper sheet stays hidden.
 walkHud.append(actions);
-const registrationStrip=document.createElement("section"),progressLabel=document.createElement("strong"),stampRow=document.createElement("span"),verdict=document.createElement("span");
+const registrationStrip=document.createElement("section"),flag=document.createElement("span"),verdict=document.createElement("span");
 registrationStrip.id="amt-registration";registrationStrip.hidden=true;
-progressLabel.id="amt-progress";verdict.id="amt-verdict";stampRow.id="amt-stamps";
-stampRow.setAttribute?.("aria-hidden","true");
-const stampSlots=story.registration.milestones.map(()=>{const slot=document.createElement("i");stampRow.append(slot);return slot});
-for(const el of [progressLabel,stampRow,verdict,status])registrationStrip.append(el);
+flag.id="amt-progress";verdict.id="amt-verdict";
+flag.setAttribute?.("role","progressbar");
+flag.setAttribute?.("aria-label","Anmeldung");
+flag.setAttribute?.("aria-valuemax",String(story.registration.milestones.length));
+verdict.setAttribute?.("role","status");
+for(const el of [flag,verdict,status])registrationStrip.append(el);
 walkHud.append(registrationStrip);
 actions.setAttribute?.("role","group");actions.setAttribute?.("aria-label","Antwort wählen");
 const objective=document.getElementById("amt-objective"),nearby=document.getElementById("amt-nearby"),exit=root.querySelector("#amt-exit"),ambient=document.getElementById("amt-ambient");
@@ -89,8 +91,8 @@ let phoneVisibility="unknown",phoneSilent=false,phoneWarnings=0,phoneWarningTime
 const registrationStamps=new Set(),registrationAnswered=new Set(),requirements=new Set(),answerOrder=new Map();
 let housing="presented",callDisposition="unanswered",interruptedCalls=0;
 function registrationProgress(message="",stamp=false){
- progressLabel.textContent="ANMELDUNG · "+requirements.size+"/10";
- stampSlots.forEach((slot,index)=>slot.classList.toggle("stamped",index<requirements.size));
+ flag.setAttribute?.("aria-valuenow",String(requirements.size));
+ flag.style.setProperty("--filled",100*requirements.size/story.registration.milestones.length+"%");
  verdict.textContent=message;verdict.hidden=!message;
  if(stamp)officeCue("aktenkurier",counter.x,counter.z);
 }
@@ -632,6 +634,40 @@ function nextQueueCall(){
 function nearestCounter(){let found=0,best=Infinity;for(let i=0;i<counterXs.length;i++){const score=facingInteractionScore({x:counterXs[i],z:counter.z},4.8);if(score<best){found=i+1;best=score}}return found}
 function queueStage(){return activated?(deadline>0?"walk-counter":"waiting"):"walk-sign"}
 function refuseCounter(desk){interactingCounter=desk;encounterArmed=true;setStage("early");content(story.clerks[desk].speaker+" · SCHALTER "+desk,story.clerkRefusal,[{run:()=>setStage(queueStage())}]);setStatus("FALSCHER AUFRUF · "+queueDisplay)}
+// Some mono takes end on a voiced sample. Taper the decoded edges once,
+// independently of frame rate, tempo changes and native media event jitter.
+// Leave every speech cue at its original time. Only ordinary exchanges get
+// extra silence, and only the part missing from a short natural tail.
+let counterDecoder=null;
+async function counterRecording(url,signal,spaceTurns){
+ const response=await fetch(url,{signal});
+ if(!response.ok)return null;
+ const encoded=await response.arrayBuffer();
+ if(signal.aborted)return null;
+ counterDecoder??=new OfflineAudioContext(1,1,48000);
+ const audio=await counterDecoder.decodeAudioData(encoded);
+ if(signal.aborted||audio.numberOfChannels!==1)return null;
+ const samples=audio.getChannelData(0),rate=audio.sampleRate;
+ const gap=spaceTurns?Math.round(.16*rate):0;
+ let quiet=0;
+ while(quiet<gap&&Math.abs(samples[samples.length-1-quiet])<.01)quiet++;
+ const length=samples.length+gap-quiet;
+ const header=new DataView(new ArrayBuffer(44));
+ // Mono PCM WAV keeps the native player, visibility handling and media clock.
+ header.setUint32(0,0x52494646);header.setUint32(4,36+length*2,true);
+ header.setUint32(8,0x57415645);header.setUint32(12,0x666d7420);
+ header.setUint32(16,16,true);header.setUint16(20,1,true);header.setUint16(22,1,true);
+ header.setUint32(24,rate,true);header.setUint32(28,rate*2,true);
+ header.setUint16(32,2,true);header.setUint16(34,16,true);
+ header.setUint32(36,0x64617461);header.setUint32(40,length*2,true);
+ const pcm=new Int16Array(length);
+ for(let i=0;i<samples.length;i++){
+  const edge=Math.min(1,i/(.005*rate),(samples.length-1-i)/(.018*rate));
+  const gain=edge<1 ? .5-.5*Math.cos(Math.PI*edge) : 1;
+  pcm[i]=Math.round(32767*Math.max(-1,Math.min(1,samples[i]))*gain);
+ }
+ return new Blob([header,pcm],{type:"audio/wav"});
+}
 function speechReadableMs(text,delivery){return delivery?.readableMs??Math.max(3500,Math.min(14000,text.length*55*.96/(delivery?.rate??.96)))}
 function say(text,onComplete,onStart,onBoundary,delivery=null,voiceId="",allowCatalogClip=true){
  delivery={...window.BuergeramtVoiceProfiles?.deliveryFor(voiceId),...delivery};
@@ -650,12 +686,19 @@ function say(text,onComplete,onStart,onBoundary,delivery=null,voiceId="",allowCa
   if(candidate){
    try{
     const clip=localValid?local:catalog.recordings?.[candidate],mediaUrl=localValid?candidate:/^[a-f0-9]{64}$/.test(clip?.sha256||"")?candidate+(candidate.includes("?")?"&":"?")+"v="+clip.sha256:candidate;
-    const player=new Audio(mediaUrl);officeSpeechBusy=true;recordedSpeech=player;player.amtVolumeScale=delivery.volumeScale??1;player.volume=mix.voice*player.amtVolumeScale;player.playbackRate=timeScale();player.preservesPitch=false;
+    const atDesk=interactingCounter&&!localValid&&(voiceId===story.clerkIdentity.voiceId||voiceId===story.playerIdentity.voiceId);
+    const preparation=atDesk&&window.OfflineAudioContext?new AbortController():null;
+    let playbackUrl=null;
+    const player=preparation?new Audio():new Audio(mediaUrl);officeSpeechBusy=true;recordedSpeech=player;player.amtVolumeScale=delivery.volumeScale??1;player.volume=mix.voice*player.amtVolumeScale;player.playbackRate=timeScale();player.preservesPitch=false;
     const marks=clip?.wordCues||[],startupMs=voiceId==="amt-brunhilde-knick"?4000:1800;
-    let started=false,settled=false,paused=false,hiddenPaused=false,nextMark=0,watchdog=null,due=0,remaining=20000,lastProgressTime=0,playAttempt=0,mouthBinding=null,mouthReady=!window.GermanyAmtLips?.loadRecording;
+    let started=false,settled=false,paused=false,hiddenPaused=false,nextMark=0,watchdog=null,due=0,remaining=20000,lastProgressTime=0,playAttempt=0,mouthBinding=null,mouthReady=false;
     const clearWatchdog=()=>{if(watchdog!==null)clearTimer(watchdog);watchdog=null};
     const arm=(milliseconds,callback)=>{clearWatchdog();due=performance.now()+milliseconds;watchdog=defer(callback,milliseconds)};
-    const cleanup=()=>{playAttempt++;clearWatchdog();document.removeEventListener("visibilitychange",visibility);if(recordedCleanup===cleanup)recordedCleanup=null;local?.release()};
+    const cleanup=()=>{
+     playAttempt++;clearWatchdog();document.removeEventListener("visibilitychange",visibility);
+     if(recordedCleanup===cleanup)recordedCleanup=null;
+     preparation?.abort();if(playbackUrl)URL.revokeObjectURL(playbackUrl);local?.release();
+    };
     const progress=()=>{if(!started||settled||paused||!current())return;const mediaTime=Number(player.currentTime);if(Number.isFinite(mediaTime)&&mediaTime>lastProgressTime){lastProgressTime=mediaTime;remaining=20000;arm(remaining,stalled)}while(nextMark<marks.length&&marks[nextMark].at<=player.currentTime){const mark=marks[nextMark++];onBoundary?.(mark.charIndex,{type:"recording-cue",elapsedTime:player.currentTime})}};
     const finish=()=>{if(settled||!current())return;if(!started)start();settled=true;lips.finish();clerkSpeaking=false;clerkAnimation?.setSpeech(false);cleanup();recordedSpeech=null;officeSpeechBusy=false;onComplete?.("voice")};
     const fallback=()=>{if(settled||!current())return;if(document.hidden){clearWatchdog();hiddenPaused=true;return}settled=true;lips.start("fallback");cleanup();player.pause();player.removeAttribute("src");player.load();recordedSpeech=null;officeSpeechBusy=false;delivery?.onFallback?.();say(text,onComplete,onStart,onBoundary,{...delivery,localRecording:null},voiceId,false)};
@@ -670,8 +713,18 @@ function say(text,onComplete,onStart,onBoundary,delivery=null,voiceId="",allowCa
     // cannot start a cancelled cue or replace a newer speaker's articulation.
     const loadMouth=window.GermanyAmtLips?.loadRecording;
     const bind=binding=>{if(!settled&&current()){mouthBinding=binding;mouthReady=true;if(document.hidden){hiddenPaused=true;clearWatchdog()}else play()}};
-    if(loadMouth){const loaded=loadMouth(candidate,clip?.sha256);if(loaded?.then)loaded.catch(()=>null).then(bind);else bind(loaded)}
-    else play();return;
+    const loaded=loadMouth?.(candidate,clip?.sha256);
+    if(preparation){
+     const audio=counterRecording(mediaUrl,preparation.signal,stage==="reply"||stage==="counter").catch(()=>null);
+     Promise.all([Promise.resolve(loaded).catch(()=>null),audio]).then(([binding,wav])=>{
+      if(settled||!current())return;
+      if(wav)playbackUrl=URL.createObjectURL(wav);
+      player.src=playbackUrl||mediaUrl;player.playbackRate=timeScale();
+      bind(binding);
+     }).catch(fallback);
+    }else if(loaded?.then)loaded.catch(()=>null).then(bind);
+    else bind(loaded);
+    return;
    }catch{local?.release();recordedSpeech=null;officeSpeechBusy=false}
   }
   const requestedAt=performance.now();let settled=false,fallback=null,started=false,failed=false,paused=false,completionDue=0,completionRemaining=0,mode="fallback";
@@ -719,7 +772,8 @@ function content(who,text,buttons=[],onComplete,onStart,onBoundary,mood=null,del
 }
 function setStatus(text){
  status.textContent=text;
- registrationStrip.hidden=status.hidden=!callTriggered||!["counter","reply","phone-warning","success","answered","call-paused","call-note"].includes(stage);
+ registrationStrip.hidden=!callTriggered||!["counter","reply","phone-warning","success","answered","call-paused","call-note"].includes(stage);
+ status.hidden=registrationStrip.hidden||!text;
 }
 function distanceTo(target){return Math.hypot(view.x-target.x,view.z-target.z)}
 function nearbyTarget(){if(stage==="outside")return door;if(stage==="walk-sign")return sign;return counter}
@@ -1078,7 +1132,7 @@ function showRegistration(onStart){
  registrationNode=registrationNode||story.registration.first;if(registrationNode==="complete"){completeRegistration();return}
  if(registrationReply){showRegistrationReply();return}
  const node=story.registration.nodes[registrationNode];setStage("counter");
- setStatus("AKTENPUNKTE "+registrationPoints+"/"+story.registration.totalSteps+" · RÜCKFRAGEN "+registrationDetours);
+ setStatus("");
  content(story.registration.speaker,node.line,repliesFor(registrationNode).map(choice=>({id:choice.id,label:choice.label,run:()=>{registrationReply=choice;setStage("reply");readPlayerReply(choice.label,showRegistrationReply)}})),null,typeof onStart==="function"?onStart:null);
 }
 function showRegistrationPhoneWait(){
@@ -1102,7 +1156,7 @@ function showRegistrationReply(){
 function completeRegistration(){
  if(!active||!activated||registrationCompleted)return;
  if(!phoneSilent){registrationNode="complete";showRegistrationPhoneWait();return}
- registrationCompleted=true;clearPhonePressure();callPending=false;setStage("success");setStatus("ANGEMELDET · "+registrationPoints+"/"+story.registration.totalSteps+" AKTENPUNKTE · "+registrationDetours+" RÜCKFRAGEN");
+ registrationCompleted=true;clearPhonePressure();callPending=false;setStage("success");setStatus("");
  requirements.add("complete");registrationProgress("Angemeldet",true);
  options.onRegistration?.({name:registeredName,number,points:registrationPoints,detours:registrationDetours,housing,callDisposition,interruptedCalls});
  content(story.registration.speaker,"ANMELDUNG ABGESCHLOSSEN. Sie sind jetzt amtlich hier. Ihre Meldebestätigung ist gestempelt und das Abzeichen steht in Ihrer Spielakte. Formular A38 nehmen Sie ebenfalls mit. Verlieren Sie es, dann verlieren Sie bitte auch meine Zuständigkeit.",[{label:"Meldebestätigung und A38 mitnehmen.",run:()=>readPlayerReply("Meldebestätigung und A38 mitnehmen.",finish)}]);
@@ -1317,7 +1371,7 @@ function close(notify=true){
  clerkSpeaking=false;clerkAccent=0;clerkAnimation?.reset(attempt);resetOmen();
  if(pingTimer!==null)clearInterval(pingTimer);pingTimer=null;outstandingPings.clear();
  for(const id of pendingTimers)clearTimeout(id);pendingTimers.clear();cancelSpeech();setStage("closed");
- try{officeAudio?.ctx.close()?.catch(()=>{})}catch{}officeAudio=null;clearOfficeInput();root.hidden=true;walkHud.hidden=true;mixPanel.open=false;mixPanel.hidden=true;ambient.textContent="";
+ try{officeAudio?.ctx.close()?.catch(()=>{})}catch{}officeAudio=null;counterDecoder=null;clearOfficeInput();root.hidden=true;walkHud.hidden=true;mixPanel.open=false;mixPanel.hidden=true;ambient.textContent="";
  document.body.classList.remove("amt-inside");const previous=link;link=null;for(const ticket of phoneTickets.values())previous?.send(phoneComplete&&ticket.peer===activePhonePeer?"done":"forfeit",{},ticket.peer);phoneTickets.clear();queueNamedTicket=null;queueNamedClip=null;window.GermanyKnickSpeech?.dispose();setTimeout(()=>previous?.close(),250);config.music?.(false);if(notify)config.onClose();
 }
 function open(config){if(active)return;leaving=false;callSerial=0;phoneTickets.clear();activePhonePeer="";resetRegistration();resetTiming();hostVoiceStartupMs=null;hostVoiceAttempts=0;attempt++;callOutcome="";options=config;active=true;requestFullscreen();assignedCounter=0;interactingCounter=0;counter.x=counterXs[2];resetStationaryClocks();feverClock?.clear();encounterArmed=false;clerkIndex=0;callPending=false;callTriggered=false;callCommitted=false;callArmTimer=null;clockAnchor=null;registeredName="";number="";activated=false;lastScanId="";queueClock=0;queueIndex=0;queueNamedTicket=null;queueNamedClip=null;initialNamePeer="";queueCodes.clear();queueCodePools.forEach(pool=>pool.clear());queueCodeCounts.fill(0);queueCallPending=-1;queueCallReadyAt=0;queueCallSpeaking=false;queueCallCooldown=35+Math.random()*40;ambientKindBag.length=0;ambientLastKind="";ambientBag.length=0;ambientLastVoice="";ambientLastText="";ambientIndex=0;ticketQueueIndex=-1;for(let i=-3;i<=0;i++)counterCalls[queueCounters[(i+4)%4]-1]=queueCode(i);deadline=0;ambientClock=0;clerkClock=0;floorClock=0;visualClock=0;restoration=null;tempoSentAt=-Infinity;tempoSentRate=null;clerkSpeaking=false;clerkAccent=0;clerkBeat="idle";clerkPulse=0;patronEncounters={};clerkAnimation?.reset(attempt);displayNumber(queueCode(0),queueCounters[0]);view.x=0;view.z=4.8;view.yaw=0;view.pitch=0;view.walkedDistance=0;clearOfficeInput();resetCharacters();resetOmen();exit.hidden=false;root.hidden=false;mixPanel.hidden=false;document.body.classList.add("amt-inside");options.music?.(true);beginLink();setStage("walk-sign");setStatus("QR-CODE MIT DEM TELEFON SCANNEN");const owner=attempt;window.BuergeramtClock?.sample?.().then(anchor=>{if(active&&attempt===owner)clockAnchor=anchor}).catch(()=>{})}
@@ -1393,7 +1447,7 @@ for(const type of ["pointerup","pointercancel","lostpointercapture"])document.ad
 });
 document.querySelectorAll("[data-amt-key]").forEach(button=>{const key=button.dataset.amtKey;button.addEventListener("pointerdown",e=>{if(!active||!walking()||omen.phase)return;e.preventDefault();button.setPointerCapture(e.pointerId);pointerKeys.set(e.pointerId,{key,target:button})});for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,e=>{if(!pointerKeys.delete(e.pointerId))return;if(type!=="pointerup"&&!officeKeyHeld("ArrowLeft")&&!officeKeyHeld("ArrowRight"))turnVelocity=0})});
 document.getElementById("amt-leave").addEventListener("click",()=>leaveOffice());exit.addEventListener("click",()=>leaveOffice());
-window.BuergeramtLevel={cancelNameAnnouncement,get tickets(){return [...phoneTickets.values()].filter(ticket=>ticket.number).map(ticket=>({...ticket}))},open,requestFullscreen,refreshSubtitle,get registrationTicket(){return number},get activeClerkCounter(){return interactingCounter||assignedCounter||3},get queueCalls(){return counterCalls.map((number,index)=>({number,counter:index+1}))},get assignedCounter(){return{number:assignedCounter,x:counter.x,z:counter.z}},get registration(){return{node:registrationNode,completed:registrationCompleted,phoneVisible:phoneVisibility==="unknown"?null:phoneVisibility==="visible",phoneSilent,silenceEvidence:phoneSilenceEvidence,callRound:phoneCallRound,warnings:phoneWarnings,points:registrationPoints,detours:registrationDetours,stamps:[...registrationStamps],milestones:[...requirements],verdict:verdict.textContent,housing,callDisposition,interruptedCalls}},get lipSpeech(){return lips.sample()},replay(config){window.Germany3D?.cancelLevelTransition?.("buergeramt");close(false);open(config)},update,interact,setOfficeObstacles,get active(){return active},get leaving(){return leaving},get timeScale(){return timeScale()},get floorState(){return{time:floorClock,visualTime:visualClock,goop:goop.goop(floorClock),speed:timeScale(),visit:attempt,restoring:!!restoration,restoration:restoration?Math.min(1,restoration.elapsed/restorationDuration):0,restorationAge:restoration?.age,restorationClock:restoration?.clock}},get subtitleBusy(){return !!(officeSubtitle||policeSubtitle||signalSubtitle)},get audioTextBusy(){return officeSpeechBusy},get stage(){return stage},get queueDisplay(){return queueDisplay},get qrSvg(){return qrSvg},get phoneUrl(){return phonePairingUrl(link)},get timing(){return JSON.parse(JSON.stringify(timing))},get view(){return{x:view.x,z:view.z,yaw:view.yaw,pitch:view.pitch||0,walkedDistance:view.walkedDistance,positionGeneration:view.positionGeneration}},get characters(){return characters.map(actor=>({id:actor.id,x:actor.x,z:actor.z,walkedDistance:actor.walkedDistance,positionGeneration:actor.positionGeneration,direction:actor.direction,heading:actor.heading??Math.PI,mode:actor.mode,phase:characterPhase(actor),frame:Math.min(7,Math.floor(characterPhase(actor)*8)),animation:characterAnimation(actor)}))},get stationaryAnimations(){return{
+window.BuergeramtLevel={cancelNameAnnouncement,get tickets(){return [...phoneTickets.values()].filter(ticket=>ticket.number).map(ticket=>({...ticket}))},open,requestFullscreen,refreshSubtitle,get registrationTicket(){return number},get counterConversation(){return active&&!!interactingCounter&&callTriggered},get activeClerkCounter(){return interactingCounter||assignedCounter||3},get queueCalls(){return counterCalls.map((number,index)=>({number,counter:index+1}))},get assignedCounter(){return{number:assignedCounter,x:counter.x,z:counter.z}},get registration(){return{node:registrationNode,completed:registrationCompleted,phoneVisible:phoneVisibility==="unknown"?null:phoneVisibility==="visible",phoneSilent,silenceEvidence:phoneSilenceEvidence,callRound:phoneCallRound,warnings:phoneWarnings,points:registrationPoints,detours:registrationDetours,stamps:[...registrationStamps],milestones:[...requirements],verdict:verdict.textContent,housing,callDisposition,interruptedCalls}},get lipSpeech(){return lips.sample()},replay(config){window.Germany3D?.cancelLevelTransition?.("buergeramt");close(false);open(config)},update,interact,setOfficeObstacles,get active(){return active},get leaving(){return leaving},get timeScale(){return timeScale()},get floorState(){return{time:floorClock,visualTime:visualClock,goop:goop.goop(floorClock),speed:timeScale(),visit:attempt,restoring:!!restoration,restoration:restoration?Math.min(1,restoration.elapsed/restorationDuration):0,restorationAge:restoration?.age,restorationClock:restoration?.clock}},get subtitleBusy(){return !!(officeSubtitle||policeSubtitle||signalSubtitle)},get audioTextBusy(){return officeSpeechBusy},get stage(){return stage},get queueDisplay(){return queueDisplay},get qrSvg(){return qrSvg},get phoneUrl(){return phonePairingUrl(link)},get timing(){return JSON.parse(JSON.stringify(timing))},get view(){return{x:view.x,z:view.z,yaw:view.yaw,pitch:view.pitch||0,walkedDistance:view.walkedDistance,positionGeneration:view.positionGeneration}},get characters(){return characters.map(actor=>({id:actor.id,x:actor.x,z:actor.z,walkedDistance:actor.walkedDistance,positionGeneration:actor.positionGeneration,direction:actor.direction,heading:actor.heading??Math.PI,mode:actor.mode,phase:characterPhase(actor),frame:Math.min(7,Math.floor(characterPhase(actor)*8)),animation:characterAnimation(actor)}))},get stationaryAnimations(){return{
  "clerk-desk-1":window.BuergeramtAnimationClock?.ambientClerk(stationaryClocks["clerk-desk-1"],attempt),
  "clerk-desk-2":window.BuergeramtAnimationClock?.ambientClerk(stationaryClocks["clerk-desk-2"],attempt),
  "clerk-desk-3":window.BuergeramtAnimationClock?.ambientClerk(stationaryClocks["clerk-desk-3"],attempt),

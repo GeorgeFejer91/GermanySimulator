@@ -15,6 +15,8 @@ export function harness(kind='host',{voice=false,synthesis=true,phoneLanguage='d
  function tick(ms){const end=now+ms;let guard=0;while(true){const entries=[...timers].filter(([,t])=>t.due<=end).sort((a,b)=>a[1].due-b[1].due||a[0]-b[0]);if(!entries.length)break;if(++guard>20000)throw new Error('Unbounded timer loop');const [id,t]=entries[0];now=t.due;if(t.repeat)t.due+=Math.max(1,t.delay);else timers.delete(id);t.fn()}now=end}
  class Element extends EventTarget{
   constructor(id=''){super();this.id=id;this.textContent='';this.children=[];this.hidden=false;this.disabled=false;this.value='';this.href='';this.dataset={};this.style={setProperty(){},removeProperty(){}};const classes=new Set();this.classList={add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle(x,on){if(on===undefined)on=!classes.has(x);on?classes.add(x):classes.delete(x);return on}}}
+  setAttribute(name,value){this.attributes??={};this.attributes[name]=String(value)}
+  getAttribute(name){return this.attributes?.[name]??null}
   querySelector(selector){return node(selector.slice(1))}
   querySelectorAll(){return []}
   replaceChildren(...children){this.children=children}

@@ -2540,27 +2540,32 @@ function showRendererFailure(error){
       amtCamera.quaternion.copy(pullCamera.quaternion);
       fov=pullCamera.fov;
     }else{
-      const id=!level.omen.phase&&!level.leaving&&level.characterMood?.id;
+      const atDesk=level.counterConversation&&!level.omen.phase&&!level.leaving;
+      const id=atDesk?"clerk":!level.omen.phase&&!level.leaving&&level.characterMood?.id;
       const actor=id==="clerk"?amtCharacters.find(a=>a.counter===level.activeClerkCounter)
         :id&&[...amtCharacters,...amtMoving].find(a=>a.id===id||a.name===id);
       const near=actor&&Math.hypot(actor.mesh.position.x-view.x,actor.mesh.position.z-view.z)<5;
       if(near)officeAim=actor;
       const goal=near?1:0;
-      officeFocus=amtReducedMotion.matches||level.omen.phase?goal:
+      // Admission already places the player at the desk. Hold that shot
+      // through replies, phone events and the final handover.
+      officeFocus=atDesk||amtReducedMotion.matches||level.omen.phase?goal:
         officeFocus+(goal-officeFocus)*(1-Math.exp(-6*Math.min(.08,Math.max(0,dt))));
       if(officeFocus<.001&&!goal){officeAim=null;officeFocus=0}
       if(officeAim){
         const {x,y,z}=officeAim.mesh.position;
         // The painting's registered mouth can sit well off the plane center,
         // especially on wide gesture frames. Aim just above it.
-        const mouth=window.GermanyAmtLips?.displayedMouth(officeAim);
+        // The clerk's stamp and refusal poses move her mouth across the
+        // sheet. Frame the middle of that range, independent of animation.
+        const mouth=officeAim.performance?[.62,.76]:window.GermanyAmtLips?.displayedMouth(officeAim);
         const offset=((mouth?.[0]??.5)-.5)*officeAim.mesh.geometry.parameters.width;
         const bearing=Math.atan2(view.x-x,view.z-z);
         const dx=x+offset*Math.cos(bearing)-view.x,dz=view.z-z+offset*Math.sin(bearing);
         const distance=Math.max(.15,Math.hypot(dx,dz));
         // Reserve the bottom for responses. Keep both temples inside a
         // narrow viewport and widen naturally at very short distances.
-        const span=Math.max(1.05,.60/amtCamera.aspect);
+        const span=Math.max(1.05,(atDesk ? .70 : .60)/amtCamera.aspect);
         const lens=T.MathUtils.clamp(2*Math.atan(span/(2*distance))*180/Math.PI,28,69);
         const pitch=Math.atan2(y*2*((mouth?.[1]??.82)+.06)-1.68,distance)-Math.atan(.36*Math.tan(lens*Math.PI/360));
         const turn=Math.atan2(dx,dz)-view.yaw;

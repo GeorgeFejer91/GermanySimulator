@@ -73,8 +73,12 @@ test('both display orders bind the same reply, verdict and media to the chosen i
    if(milestones[n]===choice.next)n++;
    assert.deepEqual([...h.level.registration.milestones],milestones.slice(0,n));
    const strip=h.node('amt-walk-hud').children.find(el=>el.id==='amt-registration');
-   assert.equal(strip.hidden,false);assert.equal(strip.children[0].textContent,'ANMELDUNG · '+n+'/10');
-   assert.equal(strip.children[1].children.filter(x=>x.classList.contains('stamped')).length,n);
+   assert.equal(strip.hidden,false);
+   const flag=strip.children[0];
+   assert.equal(flag.getAttribute('role'),'progressbar');
+   assert.equal(flag.getAttribute('aria-valuenow'),String(n));
+   assert.equal(flag.getAttribute('aria-valuemax'),'10');
+   assert.equal(h.node('amt-status').hidden,true);
    if(choice.outcome==='correction')assert.equal(h.level.registration.verdict,'Beanstandet');
    if(choice.outcome==='evidence')assert.match(h.level.registration.verdict,/Nachweis offen/);
    if(key==='identityFix')assert.equal(h.level.registration.verdict,'Korrektur angenommen');
