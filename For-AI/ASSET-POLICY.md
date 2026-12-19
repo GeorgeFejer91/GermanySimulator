@@ -825,7 +825,8 @@ after hiding and resuming. Keep the hardware target open until measured on that 
   Prepare compact background office shaders in batches of up to 12 renderable
   roots per pass. Keep the original material, scene lights, reflection target and
   camera masks. Yield between batches using idle callbacks with a 60 ms timeout
-  or a 16 ms timer fallback. An explicit door request stops further idle delays.
+  or a 16 ms timer fallback. An explicit door request stops further idle delays and promotes queued
+  office jobs to ordinary priority. Reuse the two slots, requests and deadlines.
   Keep cancellation, shared leases and source retirement with their existing
   owners. Use the 430-triangle compact n-Wagen with its original fitted dimensions,
   roof profile and window band. Keep one material, no extra runtime decoder

@@ -1986,7 +1986,7 @@ function showRendererFailure(error){
     texture.addEventListener("dispose",()=>{retired=true;request.abort()});
     texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;
     texture.minFilter=texture.magFilter=T.LinearFilter;
-    const loading=(bridge.queueAssetLoad?bridge.queueAssetLoad(load,{background:required&&officePreparationBackground,signal:request.signal}):load()).catch(error=>{onError?.(error);return null});
+    const loading=(bridge.queueAssetLoad?bridge.queueAssetLoad(load,{background:required&&officePreparationBackground,group:required?'office':null,signal:request.signal}):load()).catch(error=>{onError?.(error);return null});
     if(required){officeAssetTotal++;officeAssetPending++;loading.then(result=>{if(!result)officeAssetFailures++}).finally(officeAssetSettled)}
     return texture;
   }
@@ -2078,12 +2078,18 @@ function showRendererFailure(error){
     if(officeAssetPending||officeShadersRequested)return;
     officeShadersRequested=true;officeAssetTotal++;officeAssetPending++;
     const prepare=async({signal}={})=>{await compileAmtPaint(amtScene,undefined,signal);if(!signal?.aborted)await compileAmtPaint(amtActorEnvironment)};
-    (bridge.queueAssetLoad?bridge.queueAssetLoad(prepare,{background:officePreparationBackground}):prepare())
+    (bridge.queueAssetLoad?bridge.queueAssetLoad(prepare,{background:officePreparationBackground,group:'office'}):prepare())
       .catch(error=>{officeAssetFailures++;console.warn('Bürgeramt shader preparation unavailable',error)})
       .finally(()=>officeAssetPending--);
   }
   function loadAmtImages({background=false}={}){
-    if(amtImagesRequested){if(!background)officePreparationBackground=false;return}
+    if(amtImagesRequested){
+      if(!background&&officePreparationBackground){
+        officePreparationBackground=false;
+        bridge.promoteAssetLoads?.('office');
+      }
+      return;
+    }
     amtImagesRequested=true;officePreparationBackground=background;
     officeAssetTotal++;officeAssetPending++;
     const loadLipProfiles=async({signal}={})=>{
@@ -2091,7 +2097,7 @@ function showRendererFailure(error){
       if(!response.ok)throw new Error('Lip profiles unavailable: '+response.status);
       const profiles=await response.json();if(!signal?.aborted)window.GermanyAmtLips.setProfiles(profiles,validateMouthProfile);
     };
-    (bridge.queueAssetLoad?bridge.queueAssetLoad(loadLipProfiles,{background:officePreparationBackground}):loadLipProfiles()).catch(error=>{officeAssetFailures++;console.warn('Bürgeramt painted lip profiles unavailable',error)}).finally(officeAssetSettled);
+    (bridge.queueAssetLoad?bridge.queueAssetLoad(loadLipProfiles,{background:officePreparationBackground,group:'office'}):loadLipProfiles()).catch(error=>{officeAssetFailures++;console.warn('Bürgeramt painted lip profiles unavailable',error)}).finally(officeAssetSettled);
     amtTexture('./assets/buergeramt/mirror/potato-skin.webp?v=20261013-live-mirror',texture=>amtPotatoMirror.setSkinTexture(texture),undefined,true);
     amtTexture("./assets/buergeramt/president-steinmeier.webp?v=20261012-portrait",texture=>{presidentMaterial.map=texture;presidentMaterial.needsUpdate=true;amtPortraitMelt.setTexture(texture);presidentFallback.texture.dispose()},undefined,true);
     officeAssetTotal++;officeAssetPending++;
@@ -2103,7 +2109,7 @@ function showRendererFailure(error){
       for(const mesh of plainDeskSupplies)mesh.visible=false;
       window.BuergeramtLevel?.setOfficeObstacles(detail.obstacles);
     });
-    (bridge.queueAssetLoad?bridge.queueAssetLoad(loadDetail,{background:officePreparationBackground}):loadDetail()).catch(error=>{officeAssetFailures++;console.warn("Bürgeramt office detail unavailable",error)}).finally(officeAssetSettled);
+    (bridge.queueAssetLoad?bridge.queueAssetLoad(loadDetail,{background:officePreparationBackground,group:'office'}):loadDetail()).catch(error=>{officeAssetFailures++;console.warn("Bürgeramt office detail unavailable",error)}).finally(officeAssetSettled);
     const textures=new Map();
     for(const actor of amtCharacters){
       let texture=textures.get(actor.url);

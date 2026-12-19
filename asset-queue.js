@@ -32,12 +32,20 @@
       }
     }
 
-    function enqueue(task,{foreground=false,background=false,signal}={}){
+    // Once the player requests entry, let its existing jobs use both slots.
+    // Leave running work, urgent requests and the original deadlines intact.
+    function promote(group){
+      if(!group)return;
+      for(const job of pending)if(job.group===group)job.background=false;
+      pump();
+    }
+
+    function enqueue(task,{foreground=false,background=false,group,signal}={}){
       if(typeof task!=='function')return Promise.reject(new TypeError('Asset task must be a function'));
       if(signal?.aborted)return Promise.reject(signal.reason);
       return new Promise((resolve,reject)=>{
         const controller=new AbortController();
-        const job={task,foreground,background,controller,started:false,finished:false,timer:null};
+        const job={task,foreground,background,group,controller,started:false,finished:false,timer:null};
         const abort=()=>job.cancel(signal.reason);
         job.finish=(succeeded,value)=>{
           if(job.finished)return;
@@ -57,7 +65,7 @@
       });
     }
 
-    return {enqueue,pump,inspect:()=>({active,pending:pending.length})};
+    return {enqueue,pump,promote,inspect:()=>({active,pending:pending.length})};
   }
 
   const api={createAssetQueue,compact,adaptive:quality!=='high'};

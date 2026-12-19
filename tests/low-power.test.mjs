@@ -32,6 +32,29 @@ test('background streaming leaves a slot for input-driven requests',async()=>{
  assert.equal(queue.inspect().active,0);
 });
 
+test('door admission promotes only the waiting office group, preserving cancellation and concurrency',async()=>{
+ const queue=profile({},'?quality=low').createAssetQueue();
+ const order=[],controller=new AbortController();
+ let finish,finishOffice;
+ const streaming=queue.enqueue(()=>new Promise(resolve=>finish=resolve),{background:true,group:'office'});
+ const unrelated=queue.enqueue(()=>order.push('distant'),{background:true});
+ const second=queue.enqueue(()=>new Promise(resolve=>{order.push('office');finishOffice=resolve}),{background:true,group:'office'});
+ const cancelled=queue.enqueue(()=>order.push('cancelled'),{background:true,group:'office',signal:controller.signal});
+ await new Promise(setImmediate);
+ assert.equal(queue.inspect().active,1);
+ queue.promote('office');queue.promote('office');
+ await new Promise(setImmediate);
+ assert.equal(queue.inspect().active,2);
+ assert.deepEqual(order,['office']);
+ controller.abort();await assert.rejects(cancelled,{name:'AbortError'});
+ finishOffice();await second;
+ assert.equal(queue.inspect().active,1);
+ assert.deepEqual(order,['office']);
+ finish();await Promise.all([streaming,unrelated]);
+ assert.deepEqual(order,['office','distant']);
+ assert.equal(queue.inspect().active,0);
+});
+
 test('sustained slow frames step down once, ignoring isolated stalls, menus and resume',()=>{
  const source=readFileSync('world3d.js','utf8');
  const fn=source.match(/function observeFrame\([^)]*\)\{[\s\S]+?\n  \}/)[0];
