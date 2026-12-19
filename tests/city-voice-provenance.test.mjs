@@ -119,20 +119,22 @@ test('unadmitted or changed manifests and changed encoded bytes cannot supply au
  const g=await fixture(t),p=g.prepare([g.clips[0]]),module=await g.module();g.admit(p);change(g.manifestPath,row=>row.clips[0].approval.instruction+=' altered');const accepted=readFileSync(g.catalogPath);assert.throws(()=>module.main(['--sync']),/no verified private admission/);assert.deepEqual(readFileSync(g.catalogPath),accepted);
 });
 test('city ASR preserves requested int8 and accepts only truthful CPU int8 effective modes',async t=>{
- for(const effective of ['int8','int8_float32']){
+ // Each fixture copies two asset trees. Let its existing t.after cleanup
+ // release both before the next case, even if an assertion fails.
+ for(const effective of ['int8','int8_float32'])await t.test(effective,async t=>{
   const f=await fixture(t),clip=f.clips[0];change(f.encoded(clip),row=>row.asrEffectiveComputeType=effective);
   const proposal=f.prepare([clip]);assert.equal(proposal.clips[0].asrComputeType,'int8');f.admit(proposal);
   const installed=json(f.manifestPath).clips[0];assert.equal(installed.asrEffectiveComputeType,effective);assert.equal(installed.asrDevice,'cpu');assert.equal(installed.listening,'pending');
- }
+ });
  for(const fields of [
   ...['auto','float16','float32','int8_float16','unsupported'].map(asrEffectiveComputeType=>({asrEffectiveComputeType})),
   ...['auto','float16','float32'].map(asrComputeType=>({asrComputeType,asrEffectiveComputeType:'int8_float32'})),
   {asrDevice:'cuda',asrEffectiveComputeType:'int8_float32'},
   {asrModelSha256:'unknown',asrEffectiveComputeType:'int8_float32'}
- ]){
+ ])await t.test(JSON.stringify(fields),async t=>{
   const f=await fixture(t),before=readFileSync(f.catalogPath);change(f.encoded(f.clips[0]),row=>Object.assign(row,fields));
   assert.throws(()=>f.prepare([f.clips[0]]),/ASR/);assert.equal(existsSync(f.publicDirectory),false);assert.deepEqual(readFileSync(f.catalogPath),before);
- }
+ });
 });
 test('catalog-install failure restores accepted take, manifest and catalog and removes only new bytes',async t=>{
  const f=await fixture(t),partial=f.prepare([f.clips[0]]),full=f.prepare();f.admit(partial);const beforeManifest=readFileSync(f.manifestPath),beforeCatalog=readFileSync(f.catalogPath),beforeTake=readFileSync(resolve(f.game,f.clips[0].file)),rename=fs.renameSync;let injected=false;
