@@ -458,14 +458,16 @@ for(const station of stations){
 }
 const stableSpriteRoot="./assets/sprite-archive/pre-rig-20260921/assets/";
 const legacySpriteSources={merkel:{file:"merkel-sprite.png",cols:24,rows:5},bayern:{file:"bayern-walker-sprite.png",cols:32,rows:4},alice:{file:"alice-weidel-sprite.png",cols:32,rows:2},borderPourer:{file:"border-pourer-sprite.png",cols:32,rows:6},towelMan:{file:"crowd-towel-man.png",cols:32,rows:3},towelWoman:{file:"crowd-towel-woman.png",cols:32,rows:3}};
-const assetSources={merkelSprite:"./assets/characters/merkel/manifest.json?v=20261008-browser-light",bayernSprite:"./assets/characters/bayern/manifest.json?v=20261008-browser-light",aliceSprite:"./assets/characters/alice/manifest.json?v=20261008-browser-light",borderPourerSprite:"./assets/characters/borderPourer/manifest.json?v=20261008-browser-light",towelManSprite:"./assets/tourists/towelMan/manifest.json?v=20261209-door-height",towelWomanSprite:"./assets/tourists/towelWoman/manifest.json?v=20261209-door-height"};
+const assetSources={merkelSprite:"./assets/characters/merkel/manifest.json?v=20261219-compact",bayernSprite:"./assets/characters/bayern/manifest.json?v=20261219-compact",aliceSprite:"./assets/characters/alice/manifest.json?v=20261219-compact",borderPourerSprite:"./assets/characters/borderPourer/manifest.json?v=20261219-compact",towelManSprite:"./assets/tourists/towelMan/manifest.json?v=20261219-compact",towelWomanSprite:"./assets/tourists/towelWoman/manifest.json?v=20261219-compact"};
 // One admission queue owns downloads, decoding and model installation across the game.
 const assetLoader=globalThis.GermanyAssetQueue.createAssetQueue({isHidden:()=>document.hidden});
 const pumpAssetLoads=()=>assetLoader.pump();
 const queueAssetLoad=(task,options)=>assetLoader.enqueue(task,options);
 const assets=Object.fromEntries(Object.keys(assetSources).map(key=>[key,new Image()])),npcAssetLoads=new Map(),startupNpcKinds=new Set();
 let startupNpcsCaptured=false,lastNpcAdmission=-Infinity;
-function loadSpriteImage(img,url,signal){return new Promise((resolve,reject)=>{const finish=(failed,error)=>{img.onload=img.onerror=null;signal?.removeEventListener('abort',abort);if(failed){img.src='';reject(error)}else resolve()},abort=()=>finish(true,signal.reason);if(signal?.aborted){reject(signal.reason);return}signal?.addEventListener('abort',abort,{once:true});img.onload=()=>finish(false);img.onerror=()=>finish(true,new Error("Character image unavailable"));img.src=url})}
+function loadSpriteImage(img,url,signal){return new Promise((resolve,reject)=>{const finish=(failed,error)=>{img.onload=img.onerror=null;signal?.removeEventListener('abort',abort);if(failed){img.src='';reject(error)}else resolve()},abort=()=>finish(true,signal.reason);if(signal?.aborted){reject(signal.reason);return}signal?.addEventListener('abort',abort,{once:true});img.decoding="async";img.onload=async()=>{
+  try{await img.decode?.();finish(false)}catch(error){finish(true,error)}
+ };img.onerror=()=>finish(true,new Error("Character image unavailable"));img.src=url})}
 function requestNpcSprite(kind){
  if(npcAssetLoads.has(kind))return npcAssetLoads.get(kind).promise;
  const img=assets[kind+"Sprite"],atlas=npcSpriteAtlases[kind],entry={settled:false,failed:false,promise:null};
@@ -507,7 +509,7 @@ function insetSpriteSheet(source,atlas){
  for(let row=0;row<atlas.rows;row++)for(let col=0;col<atlas.cols;col++){const sy=atlas.yBounds?.[row]??row*sh,sourceHeight=atlas.yBounds?atlas.yBounds[row+1]-sy:sh;g.drawImage(source,col*sw,sy,sw,sourceHeight,col*cell+pad,row*cell+pad,cell-pad*2,cell-pad*2)}
  atlas.canvas=c
 }
-function prepareTransparentSprite(key){const atlas=npcSpriteAtlases[key],img=assets[key+"Sprite"];if(!img||!img.naturalWidth||atlas.canvas)return;if(atlas.tourist){atlas.canvas=img}else insetSpriteSheet(img,atlas);const grid=window.Germany3DBridge?.npcSpriteGrids[key];if(grid)Object.assign(grid,{cols:atlas.cols,rows:atlas.rows,frameWidth:atlas.frameWidth,frameHeight:atlas.frameHeight,pivot:atlas.pivot,groundProjection:atlas.tourist?.groundProjection===true,sourceSha256:atlas.tourist?.sha256??null,mouthPaint:atlas.tourist?.mouthPaint??null})}
+function prepareTransparentSprite(key){const atlas=npcSpriteAtlases[key],img=assets[key+"Sprite"];if(!img||!img.naturalWidth||atlas.canvas)return;if(atlas.tourist){atlas.canvas=img}else insetSpriteSheet(img,atlas);const grid=window.Germany3DBridge?.npcSpriteGrids[key];if(grid)Object.assign(grid,{cols:atlas.cols,rows:atlas.rows,frameWidth:atlas.frameWidth,frameHeight:atlas.frameHeight,pivot:atlas.pivot,groundProjection:atlas.tourist?.groundProjection===true,textureScale:atlas.tourist?.textureScale??1,sourceSha256:atlas.tourist?.sha256??null,mouthPaint:atlas.tourist?.mouthPaint??null})}
 
 const policeBarks={
  berlin:["HALT! Stop mal immediately!","Nicht auf ze grass, bitte!","Ausweis, ID, irgendwas Officiales!","Please leave den Grünbereich sofort!","Das ist so wirklich not vorgesehen!","Bleiben Sie hinter ze line!"],

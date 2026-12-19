@@ -2148,5 +2148,10 @@
     "bytes": 721734,
     "rgba_sha256": "472c8ac38b974a2290f7181a53a1db76173fc584980e9d9c82ea7ba57ce61508",
     "source_sha256": "41370d47f189f9502b0c6d177e3feb0752327b7f3329a70d665a06eaad956f10"
+  },
+  "compact_delivery": {
+    "image": "character-atlas-compact.webp",
+    "bytes": 248672,
+    "sha256": "5d0b9f366cbd83356d27c75c7c822190906313eca563fd04262e3b9acb9caf09"
   }
 }

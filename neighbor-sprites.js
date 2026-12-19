@@ -1,4 +1,4 @@
-import {loadThreeTexture} from './asset-loaders.js?v=20261020-bounded-assets';
+import {loadThreeTexture} from './asset-loaders.js?v=20261219-compact';
 import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-schwabingen-adult';
 import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
 import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
@@ -176,7 +176,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
     },error=>{console.warn('Neighbor standing paint unavailable',error);resolve(false)});
   }),owner);
   queueAsset(()=>({x:host.position.x,z:host.position.z}),2,({signal}={})=>new Promise(resolve=>{
-    loadThreeTexture(T,`./assets/characters/neighbors/${name}${innerWidth<=600&&devicePixelRatio<2?'-mobile':''}.webp?v=${version}`,signal,signal?owner.controller.signal:undefined).then(loaded=>{
+    loadThreeTexture(T,`./assets/characters/neighbors/${name}${globalThis.GermanyAssetQueue?.compact||innerWidth<=600&&devicePixelRatio<2?'-mobile':''}.webp?v=${version}`,signal,signal?owner.controller.signal:undefined).then(loaded=>{
       if(owner.retired||signal?.aborted){settled=true;loaded.dispose();resolve(false);return}
       texture=loaded;texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;
       texture.minFilter=texture.magFilter=T.LinearFilter;texture.premultiplyAlpha=true;

@@ -174,10 +174,16 @@ const finish=`
  }
 `;
 
-function bladeFan(T){
+function bladeFan(T,compact){
  const vertices=[],indices=[];
  for(let i=0;i<4;i++){
   const a=i*1.571,k=vertices.length/3;
+  if(compact){
+   // Keep all four blades and the same turf cells, with one triangle per blade.
+   vertices.push(-.035,0,a,.035,0,a,0,1,a);
+   indices.push(k,k+1,k+2);
+   continue;
+  }
   vertices.push(-.024,0,a,.024,0,a,-.020,.58,a,.020,.58,a,0,1,a);
   indices.push(k,k+1,k+2,k+2,k+1,k+3,k+2,k+3,k+4);
  }
@@ -204,9 +210,9 @@ function witnessCall(T){
  return call;
 }
 
-export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery){
+export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,compact=false){
  const {turf}=bridge,clock={value:0},motion={value:1},pixels={value:1};
- const fan=bladeFan(T),surfaces=[],call=witnessCall(T),screen=new T.Vector3();
+ const fan=bladeFan(T,compact),surfaces=[],call=witnessCall(T),screen=new T.Vector3();
  world.add(call);
  for(const plot of turf.plots){
   const {rect,cols,rows,clear}=plot,w=rect.w*S,d=rect.h*S;
