@@ -45,7 +45,12 @@ export async function loadTextureImage(url,signal){
         if(failed){image.src='';reject(error)}else resolve();
       };
       const abort=()=>finish(true,abortReason(signal));
-      image.onload=()=>finish(false);image.onerror=()=>finish(true,new Error('Texture decode unavailable: '+url));
+      image.decoding='async';
+      image.onload=async()=>{
+        // Keep decode inside this queue slot, before a render can upload it.
+        try{await image.decode?.();finish(false)}catch(error){finish(true,error)}
+      };
+      image.onerror=()=>finish(true,new Error('Texture decode unavailable: '+url));
       signal?.addEventListener('abort',abort,{once:true});image.src=objectURL;
     });
     checkAbort(signal);return image;

@@ -1,4 +1,4 @@
-import {leaseWithSignal} from './asset-loaders.js?v=20261020-bounded-assets';
+import {leaseWithSignal} from './asset-loaders.js?v=20261219-compact';
 
 const equal=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&Array.from({length:a.length},(_,i)=>Object.hasOwn(a,i)&&Object.hasOwn(b,i)&&a[i]===b[i]).every(Boolean);
 const hashPattern=/^[a-f0-9]{64}$/i;

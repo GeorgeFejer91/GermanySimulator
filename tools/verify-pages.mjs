@@ -16,6 +16,11 @@ const runtime = readdirSync(root, {withFileTypes:true})
   .map(entry => entry.name);
 const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
   'assets/characters/street/manifest.json',
+  'assets/models/kenney-trains/train-electric-city-b.glb',
+  ...['characters/borderPourer','characters/bayern','characters/alice','characters/merkel',
+      'tourists/towelMan','tourists/towelWoman'].flatMap(dir=>[
+    'assets/'+dir+'/manifest.json',...paintings('assets/'+dir,'-compact.webp')
+  ]),
   ...paintings('assets/characters/street/detail'),
   'assets/characters/street/quiz-ruediger-schmidt/mouths-standing-v1.json',
   'assets/welcome-fax.webp', 'assets/fax-machine-paper-feed.mp3',

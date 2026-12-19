@@ -1,10 +1,17 @@
 (function(root){
   'use strict';
 
+  // Choose once so a resize never swaps an in-flight atlas or its reaction bank.
+  const quality=root.location?.search?new URLSearchParams(root.location.search).get('quality'):null;
+  const {hardwareConcurrency:cores,deviceMemory:memory}=root.navigator||{};
+  const compact=!!root.location&&(quality==='low'||(quality!=='high'&&(
+    (cores>0&&cores<=4&&(!memory||memory<=4))||(memory>0&&memory<=2)
+  )));
+
   function createAssetQueue({concurrency=2,timeoutMs=30000,waitTimeoutMs=120000,isHidden=()=>false}={}){
     if(!Number.isInteger(concurrency)||concurrency<1||![timeoutMs,waitTimeoutMs].every(value=>Number.isFinite(value)&&value>0))throw new RangeError('Invalid asset queue limits');
     const pending=[];
-    let active=0;
+    let active=0,backgroundActive=0;
 
     function pump(){
       while(active<concurrency&&pending.length){
@@ -12,8 +19,11 @@
         const ordinary=pending.findIndex(job=>!job.background);
         const index=urgent>=0?urgent:isHidden()?-1:ordinary>=0?ordinary:0;
         if(index<0)return;
+        // Leave the second slot available for movement, dialogue and other
+        // foreground work while large office textures stream on approach.
+        if(compact&&backgroundActive&&pending[index].background&&urgent<0)return;
         const job=pending.splice(index,1)[0];
-        clearTimeout(job.timer);job.started=true;active++;
+        clearTimeout(job.timer);job.started=true;active++;if(job.background)backgroundActive++;
         job.timer=setTimeout(()=>job.cancel(new DOMException('Asset execution deadline exceeded','TimeoutError')),timeoutMs);
         Promise.resolve().then(()=>{
           if(job.controller.signal.aborted)throw job.controller.signal.reason;
@@ -32,7 +42,7 @@
         job.finish=(succeeded,value)=>{
           if(job.finished)return;
           job.finished=true;clearTimeout(job.timer);signal?.removeEventListener('abort',abort);
-          if(job.started)active--;
+          if(job.started){active--;if(job.background)backgroundActive--}
           else {const index=pending.indexOf(job);if(index>=0)pending.splice(index,1)}
           if(succeeded)resolve(value);else reject(value);
           pump();
@@ -50,7 +60,7 @@
     return {enqueue,pump,inspect:()=>({active,pending:pending.length})};
   }
 
-  const api={createAssetQueue};
+  const api={createAssetQueue,compact,adaptive:quality!=='high'};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.GermanyAssetQueue=api;
 })(globalThis);

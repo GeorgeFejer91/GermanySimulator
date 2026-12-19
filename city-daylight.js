@@ -29,8 +29,9 @@ export function createCityDaylight(T,scene){
     const minute=Number.isFinite(minutes)?Math.min(1140,Math.max(360,minutes)):day.minute;
     if(minute===lastMinute)return;
     lastMinute=minute;
-    const index=stops.findLastIndex(s=>s.minute<minute);
-    const a=stops[Math.max(0,index)],b=stops[Math.max(0,index)+1];
+    let index=0;
+    while(index<stops.length-2&&stops[index+1].minute<minute)index++;
+    const a=stops[index],b=stops[index+1];
     const t=T.MathUtils.smoothstep(minute,a.minute,b.minute);
     scene.background.lerpColors(a.haze,b.haze,t);
     scene.fog.color.copy(scene.background);

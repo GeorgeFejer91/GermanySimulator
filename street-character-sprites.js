@@ -1,9 +1,9 @@
-import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261020-bounded-assets';
+import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261219-compact';
 import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261106-horst-adult-v1';
-import {validateStreetMotionDelivery,createStreetMotionDelivery} from './street-motion-delivery.js?v=20261021-compact-motion';
+import {validateStreetMotionDelivery,createStreetMotionDelivery} from './street-motion-delivery.js?v=20261219-compact';
 const MANIFEST_URL='./assets/characters/street/manifest.json?v=20261218-character-color';
 const playbackByActor=new WeakMap(),texturesByThree=new WeakMap(),imagesByConstructor=new WeakMap(),fallbackByHost=new WeakMap();
 const rigDefinitions=new Map(),mouthDefinitions=new Map(),deliveryDefinitions=new Map(),rigForwards={down:[0,0,1],right:[1,0,0],up:[0,0,-1],left:[-1,0,0]};
@@ -14,7 +14,7 @@ let characters={},aliases=new Map(),streetDetails=new Map(),manifestPromise=null
 export function streetCharacterDetail(voiceId){return streetDetails.get(voiceId)}
 let rigModulePromise=null;
 // The city renderer caps its drawing buffer at one pixel per CSS pixel.
-const streetClientVariant=()=>Math.min(globalThis.innerWidth||1024,globalThis.innerHeight||1024)<=600?'mobile':'desktop';
+const streetClientVariant=()=>globalThis.GermanyAssetQueue?.compact||Math.min(globalThis.innerWidth||1024,globalThis.innerHeight||1024)<=600?'mobile':'desktop';
 
 function validateClip(clip,slots){
   if(!clip||!Number.isInteger(clip.offset)||clip.offset<0||!Number.isInteger(clip.count)||clip.count<1||clip.offset+clip.count>slots)throw new RangeError('Invalid street animation clip');
@@ -835,9 +835,13 @@ function validateThreeRigBuffers(geometry,vertices,triangles){
 export function loadStreetCharacterManifest(){
   if(Object.keys(characters).length)return Promise.resolve(characters);
   if(!manifestPromise)manifestPromise=(async()=>{
-    const response=await fetch(MANIFEST_URL,{cache:'no-cache',signal:AbortSignal.timeout(15000)});
-    if(!response.ok)throw new Error(`Street manifest HTTP ${response.status}`);
-    const body=await response.text();
+    const request=new AbortController(),timer=setTimeout(()=>request.abort(),15000);
+    let body;
+    try{
+      const response=await fetch(MANIFEST_URL,{cache:'no-cache',signal:request.signal});
+      if(!response.ok)throw new Error(`Street manifest HTTP ${response.status}`);
+      body=await response.text();
+    }finally{clearTimeout(timer)}
     if(body.length>262144)throw new RangeError('Street manifest exceeds 256 KiB');
     return registerStreetCharacterManifest(JSON.parse(body));
   })();

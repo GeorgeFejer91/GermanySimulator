@@ -15,6 +15,18 @@ function fixture(){
  return{texture,base,actor,other,grid,mesh,mouth,speech};
 }
 
+test('half-size paint keeps normalized cells and converts pixel axes once',()=>{
+ const f=fixture();
+ f.grid.textureScale=.5;f.texture.image={width:128,height:160};
+ assert.equal(f.mouth.sync(f.grid,{spriteRow:1,spriteFrame:0},f.speech),true);
+ assert.deepEqual(f.mouth.inspect().rect,[.3,.35,.05,.015]);
+ assert.deepEqual(f.mouth.inspect().axes,[4,.5,-.15,1.5]);
+ f.texture.image={width:256,height:320};f.grid.textureScale=1;
+ assert.equal(f.mouth.sync(f.grid,{spriteRow:1,spriteFrame:0},f.speech),true);
+ assert.deepEqual(f.mouth.inspect().axes,[8,1,-.3,3]);
+ f.mouth.dispose();
+});
+
 test('the enlarged tourist front cell uses the same normalized lip registration',()=>{
  const f=fixture();
  f.mesh.material.map=new T.Texture({width:512,height:640});

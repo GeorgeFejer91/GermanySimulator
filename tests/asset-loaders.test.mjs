@@ -28,6 +28,25 @@ for(const reason of [undefined,null])test('texture cancellation ('+(reason===nul
   }finally{Object.assign(globalThis,{fetch:original.fetch,Image:original.Image});URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke}
 });
 
+test('texture delivery waits for async decode and tolerates older onload-only images',async()=>{
+ const original={fetch:globalThis.fetch,Image:globalThis.Image};
+ try{
+  globalThis.fetch=async()=>({ok:true,blob:async()=>new Blob(['webp'])});
+  for(const supported of [true,false]){
+   let release,done=false;
+   globalThis.Image=class{
+    constructor(){if(supported)this.decode=()=>new Promise(resolve=>release=resolve)}
+    set src(url){if(url)queueMicrotask(()=>this.onload())}
+   };
+   const result=loadTextureImage('sheet.webp').then(image=>{done=true;return image});
+   await new Promise(setImmediate);
+   assert.equal(done,!supported);
+   release?.();
+   assert.equal((await result).decoding,'async');
+  }
+ }finally{Object.assign(globalThis,original)}
+});
+
 test('model loading supports AbortSignal implementations without throwIfAborted',async()=>{
  const original=globalThis.fetch,controller=new AbortController(),model={scene:{traverse(){}}};
  Object.defineProperty(controller.signal,'throwIfAborted',{value:undefined});

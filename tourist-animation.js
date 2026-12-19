@@ -7,14 +7,15 @@ globalThis.TouristAnimations = (() => {
   async function load(url,options={}, {signal}={}) {
     const check=()=>{if(signal?.aborted)throw signal.reason??new DOMException("Asset aborted","AbortError")};check();
     const {movementOnly=false,variant=(globalThis.innerWidth||1024)<=600?'mobile':'desktop'}=typeof options==='string'?{variant:options}:options;
-    const key=url+':'+variant+(movementOnly?'#movement':'');
+    const compact=globalThis.GermanyAssetQueue?.compact;
+    const key=url+':'+variant+(movementOnly?'#movement':'')+(compact?'#compact':'');
     if (!loading.has(key)) loading.set(key, (async () => {
       const response=await fetch(url,{signal}); if(!response.ok) throw Error('Tourist manifest '+response.status);
       const original=await response.json(),selected=original.variants?.[variant];
       const manifest=selected?{...original,...selected,delivery:selected.delivery,image:selected.image||selected.file,pivot:selected.pivot,frame_size:selected.frame_size,image_size:selected.image_size||[selected.width,selected.height]}:original;
       const movement=movementOnly&&manifest.movement_delivery;
       if(movement)manifest.movementOnly=true;
-      async function artwork(spec) {
+      async function artwork(spec,scale=1) {
       const art=await fetch(new URL(spec.image,new URL(url,globalThis.document?.baseURI||location.href)),{signal});
       if(!art.ok) throw Error('Character artwork '+art.status);
       const bytes=new Uint8Array(await art.arrayBuffer());check();
@@ -31,9 +32,13 @@ globalThis.TouristAnimations = (() => {
         if(bytes.length<25||header.getUint32(0)!==0x52494646||header.getUint32(8)!==0x57454250||header.getUint32(12)!==0x5650384c||bytes[20]!==0x2f)throw Error('Lossless character WebP header');
         const bits=header.getUint32(21,true);width=(bits&0x3fff)+1;height=((bits>>>14)&0x3fff)+1;
       } else {width=header.getUint32(16);height=header.getUint32(20)}
-      if(w!==cols*manifest.frame_size[0] || h!==rows*manifest.frame_size[1] || width!==w || height!==h) throw Error('Character atlas dimensions');
-      return {manifest,bytes,type:webp?'image/webp':'image/png'};
+      if(w!==cols*manifest.frame_size[0] || h!==rows*manifest.frame_size[1] || width!==w*scale || height!==h*scale) throw Error('Character atlas dimensions');
+      // The logical grid, mouth registrations, pivots and world scale stay
+      // in master pixels. Only the uploaded texture changes dimensions.
+      return {manifest:scale===1?manifest:{...manifest,textureScale:scale},bytes,type:webp?'image/webp':'image/png'};
       }
+      const small=movement?manifest.compact_movement_delivery:manifest.compact_delivery;
+      if(compact&&small)try{return await artwork(small,.5)}catch(error){check();console.warn('Compact atlas fallback',error)}
       // PNG masters retain the accepted artwork when delivery fails.
       if(movement)try{return await artwork(movement)}catch(error){check();delete manifest.movementOnly;console.warn('Character movement delivery fallback',error)}
       if(manifest.delivery)try{return await artwork(manifest.delivery)}catch(error){check();console.warn('Character delivery fallback',error)}

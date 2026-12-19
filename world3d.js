@@ -1,10 +1,10 @@
 import {createStreetArt} from './stadtmobiliar.js?v=20261218-character-color-v2';
-import {createLivingGrass} from './living-grass.js?v=20261216-lawn';
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261218-character-color-v2';
+import {createLivingGrass} from './living-grass.js?v=20261219-compact';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261219-compact';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
 import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261218-character-color';
-import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261020-bounded-assets';
+import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261219-compact';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
 import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261023-realtime-performance';
 import {mouthPaintGlsl,mouthProfileValues,validateMouthProfile} from './buergeramt-mouth-paint.js?v=20261106-horst-lower-domain-v1';
@@ -15,14 +15,14 @@ import {createPotatoMirror} from './buergeramt-potato-mirror.js?v=20261023-realt
 import {amtWalkDirection,createAmtWalkSpare} from './buergeramt-walk-view.js?v=20261013-smooth-turning';
 import {prepareWithSegments,measureNaturalWidth,measureLineStats} from './assets/vendor/pretext/dist/layout.js';
 import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v=20261020-explicit-update';
-import {createCityDaylight} from './city-daylight.js';
+import {createCityDaylight} from './city-daylight.js?v=20261219-compact';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261218-character-color-v2';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261219-compact';
 import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
 import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from './sprite-depth.js?v=20261218-character-color-v2';
-import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261218-character-color';
-import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261218-character-color-v2';
+import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261219-compact';
+import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261219-compact';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -44,6 +44,7 @@ function showRendererFailure(error){
   let GLTFLoader=null;if(!amtDirectRoute)try{({GLTFLoader}=await import(GLTF_LOADER_URL))}catch(e){console.warn("GLB models unavailable; procedural 3D stand-ins remain active",e)}
   const bridge=await new Promise(resolve=>{let n=0;const f=()=>window.Germany3DBridge?resolve(window.Germany3DBridge):(++n>120?resolve(null):setTimeout(f,50));f()});if(!bridge){showRendererFailure(new Error("3D simulation bridge unavailable"));return}
   const S=.02,H=.038,ox=bridge.WORLD.w*S/2,oz=bridge.WORLD.h*S/2,X=x=>x*S-ox,Z=y=>y*S-oz;
+  const lowPower=!!globalThis.GermanyAssetQueue?.compact;
   const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:"default"});renderer.outputColorSpace=T.SRGBColorSpace;
   const jobcenter=createJobcenterEncounter(T,renderer,Object.freeze({getInput:bridge.getInput,clearInput:bridge.clearInput}));
   const scene=new T.Scene(),daylight=createCityDaylight(T,scene);
@@ -281,7 +282,7 @@ function showRendererFailure(error){
   };
   const placardLayouts=[],placardFontReady=typeof FontFace==="undefined"?Promise.resolve(false):(bridge.queueAssetLoad?bridge.queueAssetLoad(placardFontLoad):placardFontLoad()).catch(()=>false);
   function buildingPlacard(b,w,x,y,z){
-    const canvas=document.createElement("canvas"),mobile=innerWidth<700;canvas.width=mobile?512:768;canvas.height=mobile?128:192;
+    const canvas=document.createElement("canvas"),mobile=lowPower||innerWidth<700;canvas.width=mobile?512:768;canvas.height=mobile?128:192;
     const ctx=canvas.getContext("2d");ctx.setTransform(canvas.width/768,0,0,canvas.height/192,0,0);
     const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
     const width=Math.min(2.65,w*.52,Math.max(1.8,1.65+b.name.length*.045));
@@ -571,7 +572,9 @@ function showRendererFailure(error){
   }
   const trainModelUrls=[
     "./assets/models/kenney-trains/train-electric-city-a.glb",
-    "./assets/models/open-l-gauge-nwagen/n-wagen-coach.glb?v=20260920-1",
+    // Same fitted length and train transforms, 1,500 vs 46,603 triangles per coach.
+    lowPower?"./assets/models/kenney-trains/train-electric-city-b.glb":
+      "./assets/models/open-l-gauge-nwagen/n-wagen-coach.glb?v=20260920-1",
     "./assets/models/kenney-trains/train-electric-city-c.glb"
   ];
   function makeTrainCarFallback(){
@@ -1149,7 +1152,7 @@ function showRendererFailure(error){
     installCityModel(g,fallback,"streetlamp",{x:.75,y:3.35,z:.75},null,lightStreetlamp,slot);
   }));
   (bridge.trees||[]).forEach(({x,y},i)=>{const g=new T.Group(),fallback=new T.Group(),tr=new T.Mesh(new T.CylinderGeometry(.12,.16,1.3,7),mat(0x65594a));tr.position.y=.65;fallback.add(tr);const crown=new T.Mesh(new T.IcosahedronGeometry(.75,1),mat(0x4e5949));crown.position.y=1.7;fallback.add(crown);g.add(fallback);g.position.set(X(x),0,Z(y));g.rotation.y=i*2.39996;world.add(g);installCityModel(g,fallback,"deciduous-tree",{x:1.5,y:3.3,z:1.5})});
-  const desktopBillboards={matches:!amtDirectRoute&&matchMedia("(min-width: 700px)").matches};
+  const desktopBillboards={matches:!lowPower&&!amtDirectRoute&&matchMedia("(min-width: 700px)").matches};
   function faxFallbackTexture(){const c=document.createElement("canvas");c.width=768;c.height=250;const x=c.getContext("2d");x.fillStyle="#ded9cc";x.fillRect(0,0,768,250);x.strokeStyle="#222";x.lineWidth=12;x.strokeRect(6,6,756,238);x.fillStyle="#222";x.textAlign="center";x.font="900 50px Arial";x.fillText("FAX 3000 PRO",384,70);x.font="900 32px Arial";x.fillText("2,75× SCHNELLER",384,124);x.font="700 18px Arial";x.fillText("DIE ZUKUNFT DER DIGITALISIERUNG IST PAPIER",384,195);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
   function propLabel(g,text,y=1.25,w=1.7){if(!text)return;const l=label(text,"");l.scale.set(w,.32,1);l.position.set(0,y,.08);g.add(l)}
   const propModels={gartenzwerg:["garden-gnome",.65,1.25,.65],pfandautomat:["pfand-machine",1.05,1.65,.74],kaffee:["coffee-machine",.95,1.5,.72],faxkiosk:["fax-kiosk",1.08,1.75,.75],faxgeraet:["fax-kiosk",1.08,1.5,.75],bench:["bench",1.7,1,.75],litterbin:["litter-bin",.52,.9,.52],bollard:["bollard",.22,.86,.22],bicyclerack:["bicycle-rack",1.7,.8,.65],
@@ -1297,7 +1300,7 @@ function showRendererFailure(error){
       registerMaterials(g,slot);signSlots.push(slot);
     }
   }
-  const livingGrass=createLivingGrass(T,world,bridge,S,X,Z,jwdScenery);
+  const livingGrass=createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,lowPower);
   bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
   function normObject(o){
     const g=new T.Group(),material=mat(0x6c3d37);
@@ -1457,7 +1460,10 @@ function showRendererFailure(error){
   function atlasSprite(kind,scale,adultStreet=false){
     const source=bridge.getNpcSpriteCanvas?.(kind),grid=bridge.npcSpriteGrids?.[kind];if(!source||!grid)return null;
     let tx=atlasTextureCache.get(kind);if(!tx){tx=new T.Texture(source);tx.needsUpdate=true;tx.colorSpace=T.SRGBColorSpace;tx.generateMipmaps=false;tx.minFilter=tx.magFilter=T.LinearFilter;tx.premultiplyAlpha=true;atlasTextureCache.set(kind,tx)}
-    let material=atlasMaterialCache.get(kind);if(!material){material=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});installFrontMouth(T,material,kind,grid);atlasMaterialCache.set(kind,material)}
+    let material=atlasMaterialCache.get(kind);if(!material){material=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});installFrontMouth(T,material,kind,grid);
+      const anchor=material.userData.frontLip;
+      if(anchor)anchor.lip.multiplyScalar(grid.textureScale||1);
+      atlasMaterialCache.set(kind,material)}
     // Sandale masters use a 161 px neutral span. Their archive fallback uses 110 px.
     if(adultStreet)scale=ADULT_STREET_HEIGHT*(grid.frameHeight?grid.frameHeight/161:128/110);
     const pivot=grid.pivot?grid.pivot[1]/grid.frameHeight:adultStreet?121/128:null;
@@ -1497,7 +1503,7 @@ function showRendererFailure(error){
       if(q.userData.detailActive){
         q.userData.detailActive=false;q.userData.spriteFrame=-1;
         q.material.map=atlasTextureCache.get(q.userData.atlasKind);
-        if(anchor)anchor.lip.copy(anchor.native);
+        if(anchor)anchor.lip.copy(anchor.native).multiplyScalar(grid.textureScale||1);
       }
       const source=bridge.getNpcSpriteCanvas?.(q.userData.atlasKind);if(source&&q.material.map.image!==source){q.material.map.image=source;q.material.map.needsUpdate=true}
       if(frame!==q.userData.spriteFrame||row!==q.userData.spriteRow||flip!==q.userData.spriteFlip){const uv=q.geometry.attributes.uv,base=q.userData.baseUv,u0=frame/grid.cols,v0=1-(row+1)/grid.rows;for(let i=0;i<uv.count;i++){const bx=base[i*2],by=base[i*2+1];uv.setXY(i,u0+(flip?1-bx:bx)/grid.cols,v0+by/grid.rows)}uv.needsUpdate=true;q.userData.spriteFrame=frame;q.userData.spriteRow=row;q.userData.spriteFlip=flip}
@@ -1848,7 +1854,7 @@ function showRendererFailure(error){
   // The Amt uses the same renderer and canvas as the city, with its own close camera.
   const amtScene=new T.Scene();amtScene.background=new T.Color(0xb8b4a5);
   const amtDayColor=amtScene.background.clone();amtScene.fog=new T.FogExp2(0x040308,0);
-  const amtCamera=new T.PerspectiveCamera(69,innerWidth/innerHeight,.06,35),amtMobile=matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+  const amtCamera=new T.PerspectiveCamera(69,innerWidth/innerHeight,.06,35),amtMobile=lowPower||matchMedia("(max-width: 700px), (pointer: coarse)").matches;
   amtScene.add(new T.HemisphereLight(0xffffff,0x716b5c,2.2));
   const amtLight=new T.DirectionalLight(0xffeac7,1.5);amtLight.position.set(-3,5,2);amtScene.add(amtLight);
   const am=(color)=>new T.MeshStandardMaterial({color,roughness:.93});
@@ -2165,7 +2171,7 @@ function showRendererFailure(error){
         // Prepare only this encounter's selected variant through the shared queue.
         // A failed load retains the existing directional paint without retrying.
         if(omen.phase==="approach"&&!actor.turnDetail){
-          const small=amtMobile&&(window.devicePixelRatio||1)<1.5;
+          const small=lowPower||amtMobile&&(window.devicePixelRatio||1)<1.5;
           actor.turnDetail=amtTexture(`./assets/buergeramt/characters/aktenkurier-turn${small?"-mobile":""}.webp?v=20261011-painted-turn`);
         }
         if(!omen.phase)clearAmtTurnPaint();
@@ -2653,9 +2659,18 @@ function showRendererFailure(error){
     targets.push({objects:[amtLevelDoor.group],interaction:{exit:true}},{objects:[presidentFrame],interaction:{portrait:true}},{objects:[amtScene.getObjectByName('Kartoffelspiegel')],interaction:{mirror:true}});
     return pickAmtTarget(x,y,innerWidth,innerHeight,targets);
   }
-  let streetCloseup=false;
+  let streetCloseup=false,underPressure=false,slowFrames=0;
+  // A persistent miss costs one resize per session. Never swap loaded banks
+  // or oscillate resolution as the player walks between busy and quiet areas.
+  function observeFrame(dt,active){
+    if(underPressure||!globalThis.GermanyAssetQueue?.adaptive)return;
+    if(!active||dt<=0||dt>.5){slowFrames=0;return}
+    slowFrames=dt>.035?slowFrames+1:Math.max(0,slowFrames-1);
+    if(slowFrames>=30){underPressure=true;resize(true)}
+  }
   function resize(scaleChangeOnly=false){
-    const budget=streetCloseup?2400000:1600000;
+    const budget=streetCloseup?(lowPower?820000:2400000)
+      :lowPower?(underPressure?360000:540000):(underPressure?540000:1600000);
     const ratio=Math.min(devicePixelRatio||1,streetCloseup?3:1,Math.sqrt(budget/Math.max(1,innerWidth*innerHeight)));
     if(scaleChangeOnly===true&&renderer.getPixelRatio()===ratio)return;
     renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio);
@@ -2827,6 +2842,8 @@ function showRendererFailure(error){
   get gardenVisibility(){return gardenSlots.map(s=>({id:s.id,opacity:s.opacity,obstructing:s.obstructing,fallback:!!s.fallback?.visible}))},
   get buildingVisibility(){return buildingSlots.map(slot=>({id:slot.building.id,opacity:slot.opacity,obstructing:!!slot.obstructing}))},
   update(dt){
+    // The main loop supplies zero elapsed gameplay time throughout the title and questionnaire.
+    observeFrame(dt,!streetCloseup&&!buildingLevels.active&&!document.hidden&&!window.GermanyHUD?.paused);
     if(document.hidden||window.GermanyHUD?.paused){jobcenter.update(0);return}
     buildingLevels.update(dt);
     if(!buildingLevels.active)jobcenter.update(dt);
