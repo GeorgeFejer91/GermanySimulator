@@ -26,7 +26,7 @@ function fixture(height=2.33){
     personFallbackMaterial:kind=>kind==='adult'?adultMaterial:material});
   vm.runInContext(declaration('character','jwdCharacter')+declaration('prepareStreetPaint','syncStreetPaint'),scope);
   root=scope.character('npc');root.rotation.y=.4;
-  return {scope,root,person,status,material,adultMaterial,camera};
+  return {actor,scope,root,person,status,material,adultMaterial,camera};
 }
 
 test('registered adult fallback matches the selected body before its asset is admitted',()=>{
@@ -59,7 +59,7 @@ test('fit without a registered family preserves the current fallback',()=>{
 
 test('fitted fallback stays upright and anchored at its feet through camera pitch and host yaw',()=>{
   const f=fixture();f.scope.prepareStreetPaint();
-  const begin=source.indexOf('  function updateGroupVisibility(){'),end=source.indexOf('    for(const root of jwdScenery)',begin);
+  const begin=source.indexOf('  function updateGroupVisibility('),end=source.indexOf('    for(const root of jwdScenery)',begin);
   assert(begin>=0&&end>begin);
   f.scope.renderFrustum=new T.Frustum();f.scope.renderViewMatrix=new T.Matrix4();
   f.scope.cityAssetSlots=[];f.scope.gardenSlots=[];
@@ -72,4 +72,9 @@ test('fitted fallback stays upright and anchored at its feet through camera pitc
     assert(foot.length()<1e-6,'source sole remains on the actor root');
     assert(Math.abs(crown.y-f.person.figureWorldHeight)<1e-6,'registered body retains its actual upright stature');
   }
+  f.camera.position.set(0,5,14);f.camera.userData.listenerYaw=.4;
+  f.scope.updateGroupVisibility(f.actor);
+  const body=f.root.userData.personFallback;
+  assert.ok(body.getWorldDirection(new T.Vector3()).dot(new T.Vector3(Math.sin(.4),0,Math.cos(.4)))>.99999);
+  assert.ok(body.localToWorld(new T.Vector3(0,body.geometry.parameters.height*(.5-184/192),0)).length()<1e-6);
 });

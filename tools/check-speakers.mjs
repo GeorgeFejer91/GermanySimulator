@@ -35,7 +35,7 @@ try{
    ['attachedMaterials.set(material,mouth);','material.probeMouth=inspect;']
  ]);
  await instrument('world3d.js',[
-   ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerMesh,playerMesh,scene,conversationVelocity,conversationView,conversationTarget,bridge};'],
+   ['window.Germany3D={','window.lens={orbit,orbitTarget,registeredStreetPaint,camera,amtCamera,speakerMesh,playerMesh,scene,conversationVelocity,conversationView,conversationTarget,bridge};'],
    ['updateConversationCamera(speaker,','window.lens.frame={speaker,width:innerWidth,height:innerHeight};'],
    ['sitter.rotation.y=Math.PI;', 'window.lens.sitter=sitter;']
  ]);
@@ -61,12 +61,8 @@ try{
    const height=actor.jwdRole?1536:actor.special==='borderPourer'?896:actor.sandale||actor.special?832:1280;
    if(image.width!==width||image.height!==height)return false;
   }
-  // A small angular error after a landscape-to-portrait switch can still
-  // move a highly magnified face several dozen pixels across the screen.
-  if(lens.registeredStreetPaint(actor)){
-   const head=mesh.parent.position.clone();head.y+=1.6;
-   if(Math.abs(head.project(lens.camera).x)>.035)return false;
-  }
+  // A speaker switch can change the shoulder even at the same zoom.
+  if(lens.orbit.clone().sub(lens.orbitTarget).lengthSq()>.00001)return false;
   return lens.conversationTarget.w===1&&lens.conversationView.clone().sub(lens.conversationTarget).lengthSq()<.00025&&
     lens.conversationVelocity.length()<.045;
  },width,{timeout:60000});
@@ -138,7 +134,11 @@ try{
     else head.y+=actor.jwdRole==='child' ? .88 : 1.6;
     head.project(lens.camera);
     const texture=mesh.material.map.image;
-    street={id:id||actor.special||actor.jwdRole||actor.spriteKind||actor.policeVariant,faceY:(1-head.y)/2,x:head.x,
+    const player=lens.playerMesh,axis=head.clone().set(actor.x-city.player.x,0,actor.y-city.player.y).normalize();
+    const facing=body=>body.getWorldDirection(axis.clone()).setY(0).normalize().dot(axis);
+    const listener=player.position.clone();listener.y+=1.31;listener.project(lens.camera);
+    street={playerFacing:facing(player),speakerFacing:-facing(mesh),listenerX:listener.x,listenerY:listener.y,
+      id:id||actor.special||actor.jwdRole||actor.spriteKind||actor.policeVariant,faceY:(1-head.y)/2,x:head.x,
       pixels:world.width,texture:[texture.width,texture.height],uuid:mesh.uuid};
    }
    const face=document.querySelector('.quiz-portrait-frame canvas');
@@ -176,12 +176,12 @@ try{
   });
   // Sample the delivered pixels including CSS filters and any overlays.
   const faceY=data.street?.faceY??null;
-  const metrics=await page.evaluate(async ({png,box,desk,faceY})=>{
+  const metrics=await page.evaluate(async ({png,box,desk,faceY,faceX})=>{
    const image=await createImageBitmap(new Blob([Uint8Array.from(atob(png),c=>c.charCodeAt(0))],{type:'image/png'}));
    const c=document.createElement('canvas'),s=Math.round(box?box.width*.38:innerHeight*(desk ? .13 : .16));
    c.width=c.height=s;
    const ctx=c.getContext('2d');
-   const x=box?box.left+box.width*.5:innerWidth/2;
+   const x=box?box.left+box.width*.5:innerWidth*(1+faceX)/2;
    const y=box?box.top+box.width*.42:innerHeight*(faceY??(desk ? .22 : .35));
    ctx.drawImage(image,Math.round(x-s/2),Math.round(y-s/2),s,s,0,0,s,s);image.close();
    const rgba=ctx.getImageData(0,0,s,s).data;
@@ -195,14 +195,17 @@ try{
    }
    const n=s*s;
    return {light:Math.round(light/n),contrast:Math.round(Math.sqrt(squares/n-(light/n)**2)),chroma:Math.round(colour/n),edge:Math.round(100*edges/n)/100};
-  },{png:bytes.toString('base64'),box:data.portrait,desk:!!data.desk,faceY});
+  },{png:bytes.toString('base64'),box:data.portrait,desk:!!data.desk,faceY,faceX:data.street?.x??0});
   Object.assign(data,metrics);
   console.log(label,JSON.stringify(data));results.push({label,...data});
   assert.equal(data.filter,'none',label);
   assert.ok(metrics.light>45&&metrics.light<235&&metrics.contrast>10&&metrics.chroma>13&&metrics.edge>1.3,label+' face lost detail or colour');
   if(data.street){
    const {x,faceY,pixels}=data.street;
-   assert.ok(pixels>=data.w&&Math.abs(x)<.12&&faceY>.06&&faceY<.48,label+' street framing');
+   const {playerFacing,speakerFacing,listenerX,listenerY}=data.street;
+   assert.ok(pixels>=data.w&&Math.abs(x)<.39&&faceY>.06&&faceY<.48,label+' street framing');
+   assert.ok(playerFacing>.999&&speakerFacing>.999,label+' reciprocal bearing');
+   assert.ok(Math.abs(listenerX)<.89&&Math.abs(listenerY)<1&&x*listenerX<0,label+' pair framing');
   }
   if(data.portrait){
    const {ink,pixels,width,left,top,bottom}=data.portrait;
@@ -275,7 +278,7 @@ try{
   const data=await shot(id);
   assert.equal(data.street.id,id);
   assert.deepEqual(data.street.texture,[1024,1280]);
-  assert.ok(Math.abs(data.street.x)<.12&&data.street.faceY>.08&&data.street.faceY<.45,id);
+  assert.ok(Math.abs(data.street.x)<.32&&data.street.faceY>.08&&data.street.faceY<.45,id);
   await page.evaluate(()=>city.nextDialogue(true));
   await wait(()=>!city.state.dialogue&&!city.getConversationActor());
  }
@@ -286,19 +289,27 @@ try{
   await page.route('**/street/detail/'+kind+'.webp*',async route=>{await delayed;await route.continue()});
   await page.evaluate(kind=>{
    const n=city.npcs.find(a=>a.sandale&&a.spriteKind===kind);
+   // Hold an in-progress side pose through both the loading and detail shots.
+   const pose={row:1,col:1,ms:120000,role:'settle'};
+   n.characterInteraction={from:'down',frames:[pose],index:0,elapsed:0,names:['working']};
+   n.spriteRow=pose.row;n.spriteFrame=pose.col;
    Object.assign(city.player,{x:n.x+45,y:n.y+36});
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },kind);
   try{
    await settle();
    const fallback=await shot(kind+'-loading');
+   assert.deepEqual(await page.evaluate(()=>{
+    const actor=city.getConversationActor(),pose=lens.speakerMesh(actor).userData;
+    return [!!actor.characterInteraction,pose.spriteRow,pose.spriteFrame];
+   }),[true,0,0]);
    assert.notEqual(fallback.street.texture[0],768);
   }finally{resume()}
   await settle(768);
   const data=await shot(kind);
   assert.equal(data.street.id,kind);
   assert.deepEqual(data.street.texture,[768,832]);
-  await page.evaluate(()=>city.nextDialogue(true));
+  await page.evaluate(()=>{city.getConversationActor().characterInteraction=null;city.nextDialogue(true)});
   await wait(()=>!city.state.dialogue&&!city.getConversationActor());
  }
  await page.setViewportSize({width:960,height:640});

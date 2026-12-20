@@ -57,8 +57,11 @@ C1–C4 below; it does not replace their building-fade or device checks.
    square sheets without sole metadata use the simulation ground point explicitly.
    **Camera perspective rule.** Resolve the current city camera before posing
    people. Use `citySpriteFacing` in `billboard-ground.js` for each painted body.
-   The ground bearing runs from that person's sole to the eye. Panning or zooming
-   in place must not turn a person away from the viewer. Keep upright paint
+   The ordinary ground bearing runs from that person's sole to the eye. During
+   a street close-up, orbit toward one shoulder and turn only the speaking
+   front toward the player within the viewing limit. Turn the player's visual
+   root toward that same person. Leave both simulation headings, foot positions
+   and other people's normal camera bearings intact. Keep upright paint
    vertical through 45° of elevation, then tilt only by the excess to keep the
    viewing angle within 45° of the plane normal. Previously fully tilted paint
    follows the full sightline. Apply the rotation about the sole, compensating

@@ -108,7 +108,9 @@ try{
     if(mesh.parent.parent!==lens.scene||!mesh.parent.visible||!lens.playerMesh.visible||Germany3D.quizPortrait.active)
      throw Error('Expected only the live city bodies during speech');
     const p=lens.policePaint.inspect().actors.find(a=>a.pose?.row>=5);
-    const result={vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio,w:lens.renderer.domElement.width,
+    const axis=mesh.position.clone().set(actor.x-city.player.x,0,actor.y-city.player.y).normalize();
+    const facing=body=>body.getWorldDirection(axis.clone()).setY(0).normalize().dot(axis);
+    const result={playerFacing:facing(lens.playerMesh),speakerFacing:-facing(mesh),vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio,w:lens.renderer.domElement.width,
      h:lens.renderer.domElement.height,zoom:lens.camera.zoom,detail:mesh.userData.closeup||null,
      compact:window.GermanyAssetQueue?.compact,pressure:window.GermanyAssetQueue?.pressure??0,
      map:[t.width,t.height],cell:Math.round(t.height*Math.abs(uv.getY(0)-uv.getY(2))),
@@ -120,6 +122,7 @@ try{
    console.log(label,JSON.stringify({...data,keys:undefined}));report.push({label,...data});
    await page.screenshot({path:join(out,label+'.png')});
    if(!before){
+    assert.ok(data.playerFacing>.999&&data.speakerFacing>.999,label+' reciprocal bearing');
     checkBuffer(data,true);
     if(!mobile&&!data.compact&&!data.pressure)assert.deepEqual([data.w,data.h],[1918,1078]);
     if(role==='missing'){

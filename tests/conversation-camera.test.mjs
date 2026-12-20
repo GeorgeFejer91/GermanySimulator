@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {citySpriteFacing} from '../billboard-ground.js';
 import * as T from '../assets/vendor/three/0.186.0/build/three.core.js';
 
 const game=readFileSync('game.js','utf8'),world=readFileSync('world3d.js','utf8');
@@ -71,7 +72,7 @@ function fixture(aspect=1.6){
     camera.updateMatrixWorld();
     return camera.zoom;
   }
-  return {camera,frame};
+  return {camera,frame,turn:h.faceConversationPartner};
 }
 
 test('street conversations use the original city render without hiding or redrawing either character',()=>{
@@ -89,13 +90,15 @@ test('a quiz frames the actual street body above the captions from either side o
       for(let f=0;f<120;f++)frame(actor,1/30,false,bottom);
       const project=h=>new T.Vector3(x*.02,h,y*.02).project(camera);
       const face=project(1.58),crown=project(1.8);
-      assert.ok(Math.abs(face.x)<.01&&crown.y<.92&&face.y>1-bottom*.76);
+      const listener=new T.Vector3(0,1.31,0).project(camera);
+      assert.ok(Math.abs(face.x)<.30&&crown.y<.92&&face.y>1-bottom*.76);
+      assert.ok(face.x*listener.x<0&&Math.abs(listener.x)<.75,'the listener is across from the speaker');
       assert.ok(crown.y-project(0).y>bottom*1.25);
       assert.ok(project(1).y>1-bottom*1.45,'upper body above the caption rail');
       frame(null,1/60,false,bottom,true);
       assert.equal(camera.zoom,1);
       frame(actor,1/60,false,bottom,true);
-      assert.ok(Math.abs(project(1.58).x)<.01,'reduced motion cuts directly to the speaker');
+      assert.ok(Math.abs(project(1.58).x-face.x)<.002,'reduced motion cuts directly to the speaker');
     }
   }
 });
@@ -164,18 +167,75 @@ test('the lens follows the speaking person, even across a crowd or a change of h
       const bottom=aspect>2?.69:.88,actor={x,y,jwdRole:child?'child':null},height=child?1.088:1.8;
       for(let f=0;f<120;f++)frame(actor,1/30,false,bottom);
       assert.ok(camera.zoom>4);
-      assert.deepEqual(camera.position.toArray(),[0,11.5,14]);
+      const towardPlayer=new T.Vector3(-x,0,-y).normalize();
+      const towardEye=camera.position.clone().sub(new T.Vector3(x*.02,0,y*.02)).setY(0).normalize();
+      assert.ok(towardEye.dot(towardPlayer)>.91,'camera sees the speaker across the player');
+      const listener=new T.Vector3(0,1.31,0).project(camera);
+      assert.ok(Math.abs(listener.x)<.85&&Math.abs(listener.y)<1,'listener retained in frame');
       for(const h of [.48,.89,1])for(const side of [-.22,0,.22]){
-        const p=new T.Vector3(x*.02+side*height,h*height,y*.02).project(camera);
-        assert.ok(Math.abs(p.x)<(side?.95:.01)&&p.y<.96&&p.y>1-1.93*bottom,JSON.stringify({aspect,x,y,p}));
+        const p=new T.Vector3(x*.02+towardPlayer.z*side*height,h*height,y*.02-towardPlayer.x*side*height).project(camera);
+        assert.ok(Math.abs(p.x)<(side?.99:.32)&&p.y<.96&&p.y>1-1.93*bottom,JSON.stringify({aspect,x,y,child,h,side,p}));
+        if(!side)assert.ok(p.x*listener.x<0);
       }
     }
   }
 });
 
+test('a speaking front eases into a shallow turn and stays finite directly overhead',()=>{
+  const {frame,camera}=fixture();
+  const actor={x:-20,y:-52},foot=new T.Vector3(-.4,0,-1.04);
+  frame(actor);
+  const pose=active=>citySpriteFacing(camera,foot,true,active).clone();
+  assert.ok(pose(false).angleTo(pose(true))<.01);
+  for(let i=0;i<60;i++)frame(actor);
+  assert.ok(pose(false).angleTo(pose(true))>.2);
+  camera.position.copy(foot);camera.position.y=20;
+  for(const tilt of [true,false]){
+    const facing=citySpriteFacing(camera,foot,tilt,true);
+    assert.ok(Math.abs(facing.length()-1)<1e-8);
+  }
+});
+
+test('listeners turn on the short arc and the speaker meets their gaze from every approach',()=>{
+  const player=Object.freeze({x:0,y:0,facing:Math.PI-.02});
+  for(const fps of [30,60,120])for(const distance of [25,58,140]){
+    const {turn,frame,camera}=fixture(390/844);
+    let previous=player.facing;
+    for(const angle of [-Math.PI+.02,0,Math.PI/2,-Math.PI/2,2.4,-2.4]){
+      const actor=Object.freeze({x:Math.sin(angle)*distance,y:Math.cos(angle)*distance});
+      const foot=new T.Vector3(actor.x*.02,0,actor.y*.02);
+      const target=foot.clone().normalize();
+      for(let f=0;f<4*fps;f++){
+        frame(actor,1/fps);
+        const heading=turn(player,actor,1/fps,false);
+        const step=Math.acos(Math.min(1,Math.cos(heading-previous)));
+        assert.ok(step*fps<9.5,'no instant half turn');
+        if(angle===-Math.PI+.02)assert.ok(Math.cos(heading-angle)>.999,'short way across the seam');
+        previous=heading;
+        if(f%5)continue;
+        const eye=camera.position.clone().sub(foot).normalize();
+        const normal=new T.Vector3(0,0,1).applyQuaternion(citySpriteFacing(camera,foot,false,true));
+        assert.ok(normal.dot(eye)>=Math.SQRT1_2-1e-8,'legible through the turn');
+      }
+      assert.ok(Math.cos(previous-angle)>.99999);
+      for(const tilt of [false,true]){
+        const direction=active=>new T.Vector3(0,0,1).applyQuaternion(citySpriteFacing(camera,foot,tilt,active)).setY(0).normalize();
+        assert.ok(direction(true).dot(target)<-.99999,'front paint faces the listener');
+        assert.ok(direction(false).dot(camera.position.clone().sub(foot).setY(0).normalize())>.99999,'bystanders keep their bearing');
+      }
+    }
+    for(let i=0;i<5*fps;i++){frame(null,1/fps);previous=turn(player,null,1/fps,false)}
+    assert.equal(previous,player.facing);
+    assert.deepEqual(camera.position.toArray(),[0,11.5,14]);
+    assert.equal(camera.userData.listenerYaw,null);
+    assert.equal(turn(player,{x:10,y:0},1/fps,true),Math.PI/2);
+    assert.equal(turn(player,player,1/fps,true),player.facing);
+  }
+});
+
 test('speaker rays extend the live silhouette without contaminating exterior transitions',()=>{
   const player=[new T.Vector3(1,2,3)];
-  const h=vm.createContext({T,streetPlayerSightlineTargets:()=>player,
+  const h=vm.createContext({T,camera:new T.PerspectiveCamera(),streetPlayerSightlineTargets:()=>player,
     ADULT_STREET_HEIGHT:2,CHILD_STREET_HEIGHT:1,bridge:{stationElevation:()=>4},X:x=>x,Z:y=>y});
   vm.runInContext(world.slice(world.indexOf('  const speakerHead='),world.indexOf('  function streetPlayerSightlineTargets(')),h);
   assert.equal(h.conversationSightlines(null),player);
@@ -196,6 +256,9 @@ test('speaker rays extend the live silhouette without contaminating exterior tra
     assert.deepEqual(points[1].toArray(),[3,4+height*.9,7]);
     assert.ok(points[2].y<points[1].y&&points[2].y>4);
   }
+  h.camera.userData.listenerYaw=Math.PI/2;
+  const turned=h.conversationSightlines({x:3,y:7});
+  assert.ok(turned[3].z>turned[1].z&&turned[4].z<turned[1].z);
   const exterior=world.slice(world.indexOf('  function prepareLevelExterior('),world.indexOf('  window.Germany3D={'));
   assert.doesNotMatch(exterior,/conversationSightlines/);
   assert.match(world.slice(world.indexOf('  window.Germany3D={')),/updateBuildingOcclusion\(undefined,conversationSightlines\(speaker\)/);

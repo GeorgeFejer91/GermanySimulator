@@ -2,7 +2,7 @@ import {attachStreetCharacterMouth} from './street-character-mouth.js?v=20261220
 import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {loadThreeTexture} from './asset-loaders.js?v=20261219-compact';
 import {ADULT_STREET_HEIGHT} from './street-stature.js';
-import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
+import {citySpriteFacing} from './billboard-ground.js?v=20261220-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
 
 export const POLICE_TIERS=Object.freeze(['patrol','protective','riot','heavy']);
@@ -124,7 +124,7 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     state.mouth.sync({texture:state.mesh.material.map,registration,speaking:opening!=null,opening});
     uv.setXY(0,u,v+h);uv.setXY(1,u+w,v+h);uv.setXY(2,u,v);uv.setXY(3,u+w,v);uv.needsUpdate=true;
     if(view){
-      state.mesh.quaternion.copy(state.host.quaternion).invert().multiply(citySpriteFacing(view,state.host.position));
+      state.mesh.quaternion.copy(state.host.quaternion).invert().multiply(citySpriteFacing(view,state.host.position,false,options.closeup));
       state.mesh.position.set(0,height*(POLICE_SPRITE_LAYOUT.pivot-.5),0).applyQuaternion(state.mesh.quaternion);
     }
     return true;

@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Face-to-face street conversations · 20 December 2026
+
+- [x] On codex/conversation-facing the player turns by the short arc and the camera settles over one shoulder chosen from the approach. The speaking painting turns toward the player within the 45° limit, including police, neighbors, Sandales during gestures and loading fallbacks. Feet, route headings, collisions and dialogue clocks stay authoritative. Background lines and walk-and-talk tours retain their own framing. Each Görlitzer Park sign and backing can fade independently of the fence. This fixed Herr DIN's obstructed reverse angle.
+- [x] 3,004 Node tests passed on the combined 6990b617 rendering code. The roster check now measures the player and speaker directions independently, samples the shifted face and checks that the listener stays in view. Silent Chromium on the initial camera build passed 103 frames, including a recorded German sample for all 52 street speakers. Reviewed output/browser-ci/voiced-speakers and output/lip-study/facingall.jpg. Objects passed 51 checks per view, plus street detail, three days and street voices. Emulation only. No listening review or physical Android device.
+- [x] Repeated controlled keyboard and touch interactions in German and English on the integrated runtime, with a starting heading away from the speaker, a side approach and a Sandale. Both bearings matched and neither position nor the player simulation heading changed. See output/lip-study/approach-after. The close-up still uses the active quality tier and existing painted fronts. A person or a prop can briefly cross the sightline during the camera move.
+- [ ] At freeze origin/main was 867f6e13. Integrated b72074ec with the adaptive buffer checks. Finish independent reviews and the package checks, publish with the release tool and verify live controls, ordinary root, redirect and speech. Check the release receipt for the final revision and any newer integrated work.
+
 ### Low-power rendering and loading · 20 December 2026
 
 - [x] Runtime 6990b617 on codex/smooth-streaming from 867f6e13. See [older laptops and real-time loading](./ASSET-POLICY.md#older-laptops-and-real-time-loading) for profile hints, two resolution reductions, streaming priorities and bounds. Simulation, controls and DOM text keep their original timing and scale. The smallest world buffer visibly softens the scene. Reload with `?quality=low` to force compact delivery or `?quality=high` to opt out.

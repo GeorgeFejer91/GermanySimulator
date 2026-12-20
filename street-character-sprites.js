@@ -1,5 +1,5 @@
 import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261219-compact';
-import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
+import {citySpriteFacing} from './billboard-ground.js?v=20261220-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
@@ -902,7 +902,7 @@ export function createStreetDetail(T,queueAsset,position){
 }
 
 function faceStreetPaint(sprite,person,host,camera){
-  sprite.quaternion.copy(host.quaternion).invert().multiply(citySpriteFacing(camera,host.position));
+  sprite.quaternion.copy(host.quaternion).invert().multiply(citySpriteFacing(camera,host.position,false,sprite.userData.addressingPlayer));
   const scale=person.figureWorldHeight/person.figureHeight;
   sprite.position.set((person.cell[0]/2-person.pivot[0])*scale,(person.pivot[1]-person.cell[1]/2)*scale,0).applyQuaternion(sprite.quaternion);
 }
@@ -988,6 +988,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
   }
   function sync(admit=true,front=false,detail=null,dialogueOpening=null){
     if(owner.retired||!sprite)return;
+    sprite.userData.addressingPlayer=front;
     facingSpeaker=front;speakerTexture=detail;speakerOpening=dialogueOpening;
     let pose=person.atlasMotion&&stage==='motion'&&!atlasMotionLease&&playbackByActor.get(actor)?.atlasMotion?.person!==person?atlasNeutral(person):sample();
     // Keep the speaker facing the player between gestures, even if the

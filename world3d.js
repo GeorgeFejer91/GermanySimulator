@@ -1,6 +1,6 @@
 import {createStreetArt} from './stadtmobiliar.js?v=20261218-character-color-v2';
 import {createLivingGrass} from './living-grass.js?v=20261219-compact';
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261220-fitted';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261220-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
 import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261220-fitted';
@@ -18,11 +18,11 @@ import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v
 import {createCityDaylight} from './city-daylight.js?v=20261219-compact';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261220-fitted';
-import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261216-sprite-facing';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261220-facing';
+import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261220-facing';
 import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from './sprite-depth.js?v=20261218-character-color-v2';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261220-fitted';
-import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261220-fitted';
+import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261220-facing';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -1063,6 +1063,12 @@ function showRendererFailure(error){
   }
   const denkmal=makeKiesingerMemorial(bridge.kiesingerMemorial);
 
+  const signSlots=[];
+  function registerStreetSign(group){
+    group.updateWorldMatrix(true,false);
+    const slot={group,materials:new Set(),opacity:1};
+    registerMaterials(group,slot);signSlots.push(slot);
+  }
   function makeGoerlitzerPark(site){
     if(!site)return;
     const g=new T.Group();g.name="Görlitzer Park · satirical security miniature";g.position.set(X(site.x+site.w/2),0,Z(site.y+site.h/2));world.add(g);
@@ -1078,7 +1084,13 @@ function showRendererFailure(error){
       ctx.fillStyle=background;ctx.fillRect(0,0,1024,ch);ctx.strokeStyle=foreground;ctx.lineWidth=14;ctx.strokeRect(10,10,1004,ch-20);ctx.fillStyle=foreground;ctx.textAlign="center";
       const step=(ch-38)/lines.length;lines.forEach((text,i)=>{ctx.font=`${i===0?900:800} ${Math.min(i===0?70:63,step*.74)}px Arial, sans-serif`;ctx.fillText(text,512,26+step*(i+.65),950)});
       const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-      const mesh=new T.Mesh(new T.PlaneGeometry(bw,bh),new T.MeshBasicMaterial({map:texture}));mesh.position.set(x,y,z);g.add(mesh);block(steel,x,y,z-.06,bw+.12,bh+.12,.1);return mesh;
+      // A reverse angle can look through either side of the board. Give the
+      // plate and backing one fade, independent of the batched park fence.
+      const board=new T.Group();board.position.set(x,y,z);g.add(board);
+      const face=new T.MeshBasicMaterial({map:texture});
+      board.add(new T.Mesh(new T.PlaneGeometry(bw,bh),face));
+      box(bw+.12,bh+.12,.1,steel,0,0,-.06,board);
+      registerStreetSign(board);face.dispose();
     }
     block(grass,0,.035,0,w-.5,.06,d-.5);
     // The only lawn inspector allowed inside the already sealed park.
@@ -1202,7 +1214,6 @@ function showRendererFailure(error){
     // Retire unused palette entries: every live material belongs to this group.
     const used=new Set();g.traverse(node=>{if(node.material)used.add(node.material)});for(const material of [green,earth])if(!used.has(material))material.dispose();
   }
-  const signSlots=[];
   function vereinSign(p,g){
     const w=p.w*S,h=p.h*S,entry=p.id==="kk-street-sign",y=(entry||p.poster?2.12:1.55)+h/2;
     const canvas=document.createElement("canvas"),ink=canvas.getContext("2d");
@@ -1313,10 +1324,7 @@ function showRendererFailure(error){
     }
     const asset=propModels[p.asset];if(asset){const fallback=new T.Group();for(const child of [...g.children])if(!child.isSprite)fallback.add(child);g.add(fallback);installCityModel(g,fallback,asset[0],{x:asset[1],y:asset[2],z:asset[3]},null,detailPropLoader?null:model=>art.dress(model,asset[0]));for(const child of g.children)if(child.isSprite)child.position.y=asset[2]+.22}
     g.position.set(X(p.x),p.heightOffset||0,Z(p.y));g.rotation.y=(p.turn||0)*Math.PI/2;world.add(g);
-    if(p.asset==="verein-sign"){
-      const slot={group:g,materials:new Set(),opacity:1};
-      registerMaterials(g,slot);signSlots.push(slot);
-    }
+    if(p.asset==="verein-sign")registerStreetSign(g);
   }
   const livingGrass=createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,lowPower);
   bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
@@ -1501,7 +1509,7 @@ function showRendererFailure(error){
   function syncAtlasSprite(q,o,height,front=false,detail=null){
     const ground=bridge.stationElevation(o.x,o.y),p=q.userData.plantedHeight;
     atlasDepthFoot.set(X(o.x),ground,Z(o.y));
-    q.quaternion.copy(citySpriteFacing(camera,atlasDepthFoot,!q.userData.adultStreet&&!q.userData.streetFallbackHeight));
+    q.quaternion.copy(citySpriteFacing(camera,atlasDepthFoot,!q.userData.adultStreet&&!q.userData.streetFallbackHeight,front));
     q.position.set(0,p??height,0).applyQuaternion(q.quaternion).add(atlasDepthFoot);
     if(q.userData.streetFallbackHeight)return;
     const grid=q.userData.grid,frame=front?0:o.spriteFrame||0,row=front?0:o.spriteRow||0,flip=!front&&!!o.spriteFlip;
@@ -1716,8 +1724,10 @@ function showRendererFailure(error){
     speakerChest.copy(speakerHead);speakerChest.y-=height*.22;
     // Narrow poles can cover just one eye. The featured cast has wider heads.
     const side=height*(speaker.special ? .14 : .05);
-    speakerLeft.copy(speakerHead);speakerLeft.x-=side;
-    speakerRight.copy(speakerHead);speakerRight.x+=side;
+    const yaw=camera.userData.listenerYaw??0;
+    const sx=side*Math.cos(yaw),sz=side*Math.sin(yaw);
+    speakerLeft.copy(speakerHead);speakerLeft.x-=sx;speakerLeft.z+=sz;
+    speakerRight.copy(speakerHead);speakerRight.x+=sx;speakerRight.z-=sz;
     return [...(points||bodyTargets),speakerHead,speakerChest,speakerLeft,speakerRight];
   }
   function streetPlayerSightlineTargets(){
@@ -2777,13 +2787,13 @@ function showRendererFailure(error){
   // Prune complete off-camera groups, including the many meshes in distant stand-ins.
   const renderFrustum=new T.Frustum(),renderViewMatrix=new T.Matrix4(),trainRenderSphere=new T.Sphere();
   function visibleGroupMatrixUpdate(force){if(this.visible)T.Object3D.prototype.updateMatrixWorld.call(this,force)}
-  function updateGroupVisibility(){
+  function updateGroupVisibility(speaker=null){
     camera.updateMatrixWorld();renderViewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);renderFrustum.setFromProjectionMatrix(renderViewMatrix);
     for(const slot of gardenSlots)if(!slot.fallback)slot.group.visible=renderFrustum.intersectsBox(slot.viewBounds);
     for(const slot of cityAssetSlots)if(slot.viewBounds)slot.group.visible=renderFrustum.intersectsBox(slot.viewBounds);
     forEachStreetBody((_actor,root)=>{
       const paint=root.userData.personFallback;if(!paint)return;
-      paint.quaternion.copy(root.quaternion).invert().multiply(citySpriteFacing(camera,root.position,!paint.userData.streetFallbackHeight));
+      paint.quaternion.copy(root.quaternion).invert().multiply(citySpriteFacing(camera,root.position,!paint.userData.streetFallbackHeight,_actor===speaker));
       const pivot=paint.geometry.parameters.height*(184/192-.5);
       paint.position.set(0,pivot,0).applyQuaternion(paint.quaternion);
     });
@@ -2806,48 +2816,119 @@ function showRendererFailure(error){
   // Pitch, yaw, log magnification and blend with the current city view.
   const conversationView=new T.Vector4(0,0,0,0),conversationVelocity=new T.Vector4(0,0,0,0);
   const conversationTarget=new T.Vector4(),conversationStep=new T.Vector4(),cityAngles=new T.Euler(0,0,0,'YXZ');
+  // Orbit about the two actors' actual location. Keep movement headings and
+  // collision authoritative, including when a speaker starts behind the player.
+  const orbit=new T.Vector4(0,0,0,0),orbitLead=orbit.clone(),orbitMid=orbit.clone(),orbitTarget=orbit.clone();
+  let partner=null,shoulder=1,listenerAngle=null,turnSpeed=0;
+  const shortTurn=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
+  function approachOrbit(dt,reduced){
+    // Exact integration of three successive dampers. Even a change to the
+    // opposite speaker starts with continuous angular speed and acceleration.
+    if(reduced){orbit.copy(orbitTarget);orbitMid.copy(orbit);orbitLead.copy(orbit);return}
+    if(dt<=0)return;
+    const k=4.2*Math.min(dt,1/30),decay=Math.exp(-k);
+    orbitLead.sub(orbitTarget);orbitMid.sub(orbitTarget);
+    orbit.sub(orbitTarget).addScaledVector(orbitMid,k).addScaledVector(orbitLead,k*k/2).multiplyScalar(decay).add(orbitTarget);
+    orbitMid.addScaledVector(orbitLead,k).multiplyScalar(decay).add(orbitTarget);
+    orbitLead.multiplyScalar(decay).add(orbitTarget);
+  }
+  function approachShot(value,velocity,target,dt,reduced,rate){
+    if(reduced){value.copy(target);velocity.set(0,0,0,0);return}
+    if(dt<=0)return;
+    const step=Math.min(dt,1/30),decay=Math.exp(-rate*step);
+    value.sub(target);
+    const change=conversationStep.copy(value).multiplyScalar(rate).add(velocity).multiplyScalar(step);
+    value.add(change).multiplyScalar(decay);
+    velocity.addScaledVector(change,-rate).multiplyScalar(decay);
+    if(value.lengthSq()<1e-7&&velocity.lengthSq()<1e-6){
+      value.set(0,0,0,0);velocity.set(0,0,0,0);
+    }
+    value.add(target);
+  }
+  function faceConversationPartner(player,actor,dt,reduced){
+    if(!actor&&listenerAngle==null)return player.facing;
+    const dx=actor&&actor.x-player.x,dz=actor&&actor.y-player.y;
+    const bearing=actor&&Math.hypot(dx,dz)>.01?Math.atan2(dx,dz):player.facing;
+    const current=listenerAngle??player.facing;
+    const delta=shortTurn(bearing-current);
+    // The listener turns before the lens closes in. Release the override as
+    // soon as the ordinary walking heading has caught up.
+    if(reduced||Math.abs(delta)<.001&&Math.abs(turnSpeed)<.01){
+      turnSpeed=0;
+      listenerAngle=actor?bearing:null;
+      return bearing;
+    }
+    const step=Math.min(1/30,Math.max(0,dt)),rate=actor?8:12,decay=Math.exp(-rate*step);
+    const change=(turnSpeed-rate*delta)*step;
+    turnSpeed=(turnSpeed-rate*change)*decay;
+    return listenerAngle=current+delta+(change-delta)*decay;
+  }
   function updateConversationCamera(actor,dt,px,pz,bottom=1,reduced=false){
     const view=conversationView,velocity=conversationVelocity;
-    if(!actor&&!view.w)return;
+    camera.userData.listenerYaw=null;
+    if(!actor&&!view.w&&!partner)return;
+    orbitTarget.set(0,0,0,0);
     const goal=conversationTarget.set(0,0,0,0);
     const dx=actor?X(actor.x)-px:0,dz=actor?Z(actor.y)-pz:0;
-    if(actor&&Math.hypot(dx,dz)<=145*S){
-      // Pan to the actual speaker's upper body and narrow the field of view.
-      // Neither the eye, the feet nor the scale of either character moves.
+    const separation=Math.hypot(dx,dz);
+    if(actor&&separation<=145*S){
+      // Keep the speaker's face clear of the listener's nearer shoulder.
       const height=actor.jwdRole==='child'?CHILD_STREET_HEIGHT:ADULT_STREET_HEIGHT;
       const x=px+dx-camera.position.x,z=pz+dz-camera.position.z;
       const y=bridge.stationElevation(actor.x,actor.y)+height*(actor.special ? .8 : .69)-camera.position.y;
       const distance=Math.hypot(x,y,z),flat=Math.hypot(x,z);
-      const span=Math.max(height*(actor.special?1.36:.76)/Math.max(.48,bottom),height*.56/camera.aspect);
+      // In portrait, reserve a shoulder and head even beside a shorter child.
+      const span=Math.max(Math.max(1.05,height*(actor.special?1.36:.76))/Math.max(.48,bottom),1.12/camera.aspect);
       const fit=distance*Math.tan(camera.fov*Math.PI/360)*2/span;
       const pitch=Math.atan2(y,flat)-Math.atan((1-bottom)*span/(2*distance));
-      goal.set(pitch,Math.atan2(-x,-z),Math.log(fit),1);
-    }
-    // A critically damped spring retains velocity on interruptions. Reach 95% in
-    // about 1.7 s, and slow down after dropped frames instead of jumping ahead.
-    if(reduced){
-      view.copy(goal);velocity.set(0,0,0,0);
-    }else if(dt>0){
-      const rate=2.8,step=Math.min(dt,1/30),decay=Math.exp(-rate*step);
-      view.sub(goal);
-      const change=conversationStep.copy(view).multiplyScalar(rate).add(velocity).multiplyScalar(step);
-      view.add(change).multiplyScalar(decay);
-      velocity.addScaledVector(change,-rate).multiplyScalar(decay);
-      if(view.lengthSq()<1e-7&&velocity.lengthSq()<1e-6){
-        view.set(0,0,0,0);velocity.set(0,0,0,0);
+      const baseYaw=Math.atan2(-x,-z);
+      goal.set(pitch,baseYaw,Math.log(fit),1);
+      if(separation>.0002){
+        const bearing=Math.atan2(-dx,-dz);
+        const relative=shortTurn(bearing-baseYaw-orbit.w);
+        if(partner!==actor)shoulder=relative<0?-1:1;
+        partner=actor;
+        const side=actor.special ? .56 : .44;
+        const offset=shoulder*Math.asin(Math.min(.56,side/separation));
+        orbitTarget.set(dx,camera.position.y+y,dz,orbit.w+shortTurn(relative-offset));
+        camera.userData.listenerYaw=bearing;
       }
-      view.add(goal);
     }
+    // The camera swings into position just ahead of the existing zoom.
+    // Unwrap both entry and return to avoid a whole revolution at +/- pi.
+    if(!goal.w)orbitTarget.w=orbit.w+shortTurn(-orbit.w);
+    approachShot(view,velocity,goal,dt,reduced,2.8);
+    approachOrbit(dt,reduced);
+    camera.userData.listenerTurn=Math.min(1,5*view.w);
     const zoom=Math.exp(view.z);
     if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
-    if(!view.w)return;
+    if(!view.w){
+      if(!goal.w){partner=null;orbit.set(0,0,0,0);orbitMid.copy(orbit);orbitLead.copy(orbit)}
+      return;
+    }
     cityAngles.setFromQuaternion(camera.quaternion);
     cityAngles.x=cityAngles.x*(1-view.w)+view.x;
     cityAngles.y=cityAngles.y*(1-view.w)+view.y;
+    // Rotate the eye and the aim together. Lower the angle enough to see the
+    // listener's shoulder, without dollying through the pair or sliding feet.
+    const cx=px+orbit.x,cz=pz+orbit.z,eye=camera.position;
+    const x=eye.x-cx,y=eye.y-orbit.y,z=eye.z-cz;
+    const flat=Math.hypot(x,z),radius=Math.hypot(flat,y);
+    const elevation=Math.atan2(y,flat),incline=Math.min(.33,.51/Math.max(.1,Math.hypot(orbit.x,orbit.z)));
+    const lift=(elevation-incline)*view.w;
+    const bearing=Math.atan2(x,z)+orbit.w,reach=radius*Math.cos(elevation-lift);
+    eye.set(cx+reach*Math.sin(bearing),orbit.y+radius*Math.sin(elevation-lift),cz+reach*Math.cos(bearing));
+    cityAngles.x+=lift;
+    cityAngles.y+=orbit.w;
     camera.quaternion.setFromEuler(cityAngles);
+    // Frame a little toward the listener, leaving the speaking face dominant.
+    const lateral=orbit.z*Math.sin(bearing)-orbit.x*Math.cos(bearing);
+    camera.rotateY(-Math.atan2(lateral*.35*view.w,radius));
   }
   function prepareLevelExterior(){
     conversationView.set(0,0,0,0);conversationVelocity.set(0,0,0,0);
+    orbit.set(0,0,0,0);orbitMid.copy(orbit);orbitLead.copy(orbit);turnSpeed=0;
+    partner=listenerAngle=camera.userData.listenerYaw=null;
     camera.zoom=1;camera.updateProjectionMatrix();
     leaveAmtDirectMode();art.outfit(playerMesh,bridge.germanness);syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;
     const px=X(bridge.player.x),pz=Z(bridge.player.y),elevation=bridge.stationElevation(bridge.player.x,bridge.player.y);
@@ -2970,7 +3051,7 @@ function showRendererFailure(error){
     syncSurveyTape();
     updateMissionPointer();
     art.outfit(playerMesh,bridge.germanness);
-    if(!syncStreetPaint(playerMesh,bridge.player,presentationDt)){syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=bridge.player.facing;}
+    if(!syncStreetPaint(playerMesh,bridge.player,presentationDt)){syncChar(playerMesh,bridge.player,0);playerMesh.rotation.y=faceConversationPartner(bridge.player,speaker,document.hidden||window.GermanyHUD?.paused?0:cameraStep,amtReducedMotion.matches);}
     for(const slot of trainSlots){for(let i=0;i<slot.cars.length;i++){const car=slot.train.cars[i],group=slot.cars[i].group,jolt=Math.sin(performance.now()*.04+i)*slot.train.bump*.1;group.position.set(X(car.x),.07+jolt,Z(car.y));group.rotation.y=Math.PI/2-car.angle}for(let i=0;i<slot.gangways.length;i++){const a=slot.train.cars[i],b=slot.train.cars[i+1],ax=X(a.x),az=Z(a.y),bx=X(b.x),bz=Z(b.y),mesh=slot.gangways[i],length=Math.hypot(bx-ax,bz-az);mesh.position.set((ax+bx)/2,.54,(az+bz)/2);mesh.rotation.y=Math.atan2(bx-ax,bz-az);mesh.scale.z=Math.max(.18,length-4.64)}}
     const streetNow=performance.now()/1000;
     ns.forEach(n=>{
@@ -2978,20 +3059,22 @@ function showRendererFailure(error){
       if(kind&&!q?.userData[kind+"Sprite"]&&!q?.userData.streetPaintView?.paint.inspect().loaded){const sprite=npcSprite(n);if(sprite){if(q){if(q.userData.streetPaintView){sprite.userData.streetPaintView=q.userData.streetPaintView;delete q.userData.streetPaintView}retireNpcMesh(q)}q=sprite;scene.add(q);npcMeshes.set(n,q)}}
       if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
       if(syncStreetPaint(q,n,presentationDt,speaker===n,speaker===n?focusTexture:null))return;
-      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches,speaker===n?focusTexture:null,speaker===n?bridge.getConversationShape?.(n):null)}
+      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches,speaker===n?focusTexture:null,speaker===n?bridge.getConversationShape?.(n):null,speaker===n)}
       else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,speaker===n,focusTexture);
       else if(q.userData.merkelSprite)syncMerkel(q,n,speaker===n,focusTexture);
       else if(q.userData.bayernSprite)syncBayern(q,n,speaker===n,focusTexture);
       else if(q.userData.aliceSprite)syncAlice(q,n,speaker===n,focusTexture);
       else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"]){
-        const facing=n.sandale&&speaker===n&&!n.characterInteraction;
-        syncAtlasSprite(q,n,1.21,facing,facing?focusTexture:null);
+        // A queued Sandale gesture may be side-on. Keep the speaking front
+        // and its own mouth for the full exchange, even during atlas loading.
+        const facing=speaker===n;
+        syncAtlasSprite(q,n,1.21,facing,facing&&n.sandale?focusTexture:null);
       }
       else if(q.userData.grid)syncAtlasSprite(q,{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip},1.21);
       else syncChar(q,n);
     });
     for(const [n,q] of npcMeshes)if(!ns.includes(n)){retireNpcMesh(q);npcMeshes.delete(n)}
-    ps.forEach(p=>{const q=policeMeshes.get(p);const distance=Math.hypot(p.x-(q.userData.policeX??p.x),p.y-(q.userData.policeY??p.y));q.userData.policeX=p.x;q.userData.policeY=p.y;syncChar(q,p,.04);policePaint.update(p,{distance,dt:document.hidden||window.GermanyHUD?.paused?0:presentationDt,tier:policeTier(p.encounter?1:bridge.getHUDState?.().wanted||1),facing:p.facing??q.rotation.y,talking:!!p.encounter,closeup:speaker===p,shape:speaker===p?bridge.getConversationShape?.(p):null,gesture:p.gesture,reducedMotion:amtReducedMotion.matches})});for(const [p,q] of policeMeshes)if(!ps.includes(p)){policePaint.detach(p);retireNpcMesh(q);policeMeshes.delete(p)}
+    ps.forEach(p=>{const q=policeMeshes.get(p);const distance=Math.hypot(p.x-(q.userData.policeX??p.x),p.y-(q.userData.policeY??p.y));q.userData.policeX=p.x;q.userData.policeY=p.y;syncChar(q,p,.04);if(speaker===p&&camera.userData.listenerYaw!=null)q.rotation.y=camera.userData.listenerYaw;policePaint.update(p,{distance,dt:document.hidden||window.GermanyHUD?.paused?0:presentationDt,tier:policeTier(p.encounter?1:bridge.getHUDState?.().wanted||1),facing:p.facing??q.rotation.y,talking:!!p.encounter,closeup:speaker===p,shape:speaker===p?bridge.getConversationShape?.(p):null,gesture:p.gesture,reducedMotion:amtReducedMotion.matches})});for(const [p,q] of policeMeshes)if(!ps.includes(p)){policePaint.detach(p);retireNpcMesh(q);policeMeshes.delete(p)}
     const traffic=bridge.getTrafficCars?.()||[];traffic.forEach(car=>{let slot=trafficCarMeshes.get(car);if(!slot){slot=makeTrafficCarSlot(car);trafficCarMeshes.set(car,slot)}const sink=car.vortexSink||0,crush=car.vortexCrush||0,scale=Math.max(.055,1-sink*.93),impact=car.vortexImpact||0;if(impact&&impact!==slot.vortexImpact){slot.vortexImpact=impact;strikeWirtschaftswunder(impact)}slot.group.visible=car.vortexPhase!=="swallowed";slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07-sink*.72,Z(car.y));syncVehicleScale(slot,scale,crush);slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car)-sink*1.18,Math.PI/2-car.angle,Math.sin((car.vortexSpin||0)*1.7)*sink*.62);syncVehicleWheels(slot)});for(const [car,slot] of trafficCarMeshes)if(!traffic.includes(car)){removeVehicleSlot(slot);trafficCarMeshes.delete(car)}
     vehicles.forEach(car=>{let slot=policeVehicleMeshes.get(car);if(!slot){slot=makePoliceCarSlot(car);policeVehicleMeshes.set(car,slot)}slot.group.position.set(X(car.x),(bridge.vehicleElevation?.(car.x,car.y)||0)+.07,Z(car.y));slot.group.rotation.order="YXZ";slot.group.rotation.set(vehicleRoadPitch(car),Math.PI/2-car.angle,0);syncVehicleWheels(slot)});for(const [car,slot] of policeVehicleMeshes)if(!vehicles.includes(car)){removeVehicleSlot(slot);policeVehicleMeshes.delete(car)}
     const helicopters=bridge.getPoliceHelicopters?.()||[];helicopters.forEach(helicopter=>{let slot=policeHelicopterMeshes.get(helicopter);if(!slot){slot=makePoliceHelicopterSlot(helicopter);policeHelicopterMeshes.set(helicopter,slot)}slot.group.position.set(X(helicopter.x),6.8+Math.sin(performance.now()*.003+helicopter.phase)*.18,Z(helicopter.y));slot.group.rotation.y=Math.PI/2-helicopter.angle;slot.rotor.rotation.y=helicopter.rotor;slot.beam.visible=helicopter.spotlight});for(const [helicopter,slot] of policeHelicopterMeshes)if(!helicopters.includes(helicopter)){slot.retired=true;world.remove(slot.group);policeHelicopterMeshes.delete(helicopter)}
@@ -3005,7 +3088,7 @@ function showRendererFailure(error){
       for(let i=0;i<24;i++){const rise=(fireNow*.00028+i*.618033)%1,j=i*3;emberPositions[j]=Math.sin(i*19.3)*1.25+Math.sin(fireNow*.002+i)*.18;emberPositions[j+1]=1.5+rise*2.6;emberPositions[j+2]=Math.cos(i*8.1)*.54}embers.geometry.attributes.position.needsUpdate=true;
     }
     updatePowerPlants();
-    updateGroupVisibility();
+    updateGroupVisibility(speaker);
     livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
     updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);
     renderer.render(scene,camera);

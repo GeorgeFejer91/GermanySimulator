@@ -3,7 +3,7 @@ import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {loadThreeTexture} from './asset-loaders.js?v=20261219-compact';
 import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-schwabingen-adult';
 import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
-import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
+import {citySpriteFacing} from './billboard-ground.js?v=20261220-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT} from './street-stature.js';
 const NEIGHBOR_PAINT={parent:'heiko',watcher:'inga',swabian:'schwabingen',child:'theodore'};
 const FRAMES=32,CELL_WIDTH=128,CELL_HEIGHT=192,COLUMNS=16,ROWS=16,PIVOT=180;
@@ -221,13 +221,13 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
     mesh.position.set(0,height*(PIVOT/CELL_HEIGHT-.5),0).applyQuaternion(mesh.quaternion);
   }
   return {
-    sync(now,hud,dialogue,reducedMotion,detail=null,shape=null){
+    sync(now,hud,dialogue,reducedMotion,detail=null,shape=null,conversing=false){
       const dt=lastTime==null?0:Math.min(.1,Math.max(0,now-lastTime));lastTime=now;
       const running=!!hud?.started&&!hud.paused&&!document.hidden&&(!hud.busy||dialogue?.id===actor.id);
       const pose=neighborFrame(actor,playback,dialogue,dt,running,reducedMotion);lastPose=pose;
       if(sprite||standing||props){
         billboard??=new T.Quaternion();
-        billboard.copy(citySpriteFacing(camera,host.position,child));
+        billboard.copy(citySpriteFacing(camera,host.position,child,conversing));
       }
       props?.sync(pose.prop,!!sprite,reducedMotion,billboard,!!standing);
       for(const mesh of fallback)mesh.visible=!sprite&&!standing&&pose.visible;

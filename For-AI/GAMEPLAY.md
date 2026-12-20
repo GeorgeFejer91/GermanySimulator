@@ -417,7 +417,7 @@ Review relevant access barriers using the [Xbox Accessibility Guidelines](https:
 
 ## Controls
 
-During nearby street speech, press `E` or tap the zoom hint to frame the current speaker. The line continues from the same point. Press `E` again, use Escape or start moving to leave the close-up. The view resets when the line ends. Higher-priority mission actions still take precedence.
+During nearby street speech, press `E` or tap the zoom hint to frame the current speaker. The line continues from the same point. In a street close-up the player turns toward the speaker and the view settles over one shoulder, keeping both people planted. This also applies to automatically initiated conversations and quiz introductions. Travel captions and background chatter keep their ordinary view. Press `E` again, use Escape or start moving to leave the close-up. The view resets when the line ends. Higher-priority mission actions still take precedence.
 
 With an idle resident, the talk action starts a short conversation. Merz gives one quote per visit. You can leave a casual conversation by moving, pressing Escape or using `E` again. Spoken information advances with playback or the timed caption when voices are off. Welcome pages, plaques, choices, payments and locked story scenes keep their own controls. Recorded speech drives mouth movement from its timing data or the individual recording’s audio level. Browser voices use word boundaries where available.
 
