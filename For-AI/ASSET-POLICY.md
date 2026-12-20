@@ -851,6 +851,10 @@ after hiding and resuming. Keep the hardware target open until measured on that 
   syntax and the text layout engine's Intl.Segmenter remain prerequisites for
   full fidelity. Browsers without import maps may fall back to procedural
   models. No WebGL 1 or historical Safari version is certified.
+- Web Audio is optional for city startup and play. If its constructor is
+  missing or refuses to open, skip synthesized effects and reject recording
+  preparation before scheduling any download. Keep captions, the fax timer
+  and native media independent of the unavailable audio device.
 - Run `node --test tests/low-power.test.mjs tests/browser-performance.test.mjs tests/asset-loaders.test.mjs`.
   For the existing browser benchmark set `BENCH_AIR=1`, `BENCH_GPU=hardware`,
   `BENCH_SEED=91`, `BENCH_SAMPLE_MS=10000` and `BENCH_CHECK=1`. Run
