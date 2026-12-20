@@ -12,6 +12,24 @@ function take(source,name,optional=false){
  for(;end<source.length;end++){if(source[end]==='{')depth++;if(source[end]==='}'&&!--depth)break}
  return source.slice(start,end+1);
 }
+test('missing or blocked Web Audio skips audio-only work without blocking gameplay',async()=>{
+ const names=['ensureAudio','prepareRecording','startMusic','uiTone','playSynthFaxFeed',
+  'playGrassCry','playSiren','playTrafficHorn','playWirtschaftswunderCrush'];
+ for(const window of [{},{AudioContext:class {constructor(){throw Error('audio device unavailable')}}}]){
+  const run=new Function('window',`
+   let audio=null,musicBus=null;
+   const state={},document={},musicOn=true,amtMusicMuted=false,introMusicFinished=true,
+    sungMusicActive=false,wurstSongPending=false,recordingPromises=new Map();
+   ${names.map(name=>take(game,name)).join('\n')}
+   return {${names.join(',')}};
+  `)(window);
+  assert.equal(run.ensureAudio(),null);
+  run.startMusic({type:'keydown'});
+  for(const name of names.slice(3))run[name]();
+  await assert.rejects(run.prepareRecording('no-download.mp3'),/Web Audio unavailable/);
+ }
+});
+
 test('office readiness includes one bounded native shader preparation after its images and profiles',async()=>{
  const jobs=[],compiled=[],scene={},camera={};let release;
  const gate=new Promise(resolve=>{release=resolve});
@@ -95,7 +113,7 @@ function musicHarness(){
  const param=()=>({value:0,events:[],cancelScheduledValues(t){this.events.push(['cancel',t])},setValueAtTime(v,t){this.events.push(['set',v,t])},linearRampToValueAtTime(v,t){this.events.push(['linear',v,t])},exponentialRampToValueAtTime(v,t){this.events.push(['exponential',v,t])}});
  const audio={currentTime:0,createOscillator(){const o={frequency:param(),start(t){this.started=t},stop(t){this.stopped=t},connect(g){this.output=g;return g},disconnect(){this.disconnected=true}};sources.push(o);return o},createGain(){const g={gain:param(),connect(bus){this.bus=bus;return bus},disconnect(){this.disconnected=true}};gains.push(g);return g}};
  const bus={gain:param(),musicFilter:{disconnect(){this.disconnected=true}},disconnect(){this.disconnected=true}};
- const code=['createMusicVoice','chip','stamp','rampGain','releaseMusicBus','scheduleTheme','schedulePlaylistItem','finishSungMusic','queueNationalAnthem','startMusic'].map(n=>take(game,n,true)).join('\n');
+ const code=['ensureAudio','createMusicVoice','chip','stamp','rampGain','releaseMusicBus','scheduleTheme','schedulePlaylistItem','finishSungMusic','queueNationalAnthem','startMusic'].map(n=>take(game,n,true)).join('\n');
  const api=new Function('audio','bus','timers','document',`let musicBus=bus,musicTimer=null,musicOn=true,eightBitTracksSinceSong=0,musicPlaybackSerial=0,amtMusicMuted=false,sungMusicActive=false,forcedTune=-1,introMusicFinished=true,wurstSongPending=false;const state={neighborLevel:true},AUDIO_MIX={REQUIRED_GAP_MS:120},musicSources=new Set(),midiFreq=n=>440*2**((n-69)/12),nextTune=()=>({title:'fixture',bpm:120,root:60,notes:Array.from({length:128},()=>[72,.5])}),setTimeout=(f,ms)=>{timers.push({f,ms});return timers.length},clearTimeout=id=>{if(timers[id-1])timers[id-1].cancelled=true},createMusicBus=()=>bus,stopIntroMusic=()=>{},removeMusicUnlockListeners=()=>{};audio.resume=()=>{};${code};return {scheduleTheme,queueNationalAnthem,sungGap(){musicBus=null;sungMusicActive=true;finishSungMusic()},release:typeof releaseMusicBus==='function'?releaseMusicBus:null,get sources(){return musicSources},get bus(){return musicBus}}`)(audio,bus,timers,{hidden:false,getElementById:()=>({})});
  return {api,audio,bus,sources,gains,timers};
 }
