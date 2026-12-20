@@ -4,11 +4,12 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve,sep,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {enterFirstDay} from './browser-harness.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=process.cwd(),out=resolve(process.env.AUDIO_TEST_OUTPUT||'output/audio-trigger-hygiene/browser');mkdirSync(out,{recursive:true});
-const report={hashes:Object.fromEntries(['game.js','world3d.js'].map(f=>[f,createHash('sha256').update(readFileSync(resolve(root,f))).digest('hex')])),cases:[],limits:['Station, track and neighbor starting positions are seeded. Production simulation, broker, native MP3 decode/playback and input handlers remain active.','Headless Chromium desktop and Android emulation; all output muted before navigation. No physical Android or perceptual listening claim.']};
-const hook=`window.__audioProbe={state,player,jwd,npcs,stations,railLoops,pointOnRailLoop,stopSpeech,openDialogue,requestTrainAnnouncement,updateTrainAnnouncement,queueStimulus,citySpeechAllowed,
+const report={hashes:Object.fromEntries(['game.js','world3d.js'].map(f=>[f,createHash('sha256').update(readFileSync(resolve(root,f))).digest('hex')])),cases:[],limits:['Station and track positions and the day-two neighbor objective are seeded. Production simulation, broker, native MP3 decode/playback and input handlers remain active.','Headless Chromium desktop and Android emulation; all output muted before navigation. No physical Android or perceptual listening claim.']};
+const hook=`window.__audioProbe={state,player,jwd,jwdLane,npcs,stations,railLoops,pointOnRailLoop,stopSpeech,openDialogue,requestTrainAnnouncement,updateTrainAnnouncement,queueStimulus,citySpeechAllowed,
  prepare(){stopSpeech();Object.assign(state,{started:true,modal:false,dialogue:false,gameOver:false,mission:1,voiceOn:true,quizTimer:9999,pettyAuditTimer:9999});jwd.allocated=false;jwd.tour=null;document.getElementById('intro').classList.add('hidden');document.getElementById('dialogue').hidden=true;document.getElementById('humor-modal').hidden=true;trainAnnouncementNextAt=0;trainStationSeconds=0;trainAudioStation=null;trainIdleSeconds=0;trainIdleStation=null;for(const n of npcs)n.barkAt=performance.now()+100000;const s=stations.find(s=>s.side==='south'&&s.x>7000);Object.assign(player,{x:s.x+s.w/2,y:s.y+s.h/2,vx:0,vy:0});return {station:s,at:performance.now()}},
  snapshot(){return {at:performance.now(),idle:trainIdleSeconds,residence:trainStationSeconds,queuedAt:activeStimulus?.queuedAt,x:player.x,y:player.y,family:activeStimulus?.family,recording:activeStimulus?.recording,started:!!activeStimulus?.speechStarted,volume:activeStimulus?.distanceGain?.gain.value,origin:activeStimulus?.origin,pending:stimulusQueue.map(s=>s.family),modal:state.modal,dialogue:state.dialogue,contextAllowed:trainAudioContextAllowed(),speechAllowed:citySpeechAllowed('train'),audioState:audio?.state,assetQueue:Germany3DBridge.assetLoadStatus,recordings:[...recordingPromises.keys()],paused:window.GermanyHUD?.paused,nearby:nearbyFeaturedSprite()?.id,activeText:audioTextActive(),eligible:activeStimulus?stimulusEligible(activeStimulus):null,allowed:citySpeechAllowed('train'),subtitle:document.getElementById('english-subtitle').textContent}}
 };function loop(now){`;
@@ -30,8 +31,8 @@ try{
   result.media=[];page.on('response',r=>{if(r.url().includes('/audio/trains/'))result.media.push({url:r.url(),status:r.status()})});page.on('requestfailed',r=>result.errors.push({url:r.url(),failure:r.failure()}));
   await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__audioProbe&&window.Germany3D?.startupReady&&Germany3DBridge.startupAssetsReady&&document.getElementById('preload').hidden,null,{timeout:90000});
-  await page.locator('#start').click();
-  await page.evaluate(()=>{document.getElementById('simulator-s').click();for(let i=0;i<12;i++)document.getElementById('dialogue-next').click()});
+  await page.keyboard.press('s');
+  await enterFirstDay(page);
   result.setup=await page.evaluate(()=>__audioProbe.prepare());
   assert.notEqual((await page.evaluate(()=>__audioProbe.snapshot())).family,'train');result.checks.push('no early station start');
   const before=await page.evaluate(()=>__audioProbe.snapshot());
@@ -57,7 +58,7 @@ try{
   await page.evaluate(()=>{const h=__audioProbe;h.prepare();const p=h.pointOnRailLoop(h.railLoops[0],1000);h.player.x=p.x;h.player.y=p.y;h.updateTrainAnnouncement(.025)});
   await page.waitForFunction(()=>{const s=__audioProbe.snapshot();return s.family==='train'&&s.started&&s.recording.includes('buxtehude')},null,{timeout:15000});
   result.track=await page.evaluate(()=>__audioProbe.snapshot());assert.ok(result.track.idle<5);result.checks.push('actual track contact starts native children recording without station dwell');
-  result.neighbor=await page.evaluate(()=>{const h=__audioProbe;h.prepare();h.jwd.tour={actor:h.npcs.find(n=>n.jwdRole==='watcher'),phase:'ready'};h.requestTrainAnnouncement(0,'',5,'track');const accepted=h.queueStimulus({family:'police',text:'unrelated',priority:5});h.jwd.tour=null;h.jwd.allocated=true;h.jwd.met.clear();h.player.x=1100;h.player.y=4650;h.updateTrainAnnouncement(0);return {accepted,...h.snapshot()}});
+  result.neighbor=await page.evaluate(()=>{const h=__audioProbe;h.prepare();h.jwd.tour={actor:h.npcs.find(n=>n.jwdRole==='watcher'),phase:'ready'};h.requestTrainAnnouncement(0,'',5,'track');const accepted=h.queueStimulus({family:'police',text:'unrelated',priority:5});h.jwd.tour=null;h.jwd.allocated=true;h.jwd.met.clear();h.state.day=2;h.player.x=h.jwdLane.x+h.jwdLane.w/2;h.player.y=h.jwdLane.y+h.jwdLane.h/2;h.updateTrainAnnouncement(0);return {accepted,...h.snapshot()}});
   assert.equal(result.neighbor.accepted,false);assert.equal(result.neighbor.allowed,false);assert.notEqual(result.neighbor.family,'train');result.checks.push('neighbor protection rejects critical world speech');
   await page.screenshot({path:resolve(out,name+'-neighbors.png')});
   result.takeover=await page.evaluate(()=>{const h=__audioProbe;h.prepare();h.queueStimulus({family:'train',recording:'./assets/audio/trains/ice-0815-buxtehude-bahnhofshalle-subtle.mp3',priority:5});h.openDialogue('TEST',['Conversation'],'!');return h.snapshot()});

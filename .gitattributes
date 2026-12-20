@@ -3,6 +3,10 @@
 *.jpg binary
 *.jpeg binary
 *.webp binary
+# Keep the upstream worker, dictionaries and license byte-for-byte as distributed.
+assets/vendor/mespeak/2.0.7/mespeak-core.js binary
+assets/vendor/mespeak/2.0.7/voices/** binary
+assets/vendor/mespeak/2.0.7/License.txt -text -whitespace
 # Generated audit signatures and the pinned upstream BVH depend on their exact
 # mixed/CRLF line endings; Git's normal text conversion invalidates hashes.
 assets/sprite-sources/rigs/pose-audit.json -text

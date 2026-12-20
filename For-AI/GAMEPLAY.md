@@ -443,9 +443,11 @@ The spoken welcome after the humor declaration (including the `S` skip) has
 exactly two popups: goal/forms, then street/crossing/Brandmauer rules. The full
 regional text is readable immediately and each page starts its matching browser
 narration automatically when voices are enabled. The title screen requests the
-browser voice list early. If the first official reading still receives an empty list,
-it retries on voice discovery or after 1.5 seconds, then retains the caption if no
-matching voice is available. Advancing cancels the wait. Only `WEITER` / `NEXT` appears
+browser voice list early. If the first official reading lacks its language,
+it waits up to 1.5 seconds for that language, even when other voices arrive first.
+The [local speech fallback](./AUDIO-TEXT-LIBRARY.md#local-computer-speech) covers
+unavailable or failed starts. Advancing cancels pending and playing speech.
+Only `WEITER` / `NEXT` appears
 in the popup. Advancing cancels unfinished narration. The second advance opens
 the first daily order in campaign play or announces the Bürgeramt objective otherwise. Preserve authored English
 subtitles for the combined sentences. This opening is an explicit exception to

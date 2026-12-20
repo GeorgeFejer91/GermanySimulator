@@ -317,6 +317,54 @@ test('Successful native start commits before a consumer start callback throws',a
  f.sources[0].onended();assert.equal(completed,1);assert.equal(f.h.activeStimulus,null);
 });
 
+test('a late local render cannot play after dismissal or complete the next page',async t=>{
+ const f=recoveryFixture(t,{}),{h,sources}=f;
+ const renders=[],starts=[],ends=[];
+ h.Worker=class {};
+ h.renderComputerSpeech=(_item,text,lang)=>new Promise(resolve=>renders.push({text,lang,resolve}));
+ const say=text=>h.speak(text,{candidateVoiceId:'narrator',start:()=>starts.push(text),done:()=>ends.push(text)});
+ say('Erste Seite.');h.stopSpeech();say('Zweite Seite.');
+ assert.deepEqual(renders.map(r=>[r.text,r.lang]),[['Erste Seite.','de-DE'],['Zweite Seite.','de-DE']]);
+ renders[0].resolve({duration:3});await f.flush();
+ assert.equal(sources.length,0);assert.deepEqual(starts,[]);
+ renders[1].resolve({duration:2});await f.flush();
+ assert.equal(sources.length,1);assert.deepEqual(starts,['Zweite Seite.']);
+ const end=sources[0].onended;
+ h.stopSpeech();end();
+ assert.equal(sources[0].stops,1);assert.deepEqual(ends,[]);
+});
+
+test('local rendering failure releases a readable caption once and never substitutes fixed actors',async t=>{
+ const f=recoveryFixture(t,{}),{h}=f;
+ let renders=0,done=0;
+ h.Worker=class {};
+ h.renderComputerSpeech=()=>{renders++;return Promise.reject(Error('worker unavailable'))};
+ h.speak('Formular.',{candidateVoiceId:'narrator',done:()=>done++});await f.flush();
+ assert.equal(renders,1);assert.equal(h.caption,'Formular.');assert.equal(h.activeStimulus.subtitleMode,'silent');
+ f.fireTimer(readingTimer(f));assert.equal(done,1);
+ f.request();f.deferred[0].reject(Error('missing'));await f.flush();
+ assert.equal(renders,1);assert.equal(h.caption,f.clip.source);assert.equal(h.activeStimulus.subtitleMode,'silent');
+});
+
+test('offline quiz audio finishes all three parts once on their own buffer clocks',async t=>{
+ const f=recoveryFixture(t,{}),{h,actor,sources}=f;
+ vm.runInContext(readFileSync(new URL('../buergeramt-lips.js',import.meta.url),'utf8'),h);
+ h.Worker=class {};
+ actor.voiceId='quiz-gisela-becker';
+ const parts=['Hallo!','Eine Frage.','Ab wann?'],heard=[];
+ let done=0;
+ h.renderComputerSpeech=async(_item,text)=>{heard.push(text);return {duration:2}};
+ h.speak(parts.join(' '),{family:'quiz',actor,candidateVoiceId:actor.voiceId,candidateSegments:parts,
+  subtitleSegments:['Hello!','A question.','When?'],done:()=>done++});
+ for(let i=0;i<parts.length;i++){
+  await f.flush();assert.equal(h.activeStimulus.quizPart.text,parts[i]);assert.equal(sources.length,i+1);
+  h.audio.currentTime+=.25;assert.equal(h.activeStimulus.subtitleElapsed(),.25);
+  assert.equal(h.getStreetSpeech(actor).speechStatus,'playing');
+  const end=sources[i].onended;end();end();
+ }
+ assert.deepEqual(heard,parts);assert.equal(done,1);assert.equal(h.activeStimulus,null);
+});
+
 actorTest('synthesized quiz speech follows the examiner, words and three completion receipts',f=>{
  const {h,actor,other}=f,spoken=[],tokens=new Set();
  let now=0,done=0;

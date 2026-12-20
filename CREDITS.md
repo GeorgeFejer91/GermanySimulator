@@ -1,5 +1,12 @@
 # Germany Simulator credits
 
+## Local speech fallback
+
+When a browser reading cannot start, the game can generate the line locally
+with [meSpeak.js 2.0.7](https://www.masswerk.at/mespeak/) by Norbert Landsteiner,
+based on speak.js and eSpeak. The [worker and dictionaries](assets/vendor/mespeak/2.0.7/SOURCE.md)
+include the [GPL v3 license](assets/vendor/mespeak/2.0.7/License.txt).
+
 ## Sandales and street residents
 
 The [Sandales](assets/tourists/PROVENANCE.md) and 19 standing street figures

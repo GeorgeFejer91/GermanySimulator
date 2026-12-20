@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-const source=readFileSync(new URL('../game.js',import.meta.url),'utf8'),prepare=source.match(/function prepareRecording\(url\)\{[^\n]+\}/)?.[0];
+const source=readFileSync(new URL('../game.js',import.meta.url),'utf8'),prepare=source.match(/function prepareRecording\(url\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(prepare);
 function page(recordings,httpCache){
  const requests=[],cache=new Map();
@@ -29,4 +29,27 @@ test('versioning preserves query/fragment and leaves unpinned or noncatalog audi
  const pinned='./voice.mp3?language=de#part',unversioned='./ambient.wav',hash='c'.repeat(64),p=page({[pinned]:{sha256:hash},'./invalid.mp3':{sha256:'invalid'},currentByte:3},new Map());
  await p.api(pinned);await p.api(unversioned);await p.api('./invalid.mp3');
  assert.deepEqual(p.requests,['./voice.mp3?language=de&voice='+hash+'#part',unversioned,'./invalid.mp3']);
+});
+test('one shared retry recovers a transient voice download but never repeats a missing file or an abort',async()=>{
+ for(const fault of ['network',503,404,'abort']){
+  const cache=new Map(),controller=new AbortController(),buffer={length:42,numberOfChannels:1};
+  let requests=0;
+  const fetch=async(url,{signal})=>{
+   assert.equal(signal,controller.signal);
+   if(++requests===1){
+    if(fault==='network')throw TypeError('connection reset');
+    if(fault==='abort'){controller.abort();throw signal.reason}
+    return {ok:false,status:fault};
+   }
+   return {ok:true,arrayBuffer:async()=>new ArrayBuffer(16)};
+  };
+  const load=new Function('recordingPromises','ensureAudio','fetch','queueAssetLoad','speechCatalog',prepare+';return prepareRecording')(
+   cache,()=>({decodeAudioData:async()=>buffer}),fetch,task=>task({signal:controller.signal}),{});
+  const promise=load('voice.mp3');assert.equal(load('voice.mp3'),promise);
+  if(fault===404||fault==='abort'){
+   await assert.rejects(promise);assert.equal(requests,1);assert.equal(cache.size,0);
+  }else{
+   assert.equal(await promise,buffer);assert.equal(requests,2);assert.equal(await load('voice.mp3'),buffer);
+  }
+ }
 });

@@ -164,6 +164,33 @@ test("an initially empty voice list can still start the exact welcome, never a c
  assert.equal(onchange,null);assert.deepEqual(f.captions,["Welcome in Berlin."]);
 });
 
+test("the first official reading waits through partial voice lists without extending its deadline",()=>{
+ const f=syntheticRetryFixture(),synth=f.c.speechSynthesis;
+ let voices=[zira],changed;
+ synth.getVoices=()=>voices;
+ synth.addEventListener=(_,fn)=>changed=fn;
+ synth.removeEventListener=()=>changed=null;
+ const item=f.c.activeStimulus={text:"Begriffsprüfung: Humor.",candidateVoiceId:"narrator",family:"dialogue"};
+ f.c.playSyntheticStimulus(item,1);
+ assert.deepEqual(f.captions,[]);assert.equal(typeof changed,"function");
+ const deadline=f.timers.at(-1),notify=changed;
+ notify();notify();
+ assert.equal(f.timers.length,1);assert.equal(deadline.cancelled,false);
+ voices.push(hedda);notify();notify();deadline.callback();
+ assert.equal(f.spoken.length,1);assert.equal(f.spoken[0].text,item.text);
+ assert.equal(f.spoken[0].voice,hedda);assert.equal(changed,null);
+});
+
+test("stale callbacks from a rejected browser attempt cannot start or finish the retry",()=>{
+ const f=syntheticRetryFixture(),item=f.play("Aktuelle Zeile."),first=f.spoken[0];
+ first.onerror({error:"network"});
+ const retry=f.spoken[1];
+ first.onstart();first.onend();first.onerror({error:"network"});
+ assert.equal(f.spoken.length,2);assert.deepEqual(f.starts,[]);assert.deepEqual(f.captions,[]);
+ retry.onstart();retry.onstart();retry.onend();
+ assert.deepEqual(f.captions,[item.text]);assert.deepEqual(f.completed,[item.text]);
+});
+
 test("obsolete synthetic error cannot retry after cancellation and replacement",()=>{
  const f=syntheticRetryFixture();f.play("Obsolete line");const obsolete=f.spoken.at(-1);
  f.c.stopSpeech();const replacement=f.play("Current line");
@@ -245,7 +272,7 @@ const order=[],recorded={text:"Recorded line",recording:"line.mp3",start:()=>ord
 let resumeAudio;
 const recordingContext=vm.createContext({
  setTimeout:()=>1,clearTimeout:()=>{},item:recorded,stimulusEligible:()=>true,prepareRecording:()=>Promise.resolve({duration:2}),
- ensureAudio:()=>({state:"suspended",resume:()=>new Promise(resolve=>resumeAudio=resolve),currentTime:0,
+ ensureAudio:()=>({state:"suspended",resume(){return new Promise(resolve=>resumeAudio=()=>{this.state="running";resolve()})},currentTime:0,
   createBufferSource:()=>({connect:target=>target,start:()=>order.push("audio")}),
   createGain:()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){}},connect:target=>target})}),
  foregroundOutput:()=>({}),startSubtitle:()=>order.push("subtitle"),
