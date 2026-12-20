@@ -115,7 +115,7 @@ function showRendererFailure(error){
         if(!cityModelsEnabled()||job.owner?.retired){job.state=job.owner?.retired?"settled":"pending";return false}
         return job.task({signal});
       };
-      const loaded=bridge.queueAssetLoad?bridge.queueAssetLoad(run):Promise.resolve().then(run);
+      const loaded=bridge.queueAssetLoad?bridge.queueAssetLoad(run,{streaming:!startupModelJobs.has(job)}):Promise.resolve().then(run);
       loaded.then(ok=>{if(job.state==="active"){job.state="settled";job.failed=!ok;job.task=null}},error=>{job.state="settled";job.failed=true;job.task=null;console.warn("Keeping procedural city asset",error)}).finally(()=>{
         cityModelActive--;
         // Before Start, finish the selected neighborhood. During play, only the existing admission tick starts new work.
@@ -133,7 +133,18 @@ function showRendererFailure(error){
   const plane=(w,d,m,x,z,y=.002)=>{const q=new T.Mesh(new T.PlaneGeometry(w,d),m),tile=m.userData.tileSize;if(tile){const uv=q.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(x-w/2+uv.getX(i)*w)/tile,(z-d/2+(1-uv.getY(i))*d)/tile)}q.rotation.x=-Math.PI/2;q.position.set(x,y,z);world.add(q);return q};
   function staticBoxes(name,material,parts,parent=world){
     if(!parts.length)return;const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),material,parts.length),dummy=new T.Object3D();mesh.name=name;
-    parts.forEach(([x,y,z,w,h,d],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.computeBoundingSphere();parent.add(mesh);
+    parts.forEach(([x,y,z,w,h,d,angle=0],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.y=angle;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.computeBoundingSphere();parent.add(mesh);
+  }
+  // Keep the batches local. A single city-wide batch submits every kerb
+  // and grate even if the camera can only see the next intersection.
+  function streetBoxes(name,material,parts){
+    const blocks=new Map();
+    for(const part of parts){
+      const key=Math.floor(part[0]/32)+','+Math.floor(part[2]/32);
+      if(!blocks.has(key))blocks.set(key,[]);
+      blocks.get(key).push(part);
+    }
+    for(const block of blocks.values())staticBoxes(name,material,block);
   }
   const rect=(r,m,y=.005)=>plane(r.w*S,r.h*S,m,X(r.x+r.w/2),Z(r.y+r.h/2),y);
   plane(bridge.WORLD.w*S,bridge.WORLD.h*S,M.ground,0,0,0);
@@ -171,13 +182,20 @@ function showRendererFailure(error){
       for(let j=-2;j<=2;j++)grates.push([gx+(horizontal?j*.075:0),.046,gz+(horizontal?0:j*.075),horizontal?.026:.23,.012,horizontal?.23:.026]);
     }
   });
-  staticBoxes("Road markings",M.cross,markings);staticBoxes("Stone kerbs",M.walk,kerbs);staticBoxes("Storm drains",M.dark,drains);staticBoxes("Drain grilles",M.metal,grates);
-  bridge.crossings.forEach(c=>{const surface=bridge.stationElevation(c.x+c.w/2,c.y+c.h/2);for(let i=0;i<8;i+=2){const h=c.w>c.h,f=(i+1)/8;box(h?c.w*S/8*.72:c.w*S,.025,h?c.h*S:c.h*S/8*.72,M.cross,X(c.x+c.w*(h?f:.5)),surface+.04,Z(c.y+c.h*(h?.5:f)))}});
-  const railMaterial=mat(0x343532,.58),sleeperMaterial=mat(0x594f43,.94);
+  bridge.crossings.forEach(c=>{
+    const surface=bridge.stationElevation(c.x+c.w/2,c.y+c.h/2),h=c.w>c.h;
+    for(let i=0;i<8;i+=2){
+      const f=(i+1)/8;
+      markings.push([X(c.x+c.w*(h?f:.5)),surface+.04,Z(c.y+c.h*(h?.5:f)),h?c.w*S/8*.72:c.w*S,.025,h?c.h*S:c.h*S/8*.72]);
+    }
+  });
+  streetBoxes("Road markings",M.cross,markings);streetBoxes("Stone kerbs",M.walk,kerbs);streetBoxes("Storm drains",M.dark,drains);streetBoxes("Drain grilles",M.metal,grates);
+  const railMaterial=mat(0x343532,.58),sleeperMaterial=mat(0x594f43,.94),sleepers=[];
   for(const loop of bridge.railLoops||[]){
     for(const side of [-1,1]){const points=loop.samples.map(p=>new T.Vector3(X(p.x-Math.sin(p.angle)*11*side),.075,Z(p.y+Math.cos(p.angle)*11*side))),curve=new T.CatmullRomCurve3(points,true,"centripetal");world.add(new T.Mesh(new T.TubeGeometry(curve,points.length,.035,4,true),railMaterial))}
-    for(let i=0;i<loop.samples.length;i+=3){const p=loop.samples[i],sleeper=box(.88,.035,.13,sleeperMaterial,X(p.x),.045,Z(p.y));sleeper.rotation.y=Math.PI/2-p.angle}
+    for(let i=0;i<loop.samples.length;i+=3){const p=loop.samples[i];sleepers.push([X(p.x),.045,Z(p.y),.88,.035,.13,Math.PI/2-p.angle])}
   }
+  streetBoxes("Rail sleepers",sleeperMaterial,sleepers);
   const particleVertex=`
     attribute vec4 params;
     uniform float uTime,uPixelScale,uRise,uWobble,uWind,uSmoke,uFadeStart;
@@ -1813,7 +1831,7 @@ function showRendererFailure(error){
   if(!amtDirectRoute)for(const car of bridge.getTrafficCars?.()||[])trafficCarMeshes.set(car,makeTrafficCarSlot(car));
   bridge.getNPCs().forEach(n=>{const q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)});
   bridge.pickups.forEach(p=>{const q=pickup(p);scene.add(q);pickupMeshes.set(p,q)});
-  const buildingSightline=new T.Raycaster(),sightlineTarget=new T.Vector3(),sightlineDirection=new T.Vector3();
+  const buildingSightline=new T.Raycaster(),sightlineTarget=new T.Vector3(),sightlineDirection=new T.Vector3(),sightlineBounds=new T.Box3();
   const streetOccluders=buildingSlots.concat(signSlots,gardenSlots,trafficLightSlots,lampSlots);
   let previousOcclusionTime=performance.now();
   function buildingObstructsPlayer(slot,paintTargets=null){
@@ -1838,8 +1856,11 @@ function showRendererFailure(error){
   }
   function updateBuildingOcclusion(now=performance.now(),paintTargets=null,slots=buildingSlots){
     const dt=Math.max(0,(now-previousOcclusionTime)/1000);previousOcclusionTime=now;
+    // The box encloses every finite camera-to-paint ray, including speakers.
+    // Skipped objects still restore their material gradually as usual.
+    if(paintTargets)sightlineBounds.setFromPoints(paintTargets).expandByPoint(camera.position);
     for(const slot of slots){
-      slot.obstructing=buildingObstructsPlayer(slot,paintTargets);
+      slot.obstructing=(!paintTargets||!slot.viewBounds||sightlineBounds.intersectsBox(slot.viewBounds))&&buildingObstructsPlayer(slot,paintTargets);
       const target=slot.obstructing?.03:1;
       slot.opacity+=(target-slot.opacity)*(1-Math.exp(-(target<slot.opacity?12:8)*dt));
       if(Math.abs(slot.opacity-target)<.001)slot.opacity=target;
@@ -2049,12 +2070,19 @@ function showRendererFailure(error){
       try{return reflection?amtPotatoMirror.prepare(renderer,part,amtCamera,amtScene):renderer.compileAsync(part,amtCamera,amtScene)}
       finally{if(material)material.fog=previous;amtCamera.layers.mask=mask}
     };
-    if(root===amtScene&&lowPower&&officePreparationBackground){
+    if(root===amtScene&&officePreparationBackground&&(lowPower||globalThis.GermanyAssetQueue?.pressure)){
       // Three traverses every mesh synchronously before it can poll shader
       // completion. Give the city frames between small groups, with the real
       // scene as the light source. Only read the original meshes and parents.
-      const objects=[];
+      const objects=[],boxMaterials=new Set();
       function collect(node){
+        // The waiting room repeats the same plain boxes for every chair
+        // and desk. Their dimensions do not affect the program key. Keep
+        // instanced draws, children and custom geometries on their own path.
+        if(node.constructor===T.Mesh&&!node.children.length&&node.geometry.type==='BoxGeometry'){
+          if(boxMaterials.has(node.material))return;
+          boxMaterials.add(node.material);
+        }
         if(node.material)objects.push(node); // compile also visits its descendants
         else node.children.forEach(collect);
       }
@@ -2690,18 +2718,17 @@ function showRendererFailure(error){
     targets.push({objects:[amtLevelDoor.group],interaction:{exit:true}},{objects:[presidentFrame],interaction:{portrait:true}},{objects:[amtScene.getObjectByName('Kartoffelspiegel')],interaction:{mirror:true}});
     return pickAmtTarget(x,y,innerWidth,innerHeight,targets);
   }
-  let streetCloseup=false,closeupBuffer=false,underPressure=false,slowFrames=0;
-  // A persistent miss costs one resize per session. Never swap loaded banks
-  // or oscillate resolution as the player walks between busy and quiet areas.
+  let streetCloseup=false,closeupBuffer=false,underPressure=0;
   function observeFrame(dt,active){
-    if(underPressure||!globalThis.GermanyAssetQueue?.adaptive)return;
-    if(!active||dt<=0||dt>.5){slowFrames=0;return}
-    slowFrames=dt>.035?slowFrames+1:Math.max(0,slowFrames-1);
-    if(slowFrames>=30){underPressure=true;resize(true)}
+    const queue=globalThis.GermanyAssetQueue;
+    if(queue?.observeFrame?.(dt,active)){
+      underPressure=queue.pressure;
+      resize(true);
+    }
   }
   function resize(scaleChangeOnly=false){
-    const budget=closeupBuffer?(lowPower?820000:2400000)
-      :lowPower?(underPressure?360000:540000):(underPressure?540000:1600000);
+    const budget=closeupBuffer?(underPressure===2?540000:lowPower||underPressure?820000:2400000)
+      :underPressure===2?230400:lowPower?(underPressure?360000:540000):(underPressure?540000:1600000);
     const ratio=Math.min(devicePixelRatio||1,closeupBuffer?3:1,Math.sqrt(budget/Math.max(1,innerWidth*innerHeight)));
     if(scaleChangeOnly===true&&renderer.getPixelRatio()===ratio)return;
     renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio);

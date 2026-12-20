@@ -32,7 +32,15 @@ test('compact background shaders share the live scene lights without reparenting
  const root=new THREE.Scene(),parent=new THREE.Group(),camera=new THREE.PerspectiveCamera();
  root.add(parent);camera.layers.mask=9;
  const geometry=new THREE.BoxGeometry(),material=new THREE.MeshBasicMaterial();
- for(let i=0;i<27;i++)parent.add(new THREE.Mesh(geometry,material));
+ for(let i=0;i<27;i++)parent.add(new THREE.Mesh(geometry,material.clone()));
+ const unique=parent.children.slice();
+ // Repeated office boxes reuse the same material program, but a different
+ // draw type and a mesh with descendants still need their own traversal.
+ for(let i=0;i<18;i++)parent.add(new THREE.Mesh(geometry,material));
+ unique.push(parent.children[27]);
+ const instanced=new THREE.InstancedMesh(geometry,material,1),nested=new THREE.Mesh(geometry,material);
+ nested.add(new THREE.Mesh(geometry,material.clone()));
+ parent.add(instanced,nested);unique.push(instanced,nested);
  const idle=[],calls=[];
  const record=(view,group,cam,scene)=>{
   assert.equal(scene,root);assert.equal(cam,camera);assert.equal(cam.layers.mask,1);
@@ -51,8 +59,8 @@ test('compact background shaders share the live scene lights without reparenting
   assert.equal(idle.length,1);idle.shift()();await new Promise(setImmediate);
  }
  await ready;
- assert.deepEqual(calls.map(c=>c[1].length),[12,12,3,12,12,3]);
- for(const view of ['main','mirror'])assert.deepEqual(calls.filter(c=>c[0]===view).flatMap(c=>c[1]),parent.children);
+ assert.deepEqual(calls.map(c=>c[1].length),[12,12,6,12,12,6]);
+ for(const view of ['main','mirror'])assert.deepEqual(calls.filter(c=>c[0]===view).flatMap(c=>c[1]),unique);
  const retired=compile(root,undefined,controller.signal);
  controller.abort();idle.shift()();
  await assert.rejects(retired,{name:'AbortError'});
@@ -189,6 +197,30 @@ test('idle reaction checks do not resolve character catalogues',()=>{
  states.set(actor,{pending:['look']});assert.equal(check(actor),true);assert.equal(lookups,1);
  actor.standing=true;assert.equal(check(actor),false,'standing-only figures still reject body reactions');
  states.set(actor,{current:null,pending:null});lookups=0;assert.equal(check(actor),false);assert.equal(lookups,0);
+});
+
+test('street batches preserve rotated sleepers, crossing elevations and complete culling bounds',()=>{
+ const world=new THREE.Group(),mat=new THREE.MeshBasicMaterial();
+ const batch=new Function('T','world',take(worldSource(),'staticBoxes')+take(worldSource(),'streetBoxes')+';return streetBoxes')(THREE,world);
+ const parts=[[-65,.045,4,.88,.035,.13,.69],[-66,.045,5,.88,.035,.13,-1.2],[65,1.04,-4,1,.025,.5]];
+ batch('test',mat,parts);
+ assert.equal(world.children.length,2);
+ let index=0;
+ for(const mesh of world.children){
+  assert.equal(mesh.material,mat);
+  for(let i=0;i<mesh.count;i++){
+   const matrix=new THREE.Matrix4();mesh.getMatrixAt(i,matrix);
+   const [x,y,z,w,h,d,angle=0]=parts[index++];
+   const original=new THREE.Object3D();
+   original.position.set(x,y,z);original.scale.set(w,h,d);original.rotation.y=angle;original.updateMatrix();
+   for(const axis of matrix.elements.keys())assert.ok(Math.abs(matrix.elements[axis]-original.matrix.elements[axis])<1e-6);
+   for(const a of [-.5,.5])for(const b of [-.5,.5])for(const c of [-.5,.5]){
+    const vertex=new THREE.Vector3(a,b,c).applyMatrix4(matrix);
+    assert.ok(mesh.boundingSphere.distanceToPoint(vertex)<1e-6);
+   }
+  }
+ }
+ assert.equal(index,parts.length);
 });
 
 test('station structure batches repeated opaque boxes without changing tactile-strip placement or glass',()=>{

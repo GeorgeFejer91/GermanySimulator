@@ -25,7 +25,7 @@ async function fixture(){
  const materials=new Set(),slots=[];
  const context={bridge:{player:actor,stationElevation:()=>0},playerMesh:{userData:{streetPaintView:{host,paint}}},
   X:x=>x,Z:y=>y,camera,buildingSightline:new THREE.Raycaster(),sightlineTarget:new THREE.Vector3(),sightlineDirection:new THREE.Vector3(),
-  buildingSlots:slots,previousOcclusionTime:0,performance:{now:()=>0}};
+  sightlineBounds:new THREE.Box3(),buildingSlots:slots,previousOcclusionTime:0,performance:{now:()=>0}};
  vm.createContext(context);
  vm.runInContext(world.slice(world.indexOf('  const silhouette='),world.indexOf('  const bodyTargets=')),context);
  vm.runInContext(['streetPlayerSightlineTargets','buildingObstructsPlayer','updateBuildingOcclusion'].map(production).join('\n'),context);
@@ -50,6 +50,24 @@ test('actual painted head-edge sightline drives the production fade while proced
   assert.equal(slot.mesh.material.depthWrite,false);
   slot.group.visible=false;f.context.updateBuildingOcclusion(2000,targets);
   assert.equal(slot.obstructing,false);assert(slot.opacity>.99);assert.equal(slot.mesh.material.depthWrite,true);
+ }finally{f.dispose()}
+});
+
+test('only potential blockers pay for exact painted rays, including a speaker outside the player box',async()=>{
+ const f=await fixture();
+ try{
+  const targets=f.context.streetPlayerSightlineTargets(),speaker=targets[1].clone();
+  speaker.x+=10;
+  const slot=f.blocker(speaker);
+  let probes=0;
+  const exact=f.context.buildingObstructsPlayer;
+  f.context.buildingObstructsPlayer=(...args)=>{probes++;return exact(...args)};
+  f.context.updateBuildingOcclusion(500,targets);
+  assert.equal(probes,0);
+  f.context.updateBuildingOcclusion(1000,[...targets,speaker]);
+  assert.equal(probes,1);assert.equal(slot.obstructing,true);
+  f.context.updateBuildingOcclusion(2000,targets);
+  assert.equal(probes,1);assert.equal(slot.opacity,1);
  }finally{f.dispose()}
 });
 

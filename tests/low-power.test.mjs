@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createHash,webcrypto} from 'node:crypto';
 
-function profile(navigator={},search=''){
- const scope={navigator,location:{search},URLSearchParams,AbortController,setTimeout,clearTimeout};
+function profile(navigator={},search='',extra={}){
+ const scope={navigator,location:{search},URLSearchParams,AbortController,DOMException,setTimeout,clearTimeout,...extra};
  vm.runInNewContext(readFileSync('asset-queue.js','utf8'),scope);
  return scope.GermanyAssetQueue;
 }
@@ -13,6 +13,9 @@ function profile(navigator={},search=''){
 test('small desktops and explicit overrides choose one profile without a GPU fingerprint',()=>{
  assert.equal(profile({hardwareConcurrency:4,deviceMemory:4}).compact,true);
  assert.equal(profile({hardwareConcurrency:4}).compact,true);
+ assert.equal(profile({hardwareConcurrency:4,deviceMemory:8}).compact,true);
+ assert.equal(profile({hardwareConcurrency:8,deviceMemory:4}).compact,true);
+ assert.equal(profile({connection:{saveData:true}}).compact,true);
  assert.equal(profile({hardwareConcurrency:12,deviceMemory:8}).compact,false);
  assert.equal(profile({}).compact,false);
  assert.equal(profile({},'?quality=low').compact,true);
@@ -20,7 +23,7 @@ test('small desktops and explicit overrides choose one profile without a GPU fin
 });
 
 test('background streaming leaves a slot for input-driven requests',async()=>{
- const queue=profile({},'?quality=low').createAssetQueue();
+ const queue=profile({},'?quality=low',{requestIdleCallback:fn=>setImmediate(fn)}).createAssetQueue();
  let finish;
  const first=queue.enqueue(()=>new Promise(resolve=>finish=resolve),{background:true});
  const second=queue.enqueue(()=>2,{background:true});
@@ -33,7 +36,7 @@ test('background streaming leaves a slot for input-driven requests',async()=>{
 });
 
 test('door admission promotes only the waiting office group, preserving cancellation and concurrency',async()=>{
- const queue=profile({},'?quality=low').createAssetQueue();
+ const queue=profile({},'?quality=low',{requestIdleCallback:fn=>setImmediate(fn)}).createAssetQueue();
  const order=[],controller=new AbortController();
  let finish,finishOffice;
  const streaming=queue.enqueue(()=>new Promise(resolve=>finish=resolve),{background:true,group:'office'});
@@ -55,18 +58,65 @@ test('door admission promotes only the waiting office group, preserving cancella
  assert.equal(queue.inspect().active,0);
 });
 
-test('sustained slow frames step down once, ignoring isolated stalls, menus and resume',()=>{
- const source=readFileSync('world3d.js','utf8');
- const fn=source.match(/function observeFrame\([^)]*\)\{[\s\S]+?\n  \}/)[0];
- let changes=0;
- const scope={GermanyAssetQueue:profile(),resize:()=>changes++};
- const frame=vm.runInNewContext('let underPressure=false,slowFrames=0;('+fn+')',scope);
- for(let i=0;i<60;i++){frame(.05,true);frame(.016,true);frame(.25,false)}
- for(let i=0;i<29;i++)frame(.04,true);
- frame(2,true);
- assert.equal(changes,0);
- for(let i=0;i<60;i++)frame(.04,true);
- assert.equal(changes,1);
+test('slow play sheds work in two bounded stages, never on a single hitch or while paused',()=>{
+ const api=profile(),high=profile({},'?quality=high');
+ for(let i=0;i<120;i++){api.observeFrame(.25,false);api.observeFrame(.12,true);api.observeFrame(2,true)}
+ for(let i=0;i<120;i++)api.observeFrame(i%10?.016:.06,true);
+ assert.equal(api.pressure,0);
+ for(let i=0;i<30;i++)api.observeFrame(.04,true);
+ assert.equal(api.pressure,1);
+ for(let i=0;i<180;i++){api.observeFrame(.016,true);high.observeFrame(.12,true)}
+ assert.equal(api.pressure,1);
+ assert.equal(high.pressure,0);
+ for(let i=0;i<180;i++)api.observeFrame(.06,true);
+ assert.equal(api.pressure,2);
+ assert.equal(api.compact,false,'never replace an in-use atlas bank');
+});
+
+test('under pressure city and background work share one paced slot, with immediate speech and door priority',async()=>{
+ const idle=[],order=[],api=profile({},'',{requestIdleCallback:(fn,o)=>{assert.ok(o.timeout>0&&o.timeout<=100);idle.push(fn)}});
+ const queue=api.createAssetQueue();
+ for(let i=0;i<30;i++)api.observeFrame(.05,true);
+ let release;
+ const first=queue.enqueue(()=>new Promise(resolve=>{order.push('city');release=resolve}),{streaming:true});
+ const room=queue.enqueue(()=>order.push('room'),{background:true,group:'office'});
+ const next=queue.enqueue(()=>order.push('next'),{streaming:true});
+ await new Promise(setImmediate);
+ assert.equal(idle.length,1);idle.shift()();await new Promise(setImmediate);
+ assert.deepEqual(order,['city']);
+ await queue.enqueue(()=>order.push('speech'),{foreground:true});
+ queue.promote('office');await room;
+ assert.deepEqual(order,['city','speech','room']);
+ release();await first;
+ assert.equal(idle.length,1);idle.shift()();await next;
+ assert.deepEqual(order,['city','speech','room','next']);
+ assert.equal(queue.inspect().active,0);
+});
+
+test('a stream that takes a full frame already yielded, even without idle callbacks',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const api=profile({},'?quality=low');
+ const queue=api.createAssetQueue();
+ const first=queue.enqueue(()=>{api.observeFrame(.016,true);return 1},{streaming:true});
+ const second=queue.enqueue(()=>2,{background:true});
+ t.mock.timers.tick(16);
+ await new Promise(setImmediate);
+ assert.equal(queue.inspect().pending,0);
+ assert.deepEqual(await Promise.all([first,second]),[1,2]);
+});
+
+test('deferred work rechecks visibility, cancellation and urgency on wakeup',async()=>{
+ const idle=[],api=profile({},'?quality=low',{requestIdleCallback:fn=>idle.push(fn)});
+ let hidden=false,started=0;
+ const queue=api.createAssetQueue({isHidden:()=>hidden});
+ const controller=new AbortController();
+ const first=queue.enqueue(()=>++started,{streaming:true,signal:controller.signal});
+ const second=queue.enqueue(()=>++started,{streaming:true});
+ controller.abort();await assert.rejects(first,{name:'AbortError'});
+ hidden=true;idle.shift()();await new Promise(setImmediate);
+ assert.equal(started,0);
+ hidden=false;queue.pump();idle.shift()();
+ assert.equal(await second,1);
 });
 
 test('compact train uses the bundled coach and preserves the full-length fit',()=>{
