@@ -798,19 +798,23 @@ walking, passing trains, a street conversation and office entry. Repeat after
 warmup and check that textures and memory plateau. Check the same scenes
 after hiding and resuming. Keep the hardware target open until measured on that machine.
 
-- The ordinary game selects compact artwork on devices reporting at most four
-  logical processors with up to 4 GiB of reported or unknown memory, or at most
-  2 GiB regardless of processor count. These hints are approximate. Use
+- The ordinary game selects compact artwork when the browser reports at most
+  four logical processors, at most 4 GiB of device memory, or a request to
+  save data. Missing hints alone do not force compact mode. Use
   `?quality=low` to force the profile on a machine that reports differently.
   `?quality=high` restores the usual viewport choices and disables automatic
   downscaling. Reloading resets any in-session reduction. No GPU name lookup
   or network telemetry is used for selection.
-- Cap compact world rendering at 540,000 pixels and street conversations at
-  820,000. Sustained slow gameplay reduces the world cap once to 360,000 on
-  compact systems or 540,000 on other automatic profiles. Each active interval
-  above 35 ms adds one to a counter, each faster interval subtracts one down
-  to zero, and 30 triggers the reduction. Exclude title, paused, transition
-  and close-up time. Keep DOM text, mission controls, camera, physics, frame
+- The normal and compact world caps start at 1,600,000 and 540,000 pixels.
+  Their first reduction uses 540,000 and 360,000 respectively, with a final
+  cap of 230,400 on either profile. Close-ups start at 2,400,000 or 820,000
+  and step down to 820,000 then 540,000. Never exceed the existing DPR limits.
+  The shared queue tracks active frame intervals over 28 ms for the first
+  reduction, then over 35 ms for the second. A 40 ms frame adds one point,
+  capped at three for a long stall. Faster frames subtract 0.2 down to zero.
+  Thresholds are 24 and 60 points, with the score reset on each reduction and
+  on inactive samples. Exclude title, hidden, paused, transition and street
+  conversation time. Keep DOM text, mission controls, camera, physics, frame
   deadlines and animation clocks independent of drawing resolution.
 - Build the six smaller sheets and the two separate walking sheets with
   `python -B tools/build-character-delivery.py --compact-only`. Validate with
@@ -820,10 +824,16 @@ after hiding and resuming. Keep the hardware target open until measured on that 
   hash or dimension failure tries the existing delivery chain. The normal PNG
   and procedural fallbacks remain available. Request detailed faces on demand.
 - Use the existing compact resident, neighbor, police and office textures.
-  Limit background streaming to one queue slot on this profile so timely
-  requests can use the second. Await native image decode where supported.
-  Prepare compact background office shaders in batches of up to 12 renderable
-  roots per pass. Keep the original material, scene lights, reflection target and
+  On compact devices and after a slow-frame reduction, post-start city
+  streaming and background office work share a single slot. The queue checks
+  priority and visibility again on wakeup. Yield to idle time (32 ms timeout,
+  16 ms timer fallback) before the first job and between fast completions.
+  A job spanning an active frame already yielded. Foreground speech and explicit
+  door admission bypass the idle wait. Startup retains the two-slot limit.
+  Await native image decode where supported. Prepare background office shaders
+  in batches of up to 12 renderable roots per pass on these same profiles.
+  Plain leaf boxes sharing a material only need one preparation per pass.
+  Keep the original material, scene lights, reflection target and
   camera masks. Yield between batches using idle callbacks with a 60 ms timeout
   or a 16 ms timer fallback. An explicit door request stops further idle delays and promotes queued
   office jobs to ordinary priority. Reuse the two slots, requests and deadlines.
@@ -832,6 +842,11 @@ after hiding and resuming. Keep the hardware target open until measured on that 
   roof profile and window band. Keep one material, no extra runtime decoder
   and the [coach attribution](../assets/models/open-l-gauge-nwagen/LICENSES.md).
   Use four simpler blades per tuft. Preserve each train car and grass cell.
+- Batch street markings, crossings, kerbs, drains, grilles and sleepers by
+  material within 32-unit world blocks. Use complete instance bounds. Only
+  reject an occluder early when its bounds cannot meet any segment between
+  the camera and the sampled painted targets. Retain the exact mesh tests
+  and time-based material restoration.
 - The WebGL 2 renderer, WebP for the complete artwork, ES modules, modern JS
   syntax and the text layout engine's Intl.Segmenter remain prerequisites for
   full fidelity. Browsers without import maps may fall back to procedural

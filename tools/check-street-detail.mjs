@@ -12,6 +12,20 @@ const {chromium}=installedPlaywright();
 const browser=await chromium.launch({executablePath:chromiumExecutable(chromium),headless:true,
  args:['--mute-audio','--enable-unsafe-swiftshader']});
 const server=live?null:await serveDirectory(root),errors=[],report=[];
+// A slow machine can step down between two conversations. Check both
+// dimensions against the actual tier, including the return to normal play.
+function checkBuffer({vw,vh,dpr,w,h,compact,pressure},closeup){
+ assert.ok([0,1,2].includes(pressure));
+ const caps=closeup?[compact?820000:2400000,820000,540000]:
+   [compact?540000:1600000,compact?360000:540000,230400];
+ const ratio=Math.min(dpr,closeup?3:1,Math.sqrt(caps[pressure]/(vw*vh)));
+ assert.deepEqual([w,h],[Math.floor(vw*ratio),Math.floor(vh*ratio)]);
+}
+function readBuffer(){
+ const {width:w,height:h}=lens.renderer.domElement;
+ const {compact,pressure=0}=GermanyAssetQueue;
+ return {vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio,w,h,compact,pressure};
+}
 try{
  for(const mobile of [false,true]){
   const page=await browser.newPage(mobile?{isMobile:true,hasTouch:true,viewport:{width:390,height:844},deviceScaleFactor:3}:
@@ -51,7 +65,7 @@ try{
   await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen()});
   await wait(()=>!city.state.modal&&!city.state.dialogue);
   assert.equal(requests.length,0);
-  const normal=await page.evaluate(()=>lens.renderer.domElement.width);
+  if(!before)checkBuffer(await page.evaluate(readBuffer),false);
   for(const role of ['ticket','warning','resident','missing']){
    if(role==='missing')await page.route('**/closeups/**',route=>route.abort());
    await page.evaluate(role=>{
@@ -96,6 +110,7 @@ try{
     const p=lens.policePaint.inspect().actors.find(a=>a.pose?.row>=5);
     const result={vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio,w:lens.renderer.domElement.width,
      h:lens.renderer.domElement.height,zoom:lens.camera.zoom,detail:mesh.userData.closeup||null,
+     compact:window.GermanyAssetQueue?.compact,pressure:window.GermanyAssetQueue?.pressure??0,
      map:[t.width,t.height],cell:Math.round(t.height*Math.abs(uv.getY(0)-uv.getY(2))),
      actor:lens.registeredStreetPaint(actor)||'patrol-'+actor.policeVariant,source:t.width,
      pose:p?.pose,keys:p?Object.fromEntries(keysSeen):undefined};
@@ -105,10 +120,10 @@ try{
    console.log(label,JSON.stringify({...data,keys:undefined}));report.push({label,...data});
    await page.screenshot({path:join(out,label+'.png')});
    if(!before){
-    assert.ok(data.w*data.h<=2400000&&data.w>normal);
-    if(!mobile)assert.deepEqual([data.w,data.h],[1918,1078]);
+    checkBuffer(data,true);
+    if(!mobile&&!data.compact&&!data.pressure)assert.deepEqual([data.w,data.h],[1918,1078]);
     if(role==='missing'){
-     assert.equal(data.detail,null);assert.equal(data.cell,mobile?144:192);
+     assert.equal(data.detail,null);assert.equal(data.cell,mobile||data.compact?144:192);
     }else if(role==='resident'){
      assert.equal(data.actor,'stadt-klaus-dieter-klein');
      assert.deepEqual(data.map,[1024,1280]);
@@ -130,7 +145,7 @@ try{
    await page.evaluate(()=>{window.resumeGesture?.();city.nextDialogue(true)});
    await wait(()=>!city.state.dialogue&&!city.getConversationActor());
    await wait(()=>lens.camera.zoom<1.04);
-   assert.equal(await page.evaluate(()=>lens.renderer.domElement.width),normal);
+   if(!before)checkBuffer(await page.evaluate(readBuffer),false);
    assert.ok(await page.evaluate(()=>lens.policePaint.inspect().resources.every(r=>!r.key.startsWith('close-'))));
   }
   await page.close();
