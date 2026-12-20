@@ -5,6 +5,14 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Living grass through city zooms · 20 December 2026
+
+- [x] On `codex/grass-zoom`, runtime 86d4fb9c keeps the same four blades per tuft and adds curvature smoothly from 2× to 4.5×. Flowers follow the stem, wind uses the pausable exterior animation clock during dialogue, and damage stays on simulation time. The city lights tint the lawn through dusk. No simulation, solid, route, actor or camera changes.
+- [x] Passed 3,007 Node tests, the delivery check, 31 page builds, 153 geometry checks, eight street detail cases and the staged three-day campaign. Both independent reviewers passed the affected scope. The camera reviewer also inspected supplied frames. Full unrelated pedestrian and vehicle scenarios were outside this rendering change.
+- [x] Silent packaged Chromium with staged lawn placement and conversation reached 10.69× on desktop and 6.69× on forced compact portrait. Over 310 and 294 sampled frames respectively, the wind clock advanced with damage held and the wide index ranges returned. Reviewed close, intermediate, mown, trampled, dusk and landscape views. Reduced-motion lawn frames matched byte for byte. Evidence in local `output/grass/` and `output/playwright/grass-after/`. Android emulation only. No listening review.
+- [x] Cold local Chrome 159 on Intel Iris Xe, DPR 2, seed 1, three runs per profile. Compared with 844291f1, startup added 4,131 bytes and no requests (desktop 16.02 MB, portrait 15.63 MB). Median gameplay p95 sync intervals were 28.1 ms (22.1–49.1) vs 29.8 ms (28.1–50.8) desktop and 22.3 ms (22.0–22.5) vs 22.5 ms (21.8–180.1) portrait. Repeated the last baseline phone sample from pinned source after a mid-run edit. All nine movement inputs registered in each run. These figures cover ordinary play. Close views spend more triangles on fewer visible tiles.
+- [ ] At handoff, main was 844291f1. The attached cloud checkout could not hydrate, so the verified offline repository owns this worktree. The parallel Knick voice check is unfinished and excluded. Complete the speaker and Pages gates, then repeat the zoom on the public root and compatibility entry.
+
 ### Face-to-face street conversations · 20 December 2026
 
 - [x] On codex/conversation-facing the player turns by the short arc and the camera settles over one shoulder chosen from the approach. The speaking painting turns toward the player within the 45° limit, including police, neighbors, Sandales during gestures and loading fallbacks. Feet, route headings, collisions and dialogue clocks stay authoritative. Background lines and walk-and-talk tours retain their own framing. Each Görlitzer Park sign and backing can fade independently of the fence. This fixed Herr DIN's obstructed reverse angle.
