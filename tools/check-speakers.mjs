@@ -60,10 +60,9 @@ try{
    const image=mesh.material.map.image;
    const height=actor.jwdRole?1536:actor.special==='borderPourer'?896:actor.sandale||actor.special?832:1280;
    if(image.width!==width||image.height!==height)return false;
-   // A compact neighbor sheet and a single close-up are both 1024 × 1536.
-   // Require the full image after the sixteen-column animation sheet.
+   // Compact sheets can have the same dimensions as a single close-up.
    const uv=mesh.geometry.attributes.uv;
-   if(actor.jwdRole&&Math.abs(uv.getX(1)-uv.getX(0))!==1)return false;
+   if((actor.jwdRole||actor.sandale)&&Math.abs(uv.getX(1)-uv.getX(0))!==1)return false;
   }
   // A speaker switch can change the shoulder even at the same zoom.
   if(lens.orbit.clone().sub(lens.orbitTarget).lengthSq()>.00001)return false;
@@ -116,6 +115,12 @@ try{
   assert.ok(trace.frames.some(f=>f.shape[0]>.02&&f.shape.slice(1).some(v=>v>0)),target.id+' lacks timed articulation');
   assert.ok(trace.frames.every((f,i)=>!i||f.time>=trace.frames[i-1].time),target.id+' clock reversed');
   checked.add(target.id);
+ }
+ function checkDetailSwap(fallback,detail,columns){
+  assert.equal(fallback.columns,columns);
+  assert.equal(detail.columns,1);
+  assert.equal(detail.uuid,fallback.uuid);
+  assert.notEqual(detail.textureId,fallback.textureId);
  }
  const shot=async label=>{
   await page.waitForTimeout(220);
@@ -249,18 +254,12 @@ try{
    if(n.jwdRole)state.characterSpeaker=n;
    city.openDialogue(n.name,['Guten Tag!'],'!',null,n.voiceId,null,false,false,n);
   },role);
+  let fallback;
   if(role==='swabian'){
    await settle();
-   const fallback=await shot('waiting-for-detail');
-   assert.equal(fallback.street.columns,16);
+   fallback=await shot('waiting-for-detail');
    releaseTexture();
    await settle(1024);
-   const detail=await page.evaluate(()=>{
-    const mesh=lens.speakerMesh(city.getConversationActor());
-    return {uuid:mesh.uuid,textureId:mesh.material.map.uuid};
-   });
-   assert.equal(detail.uuid,fallback.street.uuid);
-   assert.notEqual(detail.textureId,fallback.street.textureId);
   }else if(role.startsWith('police')){
    await page.waitForFunction(role=>lens.speakerMesh(city.getConversationActor())?.userData.closeup===(role==='police'?'patrol-male':'patrol-female'),role);
    await settle();
@@ -269,7 +268,9 @@ try{
    await settle(role==='borderPourer'?896:768);
    assert.deepEqual(await page.evaluate(()=>{const pose=lens.speakerMesh(city.getConversationActor()).userData;return[pose.spriteRow,pose.spriteFrame]}),[0,0]);
   }else await settle(1024);
-  assert.ok((await shot(role)).street);
+  const data=await shot(role);
+  assert.ok(data.street);
+  if(fallback)checkDetailSwap(fallback.street,data.street,16);
   if(['swabian','street','police'].includes(role)){
    for(const [width,height] of [[320,568],[844,390]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(100);await settle();await shot(role+'-talk-'+width);
@@ -301,7 +302,7 @@ try{
  }
  // Sandale uses padded turn sheets instead of the registered street renderer.
  for(const kind of ['towelMan','towelWoman']){
-  let resume;
+  let resume,fallback;
   const delayed=new Promise(resolve=>{resume=resolve});
   await page.route('**/street/detail/'+kind+'.webp*',async route=>{await delayed;await route.continue()});
   await page.evaluate(kind=>{
@@ -315,15 +316,15 @@ try{
   },kind);
   try{
    await settle();
-   const fallback=await shot(kind+'-loading');
+   fallback=await shot(kind+'-loading');
    assert.deepEqual(await page.evaluate(()=>{
     const actor=city.getConversationActor(),pose=lens.speakerMesh(actor).userData;
     return [!!actor.characterInteraction,pose.spriteRow,pose.spriteFrame];
    }),[true,0,0]);
-   assert.notEqual(fallback.street.texture[0],768);
   }finally{resume()}
   await settle(768);
   const data=await shot(kind);
+  checkDetailSwap(fallback.street,data.street,8);
   assert.equal(data.street.id,kind);
   assert.deepEqual(data.street.texture,[768,832]);
   await page.evaluate(()=>{city.getConversationActor().characterInteraction=null;city.nextDialogue(true)});
