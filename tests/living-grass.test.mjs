@@ -126,3 +126,54 @@ test('the death notice escalates in both interface languages',()=>{
   assert.match(notices[3],/Berlin/);
  }
 });
+
+test('zoom refines the same rooted lawn, including compact graphics and the return to play', async t=>{
+ const T=await import('../assets/vendor/three/0.186.0/build/three.module.min.js');
+ const {createLivingGrass}=await import('../living-grass.js');
+ const {createCityDaylight}=await import('../city-daylight.js');
+ const ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){},fillText(){}};
+ const original=globalThis.document;
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ t.after(()=>{if(original)globalThis.document=original;else delete globalThis.document});
+ for(const compact of [false,true]){
+  const scene=new T.Scene(),daylight=createCityDaylight(T,scene),world=new T.Group();
+  scene.add(world);
+  const turf=field(),camera=new T.PerspectiveCamera();
+  const grass=createLivingGrass(T,world,{turf},.02,x=>x*.02,z=>z*.02,[],compact,daylight);
+  const tiles=world.children.filter(o=>o.geometry?.attributes.tuft);
+  const {geometry,material:{uniforms}}=tiles[0];
+  const roots=geometry.attributes.tuft,wide=compact?12:36;
+  const shot=(zoom,reduced=false,cityTime=0)=>{
+   camera.zoom=zoom;
+   camera.updateProjectionMatrix();
+   grass.update(1,1,400,reduced,camera,compact,cityTime);
+   assert.equal(uniforms.pixels.value,400*zoom);
+   assert.equal(geometry.attributes.tuft,roots);
+   assert.equal(geometry.instanceCount,roots.count);
+  };
+  shot(1);
+  assert.equal(geometry.drawRange.count,wide);
+  const daylightColor=uniforms.lightTint.value.clone();
+  const held=uniforms.clock.value;
+  shot(3,false,1.5);
+  assert.equal(uniforms.windTime.value,1.5);
+  assert.equal(uniforms.clock.value,held);
+  assert.ok(uniforms.detail.value>0&&uniforms.detail.value<1);
+  shot(8,true);
+  assert.equal(uniforms.detail.value,1);
+  assert.equal(uniforms.motion.value,0);
+  for(const {geometry:g} of tiles){
+   const {start,count}=g.drawRange;
+   assert.ok(count>wide&&start+count<=g.index.count);
+   const indices=g.index.array.slice(start,start+count);
+   assert.ok(indices.every(i=>i<g.attributes.position.count));
+   assert.equal([...new Set(indices)].filter(i=>g.attributes.position.getY(i)===1).length,4);
+  }
+  daylight.sync(1140);
+  shot(1);
+  assert.ok(uniforms.lightTint.value.g<daylightColor.g);
+  assert.equal(geometry.drawRange.count,wide);
+  assert.equal(uniforms.detail.value,0);
+  grass.dispose();
+ }
+});

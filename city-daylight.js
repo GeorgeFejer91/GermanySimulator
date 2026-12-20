@@ -16,6 +16,9 @@ export function createCityDaylight(T,scene){
   scene.add(sky,sun);
   scene.background=day.haze.clone();
   scene.fog=new T.Fog(day.haze,18,62);
+  // The procedural lawn shades in display space. Share the city's two lights.
+  const grass={sunDir:new T.Vector3(),lightTint:new T.Color(),haze:new T.Color()};
+  const sunlight=new T.Color();
   // Keep the existing light count. The window/lens materials themselves emit
   // light and late-loading models inherit the current level immediately.
   const emitters=new Map();
@@ -41,6 +44,10 @@ export function createCityDaylight(T,scene){
     sun.color.lerpColors(a.sun,b.sun,t);
     sun.intensity=T.MathUtils.lerp(a.key,b.key,t);
     sun.position.lerpVectors(a.position,b.position,t);
+    grass.sunDir.copy(sun.position).normalize();
+    grass.lightTint.copy(sky.color).multiplyScalar(sky.intensity*.4)
+      .add(sunlight.copy(sun.color).multiplyScalar(sun.intensity*.34)).convertLinearToSRGB();
+    grass.haze.copyLinearToSRGB(scene.fog.color);
     const next=T.MathUtils.lerp(a.lamps,b.lamps,t);
     if(next!==level){
       level=next;
@@ -48,5 +55,5 @@ export function createCityDaylight(T,scene){
     }
   }
   sync();
-  return {sync,window:material=>register(material,.42),lamp:material=>register(material,1.45)};
+  return {sync,grass,window:material=>register(material,.42),lamp:material=>register(material,1.45)};
 }

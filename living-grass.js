@@ -3,7 +3,8 @@
 const common=`
  uniform sampler2D deaths;
  uniform vec2 size;
- uniform float clock, motion, cut;
+ uniform float clock, motion, cut, detail;
+ uniform vec3 lightTint, haze, sunDir;
  varying vec3 paint;
  varying float depth;
  float ageAt(vec2 uv){
@@ -18,7 +19,7 @@ const common=`
  float meadow(vec2 p){
    return .5+.26*sin(p.x*1.8+p.y*.63)+.24*sin(p.y*3.1-sin(p.x*2.7));
  }
- float mowing(float v){return cut>0.0 ? .9+.16*step(.5,fract(v*7.0)) : 1.0;}
+ float mowing(float v){return cut>0.0 ? .92+.13*step(.5,fract(v*7.0)) : 1.0;}
  vec3 rot(vec3 fresh,float age,float seed,bool infected){
    vec3 straw=mix(vec3(.29,.145,.05),vec3(.82,.61,.22),seed);
    vec3 bruise=infected ? vec3(.91,.72,.10) : mix(vec3(.57,0.,.022),vec3(1.,.165,.035),seed);
@@ -39,12 +40,17 @@ const groundFragment=`
  varying vec2 coord;
  void main(){
    vec2 p=coord*size;
-   float fleck=hash(floor(p*46.));
+   // Blend neighbouring samples so the soil doesn't resolve into square pixels.
+   vec2 cell=p*vec2(57.,39.);
+   vec2 k=floor(cell),f=smoothstep(vec2(0.),vec2(1.),fract(cell));
+   float grain=mix(mix(hash(k),hash(k+vec2(1.,0.)),f.x),
+                   mix(hash(k+vec2(0.,1.)),hash(k+1.),f.x),f.y);
+   float fleck=mix(grain,.5,smoothstep(.6,2.,length(fwidth(cell))));
    float sun=meadow(p);
-   vec3 turf=mix(vec3(.012,.35,.095),vec3(.30,.75,.046),.12+.6*sun+.24*fleck);
+   vec3 turf=mix(vec3(.095,.20,.075),vec3(.37,.54,.22),.08+.54*sun+.34*fleck);
    turf*=mowing(coord.y);
    if(cut<0.0)turf=mix(turf,vec3(.45,.32,.12),smoothstep(.65,.95,sun));
-   vec2 patchUV=coord+(fleck-.5)*.064/size;
+   vec2 patchUV=coord+(grain-.5)*.064/size;
    float age=ageAt(patchUV);
    bool infected=texture2D(deaths,patchUV).r<0.;
    vec3 soil=mix(vec3(.57,.005,.028),vec3(.20,.096,.043),smoothstep(.38,1.6,age));
@@ -54,58 +60,112 @@ const groundFragment=`
    }
    vec3 tint=mix(turf,soil*(.72+.65*fleck),smoothstep(0.,.16,age));
 `;
-const bladesVertex=`
+// Both the leaf and its flower use the same centreline. Integrate the arc
+// of a bent stem so gusts lower the tip instead of stretching it sideways.
+const growth=`
+ uniform float windTime;
+ bool flowerStem(float seed,float angle){return angle==0.&&seed>.975&&cut<=0.;}
+ vec3 stem(vec2 p,float seed,float angle,float t,out vec2 axis,out float blade){
+   blade=fract(seed*37.31+angle*2.17);
+   float a=angle+seed*6.283+(blade-.5)*1.17;
+   axis=vec2(cos(a),sin(a));
+   vec2 world=(modelMatrix*vec4(p.x,0.,p.y,1.)).xz;
+   float wave=dot(world,vec2(1.34,.62))-windTime*1.95;
+   float breeze=sin(wave+.48*sin(world.y*1.7-windTime))+.42*sin(wave*2.48+world.y*2.);
+   float flutter=sin(wave*3.1+blade*6.28+windTime*1.6);
+   vec2 wind=vec2(.31,.09)*breeze+vec2(.046,.068)*flutter;
+   float lengthScale=cut>0.0?.58:cut<0.0?1.26:1.;
+   float h=(.14+.135*seed+.125*blade)*lengthScale;
+   float curve=.38+1.12*fract(seed*13.7+angle*1.49);
+   if(flowerStem(seed,angle)){
+     h=.40*lengthScale;
+     curve=.32;
+   }
+   vec2 bend=t*(axis*curve+motion*wind);
+   float b=dot(bend,bend);
+   // Fourth-order expansions of (1-cos(theta))/theta² and sin(theta)/theta.
+   vec2 reach=bend*(.5-b*(1./24.-b/720.));
+   float rise=1.-b*(1./6.-b/120.);
+   vec2 base=axis*(.012+.023*blade);
+   return vec3(base+h*t*reach,h*t*rise);
+ }
+`;
+const bladesVertex=growth+`
  attribute vec3 tuft;
+ uniform float wideSegments;
+ varying vec2 rib;
  void main(){
    vec2 p=tuft.xy;
-   float seed=tuft.z,tip=position.y;
-   float age=ageAt(p/size);
-   bool infected=texture2D(deaths,p/size).r<0.;
+   float seed=tuft.z;
+   // At the draw-range switch the extra rings coincide with the old ones.
+   float tip=mix(floor(position.y*wideSegments)/wideSegments,position.y,detail);
+   float stamp=texture2D(deaths,p/size).r;
+   float age=stamp!=0. ? clock-abs(stamp) : -1.;
+   bool infected=stamp<0.;
    float dead=smoothstep(.02,.66,age);
    float twitch=motion*sin(33.*age+seed*9.)*dead*(1.-dead);
-   vec2 world=(modelMatrix*vec4(p.x,0.,p.y,1.)).xz;
-   float phase=motion*clock;
-   float gust=sin(dot(world,vec2(1.7,.74))-phase*2.25)+.38*sin(world.y*3.+phase*3.8+seed);
-   float a=position.z+seed*6.28;
-   vec2 axis=vec2(cos(a),sin(a));
-   float blade=fract(seed*17.+position.z*.35);
-   float height=(.16+.18*seed+.08*blade)*(cut>0.0?.58:cut<0.0?1.26:1.);
-   float reach=.026+tip*tip*(.05+.07*blade+.105*dead);
-   vec2 wind=motion*vec2(.085,.028)*gust*tip*tip*(1.-dead);
-   vec2 xz=p+axis*reach+vec2(-axis.y,axis.x)*position.x+wind+tip*twitch*.23;
+   vec2 axis;
+   float blade;
+   vec3 leaf=stem(p,seed,position.z,tip,axis,blade);
+   float variety=fract(seed*62.7+blade*8.6);
+   float twist=(variety-.5)*1.9+(blade-.5)*1.55*tip;
+   vec2 across=vec2(-axis.y,axis.x)*cos(twist)+axis*sin(twist);
+   float taper=1.-tip*(.5+.5*tip*tip);
+   // A narrow round stalk should still be visible when its leaf turns edge-on.
+   if(flowerStem(seed,position.z)&&age<0.){
+     across=vec2(viewMatrix[0][0],viewMatrix[2][0]);
+     taper=.72-.20*tip;
+   }
+   rib=vec2(position.x,1.)*taper;
+   vec2 edge=across*rib.x*(.008+.007*variety);
+   vec2 flatLeaf=axis*(.024+tip*(.135+.11*blade));
+   vec2 xz=p+mix(leaf.xy,flatLeaf,dead)+edge+tip*twitch*.23;
+   float y=leaf.z*(1.-.91*dead+1.6*twitch);
    if(infected){
      float stubble=smoothstep(.47,.95,meadow(p)+.23*seed);
-     height*=mix(1.,stubble*1.6,dead);
+     y*=mix(1.,stubble*1.6,dead);
      xz=mix(xz,p,dead*(1.-stubble)*.96);
    }
-   float y=height*tip*(1.-.91*dead+1.6*twitch);
-   vec4 view=modelViewMatrix*vec4(xz.x,max(.004,y),xz.y,1.);
+   vec4 view=modelViewMatrix*vec4(xz.x,max(.001,y),xz.y,1.);
    depth=-view.z;
-   float light=.48*meadow(p)+.36*blade+.16*seed;
-   vec3 top=mix(vec3(.006,.62,.18),vec3(.74,1.,.08),light);
-   vec3 green=mix(vec3(.005,.315,.092),top,tip)*mowing(p.y/size.y);
-   green*=.97+.16*sin(p.x*2.+p.y+sin(p.y*3.))+motion*.135*gust;
+   float patchLight=meadow(p);
+   float lit=abs(dot(vec2(across.y,-across.x),sunDir.xz));
+   vec3 top=mix(vec3(.19,.42,.18),vec3(.66,.77,.34),.47*patchLight+.35*blade+.18*seed);
+   top=mix(top,vec3(.71,.64,.34),smoothstep(.88,1.,variety)*.65);
+   vec3 green=mix(vec3(.085,.16,.053),top,tip*(1.46-.46*tip));
+   green*=(.76+.31*lit+.20*variety)*mowing(p.y/size.y);
    paint=rot(green,age,blade,infected);
    gl_Position=projectionMatrix*view;
  }
 `;
+const bladesFragment=`
+ varying vec2 rib;
+ void main(){
+   // Fade the fold and midrib before either is too fine to resolve.
+   float side=rib.x/max(.001,rib.y);
+   float span=fwidth(side);
+   float visible=detail*(1.-smoothstep(.22,.85,span));
+   float vein=1.-smoothstep(.025,.19,abs(side));
+   vec3 tint=paint*(1.+visible*(.085*side+.13*vein)-.21*smoothstep(.75,2.,span));
+`;
 
 // One small point per tuft doubles as an occasional flower and a severed
 // leaf or a drop of sap. No object allocation or CPU particle loop on impact.
-const flowersVertex=`
+const flowersVertex=growth+`
  uniform float pixels;
  varying float kind;
+ varying float petalPhase;
  void main(){
    vec2 p=position.xy;
    float seed=position.z,age=ageAt(p/size);
    bool infected=texture2D(deaths,p/size).r<0.;
    bool spray=!infected&&age>=0.0&&age<.76&&motion>0.;
-   bool flower=age<0.0&&cut<=0.&&seed>.975;
+   bool flower=age<0.0&&flowerStem(seed,0.);
    bool ghost=!infected&&age>.20&&age<1.52&&motion>0.&&seed>.978;
    bool litter=infected&&age>1.25&&seed>.988;
    if(!spray&&!flower&&!ghost&&!litter){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}
-   float h=.37+(cut<0.0?.085:0.);
-   float width=.137;
+   float h,width;
+   petalPhase=seed*478.;
    if(litter){
      kind=4.;
      h=.034;
@@ -126,25 +186,35 @@ const flowersVertex=`
      kind=seed<.69?1.:2.;
      paint=kind<1.5?mix(vec3(.65,0.,.01),vec3(1.,.075,.02),seed):vec3(.73,.88,.18);
    }else{
-     p.x+=.057*motion*sin(clock*2.+seed*92.+p.y);
+     vec2 axis;
+     float blade;
+     vec3 head=stem(p,seed,0.,1.,axis,blade);
+     p+=head.xy;
+     h=head.z;
+     width=.058+.035*fract(seed*263.);
      kind=0.;
      paint=seed>.994?vec3(1.,.74,.06):vec3(1.,.99,.84);
    }
    vec4 view=modelViewMatrix*vec4(p.x,h,p.y,1.);
    depth=-view.z;
    gl_Position=projectionMatrix*view;
-   gl_PointSize=clamp(width*pixels/depth,1.,48.);
+   gl_PointSize=clamp(width*pixels/depth,1.,flower?112.:48.);
  }
 `;
 const flowersFragment=`
  varying float kind;
+ varying float petalPhase;
  void main(){
    vec2 q=gl_PointCoord*2.-1.;
    float r=length(q);
    vec3 tint=paint;
    if(kind<.5){
-     if(r>.79+.21*cos(5.*atan(q.y,q.x)))discard;
-     if(r<.39)tint=vec3(1.,.53,.036);
+     q.y*=1.35+.24*sin(petalPhase);
+     r=length(q);
+     float petal=cos(7.*atan(q.y,q.x)+petalPhase);
+     if(r>.84+.16*petal)discard;
+     tint*=.79+.10*petal+.13*r;
+     if(r<.32)tint=vec3(1.,.61,.075)*(.74+.26*r/.32);
    }else if(kind<1.5){
      if(r>.94)discard;
      if(length(q+.31)<.25)tint+=.45;
@@ -168,26 +238,29 @@ const flowersFragment=`
    }
 `;
 
-// Paint is authored in display sRGB. Match the city fog at 24–72 metres.
+// Paint, daylight tint and fog are in display sRGB.
 const finish=`
-   gl_FragColor=vec4(mix(tint,vec3(.467,.459,.435),smoothstep(24.,72.,depth)),1.);
+   gl_FragColor=vec4(mix(tint*lightTint,haze,smoothstep(18.,62.,depth)),1.);
  }
 `;
 
 function bladeFan(T,compact){
- const vertices=[],indices=[];
+ // Both index ranges reference the same roots, tips and shared vertex buffer.
+ const vertices=[],wide=[],close=[],segments=compact?2:4;
  for(let i=0;i<4;i++){
-  const a=i*1.571,k=vertices.length/3;
-  if(compact){
-   // Keep all four blades and the same turf cells, with one triangle per blade.
-   vertices.push(-.035,0,a,.035,0,a,0,1,a);
-   indices.push(k,k+1,k+2);
-   continue;
+  const a=i*Math.PI/2,k=vertices.length/3,tip=k+segments*2;
+  for(let j=0;j<segments;j++)vertices.push(-1,j/segments,a,1,j/segments,a);
+  vertices.push(0,1,a);
+  for(const indices of [wide,close]){
+   const stride=indices===wide?4:2;
+   for(let v=k;v<tip;v+=stride){
+    indices.push(v,v+1,v+stride);
+    if(v+stride<tip)indices.push(v+stride,v+1,v+stride+1);
+   }
   }
-  vertices.push(-.024,0,a,.024,0,a,-.020,.58,a,.020,.58,a,0,1,a);
-  indices.push(k,k+1,k+2,k+2,k+1,k+3,k+2,k+3,k+4);
  }
- return {position:new T.Float32BufferAttribute(vertices,3),index:new T.Uint16BufferAttribute(indices,1)};
+ return {position:new T.Float32BufferAttribute(vertices,3),index:new T.Uint16BufferAttribute([...wide,...close],1),
+  wide:wide.length,close:close.length};
 }
 
 function witnessCall(T){
@@ -210,8 +283,11 @@ function witnessCall(T){
  return call;
 }
 
-export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,compact=false){
- const {turf}=bridge,clock={value:0},motion={value:1},pixels={value:1};
+export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,compact,daylight){
+ const {turf}=bridge,clock={value:0},windTime={value:0},motion={value:1},pixels={value:1},detail={value:0};
+ const {grass}=daylight;
+ const sunDir={value:grass.sunDir},lightTint={value:grass.lightTint},haze={value:grass.haze};
+ const wideSegments={value:compact?1:2};
  const fan=bladeFan(T,compact),surfaces=[],call=witnessCall(T),screen=new T.Vector3();
  world.add(call);
  for(const plot of turf.plots){
@@ -219,12 +295,13 @@ export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,compact=false)
   const height=rect===bridge.policeGarden ? .021 : rect===bridge.schreber ? .020 : .011;
   const deaths=new T.DataTexture(plot.deaths,cols,rows,T.RedFormat,T.FloatType);
   deaths.needsUpdate=true;
-  const uniforms={clock,motion,pixels,deaths:{value:deaths},size:{value:new T.Vector2(w,d)},
+  const uniforms={clock,windTime,motion,pixels,detail,wideSegments,sunDir,lightTint,haze,
+   deaths:{value:deaths},size:{value:new T.Vector2(w,d)},
    cut:{value:rect.kept===undefined?0:rect.kept?1:-1}};
   const material=(vertex,fragment)=>new T.ShaderMaterial({uniforms,side:T.DoubleSide,
    vertexShader:common+vertex,fragmentShader:common+fragment+finish});
   const soil=material(groundVertex,groundFragment);
-  const blades=material(bladesVertex,'void main(){ vec3 tint=paint;');
+  const blades=material(bladesVertex,bladesFragment);
   const flowers=material(flowersVertex,flowersFragment);
   const ground=new T.Mesh(new T.PlaneGeometry(w,d),soil);
   ground.rotation.x=-Math.PI/2;
@@ -253,6 +330,7 @@ export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,compact=false)
    const data=new Float32Array(roots),geometry=new T.InstancedBufferGeometry();
    geometry.setAttribute('position',fan.position);
    geometry.setIndex(fan.index);
+   geometry.setDrawRange(0,fan.wide);
    geometry.setAttribute('tuft',new T.InstancedBufferAttribute(data,3));
    geometry.instanceCount=data.length/3;
    const dots=new T.BufferGeometry();
@@ -267,7 +345,7 @@ export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,compact=false)
   surfaces.push({plot,deaths,tiles,soil,blades,flowers,ground,revision:0});
  }
  return {
-  update(px,pz,pixelScale,reduced,camera,compact){
+  update(px,pz,pixelScale,reduced,camera,mobile,cityTime){
    const shout=turf.shouting;
    call.visible=!!shout&&shout.until>turf.time;
    if(call.visible){
@@ -276,15 +354,21 @@ export function createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,compact=false)
     // Off-screen or dock-covered speakers still have the subtitle rail.
     screen.copy(call.position).project(camera);
     const edge=call.scale.x*camera.projectionMatrix.elements[0]/(2*call.position.distanceTo(camera.position));
-    call.visible=Math.abs(screen.x)+edge<1&&screen.y<.92&&screen.y>(compact&&innerHeight<480?-.26:-.76);
+    call.visible=Math.abs(screen.x)+edge<1&&screen.y<.92&&screen.y>(mobile&&innerHeight<480?-.26:-.76);
    }
-   clock.value=turf.time;motion.value=reduced?0:1;pixels.value=pixelScale;
+   // Dialogue holds the simulation and its death stamps while the wind continues.
+   clock.value=turf.time;windTime.value=cityTime;motion.value=reduced?0:1;
+   pixels.value=pixelScale*camera.zoom;
+   const wasClose=detail.value>0;
+   detail.value=T.MathUtils.smoothstep(camera.zoom,2,4.5);
+   const close=detail.value>0;
    for(const surface of surfaces){
     if(surface.revision!==surface.plot.revision){
      surface.deaths.needsUpdate=true;
      surface.revision=surface.plot.revision;
     }
     for(const tile of surface.tiles){
+     if(close!==wasClose)tile.field.geometry.setDrawRange(close?fan.wide:0,close?fan.close:fan.wide);
      tile.field.visible=tile.sprigs.visible=(tile.x-px)**2+(tile.z-pz)**2<18**2;
     }
    }

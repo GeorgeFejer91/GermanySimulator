@@ -136,7 +136,7 @@ test('media receipts own ejection; pause, failure and stale visits have bounded 
   await enter();const first=media.at(-1),oldEnd=first.onended;
   first.currentTime=3;tick();assert.ok(encounter.inspect().energy>0);
   const rendererSource=readFileSync(new URL('../world3d.js',import.meta.url),'utf8'),updateStart=rendererSource.indexOf('  update(dt){'),updateEnd=rendererSource.indexOf('},sync(){',updateStart)+1;
-  const rootUpdate=new Function('document','window','buildingLevels','jobcenter','let neighborHaloTime=0;const streetCloseup=false,observeFrame=()=>{};return ({'+rendererSource.slice(updateStart,updateEnd)+'}).update')(doc,window,{active:false,update(){}},encounter);
+  const rootUpdate=new Function('document','window','buildingLevels','jobcenter','let cityAnimationTime=0;const streetCloseup=false,observeFrame=()=>{};return ({'+rendererSource.slice(updateStart,updateEnd)+'}).update')(doc,window,{active:false,update(){}},encounter);
   const heldBeforePause=encounter.inspect().z;window.GermanyHUD={paused:true};rootUpdate(.1);
   assert.equal(first.paused,true,'root HUD pause must reach the encounter media owner');assert.equal(encounter.inspect().z,heldBeforePause);
   window.GermanyHUD.paused=false;rootUpdate(.1);await flush();assert.equal(first.paused,false,'root HUD resume keeps the current recording');

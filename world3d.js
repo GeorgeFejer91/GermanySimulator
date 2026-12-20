@@ -1,5 +1,5 @@
 import {createStreetArt} from './stadtmobiliar.js?v=20261218-character-color-v2';
-import {createLivingGrass} from './living-grass.js?v=20261219-compact';
+import {createLivingGrass} from './living-grass.js?v=20261220-grass';
 import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261220-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
@@ -15,7 +15,7 @@ import {createPotatoMirror} from './buergeramt-potato-mirror.js?v=20261023-realt
 import {amtWalkDirection,createAmtWalkSpare} from './buergeramt-walk-view.js?v=20261013-smooth-turning';
 import {prepareWithSegments,measureNaturalWidth,measureLineStats} from './assets/vendor/pretext/dist/layout.js';
 import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v=20261020-explicit-update';
-import {createCityDaylight} from './city-daylight.js?v=20261219-compact';
+import {createCityDaylight} from './city-daylight.js?v=20261220-grass';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
 import {createNeighborSprite} from './neighbor-sprites.js?v=20261220-facing';
@@ -70,11 +70,11 @@ function showRendererFailure(error){
     uniforms:{strength:{value:.3}},vertexShader:'varying vec2 ground;void main(){ground=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform float strength;varying vec2 ground;void main(){float r=length(ground);float red=exp(-pow((r-.43)/.12,2.));float gold=exp(-pow((r-.53)/.15,2.));gl_FragColor=vec4(vec3(1.,.025,.035)*red+vec3(1.,.65,.04)*gold,(red+gold)*strength*.45);}'
   });
-  let neighborHaloTime=0;
+  let cityAnimationTime=0;
   function syncNeighborHalo(){
     const spot=bridge.getNeighborStandingSpot?.();neighborHalo.visible=!!spot;if(!spot)return;
     neighborHalo.position.set(X(spot.x),.09+bridge.stationElevation(spot.x,spot.y),Z(spot.y));neighborHalo.userData.spot=spot;
-    const breathing=amtReducedMotion.matches?.5:.5+.5*Math.sin(neighborHaloTime*2*Math.PI/3.2);
+    const breathing=amtReducedMotion.matches?.5:.5+.5*Math.sin(cityAnimationTime*2*Math.PI/3.2);
     neighborHalo.scale.setScalar(.92+.16*breathing);
     neighborHalo.children[0].material.uniforms.strength.value=.24+.28*breathing;
     for(const ring of neighborHalo.children.slice(1)){ring.material.opacity=.42+.24*breathing;ring.material.color.copy(ring.userData.baseColor).multiplyScalar(.82+.32*breathing)}
@@ -1326,7 +1326,7 @@ function showRendererFailure(error){
     g.position.set(X(p.x),p.heightOffset||0,Z(p.y));g.rotation.y=(p.turn||0)*Math.PI/2;world.add(g);
     if(p.asset==="verein-sign")registerStreetSign(g);
   }
-  const livingGrass=createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,lowPower);
+  const livingGrass=createLivingGrass(T,world,bridge,S,X,Z,jwdScenery,lowPower,daylight);
   bridge.props.filter(p=>!p.stationFixture).forEach(prop);for(const root of jwdScenery)root.userData.jwdBounds=new T.Box3().setFromObject(root);
   function normObject(o){
     const g=new T.Group(),material=mat(0x6c3d37);
@@ -2986,7 +2986,7 @@ function showRendererFailure(error){
     if(document.hidden||window.GermanyHUD?.paused){jobcenter.update(0);return}
     buildingLevels.update(dt);
     if(!buildingLevels.active)jobcenter.update(dt);
-    if(!buildingLevels.active&&!buildingLevels.office&&!jobcenter.active&&!window.BuergeramtLevel?.active)neighborHaloTime+=Math.min(.1,Math.max(0,dt));
+    if(!buildingLevels.active&&!buildingLevels.office&&!jobcenter.active&&!window.BuergeramtLevel?.active)cityAnimationTime+=Math.min(.1,Math.max(0,dt));
   },sync(){
     const presentationNow=performance.now(),presentationDt=(presentationNow-previousPresentationTime)/1000;previousPresentationTime=presentationNow;
     const level=window.BuergeramtLevel,campaign=bridge.getCampaignView?.();
@@ -3089,7 +3089,7 @@ function showRendererFailure(error){
     }
     updatePowerPlants();
     updateGroupVisibility(speaker);
-    livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile);
+    livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile,cityAnimationTime);
     updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);
     renderer.render(scene,camera);
     if(!speaker&&missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
