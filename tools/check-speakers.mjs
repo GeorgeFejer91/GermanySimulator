@@ -60,6 +60,10 @@ try{
    const image=mesh.material.map.image;
    const height=actor.jwdRole?1536:actor.special==='borderPourer'?896:actor.sandale||actor.special?832:1280;
    if(image.width!==width||image.height!==height)return false;
+   // A compact neighbor sheet and a single close-up are both 1024 × 1536.
+   // Require the full image after the sixteen-column animation sheet.
+   const uv=mesh.geometry.attributes.uv;
+   if(actor.jwdRole&&Math.abs(uv.getX(1)-uv.getX(0))!==1)return false;
   }
   // A speaker switch can change the shoulder even at the same zoom.
   if(lens.orbit.clone().sub(lens.orbitTarget).lengthSq()>.00001)return false;
@@ -139,13 +143,14 @@ try{
      mesh.localToWorld(head.set((u-.5)*width,(v+1.5*ry-.5)*height,0));
     }else head.y+=actor.jwdRole==='child' ? .88 : 1.6;
     head.project(lens.camera);
-    const texture=mesh.material.map.image;
+    const texture=mesh.material.map.image,uv=mesh.geometry.attributes.uv;
     const player=lens.playerMesh,axis=head.clone().set(actor.x-city.player.x,0,actor.y-city.player.y).normalize();
     const facing=body=>body.getWorldDirection(axis.clone()).setY(0).normalize().dot(axis);
     const listener=player.position.clone();listener.y+=1.31;listener.project(lens.camera);
     street={playerFacing:facing(player),speakerFacing:-facing(mesh),listenerX:listener.x,listenerY:listener.y,
       id:id||actor.special||actor.jwdRole||actor.spriteKind||actor.policeVariant,faceY:(1-head.y)/2,x:head.x,
-      pixels:world.width,texture:[texture.width,texture.height],uuid:mesh.uuid};
+      pixels:world.width,texture:[texture.width,texture.height],uuid:mesh.uuid,
+      textureId:mesh.material.map.uuid,columns:1/Math.abs(uv.getX(1)-uv.getX(0))};
    }
    const face=document.querySelector('.quiz-portrait-frame canvas');
    const r=face?.getBoundingClientRect();
@@ -247,9 +252,15 @@ try{
   if(role==='swabian'){
    await settle();
    const fallback=await shot('waiting-for-detail');
-   assert.notEqual(fallback.street.texture[0],1024);releaseTexture();
+   assert.equal(fallback.street.columns,16);
+   releaseTexture();
    await settle(1024);
-   assert.equal(await page.evaluate(()=>lens.speakerMesh(city.getConversationActor()).uuid),fallback.street.uuid);
+   const detail=await page.evaluate(()=>{
+    const mesh=lens.speakerMesh(city.getConversationActor());
+    return {uuid:mesh.uuid,textureId:mesh.material.map.uuid};
+   });
+   assert.equal(detail.uuid,fallback.street.uuid);
+   assert.notEqual(detail.textureId,fallback.street.textureId);
   }else if(role.startsWith('police')){
    await page.waitForFunction(role=>lens.speakerMesh(city.getConversationActor())?.userData.closeup===(role==='police'?'patrol-male':'patrol-female'),role);
    await settle();
