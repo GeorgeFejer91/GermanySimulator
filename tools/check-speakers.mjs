@@ -116,7 +116,7 @@ try{
  const shot=async label=>{
   await page.waitForTimeout(220);
   const bytes=await page.screenshot({timeout:90000,path:join(out,label+'.png')});
-  const data=await page.evaluate(()=>{
+  const data=await page.evaluate(async()=>{
    const world=document.getElementById('world3d');
    const bounds=document.querySelector('#campaign-paper[open]')?.getBoundingClientRect();
    if(document.querySelector('.speaker-frame'))throw Error('Unexpected duplicate street portrait');
@@ -130,8 +130,14 @@ try{
     const id=lens.registeredStreetPaint(actor);
     const head=mesh.parent===lens.scene?mesh.position.clone():mesh.parent.position.clone();
     if(id&&!mesh.userData.streetPaint)throw Error('Missing registered body '+id);
-    if(mesh.parent===lens.scene)head.add(mesh.position.clone().set(0,.3*mesh.geometry.parameters.height,0).applyQuaternion(mesh.quaternion));
-    else head.y+=actor.jwdRole==='child' ? .88 : 1.6;
+    if(mesh.parent===lens.scene){
+     // The front atlases have different padding. Project the middle of the
+     // face just above its measured lips, away from hair and the top HUD.
+     const {closeupMouth}=await import('./closeup-mouths.js');
+     const [u,v,,ry]=closeupMouth(actor.special||actor.spriteKind).rect;
+     const {width,height}=mesh.geometry.parameters;
+     mesh.localToWorld(head.set((u-.5)*width,(v+1.5*ry-.5)*height,0));
+    }else head.y+=actor.jwdRole==='child' ? .88 : 1.6;
     head.project(lens.camera);
     const texture=mesh.material.map.image;
     const player=lens.playerMesh,axis=head.clone().set(actor.x-city.player.x,0,actor.y-city.player.y).normalize();
