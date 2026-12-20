@@ -6,7 +6,8 @@ import {join} from 'node:path';
 import {installedPlaywright,chromiumExecutable,serveDirectory} from './browser-harness.mjs';
 import {silenceBrowserAudio} from './browser-diagnostics.mjs';
 
-const root=process.argv[2]||'output/site',out='output/browser-ci/speakers';
+const voiced=process.argv.includes('--speech');
+const root=process.argv[2]||'output/site',out=voiced?'output/browser-ci/voiced-speakers':'output/browser-ci/speakers';
 mkdirSync(out,{recursive:true});
 const {chromium}=installedPlaywright();
 const args=['--mute-audio','--enable-unsafe-swiftshader'];
@@ -29,7 +30,10 @@ try{
    // Prevent street events between staged shots while keeping dialogue and rendering live.
    ['if(state.started&&!state.gameOver)updateJwdPerformance(dt);', 'if(window.city?.staging&&!state.dialogue)return;'],
    ['placement==="law"?8500:', 'options.family==="dialogue"?120000:'],['requestAnimationFrame(loop);\n})();',
-   'window.city={state,npcs,player,nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
+   'window.city={state,npcs,player,speakRecorded,get item(){return activeStimulus},nextDialogue,openDialogue,summonJwdChild,stopSpeech,policeContact,getConversationActor,startCitizenshipQuiz,takeDesk};']]);
+ if(voiced)await instrument('street-character-mouth.js',[
+   ['attachedMaterials.set(material,mouth);','material.probeMouth=inspect;']
+ ]);
  await instrument('world3d.js',[
    ['window.Germany3D={','window.lens={registeredStreetPaint,camera,amtCamera,speakerMesh,playerMesh,scene,conversationVelocity,conversationView,conversationTarget,bridge};'],
    ['updateConversationCamera(speaker,','window.lens.frame={speaker,width:innerWidth,height:innerHeight};'],
@@ -66,6 +70,53 @@ try{
   return lens.conversationTarget.w===1&&lens.conversationView.clone().sub(lens.conversationTarget).lengthSq()<.00025&&
     lens.conversationVelocity.length()<.045;
  },width,{timeout:60000});
+ // Once the silent shot has settled, feed the same actor a real catalog
+ // recording. Observe the actual material instead of assuming that an active
+ // audio clock reached the mesh. No global test endpoints in the live game.
+ const checked=new Set();
+ async function speechCheck(){
+  const target=await page.evaluate(()=>{
+   const a=city.getConversationActor();
+   if(!a)return null;
+   const id=lens.registeredStreetPaint(a)||a.special||a.jwdRole||a.spriteKind||'patrol-'+a.policeVariant;
+   const voice=({parent:'jwd-heiko-maaslos',watcher:'jwd-inga-maaslos',swabian:'jwd-frau-schwabingen',
+    child:'jwd-theodore-maaslos',borderPourer:'merz',towelMan:'tourist-guenther-liegestuhl',towelWoman:'touristin-walburga-handtuch',
+    'patrol-male':'polizei-heinrich-wachtmeister','patrol-female':'polizei-heinrich-wachtmeister'})[id]||id;
+   const paths=Object.entries(GermanySimulatorAudioText.recordings).filter(([,v])=>v.voiceId===voice);
+   const path=(paths.find(([p,v])=>v.mouthEnergy&&v.durationMs>1500)||paths[0])?.[0];
+   return {id,voice,path};
+  });
+  if(!target||checked.has(target.id))return;
+  assert.ok(target.path,target.id+' recording');
+  const trace=await page.evaluate(async({path,voice})=>{
+   const a=city.getConversationActor(),{state}=city,clip=GermanySimulatorAudioText.recordings[path];
+   city.stopSpeech();state.voiceOn=true;state.dialogueData.lineComplete=false;
+   state.dialogueData.lines[state.dialogueData.i]=clip.source;
+   const cueToken=++state.dialogueVoiceToken;
+   city.speakRecorded(clip.source,path,{actor:a.voiceId===voice?a:null,candidateVoiceId:voice,cueToken});
+   const start=performance.now(),frames=[];
+   let began=false;
+   while(performance.now()-start<12000){
+    await new Promise(requestAnimationFrame);
+    const item=city.item;
+    if(item?.recording===path&&item.speechStarted){
+     began=true;
+     const mesh=lens.speakerMesh(a),p=mesh?.material.probeMouth?.();
+     if(p?.active&&p.texture===mesh.material.map){
+      frames.push({time:item.subtitleElapsed(),shape:p.opening,rect:p.rect});
+      if(frames.length>=12&&new Set(frames.map(f=>f.shape[0].toFixed(3))).size>=5&&frames.some(f=>f.shape.slice(1).some(v=>v>0)))break;
+     }
+    }else if(began)break;
+   }
+   state.voiceOn=false;city.stopSpeech();Germany3D.sync();
+   return {began,frames,after:lens.speakerMesh(a)?.material.probeMouth?.().active};
+  },target);
+  writeFileSync(join(out,target.id+'.json'),JSON.stringify({...target,...trace}));
+  assert.ok(trace.began&&trace.frames.length>1&&trace.after===false,target.id+' did not acquire and release mouth');
+  assert.ok(trace.frames.some(f=>f.shape[0]>.02&&f.shape.slice(1).some(v=>v>0)),target.id+' lacks timed articulation');
+  assert.ok(trace.frames.every((f,i)=>!i||f.time>=trace.frames[i-1].time),target.id+' clock reversed');
+  checked.add(target.id);
+ }
  const shot=async label=>{
   await page.waitForTimeout(220);
   const bytes=await page.screenshot({timeout:90000,path:join(out,label+'.png')});
@@ -157,6 +208,7 @@ try{
    const {ink,pixels,width,left,top,bottom}=data.portrait;
    assert.ok(!data.portrait.obscured&&ink>.06&&data.portrait.centerInk>.35&&width>=60&&pixels>=width&&left>=0&&top>=0&&left+width<=data.w&&bottom<=data.h,label+' cropped or empty portrait');
   }
+  if(voiced&&data.street&&!label.includes('loading')&&label!=='waiting-for-detail')await speechCheck();
   return data;
  };
  await page.goto(server.url,{waitUntil:'domcontentloaded'});
@@ -169,12 +221,12 @@ try{
  await page.locator('#campaign-paper[open] [data-decision="continue"]').click();
  if(await page.evaluate(()=>!!document.fullscreenElement))await page.evaluate(()=>document.exitFullscreen());
  await wait(()=>!city.state.modal&&!city.state.dialogue);
- for(const role of ['street','borderPourer','merkel','bayern','alice','swabian','parent','watcher','child','police']){
+ for(const role of ['street','borderPourer','merkel','bayern','alice','swabian','parent','watcher','child','police',...(voiced?['police-female']:[])]){
   await page.evaluate(role=>{
    const {player,npcs,state}=city;
-   if(role==='police'){
+   if(role.startsWith('police')){
     state.wanted=1;state.policeContactCooldown=0;
-    city.policeContact({x:player.x+40,y:player.y-28,facing:0,phase:0,policeVariant:'male'});return;
+    city.policeContact({x:player.x+40,y:player.y-28,facing:0,phase:0,policeVariant:role==='police'?'male':'female'});return;
    }
    if(role==='child')city.summonJwdChild({actor:npcs.find(a=>a.jwdRole==='parent')});
    const n=npcs.find(a=>role==='street'?a.id?.startsWith('city-'):a.jwdRole===role||a.special===role);
@@ -189,8 +241,8 @@ try{
    assert.notEqual(fallback.street.texture[0],1024);releaseTexture();
    await settle(1024);
    assert.equal(await page.evaluate(()=>lens.speakerMesh(city.getConversationActor()).uuid),fallback.street.uuid);
-  }else if(role==='police'){
-   await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.closeup==='patrol-male');
+  }else if(role.startsWith('police')){
+   await page.waitForFunction(role=>lens.speakerMesh(city.getConversationActor())?.userData.closeup===(role==='police'?'patrol-male':'patrol-female'),role);
    await settle();
   }else if(await page.evaluate(()=>!!city.getConversationActor()?.special)){
    await wait(()=>lens.speakerMesh(city.getConversationActor())?.userData.grid);
@@ -344,7 +396,8 @@ try{
   await shot('patron-'+id);
  }
  assert.deepEqual(errors,[]);
- console.log('PASS',results.length,'speaker frames');
+ if(voiced)assert.equal(checked.size,52);
+ console.log('PASS',results.length,'speaker frames',checked.size,'recorded speakers');
 }finally{
  writeFileSync(join(out,'report.json'),JSON.stringify({results,errors},null,2));
  await browser.close();await server.close();

@@ -2,7 +2,8 @@ import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261219-co
 import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
 import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
-import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261106-horst-adult-v1';
+import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
+import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261220-fitted';
 import {validateStreetMotionDelivery,createStreetMotionDelivery} from './street-motion-delivery.js?v=20261219-compact';
 const MANIFEST_URL='./assets/characters/street/manifest.json?v=20261218-character-color';
 const playbackByActor=new WeakMap(),texturesByThree=new WeakMap(),imagesByConstructor=new WeakMap(),fallbackByHost=new WeakMap();
@@ -925,7 +926,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
   let delivery=null,movementTexture=null,showingDetail=false;
   // Asset callbacks can run between two rendered frames. Reapply the last
   // presentation so a late walk sheet cannot interrupt a close-up.
-  let facingSpeaker=false,speakerTexture=null,speakerOpening=0;
+  let facingSpeaker=false,speakerTexture=null,speakerOpening=null;
   function refreshPaint(){sync(false,facingSpeaker,speakerTexture,speakerOpening)}
   let mouthPaintData=null,mouthDefinitionLease=null,mouthJob=null,mouthRequested=false,mouthSettled=false,mouthFailed=false,mouthError=null;
   const mouthSamples=new WeakMap();
@@ -985,7 +986,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
     }
     fallback=null;
   }
-  function sync(admit=true,front=false,detail=null,dialogueOpening=0){
+  function sync(admit=true,front=false,detail=null,dialogueOpening=null){
     if(owner.retired||!sprite)return;
     facingSpeaker=front;speakerTexture=detail;speakerOpening=dialogueOpening;
     let pose=person.atlasMotion&&stage==='motion'&&!atlasMotionLease&&playbackByActor.get(actor)?.atlasMotion?.person!==person?atlasNeutral(person):sample();
@@ -998,12 +999,13 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
     const wasDetailed=showingDetail;
     showingDetail=!!(front&&detail&&stage!=='rig'&&pose.clip!=='reaction');
     if(showingDetail){
-      // The high-resolution cell has the same normalized UVs, pivot and mouth.
-      // Only the texture changes. Keep this mesh and its live depth shader.
+      // The larger source can have an entirely different crease and centre.
+      // Its own profile is ready even before the walking definition arrives.
       sprite.material.map=detail;
       applyPose(sprite,person,pose,host,camera,true);
-      // Older dialogue can own the camera without a native animation cue.
-      syncMouth(dialogueOpening>0?{...pose,speechStatus:'playing',speaking:true,mouthCue:dialogueOpening}:pose,null,true);
+      const registration=closeupMouth(id);
+      if(registration)mouth?.sync({texture:detail,registration,opening:dialogueOpening,speaking:dialogueOpening!=null});
+      else syncMouth(pose,null,true);
     }else if(stage==='rig'){
       try{applyThreeRig(sprite,rig,actor,host,camera)}
       catch(cause){
@@ -1024,7 +1026,8 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
         mouth?.sync({texture:sprite.material.map,registration:null,opening:0,speaking:false});return;
       }
       sprite.material.map=selection?.image||movementTexture||sprite.userData.standingTexture;
-      applyPose(sprite,person,pose,host,camera,stage==='standing',selection);syncMouth(pose,selection);
+      applyPose(sprite,person,pose,host,camera,stage==='standing',selection);
+      syncMouth(front&&dialogueOpening!=null?{...pose,speechStatus:'playing',speaking:true,mouthCue:dialogueOpening}:pose,selection);
       if(selection&&!selection.image)delivery.releaseUnused();
     }
     if(stage==='rig')syncMouth(pose);

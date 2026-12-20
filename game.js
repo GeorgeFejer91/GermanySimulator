@@ -3069,29 +3069,54 @@ function getConversationActor(portrait=false){
               :bark?.cameraActor||(portrait&&bark?.family==="quiz-result"?bark.actor:null);
  return actor&&(npcs.includes(actor)||police.includes(actor))?actor:null;
 }
-// Close-ups can also belong to a featured speaker or a patrol encounter.
-// These recordings predate the per-clip mouth tracks. Sample only the current
-// owner's decoded voice, never the mixed output (music, effects or other NPCs).
+// A null cue restores the painting. A live [0,0,0,0] actually closes
+// pre-open lips. Never sample music or another speaker's output.
+let closeupCues;
+function prepareCloseupSpeech(){
+ closeupCues??=import('./closeup-speech.js?v=20261220-fitted')
+  .then(module=>{getConversationShape.sample=module.sampleCloseupSpeech})
+  .catch(()=>{}); // Offline: keep the current recording's own envelope.
+}
 function getConversationOpening(actor){
+ return getConversationShape(actor)?.[0]??0;
+}
+function getConversationShape(actor){
  const item=activeStimulus;
- if(!actor||!state.voiceOn||!item?.speechStarted||document.hidden||window.GermanyHUD?.paused||getConversationActor(true)!==actor)return 0;
+ if(!actor||!state.voiceOn||!item?.speechStarted||document.hidden||window.GermanyHUD?.paused||getConversationActor(true)!==actor)return null;
  const dialogue=state.dialogue&&state.dialogueData;
- if(dialogue?(item.family!=="dialogue"||item.cueToken!==state.dialogueVoiceToken):(item.streetActor||item.actor||item.cameraActor)!==actor)return 0;
- const speech=getStreetSpeech(actor);
- if(speech&&(item.clip?.mouthEnergy||item.recordingSequence))return speech.mouthOpen;
- if(item.actor&&item.subtitleMode==="recorded"&&!speech)return 0;
+ if(dialogue?(item.family!=="dialogue"||item.cueToken!==state.dialogueVoiceToken):(item.streetActor||item.actor||item.cameraActor)!==actor)return null;
+ if(item.actor&&item.actor!==actor)return null;
  if(item.subtitleMode==="synthetic"){
-  const age=item.subtitleElapsed?.()-item.wordStart;
-  return !speechSynthesis.paused&&age>=0&&age<.18?Math.sin(Math.PI*age/.18):0;
+  if(speechSynthesis.paused)return null;
+  return (item.quizTrack||item.voiceTrack)?.sample().shape??null;
  }
- if(item.subtitleMode!=="recorded"||audio?.state!=="running"||!recordedSpeechSource?.buffer)return 0;
- const time=item.subtitleElapsed(),buffer=recordedSpeechSource.buffer;
- if(!Number.isFinite(time)||time<=.025||time>=buffer.duration-.015)return 0;
- const channel=item.mouthSamples??=buffer.getChannelData(0);
- const start=Math.floor(time*buffer.sampleRate),end=Math.min(channel.length,start+Math.ceil(buffer.sampleRate*.025));
- let power=0;
- for(let i=start;i<end;i++)power+=channel[i]*channel[i];
- return Math.min(1,Math.max(0,(Math.sqrt(power/(end-start))-.009)*6));
+ if(item.subtitleMode!=="recorded"||audio?.state!=="running"||!recordedSpeechSource)return null;
+ const speech=item.actor&&getStreetSpeech(actor);
+ if(item.actor&&speech?.speechStatus!=="playing")return null;
+ const time=speech?.mediaTime??item.subtitleElapsed();
+ const index=item.recordingSequence?item.recordingSegments.findIndex(s=>s.start<=time&&time<s.end):0;
+ const closed=[0,0,0,0];
+ if(index<0)return closed;
+ const segment=item.recordingSegments?.[index],local=time-(segment?.start??0);
+ const buffer=(Array.isArray(recordedSpeechSource)?recordedSpeechSource[index]:recordedSpeechSource)?.buffer;
+ if(!buffer||!Number.isFinite(local)||local<=.025||local>=buffer.duration-.015)return closed;
+ const path=segment?.path??item.recording,clip=item.recordingSequence?speechCatalog.recordings[path]:item.clip;
+ let level;
+ if(clip?.mouthEnergy&&clip.mouthHz>0){
+  // Energy bins describe a window, so interpolate between their centres.
+  const at=Math.max(0,local*clip.mouthHz-.5),i=Math.floor(at),f=at-i;
+  const a=clip.mouthEnergy[i],b=clip.mouthEnergy[i+1]??a;
+  if(!Number.isFinite(a)||!Number.isFinite(b)||local*clip.mouthHz>=clip.mouthEnergy.length)return closed;
+  level=(a+(b-a)*f*f*(3-2*f))/255;
+ }else{
+  const channel=buffer.getChannelData(0),start=Math.floor(local*buffer.sampleRate);
+  const end=Math.min(channel.length,start+Math.ceil(buffer.sampleRate*.025));
+  if(end<=start)return closed;
+  let power=0;
+  for(let i=start;i<end;i++)power+=channel[i]*channel[i];
+  level=Math.min(1,Math.max(0,(Math.sqrt(power/(end-start))-.009)*6));
+ }
+ return getConversationShape.sample?.(path,clip,local,level)??[level,0,0,0];
 }
 function getNeighborDialogue(){
  if(!state.dialogue||!state.characterSpeaker?.jwdRole)return null;
@@ -3100,7 +3125,7 @@ function getNeighborDialogue(){
  const mediaTime=paused?state.neighborSpeechTime||0:clock,mouthOpen=item?.clip?.mouthEnergy==null?undefined:recordedMouthOpening(item.clip,mediaTime);
  return{id:state.characterSpeaker.id,active:true,speaking,line:state.dialogueData.lines[state.dialogueData.i]||"",lineIndex:state.dialogueData.i,cueId:state.dialogueData.jwdCueId||null,cueTarget:state.dialogueData.jwdCueTarget||null,captionTime:state.dialogueData.lineAge||0,mediaTime,mediaDuration:owned?item.subtitleDuration||0:0,cueToken:state.dialogueVoiceToken,paused:!!paused,lineComplete:!!state.dialogueData.lineComplete,awaitingSpeech:!!(state.voiceOn&&!state.dialogueData.captionFallback&&!state.dialogueData.lineComplete&&!speaking),mouthOpen:speaking?mouthOpen:0};
 }
-window.Germany3DBridge={get germanness(){return state.germanness},getCampaignView:()=>({day:state.day,minutes:state.minutes,desk:state.campaign?.desk||null,enforcements:state.campaign?.removals.length||0}),get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getConversationActor,getStreetSpeech,getConversationOpening,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,inParkingDistrict,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:kind=>kind==='welcome'?playFaxFeed():playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,promoteAssetLoads:assetLoader.promote,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
+window.Germany3DBridge={get germanness(){return state.germanness},getCampaignView:()=>({day:state.day,minutes:state.minutes,desk:state.campaign?.desk||null,enforcements:state.campaign?.removals.length||0}),get turf(){return turf},setStreetMotionObserver:observer=>{streetMotionObserver=observer},getNeighborStandingSpot,getNeighborDialogue,getConversationActor,getStreetSpeech,getConversationOpening,getConversationShape,prepareCloseupSpeech,getQuizActor:()=>state.modal&&state.quizQuestion&&!document.getElementById("quiz-modal").hidden?state.quizNpc:null,getInput:()=>keys,inParkingDistrict,getParkingMeasurement:()=>parkingMeasurement,jwdGardens,jwdNeighborhood,getMissionWaypoint,playFaxTransition:kind=>kind==='welcome'?playFaxFeed():playSynthFaxFeed(),getHUDState:()=>({started:state.started,busy:state.modal||state.gameOver,paused:!!window.GermanyHUD?.paused,missionKey:jwd.tour?"jwd-tour-"+jwd.tour.id:state.dialogue&&state.characterSpeaker?.jwdRole&&npcs.includes(state.characterSpeaker)&&state.dialogueData?.speaker===state.characterSpeaker.name&&state.dialogueData.voiceId&&state.dialogueData.voiceId===jwdVoice(state.characterSpeaker)?"jwd-tour-dialogue":getNeighborStandingSpot()?"jwd-tour-halo":null,lang:state.lang,energy:Math.round(player.energy),wanted:state.wanted}),clearInput,get preparingStart(){return !state.started&&(pendingNeighborEntry||!document.getElementById("intro").classList.contains("hidden"))},queueAssetLoad,promoteAssetLoads:assetLoader.promote,prepareNearbyAssets:prepareNearbyNpcAssets,get assetLoadStatus(){return assetLoader.inspect()},refreshStartup,get startupAssetsReady(){return startupNpcAssetsReady()},get characterAssetStatus(){return {required:[...startupNpcKinds],settled:[...npcAssetLoads].filter(([,e])=>e.settled).map(([k])=>k),failed:[...npcAssetLoads].filter(([,e])=>e.failed).map(([k])=>k)}},WORLD,player,roads,vehicleApproaches,vehicleElevation,crossings,crossingSigns,trafficLights,buildings,grassAreas,walkways,stations,stationElevation,trees,TREE_RADIUS,TREE_ROAD_CLEARANCE,SIDEWALK_WIDTH,schreber,policeGarden,policePath,kiesingerMemorial,denkmalProfiles:DENKMAL_PROFILES,goerlitzerPark,wirtschaftswunderSite,BORDER_Y,BORDER_BAND,borderGates,borderSegments,railLoops,railTracks,trains,fireSources,props,pickups,normObjects,getNPCs:()=>npcs,getPolice:()=>police,getTrafficCars:()=>trafficCars,getPoliceVehicles:()=>policeVehicles,VEHICLE_RENDER_SCALE,getPoliceHelicopters:()=>policeHelicopters,getNpcSpriteCanvas:key=>npcSpriteAtlases[key]?.canvas||null,npcSpriteGrids:Object.fromEntries(Object.entries(npcSpriteAtlases).map(([key,{cols,rows,frameWidth,frameHeight,pivot}])=>[key,{cols,rows,frameWidth,frameHeight,pivot}]))};
 const forms={
 a38:{code:"A38/1",title:"Passierschein A38 zur Beantragung eines weiteren Antrags",subtitle:"Bitte vollständig ausfüllen. Unvollständige Vollständigkeit gilt als unvollständig.",fields:[["text","VOLLSTÄNDIGER NAME"],["text","GEBURTSORT IN HEUTIGEN GEMEINDEGRENZEN"],["select","MELDESTATUS",["gemeldet","noch nicht gemeldet","gefühltermaßen gemeldet"]],["text","AKTENZEICHEN, FALLS BEREITS VORHANDEN"],["check","Ich bestätige, dass ich dieses Formular freiwillig unfreiwillig ausfülle."]]},
 wohnung:{code:"WGB-88",title:"Wohnungsgeberbestätigung zur Bestätigung einer Wohnung",subtitle:"Bestätigen Sie, dass Ihre Wohnung tatsächlich eine Wohnung ist.",fields:[["text","ANSCHRIFT"],["text","WOHNUNGSGEBENDER WOHNUNGSGEBER"],["select","ART DER ÜBERLASSUNG",["vermietet","untervermietet","mysteriös überlassen"]],["text","TATSÄCHLICHES DATUM DER TATSACHE DES EINZUGS"],["check","Ich bestätige das Vorhandensein von Wänden und mindestens einer Tür."]]},
@@ -3659,9 +3684,12 @@ function playSyntheticStimulus(item,generation,partIndex=0){
    item.actorCueToken=Object.freeze({});
    const track=item.quizTrack=window.GermanyAmtLips.createTrack(()=>item.subtitleElapsed()*1000);
    track.prepare(item.actorId,text,u.rate);track.start("voice");item.actorSpeechStatus="playing";
+  }else if(window.GermanyAmtLips?.createTrack){
+   const track=item.voiceTrack=window.GermanyAmtLips.createTrack(()=>item.subtitleElapsed()*1000);
+   track.prepare(item.actorId||item.voiceKey||"speaker",text,u.rate);track.start("voice");
   }
   reveal();startSubtitle(item);const estimatedDuration=Math.max(2000,text.trim().split(/\s+/).length*400/u.rate+400);captionTimer=setInterval(()=>{if(finished||!current()){clearInterval(captionTimer);return}if(speechSynthesis.paused)return;if(performance.now()-lastBoundaryAt>=1600)showProgress(item.subtitleElapsed()*1000/estimatedDuration)},180);arm(Math.max(6000,text.split(/\s+/).length*900,quiz?text.length*135:0))};
- u.onboundary=event=>{if(finished||!started||!current()||event.name==="sentence"||typeof event.charIndex!=="number"||event.charIndex<=lastBoundaryIndex)return;lastBoundaryIndex=event.charIndex;lastBoundaryAt=performance.now();item.wordStart=item.subtitleElapsed();item.quizTrack?.boundary(event.charIndex);showProgress(event.charIndex/Math.max(1,text.length))};
+ u.onboundary=event=>{if(finished||!started||!current()||event.name==="sentence"||typeof event.charIndex!=="number"||event.charIndex<=lastBoundaryIndex)return;lastBoundaryIndex=event.charIndex;lastBoundaryAt=performance.now();item.wordStart=item.subtitleElapsed();(item.quizTrack||item.voiceTrack)?.boundary(event.charIndex);showProgress(event.charIndex/Math.max(1,text.length))};
  u.onend=()=>finish(true);u.onerror=event=>{if(finished||!current()){finish();return}if(!officialSpeech&&!started&&u.voice&&["voice-unavailable","language-unavailable","network","synthesis-failed"].includes(event.error)){const fallback=new SpeechSynthesisUtterance(text);Object.assign(fallback,{lang:u.lang,rate:u.rate,pitch:u.pitch,volume:u.volume,onstart:u.onstart,onboundary:u.onboundary,onend:u.onend,onerror:()=>finish()});try{speechSynthesis.speak(fallback);arm(4000);return}catch{}}finish()};arm(4000);
  try{if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.speak(u)}catch{finish()}
 }

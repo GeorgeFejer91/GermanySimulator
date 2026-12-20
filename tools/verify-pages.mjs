@@ -15,7 +15,7 @@ const runtime = readdirSync(root, {withFileTypes:true})
   .filter(entry => entry.isFile() && /\.(?:m?js|css)$/.test(entry.name))
   .map(entry => entry.name);
 const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
-  'assets/characters/street/manifest.json',
+  'assets/characters/street/manifest.json', 'assets/voices/closeup-cues.js',
   'assets/models/open-l-gauge-nwagen/n-wagen-coach-compact.glb',
   ...['characters/borderPourer','characters/bayern','characters/alice','characters/merkel',
       'tourists/towelMan','tourists/towelWoman'].flatMap(dir=>[

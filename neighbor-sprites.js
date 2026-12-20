@@ -1,3 +1,5 @@
+import {attachStreetCharacterMouth} from './street-character-mouth.js?v=20261220-fitted';
+import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {loadThreeTexture} from './asset-loaders.js?v=20261219-compact';
 import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-schwabingen-adult';
 import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
@@ -162,6 +164,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
   const version=name==='schwabingen'?'20261209-schwabingen-adult':child?'20261020-neighbor-face-repair':name==='heiko'?'20261209-neighbor-mouth-anchors':'20261209-adult-paint';
   const owner={retired:false,controller:new AbortController()},playback={},fallback=host.children.slice();
   const props=actor.jwdRole==='swabian'?createSchwabingenProps(T,actor,host,camera):null;
+  let atlasMaterial,detailMaterial,detailMouth;
   let sprite=null,texture=null,standing=null,lastTime=null,lastPose=null,mouthUniforms=null,lastMirrored=false,settled=false,failed=false,billboard;
   for(const mesh of fallback)mesh.visible=true;
   const cameraRight=T.Vector3?new T.Vector3(1,0,0):null;
@@ -183,6 +186,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       const geometry=new T.PlaneGeometry(height*CELL_WIDTH/CELL_HEIGHT,height);
       const material=new T.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.08,
         depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide});
+      atlasMaterial=material;
       const profile=MOUTHS[actor.jwdRole];
       mouthUniforms={neighborMouth:{value:0},neighborCell:{value:new T.Vector2()},neighborLip:{value:new T.Vector4(...profile)},neighborRows:{value:actor.jwdRole==='parent'?20:ROWS}};
       material.onBeforeCompile=shader=>{
@@ -217,7 +221,7 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
     mesh.position.set(0,height*(PIVOT/CELL_HEIGHT-.5),0).applyQuaternion(mesh.quaternion);
   }
   return {
-    sync(now,hud,dialogue,reducedMotion,detail=null){
+    sync(now,hud,dialogue,reducedMotion,detail=null,shape=null){
       const dt=lastTime==null?0:Math.min(.1,Math.max(0,now-lastTime));lastTime=now;
       const running=!!hud?.started&&!hud.paused&&!document.hidden&&(!hud.busy||dialogue?.id===actor.id);
       const pose=neighborFrame(actor,playback,dialogue,dt,running,reducedMotion);lastPose=pose;
@@ -234,7 +238,19 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
       for(const mesh of fallback)mesh.visible=false;
       // Only frontal listening and talking cells share the standing registration.
       const close=detail&&pose.row>=4&&pose.row<=6;
-      sprite.material.map=close?detail:texture;
+      if(close&&!detailMaterial){
+        // Keep the separate atlas pose shader for chores, profile and notebook.
+        detailMaterial=atlasMaterial.clone();
+        detailMouth=attachStreetCharacterMouth(T,detailMaterial);
+        sprite.material=detailMaterial;
+        installSpriteDepth(T,sprite,[0,-height*(PIVOT/CELL_HEIGHT-.5),0]);
+      }
+      sprite.material=close?detailMaterial:atlasMaterial;
+      if(detailMaterial){
+        detailMaterial.map=close?detail:null;
+        detailMouth.sync({texture:detailMaterial.map,registration:close?closeupMouth(name):null,
+          speaking:!!(close&&pose.talking&&shape&&!dialogue.paused),opening:shape});
+      }
       const rows=close?1:actor.jwdRole==='parent'?20:ROWS;
       mouthUniforms.neighborRows.value=rows;
       const sourceFrame=pose.row===5?0:pose.frame;
@@ -261,6 +277,6 @@ export function createNeighborSprite(T,actor,host,queueAsset,camera){
     inspect(){return {loaded:!!sprite,settled,failed,standing:!!standing?.visible,fallback:fallback.some(mesh=>mesh.visible),visible:!!sprite?.visible||!!standing?.visible||fallback.some(mesh=>mesh.visible),row:lastPose?.row??0,frame:lastPose?.frame??0,
       state:lastPose?.state,cueToken:lastPose?.cueToken,mouthOpen:lastPose?.mouthOpen||0,distance:playback.distance||0,props:props?.inspect()||null,
       frames:lastPose?.row>=12?16:CLIP_COUNTS[lastPose?.row??4],mouthProfile:lastPose?neighborMouthProfile(actor,lastPose):null,height:figureWorldHeight,mirrored:lastMirrored}},
-    dispose(){props?.dispose();owner.retired=true;owner.controller.abort();texture?.dispose();sprite?.material.dispose();sprite?.geometry.dispose();if(sprite)host.remove(sprite);standing?.material.map.dispose();standing?.material.dispose();standing?.geometry.dispose();if(standing)host.remove(standing);sprite=null;texture=null;standing=null}
+    dispose(){props?.dispose();owner.retired=true;owner.controller.abort();texture?.dispose();detailMouth?.dispose();detailMaterial?.dispose();atlasMaterial?.dispose();sprite?.geometry.dispose();if(sprite)host.remove(sprite);standing?.material.map.dispose();standing?.material.dispose();standing?.geometry.dispose();if(standing)host.remove(standing);sprite=null;texture=null;standing=null}
   };
 }

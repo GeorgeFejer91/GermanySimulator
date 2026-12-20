@@ -51,6 +51,13 @@ vec4 amtMouthPaintFrame(sampler2D image,vec2 uv,vec4 rect,vec4 shape,vec4 axes,
   float bottomLimit=max(crease,amtLipCurve(sourceX,curves[2],ends.z,corners));
   float sourceTop=min(crease,amtLipCurve(sourceX,curves[3],ends.w,corners));
   float sourceBottom=max(crease,amtLipCurve(sourceX,lower,tail.x,corners));
+#ifdef PAINTED_CAVITY
+  // A deep, nearly vertical-sided opening needs a steeper source edge
+  // than the five-knot resting line. Keep the painted teeth and tongue.
+  float rim=sqrt(max(0.,1.-pow(abs(r),6.)));
+  sourceTop=mix(crease,curves[3].z,rim);
+  sourceBottom=mix(crease,lower.z,sqrt(max(0.,1.-r*r)));
+#endif
   float fullOpening=bottomLimit-topLimit;
   float upperFraction=(crease-topLimit)/max(.0001,fullOpening);
   upperFraction=mix(upperFraction,.78,shape.w);
@@ -80,6 +87,13 @@ vec4 amtMouthPaintFrame(sampler2D image,vec2 uv,vec4 rect,vec4 shape,vec4 axes,
   teeth*=1.-smoothstep(.62,.85,abs(r));
   teeth*=max(smoothstep(2.8/extent.y,5.5/extent.y,aperture),shape.w*.8)*(1.-.8*shape.z);
   oral=mix(oral,vec3(.60,.49,.34),teeth*.8*style.z);
+#ifdef PAINTED_CAVITY
+  float insideY=mix(sourceTop,sourceBottom,v);
+  vec2 insideUv=uv+(frame*vec2(sourceX,insideY)-delta)*vec2(1.,-1.)/pixels;
+  oral=mix(oral,texture2D(image,insideUv).rgb,smoothstep(.04,.32,aperture));
+  float seal=(1.-smoothstep(.0,1.1/extent.y,abs(q.y-crease)))*smoothstep(0.,.2,taper);
+  paint.rgb=mix(paint.rgb,vec3(.09,.009,.012),seal*(1.-smoothstep(.01,.12,aperture))*.8);
+#endif
   paint.rgb=mix(paint.rgb,oral,inside);
   return paint;
 }

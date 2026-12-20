@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Fitted speaker close-ups · 20 December 2026
+
+- [x] On codex/individual-closeup-lips from 1b3a3a62, each of 50 street paintings and eight police gesture cells has its own measured mouth registration. The original source mouth drives the crease and spread. Alice keeps her painted teeth and tongue. Street, counter, applicant and Jobcenter focus use the higher drawing budget. No new voice or replacement portraits.
+- [x] Regenerate 280 SHA-bound tracks with tools/build-closeup-cues.py, Rhubarb 1.14.0 phonetic mode and ffmpeg. tests/closeup-mouths.test.mjs checks every file, cue joins, segment gaps and ownership. Synthesized lines depend on browser word events. Missing media or textures still use the available fallback. Source softness remains visible in some enlarged crops.
+- [x] Silent Chromium, controlled placement. tools/check-speakers.mjs output/lip-study/site --speech passed 103 views and real MP3 samples on all 52 street meshes (German catalog, one clip each). See output/browser-ci/voiced-speakers for per-actor files and viewport report, output/closeup-speech for six shapes per street pose, output/lip-study/office for 67 office pose checks, and output/lip-study/recorded for 233 forced clerk timing, pause and rate checks. Office clerk art is shared across counters. Caption-only applicants have no recorded speech. Street voices, three days, street detail and object consistency passed locally. No listening review or physical Android. Local static staging uses verified hardlinks for space with independent gap manifests.
+- [ ] Integrated checks, independent reviews and release audit then publish and check live street detail and speech. At freeze origin/main was 1b3a3a62. Follow the release receipt for deployment status.
+
 ### Frau Knick at the Schalter · 19 December 2026
 
 - [x] On `codex/knick-schalter` from `bb23b9f3`, counter recordings taper at the sample boundaries. Ordinary turns keep at least 160 ms of quiet at the end. The on-demand WAV stays below 1.55 MB in the tested set. No new shipped assets. Intentional call interruptions, source MP3s, lip cues, rewards and score receipts are unchanged.

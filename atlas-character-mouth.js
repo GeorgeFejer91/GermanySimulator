@@ -1,4 +1,5 @@
-import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js';
+import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
+import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261220-fitted';
 
 // Existing native-atlas controllers own poses; native speech owns timing.
 // Only the material is private. The decoded atlas remains shared.
@@ -26,16 +27,17 @@ export function createAtlasCharacterMouth(T,mesh,actor){
    frames=converted;
   }catch(error){definitionError=String(error.message||error)}
  }
- function sync(grid,pose,speech,paused=false,detail=false){
+ function sync(grid,pose,speech,paused=false,detail=false,shape=undefined){
   if(disposed)return false;
   prepare(grid);
   const row=pose?.spriteRow??0,col=pose?.spriteFrame??0,image=material.map?.image;
   const front=detail&&frames&&grid.mouthPaint.frames[0];
   const selected=front&&image?.width===width*4&&image?.height===height*4?
-   {...front,axes:front.axes.map(n=>n*4)}:frames&&Number.isInteger(row)&&Number.isInteger(col)&&row>=0&&row<rows&&col>=0&&col<cols&&
+   closeupMouth(actor.spriteKind)??{...front,axes:front.axes.map(n=>n*4)}:frames&&Number.isInteger(row)&&Number.isInteger(col)&&row>=0&&row<rows&&col>=0&&col<cols&&
    (image?.naturalWidth||image?.width)===cols*width*scale&&(image?.naturalHeight||image?.height)===rows*height*scale?frames[row*cols+col]:null;
   const speaking=!!(speech&&speech.actorId===actor.id&&speech.voiceId===actor.voiceId&&speech.cueToken&&speech.speechStatus==='playing'&&Number.isFinite(speech.mouthOpen));
-  return paint.sync({texture:material.map,registration:selected,speaking,opening:speaking?speech.mouthOpen:0,paused:paused||speech?.paused===true});
+  const opening=shape===undefined?(speaking?speech.mouthOpen:null):shape;
+  return paint.sync({texture:material.map,registration:selected,speaking:opening!=null,opening,paused:paused||speech?.paused===true});
  }
  function dispose(){
   if(disposed)return;disposed=true;paint.dispose();frames=checked=null;

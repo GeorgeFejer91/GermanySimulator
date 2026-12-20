@@ -5,6 +5,14 @@ export const neutralMouth=()=>({open:0,spread:0,round:0,bite:0,viseme:'X',time:0
 export function sampleTimedMouth(track,time){
  if(!Number.isFinite(time)||time<0||time>=track.duration)return neutralMouth();
  const cues=track.cues??track.mouthCues;
+ let energy=energies.get(track);
+ if(!energy){energy=track.energy??Uint8Array.from(atob(track.energyBase64),c=>c.charCodeAt(0));energies.set(track,energy)}
+ const sample=time*track.sampleHz,lower=Math.floor(sample),fraction=smooth(sample-lower);
+ const level=((energy[lower]??0)*(1-fraction)+(energy[lower+1]??0)*fraction)/255;
+ return sampleViseme(cues,time,level);
+}
+
+export function sampleViseme(cues,time,level){
  const index=cues.findIndex(c=>time>=c[0]&&time<c[1]);if(index<0)return neutralMouth();
  const cue=cues[index];let values=shapes[cue[2]].slice();
  // At most 40 ms anticipation/release, without a delayed animation clock.
@@ -16,10 +24,6 @@ export function sampleTimedMouth(track,time){
    values=shapes[left[2]].map((v,i)=>v+(shapes[right[2]][i]-v)*blend);break;
   }
  }
- let energy=energies.get(track);
- if(!energy){energy=track.energy??Uint8Array.from(atob(track.energyBase64),c=>c.charCodeAt(0));energies.set(track,energy)}
- const sample=time*track.sampleHz,lower=Math.floor(sample),fraction=smooth(sample-lower);
- const level=((energy[lower]??0)*(1-fraction)+(energy[lower+1]??0)*fraction)/255;
  const audible=smooth(Math.min(1,level/.12));
  return{open:values[0]*(.35+.65*level)*audible,spread:values[1]*audible,round:values[2]*audible,bite:values[3]*audible,viseme:cue[2],time};
 }

@@ -1,3 +1,5 @@
+import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
+import {attachStreetCharacterMouth} from './street-character-mouth.js?v=20261220-fitted';
 /* Street close-ups and quiz faces share the original paint and speech clock. */
 // Mouth center and half-width, in a 200-unit square for the registered crops.
 // The three full-length neighbors retain the source's native coordinates.
@@ -65,8 +67,21 @@ export function installFrontMouth(T,material,kind,grid){
  const anchors=frontLips[kind];
  if(anchors){
   const native=new T.Vector3(...anchors[grid.frameHeight?0:1]),lip=native.clone();
-  material.userData.frontLip={native,lip};
-  installMouth(material,lip);
+  if(kind==='alice')material.defines={...material.defines,PAINTED_CAVITY:1};
+  const face=closeupMouth(kind),paint=attachStreetCharacterMouth(T,material);
+  const opening=material.userData.opening={value:0};
+  material.userData.frontLip={native,lip,sync(shape,detail){
+   opening.value=shape?.[0]??0;
+   let registration=face;
+   if(!detail){
+    const {cols,rows}=grid,r=face.rect;
+    const scale=(grid.textureScale||1)/4;
+    registration=grid.frameHeight?
+     {rect:[r[0]/cols,1-(1-r[1])/rows,r[2]/cols,r[3]/rows],axes:face.axes.map(n=>n*scale),profile:face.profile}:
+     {rect:[lip.x/(128*cols),1-lip.y/(128*rows),lip.z/(128*cols),lip.z*.8/(128*rows)],axes:[lip.z,0,0,lip.z*.8],profile:face.profile};
+   }
+   paint.sync({texture:material.map,registration,speaking:shape!=null,opening:shape});
+  }};
  }
 }
 function installMouth(material,lip){

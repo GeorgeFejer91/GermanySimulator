@@ -1,3 +1,5 @@
+import {attachStreetCharacterMouth} from './street-character-mouth.js?v=20261220-fitted';
+import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {loadThreeTexture} from './asset-loaders.js?v=20261219-compact';
 import {ADULT_STREET_HEIGHT} from './street-stature.js';
 import {citySpriteFacing} from './billboard-ground.js?v=20261216-sprite-facing';
@@ -79,7 +81,7 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     if(state.detail)release(state.detail);
     if(state.pending)release(state.pending.resource);
     for(const {mesh,visible} of state.fallback)mesh.visible=visible;
-    if(state.mesh){state.host.remove(state.mesh);state.mesh.geometry.dispose();state.mesh.material.dispose()}
+    if(state.mesh){state.mouth?.dispose();state.host.remove(state.mesh);state.mesh.geometry.dispose();state.mesh.material.dispose()}
     release(state.resource);actors.delete(actor);
   }
   function update(actor,options={}){
@@ -97,6 +99,7 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     }else if(state.detail){release(state.detail);state.detail=null}
     if(!state.mesh&&state.resource.texture){
       state.mesh=new T.Mesh(new T.PlaneGeometry(height*160/192,height),new T.MeshBasicMaterial({map:state.resource.texture,transparent:true,alphaTest:.08,depthWrite:true,premultipliedAlpha:true,side:T.DoubleSide}));
+      state.mouth=attachStreetCharacterMouth(T,state.mesh.material);
       installSpriteDepth(T,state.mesh,[0,-height*(POLICE_SPRITE_LAYOUT.pivot-.5),0]);
       state.mesh.name=`${state.tier}-${state.variant} painted police`;state.mesh.userData.policePaint=true;state.host.add(state.mesh);
     }
@@ -109,6 +112,16 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
     const uv=state.mesh.geometry.attributes.uv,u=(detail?col%2:col)*w,v=1-((detail?col>>1:pose.row)+1)*h;
     state.mesh.material.map=detail||state.resource.texture;
     state.mesh.userData.closeup=detail?state.resource.key:null;
+    const opening=options.closeup&&options.talking?options.shape:null;
+    const key=pose.row>=5?gestureKeys[pose.row-5][pose.frame]:null;
+    let registration=key!=null?closeupMouth(state.resource.key,key):null;
+    if(registration&&!detail){
+      // Both atlases use these four action keys, at different cell sizes.
+      const r=registration.rect,scale=state.resource.texture.image.width/8/640;
+      registration={rect:[u+(2*r[0]-key%2)*w,v+(2*r[1]-1+(key>>1))*h,2*r[2]*w,2*r[3]*h],
+        axes:registration.axes.map(n=>n*scale),profile:registration.profile};
+    }
+    state.mouth.sync({texture:state.mesh.material.map,registration,speaking:opening!=null,opening});
     uv.setXY(0,u,v+h);uv.setXY(1,u+w,v+h);uv.setXY(2,u,v);uv.setXY(3,u+w,v);uv.needsUpdate=true;
     if(view){
       state.mesh.quaternion.copy(state.host.quaternion).invert().multiply(citySpriteFacing(view,state.host.position));
