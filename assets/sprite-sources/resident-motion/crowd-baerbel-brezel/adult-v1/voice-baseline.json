@@ -23,8 +23,8 @@
     }
   ],
   "hashes": {
-    "For-AI/AUDIO-TEXT-LIBRARY.js": "1f3316b1d28becf703e7ab095d1da6930c235925aca44a41c39c637f0aca8aac",
-    "For-AI/VOICE-CAST.json": "d314521de520604f20126bd73baadf26dace66ddf7f3832c7220b0712fdb00f0",
+    "For-AI/AUDIO-TEXT-LIBRARY.js": "4c9353eeabeadacc8f86eba042b55a3ff272190a86e61ede5b69bc534e0ccd13",
+    "For-AI/VOICE-CAST.json": "788c9c11863d7a9e6fdfd500d8a31a42b32dab22cbeaa034a93599dbcc8e0708",
     "assets/voices/candidate-dialogue/crowd-baerbel-brezel-01.mp3": "861bc4bfa3dd1726ee2c58bc42d9acaacad21cc33a8cf37bef174d5688869851",
     "assets/voices/candidate-dialogue/crowd-baerbel-brezel-02.mp3": "32fc42ca1bd8c425432a357eeb68716fb25732a0fd375e81c477697daa4c684a",
     "assets/voices/candidate-dialogue/crowd-baerbel-brezel-03.mp3": "4b27be3568d050ef0454c8449514581b5bd52338e9b5f51d1d1072fb0f69680a",

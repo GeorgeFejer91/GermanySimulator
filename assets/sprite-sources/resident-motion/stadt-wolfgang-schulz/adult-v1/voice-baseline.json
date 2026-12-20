@@ -8,8 +8,8 @@
     "assets/voices/city-dialogue/stadt-wolfgang-schulz-02.mp3": "5bf496d4083b6e5b83c94ff0f763aa4584e03334aa9e3c125ecedb8de4e0a584",
     "assets/voices/city-dialogue/stadt-wolfgang-schulz-03.mp3": "1ac0e37cf1f48e9c0eb3837af18a7d6579337f4d08793e03aeaf9db5168f85ce",
     "assets/voices/city-dialogue/stadt-wolfgang-schulz-manifest.json": "c28ec64d6ef40bfb4a19eebce5ab666793497b77e1d9a676fc7dcb031f502083",
-    "For-AI/AUDIO-TEXT-LIBRARY.js": "1f3316b1d28becf703e7ab095d1da6930c235925aca44a41c39c637f0aca8aac",
-    "For-AI/VOICE-CAST.json": "d314521de520604f20126bd73baadf26dace66ddf7f3832c7220b0712fdb00f0"
+    "For-AI/AUDIO-TEXT-LIBRARY.js": "4c9353eeabeadacc8f86eba042b55a3ff272190a86e61ede5b69bc534e0ccd13",
+    "For-AI/VOICE-CAST.json": "788c9c11863d7a9e6fdfd500d8a31a42b32dab22cbeaa034a93599dbcc8e0708"
   },
   "policy": "Preserve existing exact catalog admission, native40Hz cues and missing Berlin04 synthesis/caption fallback; no new voice or listening claim"
 }

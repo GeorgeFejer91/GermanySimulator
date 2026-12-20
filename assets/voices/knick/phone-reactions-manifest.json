@@ -371,328 +371,204 @@
       "english": "For the second time! Your phone does not have an appointment here. I do. With you. Quiet it down now!",
       "sourceLocator": "buergeramt-story.js phoneWarnings[1]",
       "trigger": "buergeramt-phone-reaction",
-      "deliveryListening": "NOT RUN (silent authoring policy)",
-      "approval": {
-        "status": "user-approved",
-        "date": "2026-10-13",
-        "instruction": "Frau Knick has different reactions for repeated telephone calls, aborting the interaction on the fourth call.",
-        "scope": "Four exact integrator-authored repeat-call reactions, selected Knick profile and unchanged production processing",
-        "listeningConfirmed": false
-      },
-      "seed": 71001,
-      "synthesisAttempt": 1,
       "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-      "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-      "rendererInputText": "Zum zweiten Mal! Ihr Telefon hat hier keinen Termin. Ich schon. Und zwar mit Ihnen. Sorgen Sie jetzt für Ruhe!",
-      "decode": {
-        "maxSpeechTokens": 400,
-        "attentionHooksBefore": 0,
-        "generatedSpeechTokens": 147,
-        "eosReached": true,
-        "eosKind": "analyzer-forced",
-        "eosSuppressionObservedSteps": 127,
-        "modelEosRestoredSteps": 0,
-        "alignmentFirstCompletedStep": 128,
-        "nativeAnalyzerSourceSha256": "d8430efa92aedb8e59b782c1d299fe7238570eecea9d293c0981a5ee2e82c8c7",
-        "eosPolicy": "Native analyzer unchanged; observation only",
-        "t3InferenceSeconds": 6.33,
-        "temporaryAnalyzerHooksRemoved": 3,
-        "attentionHooksAfter": 0,
-        "eosTraceSha256": "6287038dc978b85860ac3473027029b5a83dfb4216d4bc6848fa83e9ecc4258e"
-      },
-      "rendererInputBasis": "exact authored source",
-      "requestSha256": "ac8675b45a8b8f510e74d281070621fd26846913fec6f8bd764dc3cec17586c2",
       "referenceOriginalSha256": "f87daaf53e9e3183065dbe38a65097f5c8df3ae11454ea56676a8298800683c2",
-      "profileJsonSha256": "4071c9052ebb393358d9957cc5f2271d93c52f13b747fad9f5253bd81b00ce66",
-      "rawSha256": "822295b0b15ede948d19f5ae56cef958e7564b52ae707f48d6e9b6b103fccb0a",
-      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-      "modelLicense": "MIT",
       "referenceLicense": "CC0-1.0 (EmoDB original, transformed reference)",
-      "durationSeconds": 5.84,
-      "renderSeconds": 7.75,
-      "synthesis": {
-        "exaggeration": 0.5,
-        "exaggerationReason": null,
-        "temperature": 0.65,
-        "repetitionPenalty": 3.0,
-        "cfgWeight": 0.6,
-        "languageId": "de",
-        "device": "cuda",
-        "precision": "fp16",
-        "t3WeightPrecision": "float16",
-        "conditioningPrecision": "float32",
-        "autocastPrecision": "float16",
-        "conditioningCached": true,
-        "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-        "referenceConditioningVerifiedFloat32": true,
-        "modelSessionReused": false,
-        "cpuThreads": 2,
-        "inferenceMode": true
-      },
-      "listening": "pending",
-      "status": "eligible exact-text recording; human listening pending",
       "processing": "[0:a]highpass=f=65,lowpass=f=7600,asplit[clean][wet];[wet]rubberband=pitch=0.78,lowpass=f=1450,volume=0.16[shadow];[clean][shadow]amix=inputs=2:duration=first:normalize=0[a]",
       "processingSha256": "1c7968d73192bfbf5d2b759fce5dc07b092badbd133718ae05d67dbdda72ccb2",
+      "file": "assets/voices/knick/knick-phone-reaction-2.mp3",
+      "previousSha256": "0b56ed3eafe38eb594834d42ca09566628f6ba3e466b6896cb3512d2b6f36f51",
+      "renderer": "omnivoice-rs",
+      "model": "k2-fsa/OmniVoice",
+      "modelRevision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+      "modelLicense": "CC BY-NC; see assets/voices/LICENSES.md",
+      "rendererInputText": "Zum zweiten Mal! Ihr Telefon hat hier keinen Termin. Ich schon. Und zwar mit Ihnen. Sorgen Sie jetzt für Ruhe!",
+      "synthesis": {
+        "runtime": "Secret Tunnel 6 / voice-cli",
+        "clipId": "2026-12-20_20-11-59",
+        "inferenceRevision": "wide-rank-v2-prompt-preprocess",
+        "device": "Cuda(0)",
+        "dtype": "f16",
+        "guidanceScale": 2.0,
+        "mode": "slow",
+        "seed": null,
+        "speed": 1.0,
+        "whisperCheck": true
+      },
+      "decode": {
+        "basis": "Completed native export duration matched decoded source MP3",
+        "complete": true,
+        "sampleRateHz": 24000,
+        "frames": 135600
+      },
+      "rawSha256": "f616d00a110c3f4896cb950125adcf4f1a8e25fc8d7db7f46837d5b5be24274e",
+      "sha256": "b870349deecfa0eff56094fcba64d361ce4c06d57ece0505c137725e5909d37d",
+      "durationSeconds": 5.70237,
+      "bytes": 92204,
+      "preparation": {
+        "silenceCutMs": 0.0,
+        "addedLeadMs": 0,
+        "addedTailMs": 52.38,
+        "edgeFadeMs": 5,
+        "leadMs": 179.44,
+        "tailMs": 203.65
+      },
       "normalization": {
         "targetLufs": -18,
         "targetTruePeakDbtp": -1.5,
-        "filter": "loudnorm=I=-13.989999999999998:TP=-1.8:LRA=11:linear=false",
-        "iterations": 3
+        "filter": "volume=9.710dB,alimiter=limit=0.76:attack=4:release=80:level=false:latency=true"
       },
-      "integratedLufs": -18.24,
-      "truePeakDbtp": -2.22,
-      "asr": "Zum zweiten Mal. Ihr Telefon hat hier keinen Termin. Ich schon. Und zwar mit Ihnen sorgen Sie jetzt für Ruhe.",
-      "asrWordExact": true,
-      "asrLiteralWordExact": true,
-      "asrNormalization": "case/punctuation, German numeric and A38 spoken equivalents, guarded full-hour and date-ordinal equivalents, section sign/Paragraf orthography, German compound spacing",
-      "asrModel": "independent faster-whisper, cached local model, cpu int8 (effective int8_float32), no script prompt",
-      "asrCpuThreads": 2,
-      "asrDevice": "cpu",
-      "asrEffectiveComputeType": "int8_float32",
-      "asrLanguageId": "de",
-      "asrComputeType": "int8",
-      "asrScriptPrompt": null,
-      "asrBeamSize": 1,
-      "asrReadings": [
-        {
-          "beamSize": 1,
-          "transcript": "Zum zweiten Mal. Ihr Telefon hat hier keinen Termin. Ich schon. Und zwar mit Ihnen sorgen Sie jetzt für Ruhe.",
-          "transcribeSeconds": 12.91,
-          "words": [
-            {
-              "word": " Zum",
-              "start": 0.0,
-              "end": 0.22
-            },
-            {
-              "word": " zweiten",
-              "start": 0.22,
-              "end": 0.58
-            },
-            {
-              "word": " Mal.",
-              "start": 0.58,
-              "end": 0.84
-            },
-            {
-              "word": " Ihr",
-              "start": 1.0,
-              "end": 1.22
-            },
-            {
-              "word": " Telefon",
-              "start": 1.22,
-              "end": 1.64
-            },
-            {
-              "word": " hat",
-              "start": 1.64,
-              "end": 1.8
-            },
-            {
-              "word": " hier",
-              "start": 1.8,
-              "end": 1.94
-            },
-            {
-              "word": " keinen",
-              "start": 1.94,
-              "end": 2.22
-            },
-            {
-              "word": " Termin.",
-              "start": 2.22,
-              "end": 2.66
-            },
-            {
-              "word": " Ich",
-              "start": 2.8,
-              "end": 2.96
-            },
-            {
-              "word": " schon.",
-              "start": 2.96,
-              "end": 3.22
-            },
-            {
-              "word": " Und",
-              "start": 3.38,
-              "end": 3.62
-            },
-            {
-              "word": " zwar",
-              "start": 3.62,
-              "end": 3.78
-            },
-            {
-              "word": " mit",
-              "start": 3.78,
-              "end": 3.94
-            },
-            {
-              "word": " Ihnen",
-              "start": 3.94,
-              "end": 4.2
-            },
-            {
-              "word": " sorgen",
-              "start": 4.2,
-              "end": 4.5
-            },
-            {
-              "word": " Sie",
-              "start": 4.5,
-              "end": 4.64
-            },
-            {
-              "word": " jetzt",
-              "start": 4.64,
-              "end": 4.84
-            },
-            {
-              "word": " für",
-              "start": 4.84,
-              "end": 5.02
-            },
-            {
-              "word": " Ruhe.",
-              "start": 5.02,
-              "end": 5.34
-            }
-          ]
-        }
-      ],
-      "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-      "asrModelDirectoryName": "voice-asr-model",
-      "wordCues": [
-        {
-          "at": 0.0,
-          "charIndex": 0,
-          "word": "Zum",
-          "end": 0.22
-        },
-        {
-          "at": 0.22,
-          "charIndex": 4,
-          "word": "zweiten",
-          "end": 0.58
-        },
-        {
-          "at": 0.58,
-          "charIndex": 12,
-          "word": "Mal",
-          "end": 0.84
-        },
-        {
-          "at": 1.0,
-          "charIndex": 17,
-          "word": "Ihr",
-          "end": 1.22
-        },
-        {
-          "at": 1.22,
-          "charIndex": 21,
-          "word": "Telefon",
-          "end": 1.64
-        },
-        {
-          "at": 1.64,
-          "charIndex": 29,
-          "word": "hat",
-          "end": 1.8
-        },
-        {
-          "at": 1.8,
-          "charIndex": 33,
-          "word": "hier",
-          "end": 1.94
-        },
-        {
-          "at": 1.94,
-          "charIndex": 38,
-          "word": "keinen",
-          "end": 2.22
-        },
-        {
-          "at": 2.22,
-          "charIndex": 45,
-          "word": "Termin",
-          "end": 2.66
-        },
-        {
-          "at": 2.8,
-          "charIndex": 53,
-          "word": "Ich",
-          "end": 2.96
-        },
-        {
-          "at": 2.96,
-          "charIndex": 57,
-          "word": "schon",
-          "end": 3.22
-        },
-        {
-          "at": 3.38,
-          "charIndex": 64,
-          "word": "Und",
-          "end": 3.62
-        },
-        {
-          "at": 3.62,
-          "charIndex": 68,
-          "word": "zwar",
-          "end": 3.78
-        },
-        {
-          "at": 3.78,
-          "charIndex": 73,
-          "word": "mit",
-          "end": 3.94
-        },
-        {
-          "at": 3.94,
-          "charIndex": 77,
-          "word": "Ihnen",
-          "end": 4.2
-        },
-        {
-          "at": 4.2,
-          "charIndex": 84,
-          "word": "Sorgen",
-          "end": 4.5
-        },
-        {
-          "at": 4.5,
-          "charIndex": 91,
-          "word": "Sie",
-          "end": 4.64
-        },
-        {
-          "at": 4.64,
-          "charIndex": 95,
-          "word": "jetzt",
-          "end": 4.84
-        },
-        {
-          "at": 4.84,
-          "charIndex": 101,
-          "word": "für",
-          "end": 5.02
-        },
-        {
-          "at": 5.02,
-          "charIndex": 105,
-          "word": "Ruhe",
-          "end": 5.34
-        }
-      ],
-      "sha256": "0b56ed3eafe38eb594834d42ca09566628f6ba3e466b6896cb3512d2b6f36f51",
-      "bytes": 94508,
+      "integratedLufs": -18.17,
+      "truePeakDbtp": -2.74,
       "sampleRateHz": 48000,
       "channels": 1,
       "bitrateBitsPerSecond": 128000,
-      "file": "assets/voices/knick/knick-phone-reaction-2.mp3"
+      "asr": "Zum zweiten Mal! Ihr Telefon hat hier keinen Termin. Ich schon. Und zwar mit Ihnen. Sorgen Sie jetzt für Ruhe!",
+      "asrWordExact": true,
+      "asrLanguageId": "de",
+      "asrModel": "Whisper large-v3",
+      "asrModelSha256": "e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb",
+      "asrScriptPrompt": null,
+      "asrTemperature": 0,
+      "asrPreviousText": false,
+      "asrBeamSize": 1,
+      "asrDevice": "cuda",
+      "asrComputeType": "float16",
+      "wordCues": [
+        {
+          "at": 0.179,
+          "end": 0.24,
+          "charIndex": 0,
+          "word": "Zum"
+        },
+        {
+          "at": 0.24,
+          "end": 0.54,
+          "charIndex": 4,
+          "word": "zweiten"
+        },
+        {
+          "at": 0.54,
+          "end": 0.84,
+          "charIndex": 12,
+          "word": "Mal"
+        },
+        {
+          "at": 1.08,
+          "end": 1.36,
+          "charIndex": 17,
+          "word": "Ihr"
+        },
+        {
+          "at": 1.36,
+          "end": 1.84,
+          "charIndex": 21,
+          "word": "Telefon"
+        },
+        {
+          "at": 1.84,
+          "end": 1.94,
+          "charIndex": 29,
+          "word": "hat"
+        },
+        {
+          "at": 1.94,
+          "end": 2.1,
+          "charIndex": 33,
+          "word": "hier"
+        },
+        {
+          "at": 2.1,
+          "end": 2.32,
+          "charIndex": 38,
+          "word": "keinen"
+        },
+        {
+          "at": 2.32,
+          "end": 2.72,
+          "charIndex": 45,
+          "word": "Termin"
+        },
+        {
+          "at": 2.72,
+          "end": 2.92,
+          "charIndex": 53,
+          "word": "Ich"
+        },
+        {
+          "at": 2.92,
+          "end": 3.12,
+          "charIndex": 57,
+          "word": "schon"
+        },
+        {
+          "at": 3.22,
+          "end": 3.54,
+          "charIndex": 64,
+          "word": "Und"
+        },
+        {
+          "at": 3.54,
+          "end": 3.7,
+          "charIndex": 68,
+          "word": "zwar"
+        },
+        {
+          "at": 3.7,
+          "end": 3.88,
+          "charIndex": 73,
+          "word": "mit"
+        },
+        {
+          "at": 3.88,
+          "end": 4.06,
+          "charIndex": 77,
+          "word": "Ihnen"
+        },
+        {
+          "at": 4.34,
+          "end": 4.74,
+          "charIndex": 84,
+          "word": "Sorgen"
+        },
+        {
+          "at": 4.74,
+          "end": 4.8,
+          "charIndex": 91,
+          "word": "Sie"
+        },
+        {
+          "at": 4.8,
+          "end": 4.94,
+          "charIndex": 95,
+          "word": "jetzt"
+        },
+        {
+          "at": 4.94,
+          "end": 5.08,
+          "charIndex": 101,
+          "word": "für"
+        },
+        {
+          "at": 5.08,
+          "end": 5.4,
+          "charIndex": 105,
+          "word": "Ruhe"
+        }
+      ],
+      "review": {
+        "listener": "assistant",
+        "completeFile": true,
+        "encodedSha256": "b870349deecfa0eff56094fcba64d361ce4c06d57ece0505c137725e5909d37d",
+        "finding": "German line and character delivery checked through the last syllable. No audible clipping or extra words.",
+        "humanListening": false
+      },
+      "approval": {
+        "status": "user-approved",
+        "date": "2026-12-20",
+        "scope": "Same-profile Secret Tunnel retakes of affected Schalter dialogue",
+        "listeningConfirmed": false
+      }
     },
     {
       "clipId": "knick-phone-reaction-3",
@@ -1057,647 +933,227 @@
       "english": "FOUR CALLS! Enough. I am cancelling your registration. Your appointment is annulled. Out! Take a new number when your phone has clocked off!",
       "sourceLocator": "buergeramt-story.js phoneWarnings[3]",
       "trigger": "buergeramt-phone-reaction",
-      "deliveryListening": "NOT RUN (silent authoring policy)",
-      "approval": {
-        "status": "user-approved",
-        "date": "2026-10-13",
-        "instruction": "Frau Knick has different reactions for repeated telephone calls, aborting the interaction on the fourth call.",
-        "scope": "Four exact integrator-authored repeat-call reactions, selected Knick profile and unchanged production processing",
-        "listeningConfirmed": false
-      },
-      "parentClipId": "knick-phone-reaction-4",
-      "partIndex": 0,
-      "seed": 71000,
-      "synthesisAttempt": 3,
       "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-      "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-      "rendererInputText": "VIER ANRUFE!",
-      "decode": {
-        "eosReached": true,
-        "basis": "Every complete original part generation has explicit native EOS; each part delivery has independent encoded-word audit, and any edited endpoint is separately recorded without an EOS claim at the cut"
-      },
-      "rendererInputBasis": "exact authored source",
-      "requestSha256": "ac8675b45a8b8f510e74d281070621fd26846913fec6f8bd764dc3cec17586c2",
       "referenceOriginalSha256": "f87daaf53e9e3183065dbe38a65097f5c8df3ae11454ea56676a8298800683c2",
-      "profileJsonSha256": "4071c9052ebb393358d9957cc5f2271d93c52f13b747fad9f5253bd81b00ce66",
-      "rawSha256": "fb2804c3f8682d54048c395ed9084cf1ff1422a1dfb89318f858e8dc591dc005",
-      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-      "modelLicense": "MIT",
       "referenceLicense": "CC0-1.0 (EmoDB original, transformed reference)",
-      "durationSeconds": 13.64,
-      "renderSeconds": 58.87,
-      "synthesis": {
-        "exaggeration": 0.5,
-        "exaggerationReason": null,
-        "temperature": 0.65,
-        "repetitionPenalty": 3.0,
-        "cfgWeight": 0.6,
-        "languageId": "de",
-        "device": "cuda",
-        "precision": "fp16",
-        "t3WeightPrecision": "float16",
-        "conditioningPrecision": "float32",
-        "autocastPrecision": "float16",
-        "conditioningCached": true,
-        "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-        "referenceConditioningVerifiedFloat32": true,
-        "modelSessionReused": false,
-        "cpuThreads": 2,
-        "inferenceMode": true
-      },
-      "listening": "pending",
-      "status": "eligible exact-text recording; human listening pending",
       "processing": "[0:a]highpass=f=65,lowpass=f=7600,asplit[clean][wet];[wet]rubberband=pitch=0.78,lowpass=f=1450,volume=0.16[shadow];[clean][shadow]amix=inputs=2:duration=first:normalize=0[a]",
       "processingSha256": "1c7968d73192bfbf5d2b759fce5dc07b092badbd133718ae05d67dbdda72ccb2",
+      "file": "assets/voices/knick/knick-phone-reaction-4.mp3",
+      "previousSha256": "2b888156217fb7737b5f07bd7d891ed6878c311b60a5d9e87a754a20c16fdb3f",
+      "renderer": "omnivoice-rs",
+      "model": "k2-fsa/OmniVoice",
+      "modelRevision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+      "modelLicense": "CC BY-NC; see assets/voices/LICENSES.md",
+      "rendererInputText": "VIER ANRUFE! Das reicht. Ich breche Ihre Anmeldung ab. Ihr Termin ist annulliert. Raus! Ziehen Sie eine neue Nummer, wenn Ihr Telefon Feierabend hat!",
+      "synthesis": {
+        "runtime": "Secret Tunnel 6 / omnivoice-cli",
+        "binarySha256": "53bcdf59ab4ab8b215b8a458edbbe0d39040e6e1caf45c4e360283c001f73cf0",
+        "seed": 20261781,
+        "speed": 0.94,
+        "steps": 32,
+        "guidanceScale": 2,
+        "promptPreprocessing": true,
+        "device": "Cuda(0)",
+        "dtype": "f16"
+      },
+      "decode": {
+        "basis": "Successful fixed-frame decode matched native benchmark and WAV",
+        "complete": true,
+        "sampleRateHz": 24000,
+        "frames": 193680
+      },
+      "rawSha256": "188540f1e5343f9ab18cf26f0cd0fd01a94b3b99bc2fb40705f98146f68ea70d",
+      "sha256": "fa240f6ac1f590602cb52cce4fc68203b01807b718ad3c3f78cdce28f11d0eb7",
+      "durationSeconds": 8.0845,
+      "bytes": 130220,
+      "preparation": {
+        "silenceCutMs": 0.0,
+        "addedLeadMs": 0,
+        "addedTailMs": 14.5,
+        "edgeFadeMs": 5,
+        "leadMs": 185.54,
+        "tailMs": 210.9
+      },
       "normalization": {
         "targetLufs": -18,
         "targetTruePeakDbtp": -1.5,
-        "filter": "loudnorm=I=-13.629999999999999:TP=-1.8:LRA=11:linear=false",
-        "iterations": 5
+        "filter": "volume=2.336dB,alimiter=limit=0.79:attack=3:release=38:level=false:latency=true"
       },
-      "asrLiteralWordExact": true,
-      "asrNormalization": "case/punctuation, German numeric and A38 spoken equivalents, guarded full-hour and date-ordinal equivalents, section sign/Paragraf orthography, German compound spacing",
-      "asrModel": "independent faster-whisper, cached local model, cpu int8 (effective int8_float32), no script prompt",
-      "asrCpuThreads": 2,
-      "asrDevice": "cpu",
-      "asrEffectiveComputeType": "int8_float32",
-      "asrLanguageId": "de",
-      "asrComputeType": "int8",
-      "asrScriptPrompt": null,
-      "asrBeamSize": 1,
-      "asrReadings": [
-        {
-          "beamSize": 1,
-          "transcript": "4. Anrufe. Das reicht. Ich breche Ihre Anmeldung ab. Ihr Termin ist annulliert. Raus! Ziehen Sie eine neue Nummer, wenn Ihr Telefon Feierabend hat.",
-          "transcribeSeconds": 14.75,
-          "words": [
-            {
-              "word": " 4.",
-              "start": 0.0,
-              "end": 0.38
-            },
-            {
-              "word": " Anrufe.",
-              "start": 0.58,
-              "end": 1.14
-            },
-            {
-              "word": " Das",
-              "start": 1.58,
-              "end": 2.3
-            },
-            {
-              "word": " reicht.",
-              "start": 2.3,
-              "end": 2.74
-            },
-            {
-              "word": " Ich",
-              "start": 3.7,
-              "end": 4.42
-            },
-            {
-              "word": " breche",
-              "start": 4.42,
-              "end": 4.9
-            },
-            {
-              "word": " Ihre",
-              "start": 4.9,
-              "end": 5.12
-            },
-            {
-              "word": " Anmeldung",
-              "start": 5.12,
-              "end": 5.74
-            },
-            {
-              "word": " ab.",
-              "start": 5.74,
-              "end": 6.0
-            },
-            {
-              "word": " Ihr",
-              "start": 6.5,
-              "end": 7.0
-            },
-            {
-              "word": " Termin",
-              "start": 7.0,
-              "end": 7.52
-            },
-            {
-              "word": " ist",
-              "start": 7.52,
-              "end": 7.74
-            },
-            {
-              "word": " annulliert.",
-              "start": 7.74,
-              "end": 8.36
-            },
-            {
-              "word": " Raus!",
-              "start": 8.54,
-              "end": 9.14
-            },
-            {
-              "word": " Ziehen",
-              "start": 9.28,
-              "end": 9.58
-            },
-            {
-              "word": " Sie",
-              "start": 9.58,
-              "end": 9.72
-            },
-            {
-              "word": " eine",
-              "start": 9.72,
-              "end": 9.96
-            },
-            {
-              "word": " neue",
-              "start": 9.96,
-              "end": 10.3
-            },
-            {
-              "word": " Nummer,",
-              "start": 10.3,
-              "end": 10.58
-            },
-            {
-              "word": " wenn",
-              "start": 10.78,
-              "end": 11.0
-            },
-            {
-              "word": " Ihr",
-              "start": 11.0,
-              "end": 11.14
-            },
-            {
-              "word": " Telefon",
-              "start": 11.14,
-              "end": 11.58
-            },
-            {
-              "word": " Feierabend",
-              "start": 11.58,
-              "end": 12.32
-            },
-            {
-              "word": " hat.",
-              "start": 12.32,
-              "end": 12.56
-            }
-          ]
-        }
-      ],
-      "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-      "asrModelDirectoryName": "voice-asr-model",
-      "bytes": 219308,
+      "integratedLufs": -18.2,
+      "truePeakDbtp": -2.34,
       "sampleRateHz": 48000,
       "channels": 1,
       "bitrateBitsPerSecond": 128000,
-      "rescueParts": [
-        {
-          "clipId": "knick-phone-reaction-4-part-01",
-          "text": "VIER ANRUFE!",
-          "voiceId": "amt-brunhilde-knick",
-          "profileId": "b080c7d95ecd418fb428282461d7fbe7",
-          "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-          "rawSha256": "1aebc9932d6affce2eb68525eabea25b99d6e9e62aeca4fe502cea6283ff1548",
-          "encodedSha256": "6087c2d30e768af34298ddef47c1d4b80a47e491ce4c704e88d96a81bcea0653",
-          "asr": "4. Anrufe.",
-          "asrWordExact": true,
-          "eosReached": true,
-          "eosKind": "analyzer-forced",
-          "decode": {
-            "maxSpeechTokens": 250,
-            "attentionHooksBefore": 0,
-            "generatedSpeechTokens": 52,
-            "eosReached": true,
-            "eosKind": "analyzer-forced",
-            "eosSuppressionObservedSteps": 23,
-            "modelEosRestoredSteps": 0,
-            "alignmentFirstCompletedStep": 23,
-            "nativeAnalyzerSourceSha256": "d8430efa92aedb8e59b782c1d299fe7238570eecea9d293c0981a5ee2e82c8c7",
-            "eosPolicy": "Native analyzer unchanged; observation only",
-            "t3InferenceSeconds": 8.56,
-            "temporaryAnalyzerHooksRemoved": 6,
-            "attentionHooksAfter": 0,
-            "eosTraceSha256": "e51c23f28e5c445e0423b03eb9513600139b1e5595400e9ffe7dfdbed4e1cfb6"
-          },
-          "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-          "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-          "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-          "asrScriptPrompt": null,
-          "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-          "deliveryEditing": null,
-          "synthesis": {
-            "exaggeration": 0.5,
-            "exaggerationReason": null,
-            "temperature": 0.65,
-            "repetitionPenalty": 3.0,
-            "cfgWeight": 0.6,
-            "languageId": "de",
-            "device": "cuda",
-            "precision": "fp16",
-            "t3WeightPrecision": "float16",
-            "conditioningPrecision": "float32",
-            "autocastPrecision": "float16",
-            "conditioningCached": true,
-            "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-            "referenceConditioningVerifiedFloat32": true,
-            "modelSessionReused": false,
-            "cpuThreads": 2,
-            "inferenceMode": true
-          },
-          "synthesisAttempt": 1,
-          "seed": 71000
-        },
-        {
-          "clipId": "knick-phone-reaction-4-part-02",
-          "text": "Das reicht.",
-          "voiceId": "amt-brunhilde-knick",
-          "profileId": "b080c7d95ecd418fb428282461d7fbe7",
-          "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-          "rawSha256": "4ccd7e923bcba0d4e0e2393fd88fec4f54a7823d939242ae8178bbb0254e5134",
-          "encodedSha256": "4d097268767db25422688e24c920d565ab82c33ce6f5330bf9bfc7c5e27cc282",
-          "asr": "Das reicht.",
-          "asrWordExact": true,
-          "eosReached": true,
-          "eosKind": "analyzer-forced",
-          "decode": {
-            "maxSpeechTokens": 250,
-            "attentionHooksBefore": 0,
-            "generatedSpeechTokens": 54,
-            "eosReached": true,
-            "eosKind": "analyzer-forced",
-            "eosSuppressionObservedSteps": 17,
-            "modelEosRestoredSteps": 0,
-            "alignmentFirstCompletedStep": 14,
-            "nativeAnalyzerSourceSha256": "d8430efa92aedb8e59b782c1d299fe7238570eecea9d293c0981a5ee2e82c8c7",
-            "eosPolicy": "Native analyzer unchanged; observation only",
-            "t3InferenceSeconds": 4.22,
-            "temporaryAnalyzerHooksRemoved": 3,
-            "attentionHooksAfter": 0,
-            "eosTraceSha256": "d419c0cbeebc82aa48cfdab5c0a2e21d975caa96c4562ee3a80fd74f03a1612a"
-          },
-          "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-          "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-          "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-          "asrScriptPrompt": null,
-          "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-          "deliveryEditing": null,
-          "synthesis": {
-            "exaggeration": 0.5,
-            "exaggerationReason": null,
-            "temperature": 0.65,
-            "repetitionPenalty": 3.0,
-            "cfgWeight": 0.6,
-            "languageId": "de",
-            "device": "cuda",
-            "precision": "fp16",
-            "t3WeightPrecision": "float16",
-            "conditioningPrecision": "float32",
-            "autocastPrecision": "float16",
-            "conditioningCached": true,
-            "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-            "referenceConditioningVerifiedFloat32": true,
-            "modelSessionReused": false,
-            "cpuThreads": 2,
-            "inferenceMode": true
-          },
-          "synthesisAttempt": 1,
-          "seed": 71001
-        },
-        {
-          "clipId": "knick-phone-reaction-4-part-03",
-          "text": "Ich breche Ihre Anmeldung ab.",
-          "voiceId": "amt-brunhilde-knick",
-          "profileId": "b080c7d95ecd418fb428282461d7fbe7",
-          "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-          "rawSha256": "a250cafc06b227a1565f2207e2e619b208d7c60454c21255cf6103e703cc43a5",
-          "encodedSha256": "2fd3dde63e3838f174a5452382017cfeb8ee7a25334ffe81cf7909c185d6700d",
-          "asr": "Ich breche Ihre Anmeldung ab.",
-          "asrWordExact": true,
-          "eosReached": true,
-          "eosKind": "analyzer-forced",
-          "decode": {
-            "maxSpeechTokens": 250,
-            "attentionHooksBefore": 0,
-            "generatedSpeechTokens": 66,
-            "eosReached": true,
-            "eosKind": "analyzer-forced",
-            "eosSuppressionObservedSteps": 38,
-            "modelEosRestoredSteps": 0,
-            "alignmentFirstCompletedStep": 39,
-            "nativeAnalyzerSourceSha256": "d8430efa92aedb8e59b782c1d299fe7238570eecea9d293c0981a5ee2e82c8c7",
-            "eosPolicy": "Native analyzer unchanged; observation only",
-            "t3InferenceSeconds": 5.95,
-            "temporaryAnalyzerHooksRemoved": 3,
-            "attentionHooksAfter": 0,
-            "eosTraceSha256": "b2fdc9c81d15f45223adb04f22de51ec0413b472611ac698123e73534f31b2bf"
-          },
-          "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-          "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-          "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-          "asrScriptPrompt": null,
-          "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-          "deliveryEditing": null,
-          "synthesis": {
-            "exaggeration": 0.5,
-            "exaggerationReason": null,
-            "temperature": 0.65,
-            "repetitionPenalty": 3.0,
-            "cfgWeight": 0.6,
-            "languageId": "de",
-            "device": "cuda",
-            "precision": "fp16",
-            "t3WeightPrecision": "float16",
-            "conditioningPrecision": "float32",
-            "autocastPrecision": "float16",
-            "conditioningCached": true,
-            "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-            "referenceConditioningVerifiedFloat32": true,
-            "modelSessionReused": false,
-            "cpuThreads": 2,
-            "inferenceMode": true
-          },
-          "synthesisAttempt": 1,
-          "seed": 71002
-        },
-        {
-          "clipId": "knick-phone-reaction-4-context-04-05",
-          "text": "Ihr Termin ist annulliert. Raus!",
-          "voiceId": "amt-brunhilde-knick",
-          "profileId": "b080c7d95ecd418fb428282461d7fbe7",
-          "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-          "rawSha256": "ac7b211bf838bdbb9e20225d0ac570ae35374bfa0e6db37539af3dba81470fc5",
-          "encodedSha256": "1edde9230142beb210c28740a7014f16957c751ad77d71f593d850977533f159",
-          "asr": "Ihr Termin ist annulliert. Raus!",
-          "asrWordExact": true,
-          "eosReached": true,
-          "eosKind": "analyzer-forced",
-          "decode": {
-            "maxSpeechTokens": 250,
-            "attentionHooksBefore": 0,
-            "generatedSpeechTokens": 63,
-            "eosReached": true,
-            "eosKind": "analyzer-forced",
-            "eosSuppressionObservedSteps": 51,
-            "modelEosRestoredSteps": 0,
-            "alignmentFirstCompletedStep": 52,
-            "nativeAnalyzerSourceSha256": "d8430efa92aedb8e59b782c1d299fe7238570eecea9d293c0981a5ee2e82c8c7",
-            "eosPolicy": "Native analyzer unchanged; observation only",
-            "t3InferenceSeconds": 4.44,
-            "temporaryAnalyzerHooksRemoved": 6,
-            "attentionHooksAfter": 0,
-            "eosTraceSha256": "f774fe89dbd165483dab9e8a4de230e85d7dcbb97f016d957e35c6848b7f30af"
-          },
-          "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-          "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-          "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-          "asrScriptPrompt": null,
-          "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-          "deliveryEditing": null,
-          "synthesis": {
-            "exaggeration": 0.5,
-            "exaggerationReason": null,
-            "temperature": 0.65,
-            "repetitionPenalty": 3.0,
-            "cfgWeight": 0.6,
-            "languageId": "de",
-            "device": "cuda",
-            "precision": "fp16",
-            "t3WeightPrecision": "float16",
-            "conditioningPrecision": "float32",
-            "autocastPrecision": "float16",
-            "conditioningCached": true,
-            "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-            "referenceConditioningVerifiedFloat32": true,
-            "modelSessionReused": false,
-            "cpuThreads": 2,
-            "inferenceMode": true
-          },
-          "synthesisAttempt": 1,
-          "seed": 71003
-        },
-        {
-          "clipId": "knick-phone-reaction-4-part-06",
-          "text": "Ziehen Sie eine neue Nummer, wenn Ihr Telefon Feierabend hat!",
-          "voiceId": "amt-brunhilde-knick",
-          "profileId": "b080c7d95ecd418fb428282461d7fbe7",
-          "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-          "rawSha256": "44a38d8614db479c108c38a6cc8c65baef21832d472d65d9f20dc20f7f9e3136",
-          "encodedSha256": "564a21aee7704d8d911ca76681210669d6d64e4805276d133162a00d5df67276",
-          "asr": "Ziehen Sie eine neue Nummer, wenn Ihr Telefon Feierabend hat.",
-          "asrWordExact": true,
-          "eosReached": true,
-          "eosKind": "analyzer-forced",
-          "decode": {
-            "maxSpeechTokens": 280,
-            "attentionHooksBefore": 0,
-            "generatedSpeechTokens": 111,
-            "eosReached": true,
-            "eosKind": "analyzer-forced",
-            "eosSuppressionObservedSteps": 79,
-            "modelEosRestoredSteps": 0,
-            "alignmentFirstCompletedStep": 78,
-            "nativeAnalyzerSourceSha256": "d8430efa92aedb8e59b782c1d299fe7238570eecea9d293c0981a5ee2e82c8c7",
-            "eosPolicy": "Native analyzer unchanged; observation only",
-            "t3InferenceSeconds": 19.81,
-            "temporaryAnalyzerHooksRemoved": 3,
-            "attentionHooksAfter": 0,
-            "eosTraceSha256": "ff588a9e92022284d04a43340d58e925d1dde19e36c2d7b25bc7e1bb8344fb29"
-          },
-          "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-          "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-          "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-          "asrScriptPrompt": null,
-          "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-          "deliveryEditing": null,
-          "synthesis": {
-            "exaggeration": 0.5,
-            "exaggerationReason": null,
-            "temperature": 0.65,
-            "repetitionPenalty": 3.0,
-            "cfgWeight": 0.6,
-            "languageId": "de",
-            "device": "cuda",
-            "precision": "fp16",
-            "t3WeightPrecision": "float16",
-            "conditioningPrecision": "float32",
-            "autocastPrecision": "float16",
-            "conditioningCached": true,
-            "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-            "referenceConditioningVerifiedFloat32": true,
-            "modelSessionReused": false,
-            "cpuThreads": 2,
-            "inferenceMode": true
-          },
-          "synthesisAttempt": 1,
-          "seed": 71005
-        }
-      ],
-      "rescuePlanSha256": "74818280f7581a116f8b61e16e37a5d9d6c19ac099dc589ae9d98849ca0fb975",
-      "rescueAuthorization": "2026-10-13 integrator explicitly authorized context replan: replace standalone parts 4 and 5 with exact Ihr Termin ist annulliert. Raus!; preserve prior six-part plan and both failed isolated Raus takes, reuse successful parts 1,2,3,6 unchanged, one retake maximum for the new contextual chunk. Same voice/reference/recipe/native guards, independent encoded words and levels for parts and final joined MP3. Listening NOT RUN.",
-      "joinProcessing": "Concatenate dry24kHz mono parts with their natural endpoint silence; apply selected undertone and encoded normalization once to the full line",
-      "integratedLufs": -18.23,
-      "truePeakDbtp": -2.2,
-      "asr": "4. Anrufe. Das reicht. Ich breche Ihre Anmeldung ab. Ihr Termin ist annulliert. Raus! Ziehen Sie eine neue Nummer, wenn Ihr Telefon Feierabend hat.",
+      "asr": "Vier Anrufe? Das reicht. Ich breche Ihre Anmeldung ab. Ihr Termin ist annulliert. Raus! Ziehen Sie eine neue Nummer, wenn Ihr Telefon Feierabend hat.",
       "asrWordExact": true,
+      "asrLanguageId": "de",
+      "asrModel": "Whisper large-v3",
+      "asrModelSha256": "e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb",
+      "asrScriptPrompt": null,
+      "asrTemperature": 0,
+      "asrPreviousText": false,
+      "asrBeamSize": 1,
+      "asrDevice": "cuda",
+      "asrComputeType": "float16",
       "wordCues": [
         {
-          "at": 0.0,
+          "at": 0.186,
+          "end": 0.38,
           "charIndex": 0,
-          "word": "VIER",
-          "end": 0.38
+          "word": "VIER"
         },
         {
-          "at": 0.58,
+          "at": 0.38,
+          "end": 0.76,
           "charIndex": 5,
-          "word": "ANRUFE",
-          "end": 1.14
+          "word": "ANRUFE"
         },
         {
-          "at": 1.58,
+          "at": 0.86,
+          "end": 1.22,
           "charIndex": 13,
-          "word": "Das",
-          "end": 2.3
+          "word": "Das"
         },
         {
-          "at": 2.3,
+          "at": 1.22,
+          "end": 1.54,
           "charIndex": 17,
-          "word": "reicht",
-          "end": 2.74
+          "word": "reicht"
         },
         {
-          "at": 3.7,
+          "at": 1.76,
+          "end": 1.92,
           "charIndex": 25,
-          "word": "Ich",
-          "end": 4.42
+          "word": "Ich"
         },
         {
-          "at": 4.42,
+          "at": 1.92,
+          "end": 2.26,
           "charIndex": 29,
-          "word": "breche",
-          "end": 4.9
+          "word": "breche"
         },
         {
-          "at": 4.9,
+          "at": 2.26,
+          "end": 2.36,
           "charIndex": 36,
-          "word": "Ihre",
-          "end": 5.12
+          "word": "Ihre"
         },
         {
-          "at": 5.12,
+          "at": 2.36,
+          "end": 2.92,
           "charIndex": 41,
-          "word": "Anmeldung",
-          "end": 5.74
+          "word": "Anmeldung"
         },
         {
-          "at": 5.74,
+          "at": 2.92,
+          "end": 3.08,
           "charIndex": 51,
-          "word": "ab",
-          "end": 6.0
+          "word": "ab"
         },
         {
-          "at": 6.5,
+          "at": 3.2,
+          "end": 3.5,
           "charIndex": 55,
-          "word": "Ihr",
-          "end": 7.0
+          "word": "Ihr"
         },
         {
-          "at": 7.0,
+          "at": 3.5,
+          "end": 3.86,
           "charIndex": 59,
-          "word": "Termin",
-          "end": 7.52
+          "word": "Termin"
         },
         {
-          "at": 7.52,
+          "at": 3.86,
+          "end": 3.96,
           "charIndex": 66,
-          "word": "ist",
-          "end": 7.74
+          "word": "ist"
         },
         {
-          "at": 7.74,
+          "at": 3.96,
+          "end": 4.46,
           "charIndex": 70,
-          "word": "annulliert",
-          "end": 8.36
+          "word": "annulliert"
         },
         {
-          "at": 8.54,
+          "at": 4.6,
+          "end": 5.04,
           "charIndex": 82,
-          "word": "Raus",
-          "end": 9.14
+          "word": "Raus"
         },
         {
-          "at": 9.28,
+          "at": 5.08,
+          "end": 5.52,
           "charIndex": 88,
-          "word": "Ziehen",
-          "end": 9.58
+          "word": "Ziehen"
         },
         {
-          "at": 9.58,
+          "at": 5.52,
+          "end": 5.56,
           "charIndex": 95,
-          "word": "Sie",
-          "end": 9.72
+          "word": "Sie"
         },
         {
-          "at": 9.72,
+          "at": 5.56,
+          "end": 5.72,
           "charIndex": 99,
-          "word": "eine",
-          "end": 9.96
+          "word": "eine"
         },
         {
-          "at": 9.96,
+          "at": 5.72,
+          "end": 5.96,
           "charIndex": 104,
-          "word": "neue",
-          "end": 10.3
+          "word": "neue"
         },
         {
-          "at": 10.3,
+          "at": 5.96,
+          "end": 6.26,
           "charIndex": 109,
-          "word": "Nummer",
-          "end": 10.58
+          "word": "Nummer"
         },
         {
-          "at": 10.78,
+          "at": 6.3,
+          "end": 6.48,
           "charIndex": 117,
-          "word": "wenn",
-          "end": 11.0
+          "word": "wenn"
         },
         {
-          "at": 11.0,
+          "at": 6.48,
+          "end": 6.58,
           "charIndex": 122,
-          "word": "Ihr",
-          "end": 11.14
+          "word": "Ihr"
         },
         {
-          "at": 11.14,
+          "at": 6.58,
+          "end": 7.06,
           "charIndex": 126,
-          "word": "Telefon",
-          "end": 11.58
+          "word": "Telefon"
         },
         {
-          "at": 11.58,
+          "at": 7.06,
+          "end": 7.68,
           "charIndex": 134,
-          "word": "Feierabend",
-          "end": 12.32
+          "word": "Feierabend"
         },
         {
-          "at": 12.32,
+          "at": 7.68,
+          "end": 7.76,
           "charIndex": 145,
-          "word": "hat",
-          "end": 12.56
+          "word": "hat"
         }
       ],
-      "sha256": "2b888156217fb7737b5f07bd7d891ed6878c311b60a5d9e87a754a20c16fdb3f",
-      "file": "assets/voices/knick/knick-phone-reaction-4.mp3"
+      "review": {
+        "listener": "assistant",
+        "completeFile": true,
+        "encodedSha256": "fa240f6ac1f590602cb52cce4fc68203b01807b718ad3c3f78cdce28f11d0eb7",
+        "finding": "German line and character delivery checked through the last syllable. No audible clipping or extra words.",
+        "humanListening": false
+      },
+      "approval": {
+        "status": "user-approved",
+        "date": "2026-12-20",
+        "scope": "Same-profile Secret Tunnel retakes of affected Schalter dialogue",
+        "listeningConfirmed": false
+      }
     }
   ],
   "heldPrivate": [],

@@ -17,185 +17,125 @@
       "english": "Why are you standing there looking so blameless?! OUT!!",
       "sourceLocator": "buergeramt-story.js phoneDismissal.line",
       "trigger": "buergeramt-phone-dismissal",
-      "deliveryListening": "NOT RUN (silent authoring policy)",
-      "approval": {
-        "status": "user-approved",
-        "date": "2026-10-13",
-        "instruction": "Use the exact final dismissal: Was stehen Sie so tadellos da?! Raus!!",
-        "scope": "One exact user-authored final dismissal, selected Knick profile and unchanged production processing; tadellos is deliberate",
-        "listeningConfirmed": false
-      },
-      "seed": 71000,
-      "synthesisAttempt": 1,
       "referenceSha256": "901e9ad60eda5cbb36337b12864b6a2b0d133570acb90941b9eabd9888c16351",
-      "authoringHelperSha256": "de00ee31301b812dfd1267981690fbc45b6357465290a5ec26b7e8b233436032",
-      "rendererInputText": "Was stehen Sie so tadellos da?! Raus!!",
-      "decode": {
-        "maxSpeechTokens": 250,
-        "attentionHooksBefore": 0,
-        "generatedSpeechTokens": 84,
-        "eosReached": true,
-        "eosKind": "analyzer-forced",
-        "eosSuppressionObservedSteps": 57,
-        "modelEosRestoredSteps": 0,
-        "alignmentFirstCompletedStep": 58,
-        "nativeAnalyzerSourceSha256": "d8430efa92aedb8e59b782c1d299fe7238570eecea9d293c0981a5ee2e82c8c7",
-        "eosPolicy": "Native analyzer unchanged; observation only",
-        "t3InferenceSeconds": 10.72,
-        "temporaryAnalyzerHooksRemoved": 6,
-        "attentionHooksAfter": 0,
-        "eosTraceSha256": "0354915ec9527d9c6237e48159d3878e3b7bed2e8741c7ebb918b37f8d7e6620"
-      },
-      "rendererInputBasis": "exact authored source",
-      "requestSha256": "abb2bd32f9229467644258b52d5d9ff00dfb383fa5d17d65ffe55d02ce8c644c",
       "referenceOriginalSha256": "f87daaf53e9e3183065dbe38a65097f5c8df3ae11454ea56676a8298800683c2",
-      "profileJsonSha256": "4071c9052ebb393358d9957cc5f2271d93c52f13b747fad9f5253bd81b00ce66",
-      "rawSha256": "c39724b384628e2b7a7897b578f1be51e36c029c43ddb2479c14b969c861f6d3",
-      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
-      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
-      "modelLicense": "MIT",
       "referenceLicense": "CC0-1.0 (EmoDB original, transformed reference)",
-      "durationSeconds": 3.32,
-      "renderSeconds": 12.73,
-      "synthesis": {
-        "exaggeration": 0.5,
-        "exaggerationReason": null,
-        "temperature": 0.65,
-        "repetitionPenalty": 3.0,
-        "cfgWeight": 0.6,
-        "languageId": "de",
-        "device": "cuda",
-        "precision": "fp16",
-        "t3WeightPrecision": "float16",
-        "conditioningPrecision": "float32",
-        "autocastPrecision": "float16",
-        "conditioningCached": true,
-        "referenceReconditionedForProfile": "b080c7d95ecd418fb428282461d7fbe7",
-        "referenceConditioningVerifiedFloat32": true,
-        "modelSessionReused": false,
-        "cpuThreads": 2,
-        "inferenceMode": true
-      },
-      "listening": "pending",
-      "status": "eligible exact-text recording; human listening pending",
       "processing": "[0:a]highpass=f=65,lowpass=f=7600,asplit[clean][wet];[wet]rubberband=pitch=0.78,lowpass=f=1450,volume=0.16[shadow];[clean][shadow]amix=inputs=2:duration=first:normalize=0[a]",
       "processingSha256": "1c7968d73192bfbf5d2b759fce5dc07b092badbd133718ae05d67dbdda72ccb2",
+      "file": "assets/voices/knick/knick-phone-dismissal.mp3",
+      "previousSha256": "cf4588f55858f8d7eeb4ebf655140043dab280e09f85afe6cabc3fe3f234864a",
+      "renderer": "omnivoice-rs",
+      "model": "k2-fsa/OmniVoice",
+      "modelRevision": "c5fdb5ccb189668d56333f77ba2629f4cd7535f4",
+      "modelLicense": "CC BY-NC; see assets/voices/LICENSES.md",
+      "rendererInputText": "Was stehen Sie so tadellos da?! Raus!!",
+      "synthesis": {
+        "runtime": "Secret Tunnel 6 / omnivoice-cli",
+        "binarySha256": "53bcdf59ab4ab8b215b8a458edbbe0d39040e6e1caf45c4e360283c001f73cf0",
+        "seed": 20261681,
+        "speed": 0.94,
+        "steps": 32,
+        "guidanceScale": 2,
+        "promptPreprocessing": true,
+        "device": "Cuda(0)",
+        "dtype": "f16"
+      },
+      "decode": {
+        "basis": "Successful fixed-frame decode matched native benchmark and WAV",
+        "complete": true,
+        "sampleRateHz": 24000,
+        "frames": 52800
+      },
+      "rawSha256": "a6e65d419a1d84b03b1e2ed70db13037f1eeef20ce6ce69423546ce4da1f3214",
+      "sha256": "2df65727fbcb3b2d2e6cadf60c242e86857bf8a5d066819f55f3ab9a0b425579",
+      "durationSeconds": 2.246,
+      "bytes": 36908,
+      "preparation": {
+        "silenceCutMs": 0.0,
+        "addedLeadMs": 0,
+        "addedTailMs": 46.0,
+        "edgeFadeMs": 5,
+        "leadMs": 201.12,
+        "tailMs": 216.69
+      },
       "normalization": {
         "targetLufs": -18,
         "targetTruePeakDbtp": -1.5,
-        "filter": "loudnorm=I=-18.0:TP=-1.8:LRA=11:linear=false",
-        "iterations": 1
+        "filter": "volume=1.130dB,alimiter=limit=0.76:attack=4:release=80:level=false:latency=true"
       },
-      "integratedLufs": -18.17,
-      "truePeakDbtp": -2.24,
-      "asr": "Was stehen Sie so tadellos da? Raus!",
-      "asrWordExact": true,
-      "asrLiteralWordExact": true,
-      "asrNormalization": "case/punctuation, German numeric and A38 spoken equivalents, guarded full-hour and date-ordinal equivalents, section sign/Paragraf orthography, German compound spacing",
-      "asrModel": "independent faster-whisper, cached local model, cpu int8 (effective int8_float32), no script prompt",
-      "asrCpuThreads": 2,
-      "asrDevice": "cpu",
-      "asrEffectiveComputeType": "int8_float32",
-      "asrLanguageId": "de",
-      "asrComputeType": "int8",
-      "asrScriptPrompt": null,
-      "asrBeamSize": 1,
-      "asrReadings": [
-        {
-          "beamSize": 1,
-          "transcript": "Was stehen Sie so tadellos da? Raus!",
-          "transcribeSeconds": 16.2,
-          "words": [
-            {
-              "word": " Was",
-              "start": 0.0,
-              "end": 0.26
-            },
-            {
-              "word": " stehen",
-              "start": 0.26,
-              "end": 0.54
-            },
-            {
-              "word": " Sie",
-              "start": 0.54,
-              "end": 0.7
-            },
-            {
-              "word": " so",
-              "start": 0.7,
-              "end": 0.92
-            },
-            {
-              "word": " tadellos",
-              "start": 0.92,
-              "end": 1.48
-            },
-            {
-              "word": " da?",
-              "start": 1.48,
-              "end": 1.72
-            },
-            {
-              "word": " Raus!",
-              "start": 1.96,
-              "end": 2.48
-            }
-          ]
-        }
-      ],
-      "asrModelSha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-      "asrModelDirectoryName": "voice-asr-model",
-      "wordCues": [
-        {
-          "at": 0.0,
-          "charIndex": 0,
-          "word": "Was",
-          "end": 0.26
-        },
-        {
-          "at": 0.26,
-          "charIndex": 4,
-          "word": "stehen",
-          "end": 0.54
-        },
-        {
-          "at": 0.54,
-          "charIndex": 11,
-          "word": "Sie",
-          "end": 0.7
-        },
-        {
-          "at": 0.7,
-          "charIndex": 15,
-          "word": "so",
-          "end": 0.92
-        },
-        {
-          "at": 0.92,
-          "charIndex": 18,
-          "word": "tadellos",
-          "end": 1.48
-        },
-        {
-          "at": 1.48,
-          "charIndex": 27,
-          "word": "da",
-          "end": 1.72
-        },
-        {
-          "at": 1.96,
-          "charIndex": 32,
-          "word": "Raus",
-          "end": 2.48
-        }
-      ],
-      "sha256": "cf4588f55858f8d7eeb4ebf655140043dab280e09f85afe6cabc3fe3f234864a",
-      "bytes": 54188,
+      "integratedLufs": -18.13,
+      "truePeakDbtp": -2.74,
       "sampleRateHz": 48000,
       "channels": 1,
       "bitrateBitsPerSecond": 128000,
-      "file": "assets/voices/knick/knick-phone-dismissal.mp3"
+      "asr": "Was stehen Sie so tadellos da? Raus!",
+      "asrWordExact": true,
+      "asrLanguageId": "de",
+      "asrModel": "Whisper large-v3",
+      "asrModelSha256": "e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb",
+      "asrScriptPrompt": null,
+      "asrTemperature": 0,
+      "asrPreviousText": false,
+      "asrBeamSize": 1,
+      "asrDevice": "cuda",
+      "asrComputeType": "float16",
+      "wordCues": [
+        {
+          "at": 0.18,
+          "end": 0.24,
+          "charIndex": 0,
+          "word": "Was"
+        },
+        {
+          "at": 0.24,
+          "end": 0.52,
+          "charIndex": 4,
+          "word": "stehen"
+        },
+        {
+          "at": 0.52,
+          "end": 0.64,
+          "charIndex": 11,
+          "word": "Sie"
+        },
+        {
+          "at": 0.64,
+          "end": 0.78,
+          "charIndex": 15,
+          "word": "so"
+        },
+        {
+          "at": 0.78,
+          "end": 1.3,
+          "charIndex": 18,
+          "word": "tadellos"
+        },
+        {
+          "at": 1.3,
+          "end": 1.46,
+          "charIndex": 27,
+          "word": "da"
+        },
+        {
+          "at": 1.54,
+          "end": 1.94,
+          "charIndex": 32,
+          "word": "Raus"
+        }
+      ],
+      "review": {
+        "listener": "assistant",
+        "completeFile": true,
+        "encodedSha256": "2df65727fbcb3b2d2e6cadf60c242e86857bf8a5d066819f55f3ab9a0b425579",
+        "finding": "German line and character delivery checked through the last syllable. No audible clipping or extra words.",
+        "humanListening": false
+      },
+      "approval": {
+        "status": "user-approved",
+        "date": "2026-12-20",
+        "scope": "Same-profile Secret Tunnel retakes of affected Schalter dialogue",
+        "listeningConfirmed": false
+      }
     },
     {
       "clipId": "knick-phone-last-warning",

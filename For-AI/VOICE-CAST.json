@@ -5995,5 +5995,635 @@
       "retiredOn": "2026-10-11",
       "reason": "Unselected Germany Simulator legacy/duplicate profile; source identity and generated takes preserved."
     }
-  ]
+  ],
+  "counterRetakes": {
+    "amt-brunhilde-knick": {
+      "knick-phone-reaction-2": {
+        "sha256": "b870349deecfa0eff56094fcba64d361ce4c06d57ece0505c137725e5909d37d",
+        "receiptSha256": "980ac6edd5359057bcf616d6d05ff73d342a2ad1c17c157b9b93f69399123791"
+      },
+      "knick-phone-warning-1": {
+        "sha256": "9202c3aeb6ecb04912a65ee5b1aa5337912813bec17cff29051f40343815fc11",
+        "receiptSha256": "8cb60708f6d6237abd2d2d8927e59bfefaceca05677621e977f358778cf70b02"
+      },
+      "knick-phone-warning-2": {
+        "sha256": "393ae6029b3290c7e9ecc7e740596f03d833ba15ed7e3cdea0b1febc0bdb4697",
+        "receiptSha256": "f75b51a7a94d64def9f6a46e638cb8db537568899064edf738c40dffc03bbf3d"
+      },
+      "knick-registration-address": {
+        "sha256": "44beda87fa05e004352d51f2432de9e665403c9625d02e0b580e8d136e3a9059",
+        "receiptSha256": "c6567451fd233f07429045dfdb1db1ec2f0e0184b743fbd4f6ad59d3fd82273e"
+      },
+      "knick-registration-addressfix-reply-1": {
+        "sha256": "857a362b52b3bba9209fc0f524ebaa997f86c604e809b4b56dcf807fc3f71219",
+        "receiptSha256": "c4286746d2b6a74681c1d9eb21e6301eb66797c46b057cd96fe2a4c1ca73f910"
+      },
+      "knick-registration-appointmentfix-reply-1": {
+        "sha256": "bd846c48f083be4515395f5daf0707bf45a07db4959666d9500f5841038e6e2c",
+        "receiptSha256": "1628e435daff00b3cbbdf1ace76c9b6e2c5b0b611e54ff2ddfc87aa809b8d6c6"
+      },
+      "knick-registration-civilstatus-reply-1": {
+        "sha256": "212218b3c6458dea4be11116cc8459d3115a7ba94bb9869aa7c3146eeaaf8a06",
+        "receiptSha256": "b2929c5a6b6efd6630319293a22363aa58d560fffea14bb1eee8d99c7540d77c"
+      },
+      "knick-registration-dossierfix": {
+        "sha256": "59d256d9af80c4e449a5bcbf4f8b1c0fe528971abee36245c4b5efcafef15f5d",
+        "receiptSha256": "41aa84cb9ab35fa6eafbfb2c61cf28e9720b3e49b649b329b4780f67da5eb4c8"
+      },
+      "knick-registration-final-reply-1": {
+        "sha256": "08334a05e203235e6f31d8462c4c91feee43fbaee523df9b8dccfbb2978be322",
+        "receiptSha256": "4ffcdbb6a1a771cb704b9d3d303180bb869db9414996258db65b5895e1e4e980"
+      },
+      "knick-registration-identity-reply-1": {
+        "sha256": "9306fb6bc34a300878509b1ac17d9ffab4bd9f5d463bfac2ef9161db592d0c42",
+        "receiptSha256": "b30338e127c89e23a05ed44b1a0dbd54b66a20347cf4577375cef68fbba7477b"
+      },
+      "knick-registration-landlord-reply-2": {
+        "sha256": "a15bdda8b8a25fc21584e170ed934b9114dafe207b4883fca48c7e36de651214",
+        "receiptSha256": "ebec8ec99f0a36a883db2fa870ff1278a6257959e50a4df63d72286fa66630f2"
+      },
+      "knick-registration-movein-reply-2": {
+        "sha256": "bf552cfdf57996fcc7d62103e212a60e75b20bbbbdbcd32e766dcd3f429b421f",
+        "receiptSha256": "d68ec995ee022a4a04be57038d7330a41ffd82fea2f351b790f2b8e0dd63e76f"
+      },
+      "knick-registration-namefix-reply-2": {
+        "sha256": "80e1bda4fd606a640d44c4cf7271f6a4745ffc8948cf4fb382409c041eb2b748",
+        "receiptSha256": "262fc387d62be3a1323aaefd098c5fb8e96c8dd5f7c60012e4c5d790ec79e96d"
+      },
+      "knick-registration-originals-reply-2": {
+        "sha256": "6cfe78a84336c270b6fa67b7725c4787cdfffb3c5cc74e08c12331338d74aa04",
+        "receiptSha256": "3c1c34709a7994dcfbfa59a04e8736d7ede1622639a8fcaed365aa20f24dcf23"
+      },
+      "knick-registration-owner-reply-1": {
+        "sha256": "0920b19ed15053b825ccd4e42edce3adcc74c0496cbeeec23becdf074dccbe2b",
+        "receiptSha256": "c579e71258b215afe22574a77148fa6c33430d891af596949485c72c9f4c6868"
+      },
+      "knick-registration-ownerfix-reply-2": {
+        "sha256": "63a8fe49406e2a45c156902654192d798b75bac0d3743ad9be899d0627ed6d28",
+        "receiptSha256": "1c72fbaf3d11e8eb33a526a4e3ac847869736d3f3240994828a1d9bc2f9588f8"
+      },
+      "knick-registration-presencefix-reply-2": {
+        "sha256": "4618aee4471b9f20f2688f38fe6b25bb1a010a700861a35604645bbef08824b7",
+        "receiptSha256": "4da52d83e4cf9f9ce5525f9bf0a4561c4adaf443173082c36fbef1c7f325f53d"
+      },
+      "knick-registration-presencefix": {
+        "sha256": "083eead57db5d5a714bd5f76e5126b250f118124227e1c11c2f95336177246e0",
+        "receiptSha256": "51421d7f16bbcecd401a763d0c9a72248d225a2b601f822335daafa384186aa4"
+      },
+      "knick-registration-previous": {
+        "sha256": "12d7cbdddc9534882fc07be0adf45ea15232f985e7ad342843f096344fd636f8",
+        "receiptSha256": "2d8bfd0c52c9566e9e67a4c210cce6719c58fe92c71dd20a788af21cabe92d54"
+      },
+      "knick-registration-previousfix-reply-1": {
+        "sha256": "796da2f642028400f7bd929f0c16ddf4ff3dd6b88aa6090096724e4adb1c32da",
+        "receiptSha256": "830d22b49d8b3a32a27fb2a529e244642520e80eed4a277045e90fbbca46803b"
+      },
+      "knick-registration-residencefix-reply-1": {
+        "sha256": "b07517711f815e8f38115f819e633b7f176f19e7353dd1afd04aabd4c2c35060",
+        "receiptSha256": "859d5e5ba88798260bcec7ad1868c292976cfb216643e5974add0f61c2b201cf"
+      },
+      "knick-registration-reviewfix-reply-1": {
+        "sha256": "d2d0c475e580948cd6477c8b188aeb02cb52103dbdc7b37a5969cc1cc9c15fd7",
+        "receiptSha256": "65593fc6a42593663234ec417b4ff13b8250c83fc5b153517f6092ab9d259136"
+      },
+      "knick-registration-providerfix-reply-2": {
+        "sha256": "1dc348c9f3a27362fa2bf08e6aaa4ed5faf9d296d66962df25a3a80e1bfb3c69",
+        "receiptSha256": "362d0f0f2a86c466a02ea011281b8d99c8df27faf07f2fc2229d7ab574162397"
+      },
+      "knick-registration-identityfix-reply-2": {
+        "sha256": "9aa6b8eceb619315b8b253f316bd5fdf06a749d6f23e08b7e7379ae306420839",
+        "receiptSha256": "ff8e3191da52896af19cfa23e4c68b3851e2f0ef5830e5fed28afd9f87f45ec3"
+      },
+      "knick-registration-printerfix": {
+        "sha256": "d9f071cbff85672e10a9fce0f1971916f87502b172cd9162fc7ad852fe6ae190",
+        "receiptSha256": "de0674c1fcad4d0600984064def5a5f3aa93e999d8ca6a2c221957df13be25f9"
+      },
+      "knick-registration-withheldrecord-reply-2": {
+        "sha256": "908e48f81c1bb2445d0047cc2b28b7a636ea8549d18585239963ad81de8b37b5",
+        "receiptSha256": "bb91338e8a1d9c714c76db7e071cf3e0d3c3b92d5b005ccc282bb0615f46e6c3"
+      },
+      "knick-registration-presence-reply-1": {
+        "sha256": "2bdaf073c5a6503c1cb29a2aefe3109ac0eed422b146c7c5cd8c2779dee573ab",
+        "receiptSha256": "5c86f0ee323df234c232b4802364dead7302e37940887fbcf517790ff55b6afc"
+      },
+      "knick-registration-providersignature-reply-2": {
+        "sha256": "97d063b3909a25f92d3628c04b89101aedf479d01bf54537efdbb8316dfeb579",
+        "receiptSha256": "760823166935fe40bf0299f24ac356a8e2b336f3aa34910ae90d4d466d18be43"
+      },
+      "knick-registration-identityfix-reply-1": {
+        "sha256": "5fe663feb380bf8742679ec59f100051e2dccbeb443bca6dd49cffb192e70209",
+        "receiptSha256": "361d0a5168735d44cc8f768068be4f511223b0c77af652a66eebdf11455c77eb"
+      },
+      "knick-registration-presence-reply-2": {
+        "sha256": "6da08e1a7656be03d061b8e193c06828c7b271b532694889ec88d65044126bea",
+        "receiptSha256": "def5893c606afe17e45bfd3d7acd628edcfac23bf895d269d79af27c1e83a0c0"
+      },
+      "knick-registration-chronologyfix-reply-1": {
+        "sha256": "739e000f659e9f66af614b73244a6fcfee7f7aea41368aa67701d55faa65d639",
+        "receiptSha256": "ef6b4dd4b2cf82665295e52fcaf8cee6edbd9c95e8a3acaff5fd245767301b21"
+      },
+      "knick-registration-civilstatus-reply-2": {
+        "sha256": "85b85d5a2cecf52a128dba53d7a573d7a0a5ff5568d14a3309ea25714fc0b982",
+        "receiptSha256": "270ae5b1178943a1eb1e89c068f4cf67db772e98ca3815b262e237f77a31b9b1"
+      },
+      "knick-phone-dismissal": {
+        "sha256": "2df65727fbcb3b2d2e6cadf60c242e86857bf8a5d066819f55f3ab9a0b425579",
+        "receiptSha256": "fa5422968321db577a582a7a68613ba49de92b804a67f1f7c3c2cd61aec27ab1"
+      },
+      "knick-registration-residencedetails-reply-2": {
+        "sha256": "601cd64ada71cfc329349563cb58ccb3b60e2bfb46fd53c6fca03b4173c1a007",
+        "receiptSha256": "7f3202a7708a733f988ab3d121ac70d3836c3887fb7bf5ad1fa88c4fc2a7da8c"
+      },
+      "knick-registration-residence-reply-2": {
+        "sha256": "7418ae572686050fa770955f7e7ae622814bec76fc4de14e9640d46b2af00438",
+        "receiptSha256": "bfcf279c3ff2aa4349373caf4dd4ec2a99bceaf03e22f27ae198c0255b633da8"
+      },
+      "knick-registration-registrationsignaturefix-reply-2": {
+        "sha256": "41e1d0a1ba4c7ba29ad67fb93dcaad62637923d2b8fc96e366617ffb33690e1f",
+        "receiptSha256": "f86cc204904f1874c19aca8b2906414f3b6473ae34ea602b1ff97de83fbc00ed"
+      },
+      "knick-registration-confirmation-reply-2": {
+        "sha256": "939ee6883c4e428a86b70f55b506c3ddf0bd9bc13a6d02cbf947ca1ccce514ca",
+        "receiptSha256": "2e79669036ed36d812dea706f67ec5f4c925e43c62900c1fd2568ba5d52d3443"
+      },
+      "knick-registration-withheldreturn-reply-1": {
+        "sha256": "227974fe43b3429fea7eac260b0ff7754069fe612b5de1770503c96c54b43147",
+        "receiptSha256": "768f63691d06f6cb78c861d14bf40a07da14ab93474fe7ccd218c7ceb34288e6"
+      },
+      "knick-registration-appointmentfix": {
+        "sha256": "7ff0f876008b5313f96e1af5d086a4dabc00e2e810fcdad804f464ed2f31a28e",
+        "receiptSha256": "b446cf0e99fdbb94ef5b3416d6994c551ce299f5f3ffcc8ce654aabdabfa7fa9"
+      },
+      "knick-registration-residence-reply-1": {
+        "sha256": "6eccde5615ba3a0483aa4462fd7d8755df9d2db73c52e8dd6ee65be262d61685",
+        "receiptSha256": "09ed339bb740101cdf946ee0b744099913d9cc101d637e2af02cd8d27dca12ca"
+      },
+      "knick-registration-dates-reply-1": {
+        "sha256": "f0e3b3d5c2b63680db5431d2fd051b414809965c2c5724949a329e4779ba90bf",
+        "receiptSha256": "6b67574384b69d06c005339016aa8b434bbee173bc808747e1e0677435fa6841"
+      },
+      "knick-phone-reaction-4": {
+        "sha256": "fa240f6ac1f590602cb52cce4fc68203b01807b718ad3c3f78cdce28f11d0eb7",
+        "receiptSha256": "0367b20cd467ed7377e8bde910dbd4d61dc0d7b13cc748bc1cdb87ef1533de4c"
+      },
+      "knick-registration-originalsfix-reply-1": {
+        "sha256": "29e5322be9f7c867beaf3be3727a6f3b64654d40c9ee18c68b67eab3e0dff897",
+        "receiptSha256": "cb5b2b394bf9a09965ccafbacf7056124393fbe1ea96befbcef114fb2298a46a"
+      },
+      "knick-outburst-2": {
+        "sha256": "fc513299ac59f6941c0e7e663a2d55b204390270b09378b8b12e00eb2780a79c",
+        "receiptSha256": "23972edb0365de61bcb7e6df8689ebf8d7f25c95abe398dd38a9f7c29faf98e7"
+      },
+      "knick-registration-chronologyfix-reply-2": {
+        "sha256": "f371deb67a55836a61a13bd6afc83b4e074c7805bc09162e7da5338f6b0cc55b",
+        "receiptSha256": "a3f07117eb7832431ed9341dd0bde5e57ec601800992c13b2bf8ed2dc4ab7973"
+      },
+      "knick-registration-registrationsignaturefix": {
+        "sha256": "2b3309b4f794436ae67979cbd828c55886483298185205477b586eafd4949174",
+        "receiptSha256": "dc5125d98018513b49fe03c38295e8efef4815553e64a73c70cb8f9bb74689de"
+      },
+      "knick-registration-providersignature": {
+        "sha256": "53efc97010031ba670e18d66fc1add6b74a8679d42527fb4a6203d05d621772b",
+        "receiptSha256": "3864e99ca90f3d4e836d1c7b9426a0f1b58100dc36b8bf1b3455581e70f8d64e"
+      },
+      "knick-registration-chronologyfix": {
+        "sha256": "e24dd54437d5f51be0468eb24db20bceb2649b237cabe7b94ccaea00398d71fb",
+        "receiptSha256": "b07ce5741293a5bb90f3f6437f88eafd0fb0aa80195c50dfc3caa825f3754036"
+      },
+      "knick-registration-withheldreportfix-reply-2": {
+        "sha256": "636682124b7feb19ca8a3beb5bf69726263c1c598e9171ee83d43f0d93e29ec9",
+        "receiptSha256": "ff16992b977e6a3b9b294a2eb609372a69bb5de8531c44bd733ef9162f681ebe"
+      },
+      "knick-registration-printer": {
+        "sha256": "8767fc9f6f56d25fe18c27a67cdb3fd90e437077b4968fa026860ded5fd85b57",
+        "receiptSha256": "50ebea4d52330432c354b1b84b95f15e96cfec9ce0d7a59de78292c1e2f30baa"
+      },
+      "knick-registration-withheldreturn-reply-2": {
+        "sha256": "8e33658401780d7d1b2ab9fe4c2178a95545ee99896394f2a9a4d0d254258f3e",
+        "receiptSha256": "0801ee061c598a3986f8e83dbeba039e26828e2481fd547f57ce36d34704b6ad"
+      },
+      "knick-registration-originalsfix": {
+        "sha256": "10b7d9ccdd30a8dbb8adf4c1c386b3687f5d5c1bc049ebc185c3dd1c9c3586bd",
+        "receiptSha256": "c4422d007cb545d9672e29c13c54558d60f699d2b5a98b116ffb91bf56884420"
+      },
+      "knick-registration-datesfix": {
+        "sha256": "8208c6ffababf2f20b9c3993b49ff0f31dc95e2e78f922c955294568f3d2d9bb",
+        "receiptSha256": "11035410328fb13bf2b4c2fff9ce3502f49ad67c828e1a9ad0298fa530597efd"
+      },
+      "knick-registration-registrationsignature": {
+        "sha256": "d30c8a1bda43fc6e6e641fddab40ae20bf025edaca86f95f8ea09ac24d3a0197",
+        "receiptSha256": "13714a41e18b5b5bc52dfdac7cb60419b10b5829214eebe838dd5c559f7742ba"
+      },
+      "knick-registration-landlordfix-reply-1": {
+        "sha256": "cc19980622900315dd0f75a8facbdf2cc3e487f4a1d34106007de10964edeba6",
+        "receiptSha256": "52f61d8ff5d1666131ed8d532919c2b720a835ceb76673cadc77658dc5241b5e"
+      },
+      "knick-registration-presencefix-reply-1": {
+        "sha256": "d3370be05c6d309b6ab1ba2240ba7b5ff738ad1022b02bdf26e964e2d6035bb8",
+        "receiptSha256": "92c012578b12d20449bcc403535d00865f466db3cfe530c2c42111d43c77505e"
+      },
+      "knick-registration-review-reply-2": {
+        "sha256": "12476379eede03445d1ea9a6549cc37dd62add355976a50588d9876dd92defea",
+        "receiptSha256": "c6ee42c90e0b88d3597ef8be3bb899c1dffa988cbccb459ab0021b4a1f6e99c4"
+      },
+      "knick-registration-final": {
+        "sha256": "51d4de68fad4c0d67321e346931bb3fd4224a3ae11bea3e174ffafdac2af7f2a",
+        "receiptSha256": "664b06509de2740e5983e3919dc157cca22242e76f145baa9906a3fc1987d96d"
+      },
+      "knick-registration-withheldlookup": {
+        "sha256": "e9bea4d4b52f53d16a0afd499f14f233286971b6e2a55de4ae7fec967c0dd705",
+        "receiptSha256": "bfb8bf01f53f87a9df39678c00337529326e812c094d031dfb1abae62b57f009"
+      },
+      "knick-registration-address-reply-2": {
+        "sha256": "a3169167e671bc3fed7644980ceea488def84b55c27bfe4e4dc6c129798093c4",
+        "receiptSha256": "03a9d00acbe73133e659a0b2ee9d3a628a5a71e2588d9032c03fafda2b803df9"
+      },
+      "knick-registration-provider-reply-1": {
+        "sha256": "b19edcdee2722b2189107137465b0913a185c1d3e9ae1e0731754a99fdaff674",
+        "receiptSha256": "807eca0110b8b5562c4794d6ca34205028aedf6c7eb878119c6799dbeeedf7f1"
+      },
+      "knick-registration-residencefix-reply-2": {
+        "sha256": "2f3e6470a9748f067fae4629f140b2478cd88c2ee41e9b8ab9b331f8d5c5fbc9",
+        "receiptSha256": "b540870b0735dd28853143d961dc94c2b7e3af3e7507b3a193fac368804afbef"
+      },
+      "knick-registration-previousfix": {
+        "sha256": "059ca68165a5d9c6b4ad1b6de96e98840befd32851fa9a9a7871857bbfa93d58",
+        "receiptSha256": "64b51787b74fc16e295410cf7380dcff8a6fbe9c0069fb8a03e2ebc411044e79"
+      },
+      "knick-registration-movein": {
+        "sha256": "dd7ab6723c05dbb40224bd3ec3401125cfac7d7fe82802ca5cd886b42cdb5361",
+        "receiptSha256": "fd23474dfd18978d93ca9118092cf3bec0169745f0368d5579e624a87f9de4bb"
+      },
+      "knick-registration-deadlinefix-reply-2": {
+        "sha256": "72fb487c63cd4e221970b62784036245fd6b017f084bfe0be28c01368ccf200b",
+        "receiptSha256": "247845acffa4335d8b247b04e59952d83d5afc49f4eeac291ae2f696e7f2a2df"
+      },
+      "knick-registration-originalsfix-reply-2": {
+        "sha256": "62104f5abcb2b6b0f3300009e719c5501e1a46a4665173979f05d3feedaec997",
+        "receiptSha256": "92d3039bbbffd1ccdcdd6b8249f46e188c4a12f8809157d3af3ca70d0b068d0b"
+      },
+      "knick-registration-withheldreportfix-reply-1": {
+        "sha256": "35d5261d234ccbd42b1f87b443eb16a2375ae5f4a4c0c5dacca865c31a6a64fb",
+        "receiptSha256": "39a100277ed06593b0d048c50949122213517b42e4af3f8f8b45274bb44656de"
+      },
+      "knick-registration-review": {
+        "sha256": "894941f54fdda98e1c2a112a45217adbf5f61e682d905796cbfe42e7eebea82a",
+        "receiptSha256": "37a34ac543336e0209f23747cc63e9ce4686c6f464f1ed2f5a378d73f3ada13f"
+      },
+      "knick-registration-landlord-reply-1": {
+        "sha256": "8738e4dd0742f7f9f11353d262b9fb008981398a51273702888f01a24a79b33a",
+        "receiptSha256": "6c5f7469046e6e45efa6557e0ba5f7cef8261caeb7882271850a24e0f3cb6ee7"
+      },
+      "knick-registration-withheldreportfix": {
+        "sha256": "3d6f05211506ca888db821f5e9f8991e4554ba7ba80e95d10108966f702932c7",
+        "receiptSha256": "d5268dfc404b37fd2b8b9bb152d8c2e2a953a81279db2e49f255ea31022553f2"
+      },
+      "knick-registration-providersignature-reply-1": {
+        "sha256": "7f166116797ea413578b2226dcd1f9c9aa1a510668f9f34e4195f8da0b3c38ae",
+        "receiptSha256": "e44371a7191d25e1657e4c5fd521e98960936911a6604e86cb7aa969039cfa04"
+      },
+      "knick-registration-withheldlookup-reply-1": {
+        "sha256": "6947aeae759c63749b213d4d0f48ad852b13c7d869be68469b7c1955123d9f62",
+        "receiptSha256": "539055ab6d077cd551343371f5fbda71a3ae2f818ff1a950c3d217832fb543cf"
+      },
+      "knick-registration-civilstatusfix-reply-1": {
+        "sha256": "2da2725768d503e200c356d6fa2428c7af3e7579660e2eb02301d310a1e72811",
+        "receiptSha256": "0e4cb02e8175857ca883991376b29855f5dd28c3ec44254fd8507697e2c85902"
+      },
+      "knick-registration-provider-reply-2": {
+        "sha256": "dec8abe8f3a53fa4868c46f30d13121cea99097e48f7a7287d440dee5f49ae90",
+        "receiptSha256": "8621f8fc15733cf66852d3c6b52978d018fe0a9c4576e5137797debb73618cc1"
+      },
+      "knick-registration-ownerfix": {
+        "sha256": "f32972b0e1528cf2774e1626aadd7c5de117a53ee181dfd0b33ed78e1a191b02",
+        "receiptSha256": "54054dc57326df3a03c91d466667ba32dd8a5dcdb7bf1649c5140cfde5467113"
+      },
+      "knick-registration-deadline": {
+        "sha256": "1969a0a0d361342f1fad594801a09d7fd52654fbcf4e0442221d44efa406fd60",
+        "receiptSha256": "ab51d302979ef373c21aa81945cbcf4835f881aa28e4126d72efa3191185f72f"
+      },
+      "knick-registration-residencefix": {
+        "sha256": "28d2eb360b565bbaa6df570c1ce6b79bf6119b2d21f919bfdda6cfc890d9eafc",
+        "receiptSha256": "dfef30662bf80bbfe76b6463d295d63af6bd2c2d9a88e25ad594edaec758eaa4"
+      },
+      "knick-registration-addressfix-reply-2": {
+        "sha256": "a4aece7f819dd8a458b022b74d232b7368ff5c931c0adc868cd5eecda8ed5ad6",
+        "receiptSha256": "4f0312ccd0bce53fa1dbca35861d5f43c65a05406ac53570206d4ddf8b8b6cca"
+      },
+      "knick-registration-withheldrecord-reply-1": {
+        "sha256": "530711c440dc22d01313d8109b0bf8eaad1258989a78a881301a4924a2c71749",
+        "receiptSha256": "0eb8e8393618067a28fe51509a584c20947ba4793d2fb5b4d0d31aece91f8954"
+      },
+      "knick-registration-reviewfix-reply-2": {
+        "sha256": "5d098d83738e778d4651c248e83c3759d1d96e27f34fc0f2f5c05a10b4b18304",
+        "receiptSha256": "1dac4159da32c29c4e333efb67399308bca57ec7e70d3daa3df6b21fbe1e812a"
+      },
+      "knick-registration-chronology": {
+        "sha256": "61a227644ee1e222239af6007e9e4d069a9155fc5c6be589f8c3c0bb806bbdad",
+        "receiptSha256": "caafc301ef587d15c91aa0611051ca11eee664b241a8f06c4747b72e6f733692"
+      },
+      "knick-registration-deadline-reply-2": {
+        "sha256": "c01f6680b94832b5c60854e9666c509b6cb690e5b9359467e1a7126cb95199af",
+        "receiptSha256": "e0ac3927c2aa7dc3a89eb2d91d196fc6606c4ab6fcb69ae51d6a7410b1555a3d"
+      },
+      "knick-registration-datesfix-reply-2": {
+        "sha256": "5557efc84b60c5f645d88d129b1f3f74b0e1eb4345fffebada516c66e8165f77",
+        "receiptSha256": "1a5842c9cc7790877079e707456120849e6442f43dd1d27fca0c7863a43cd2a7"
+      },
+      "knick-registration-dossier-reply-2": {
+        "sha256": "d0190daed3eab77a3994b999ed7b2c6c5ea6c0131b04bf35877529b201339946",
+        "receiptSha256": "677b686eeea69a222cd7c33b001d722bbf444de48accb8cbe716a3a6b5e25756"
+      },
+      "knick-registration-confirmation-reply-1": {
+        "sha256": "ee238cf8e681399c0261db1a04d222b670ace12a426f4f667411b1533d66d9a1",
+        "receiptSha256": "de817e002b4173547b96cea4e5148bad4b7831b630c67be6623ccc1b6f172ddd"
+      },
+      "knick-registration-dossierfix-reply-1": {
+        "sha256": "ffa43d21c90c1a25f97d0bba8c76276e8b501acf0d99b0607d0097d4e7f4cf3b",
+        "receiptSha256": "5ad2acfdc7fc4fc5fa4b627db3005349bc94517604c65048c72953d54bd37079"
+      },
+      "knick-registration-printerfix-reply-2": {
+        "sha256": "12aefed0cab624eb744161f639900ad9d86a2f75db18e892daf6a5b1d9aa27bb",
+        "receiptSha256": "32a00a74d59c9fff315971ed2d010ce239d55530b02560ddf829edd763970dff"
+      },
+      "knick-registration-originals-reply-1": {
+        "sha256": "75a5a47b165145146eed795f28a2c6cd9fc37025d6dcfbf7aee6bf4f7b96988e",
+        "receiptSha256": "617b2f972a88dae9f9e83c43e48a881b4cf3c51c1f5ae1f518c8cec6684add79"
+      },
+      "knick-registration-namefix-reply-1": {
+        "sha256": "e40b8148fd519e8f31f2f6ed3278dbdde96116bb0697310f6ee4537818f3bc64",
+        "receiptSha256": "6a6c09b8bb010ff9efa4a9c99f70b700c65df0a72fd7a49e648b580ee2a02309"
+      },
+      "knick-registration-dossier": {
+        "sha256": "5fd7f3a5498b57d9a5a5d8fb5d59ae6674d91444e4c69898f2da9cd6ba14de82",
+        "receiptSha256": "c152225567194c1c652b1ddf572a7e1c25f32794059da0756aae8e6c6436e229"
+      },
+      "knick-registration-moveinfix-reply-2": {
+        "sha256": "8eb78a49d4372a04cad66a2f04765938034d936b7e5326ae400a7f669aac42bf",
+        "receiptSha256": "1b5ea3d4e571e684eb7e3fa618877812607fd2d8bc0429b10dd2c085b8669f38"
+      },
+      "knick-registration-providersignaturefix-reply-1": {
+        "sha256": "de1ab3887e205d5b85a2b39d83deeced73bc811ecc7f397c9558d42c879bcf66",
+        "receiptSha256": "310597cf071087808a454c487ed2c230465fdf71ad0c8531019791bd63ff8f13"
+      },
+      "knick-registration-appointment": {
+        "sha256": "d317a3016bfa45015ad4d78ac00cb731157d0530a817e31c551e2b6393007df3",
+        "receiptSha256": "7b497fd71d67274c6c89e6544c349e1f4d37a2ec4eb4ccbbe34656af93754057"
+      },
+      "knick-registration-residentsfix": {
+        "sha256": "3962e3e84a3998aaa1112ca9cd918275318a02568f9e8037934e8b1af5a9de9a",
+        "receiptSha256": "3460212c87e23dd852c2f5dfb8c92818938dfe49390ac9faa54f32680b73f164"
+      },
+      "knick-outburst-3": {
+        "sha256": "f62f7f8a93242cce81745c5ac3e1356d8ad9434775b7cf7a10c043b371701002",
+        "receiptSha256": "a6e6d43cc6df1b7e8e99ed504bcb0c37dacda90a7935dd8cb6285b1db11f18a1"
+      },
+      "knick-registration-withheldreport-reply-1": {
+        "sha256": "4a06c08ed92f9b3c1fbe74f82758952aedc6eb9dc3749230502ffc4496b04ec7",
+        "receiptSha256": "872dda5151626e4b8b5703b7a621b2dcc659f4cc8255f1fe017dd69ed3d71cf7"
+      },
+      "knick-registration-printer-reply-2": {
+        "sha256": "33b044dee64979c4e9c6d8af67fa13830c640ef17aab7d82115375804cc27b10",
+        "receiptSha256": "e64fd81018152fae5770dd59878154151d5cba225e2196bf092ef5d2ae41c413"
+      },
+      "knick-registration-providersignaturefix": {
+        "sha256": "f75a463906bff1520ab359329e39a57dcaac7263e36c236282feb2e436aa8641",
+        "receiptSha256": "67bc49155c9e98c3dc6c1707ede7b830db38171949fc9d14ebeeb621e9c9aee1"
+      },
+      "knick-registration-registrationsignature-reply-1": {
+        "sha256": "a6f711c32da3df67df496908750df35a374c865c9c7f1ed008d52e0aa7b7cdc2",
+        "receiptSha256": "0c69e7b472933cb002d14c05a1fd39b41a3f609e6fe02245cebd7389cbd80c74"
+      },
+      "knick-registration-ownerfix-reply-1": {
+        "sha256": "01217544e78360010733a0a631c3e7b67da703ccc8b86837c90f22793025c7d8",
+        "receiptSha256": "65c62b3266fe2a080fad12f62ab2b1b8e64b1ec740a222da46e9f6c5b01c86c6"
+      }
+    },
+    "spieler-hans-peter-mustermann": {
+      "player-registration-dossierfix-1": {
+        "sha256": "16922398a4a87d27cb9020c43a5fd0e4ec2f88287053d642e81520b41a24c7f4",
+        "receiptSha256": "1d15c3c184782de299b7e5d754a833399f2cf75f71d21dfdd54ab161c0c6bd5f"
+      },
+      "player-registration-dossierfix-2": {
+        "sha256": "e8906899f5d87112b76d966f5ef300aab2b50e040f2d0a8f6e6b1c5b2382d1f5",
+        "receiptSha256": "01e84e3f33421c1f2daefe59b764d2f965cc22c15eda5cf40493ec0a5b556ba7"
+      },
+      "player-registration-final-2": {
+        "sha256": "36f3bfa6b73d52b4a4854a1e2d82bb153b8b57dd0485da37a253e8ae1979720b",
+        "receiptSha256": "7f9fe21dd044f4feab3f7abb044ab142b717523f6ca79406baefa643d8b314a4"
+      },
+      "player-registration-originals-1": {
+        "sha256": "434d4cb7ed413e1b2734e4996a059e793b49628309400608751ec357066e5fec",
+        "receiptSha256": "1d2923aaebdbdcf832445e6869d18a8a3d3e2f3432049950b2ec1acc956fc4e6"
+      },
+      "player-registration-printer-1": {
+        "sha256": "be4741744aaca36c06a0c5290173b31a201b7902b10520e3fe4e34b70d4b497e",
+        "receiptSha256": "d773e23bf41674078f650e24d6fdeec0481605df85595dc9979bf9b5013621e4"
+      },
+      "player-registration-registrationsignature-2": {
+        "sha256": "c7e2b760a1dbd2dce928095917083a0833cc1beaa3bee48ca26f77da43750f11",
+        "receiptSha256": "8e34b81f9e382bce68e63ee023775a4c341a4dc6cb139cec2d4177466f059d29"
+      },
+      "player-registration-registrationsignaturefix-2": {
+        "sha256": "2699f0e6c88da6ac39ea4c0210363bd68252763dabf75f5956c0bf41416e361b",
+        "receiptSha256": "4145cd9e6da9068a94c116d2688bb7fafb6245141a16ed3c432d3d9ddce11945"
+      },
+      "player-registration-reviewfix-1": {
+        "sha256": "3112dda34b96f211c7f7a0a5df4d224fb3f28d8c4d76060cac736f37dbf864e8",
+        "receiptSha256": "d1651275a52f6439e7bd10f35c0a39a16aa714777cd28ee227a49ac5dcebea6b"
+      },
+      "player-registration-reviewfix-2": {
+        "sha256": "e4cb311cef49673290efcc72dd35467c4e91aa2d06849ee7198e84ac69873c6f",
+        "receiptSha256": "0d69cfc3534055c53b235b91beb78670bbe5f2b1a5bb22730c305669935fade7"
+      },
+      "player-registration-withheldreport-1": {
+        "sha256": "fecb14bab65cc55e983bc22eabab04288958095ee4ae08eecdb917ff31041988",
+        "receiptSha256": "fc4eafa594f0f58186a176299affa6ed275ac697b421627454bdf9d6305d02c1"
+      },
+      "player-registration-withheldreturn-1": {
+        "sha256": "952980ee2f221338653f94718ed71c0d81d68db5c43547a7623d7c41c798dfe8",
+        "receiptSha256": "1139ae5be8e6549931e5b593d58f25c89146e5330d4f6bcc095f3b4a954de31e"
+      },
+      "player-registration-providersignature-1": {
+        "sha256": "ef473b8797c8c9793ddfd8ed1a32519dc763b2c68c18cf134ea61b5e1e809010",
+        "receiptSha256": "0e5b7be5f96b17287e8c223759e8eced646d683bf30b3ed1430c65da35f9308e"
+      },
+      "player-registration-providersignaturefix-1": {
+        "sha256": "2b64532ea9deba9c4fb6836bd9cef11c6fed2b15d424cba2870240f300566237",
+        "receiptSha256": "7d6c3efd319e1824d160fcba84862aa70a7066a53399863eca3089e1233698f7"
+      },
+      "player-registration-presencefix-2": {
+        "sha256": "4b8fc814a766d3677919c3f0c5be9ffcdebcc787be2a325c3bce8874f3a27da4",
+        "receiptSha256": "884164f04061c605031bf3671e06792d5613ba999b3f8f2711fdbf6c08fd0a47"
+      },
+      "player-registration-landlordfix-1": {
+        "sha256": "bc8089b1fd13c2cb9b83b4f71c2e8016a5248c9a70c0a86872796042b756c44d",
+        "receiptSha256": "cb876abf6bc0b87ee8288c61ad6837e52f6e37fbb5b933b9bb2ffcb164b90b90"
+      },
+      "player-registration-confirmation-2": {
+        "sha256": "bf38f2326591ed8cd91382b4c1930075fbaa1d05128728d52ae106818689b9f8",
+        "receiptSha256": "8160c8d7f63a7552be1f330fa3891b03d2abb626d871f64822de59514a0b8d85"
+      },
+      "player-registration-chronologyfix-1": {
+        "sha256": "869ace7856d61e2bb230c0fe29cb871bbd1fc44130f7333f58bef5b0d427b3cb",
+        "receiptSha256": "5623f4aa77a295624426e2f82cd660ee1a1508badccd0b0ac286760ccafd1dd0"
+      },
+      "player-registration-ownerfix-1": {
+        "sha256": "d1552058af2eb606400d76497c82903c430194b41e0847628d7710f3aa028d8e",
+        "receiptSha256": "d8b75f0c816427fc5ab4b2e583fca16c0b9ce19415d3d5018eb5bbe26a1804d2"
+      },
+      "player-registration-owner-1": {
+        "sha256": "4e91f2ac8f149ad7c1dd57dded5fe3b5925fd233a2208ccbc704b2e024c5d051",
+        "receiptSha256": "d66655892d88649d1f4eed33d656c9385bbe4ecaff84a35507bb22f55da064da"
+      },
+      "player-registration-deadlinefix-2": {
+        "sha256": "f08a8a423f3a983e598a44ba35b82800f4d635a365dfd49734e1e9742769865c",
+        "receiptSha256": "f34a1de549f99b259959a3e8f887f0d62ca40d7ac44893f2d3620c075ed1d784"
+      },
+      "player-registration-providersignaturefix-2": {
+        "sha256": "bf6aa64a50e76592d22dc92aee1ac0137d64972e8b74c739c57535462559de5f",
+        "receiptSha256": "50923c5794f2258882ec9df487e56b88a5d2955813d095e3b51d27b7477c856e"
+      },
+      "player-registration-residencefix-2": {
+        "sha256": "104f273f1ff8bbdae09cda8a154427cf058a92e40ad6a8e2617136effd5b43bd",
+        "receiptSha256": "3b9332b8e1e2c7871f875f50d5472fab0a616245d1570055fab5c7dbd0845043"
+      },
+      "player-registration-printerfix-2": {
+        "sha256": "1c1d3053779a86c79bde7e33c43abf13c9eb0fd6d9ab2739be0b202ec1cdc198",
+        "receiptSha256": "e0d18016ad8655355717a2d1d1fad99491376f09f1813d88a4b9639adbe23510"
+      },
+      "player-registration-withheldreportfix-1": {
+        "sha256": "e940740f23e5e89a2d4a287df363db6abfaeb11bb0743d97419dbccd4d4c9fbd",
+        "receiptSha256": "8346e017cab08a4c9f6fb920d4524a464dc461ac6155be3b15ddf34143d18c89"
+      },
+      "player-registration-final-1": {
+        "sha256": "66f1ae7bb951df367d4d9eff0f83088b7bdf75aff4fe7486c4557b7676014f02",
+        "receiptSha256": "5fafaf905e6febb80ea3b592c2bc592116849a30e3c33db573e8e739f151198a"
+      },
+      "player-registration-residents-1": {
+        "sha256": "9221bd82232ab2c1cd9f0f2c4a4148648b1f9a473a81b87169c128b7d239fc01",
+        "receiptSha256": "948d97504a8ed6e3789911aea4e876c58343bed44acb060bbc2c49465f4008ae"
+      },
+      "player-complete": {
+        "sha256": "9d2f06f36dddc241b195c0170384312ca1f3c24e61999acde38529e0ea6d8e6b",
+        "receiptSha256": "9065f4b9bf6a084b7936701ed1f48f160fb55237727b8b67cd28a574e26ff2c7"
+      },
+      "player-registration-landlordfix-2": {
+        "sha256": "d0ca6363d68398ab691440e8a1b51d6e4b73ad1b9415847eaf3941a892478108",
+        "receiptSha256": "72c98687d15b20397fffc4440e7a1e8e0eb12b4f4bea82086071121efc550f14"
+      },
+      "player-registration-residentsfix-2": {
+        "sha256": "ede1c42f4f51c19e3912cea070be5fc51dc8ef660f3facaa0ff9d3bb442fbfcb",
+        "receiptSha256": "c09b9ee57da1ea5e9a22db8bb307c9d8861833b73203896ad1e6bb66ffa19a46"
+      },
+      "player-registration-movein-1": {
+        "sha256": "8180610aaab013f8867560d0af447cb34b5c52a40500db6cd908a76a1908de67",
+        "receiptSha256": "4153cd3604d955cd0d98c75fdf544708b9a14b59edc4a681527a4e48b3e4b27f"
+      },
+      "player-registration-originals-2": {
+        "sha256": "3258da66b4844e1d15dc60ff0baac388116bdb20bd3151e698c122926e1a4ce5",
+        "receiptSha256": "45237342fdc2a81cd6db4724066ac6b8e4e7d6194c395a7a59053f76c633e9f7"
+      },
+      "player-registration-withheldreturn-2": {
+        "sha256": "7a033d644ebbb7ac8cf2bdb5cb6b27ef398006ffa09ab826844da3bfd38e02ff",
+        "receiptSha256": "db260047dea2909ebc160a7441f0bc622b8b7b72fa8cd4eb372106f1f5211eb7"
+      },
+      "player-registration-printerfix-1": {
+        "sha256": "ce6af9f36eab12e3ff16a0be79cc7f9c9ef219cf2b9a16502275352ec4f8e0d9",
+        "receiptSha256": "fa41cd9e9da08d54a6b541b75d26f672b0d16bdb012c1ac337764f163181c56f"
+      },
+      "player-registration-originalsfix-1": {
+        "sha256": "511444680ca4028ec6c1115928ed254b37d6fb985409fd6afcca7879ef3f74bf",
+        "receiptSha256": "cfdac1e25c96028d7c9771a2fe08dbbe784ed1472f9c734a5bbfac206a543e4a"
+      },
+      "player-registration-residencedetails-1": {
+        "sha256": "7fd8d7874a92400ba330844d12cb542f9952c0fa32a19e47e7ce897e86ecd5b5",
+        "receiptSha256": "1c6e15e26cda44854ec4929f5f567e71acc6532ff949951e7b907c3139af9477"
+      },
+      "player-registration-previousfix-1": {
+        "sha256": "100b30e945ac166a6bfe2e7bde65204ecb9c46192ae327a4ceeddea60c6ad616",
+        "receiptSha256": "b58dee7c8d92438c03f190f8f6e10b497324ec8531b7807217dcfc9a2235f62d"
+      },
+      "player-registration-residentsfix-1": {
+        "sha256": "fe554a16d8dbd8a5071a715dc22b2bbfd56dd3ac386b3fae748b29dc27f74212",
+        "receiptSha256": "071f6d2c27af7a8d3c75348d35ce230b0c7585d8f89d8714665ecca7578e6d2a"
+      },
+      "player-registration-addressfix-1": {
+        "sha256": "c54548f0f77f30f375290ddeee5834c67a32c98fa32abc528ee31cb463ad5c90",
+        "receiptSha256": "e105a04d1123381fa5150b5dbd14823f001433f4be66af86f100745ae5ec5890"
+      },
+      "player-registration-landlord-2": {
+        "sha256": "de9ebbd98e702eee7c098d1ee124ba3032804847c332faa2703ed6d3694b5d08",
+        "receiptSha256": "60c49c3b0d25661092f25a97a2ef7804a31f7982e0f25927a15e02d8b349e624"
+      },
+      "player-registration-chronologyfix-2": {
+        "sha256": "70b5947b8a603824addae71f07105426be2617622e1a925a0639a19cf0e41add",
+        "receiptSha256": "65f452ff13a390c88d523ca01417b70d286b0fa9ba3cf5b105aaf3b604cbcb69"
+      },
+      "player-registration-providerfix-2": {
+        "sha256": "0f631f1ba09cf61d62ab61823b57dd029ffc91c43b62ade8b596ccf9f972d343",
+        "receiptSha256": "a413f45b6d16071d74f1714cca176b0262431512b3b64b1f4794395bce6ea592"
+      },
+      "player-registration-dates-1": {
+        "sha256": "e9645e36b07e5f235590eb53f88ffc94bc5532f8d7888bdc0121a95b1739df0b",
+        "receiptSha256": "d283fd92d6f5939261055aed92b9a56de1b6d7340147daa9c4f41ca4c0ffac3a"
+      },
+      "player-registration-previous-1": {
+        "sha256": "37cf191dce3ec65efb17fb0dc89491523a07970be5e999361e7435b3d26b50e2",
+        "receiptSha256": "b352ee75544e5e800d056ee164e97e4ac99d3e0ad6c053bdf0647a11a74c340d"
+      },
+      "player-registration-residencedetails-2": {
+        "sha256": "424a90733410118b40b589514be44dcb8a12a9e3c5753c8a3cf968d91c6ac9d3",
+        "receiptSha256": "0d2bffdc8ae9651e974ad8d02f905aedc802e0decb603b52c424bd16c07a413d"
+      },
+      "player-registration-deadlinefix-1": {
+        "sha256": "465cd048e2844a70a0dc5bfec0cafa767c379964761bcf4aa88d2109cd4d6408",
+        "receiptSha256": "3c3258c23ef78fe3aba8007d53e55a4bc25d375490623ca151011adf53cc05ca"
+      },
+      "player-registration-previous-2": {
+        "sha256": "de401bc604afaa51d89538d6ff67ac1a6f24621eb500edbbe689e6602277de8b",
+        "receiptSha256": "b81be4c5ab3b6c1777af1cc4c3de6481cdda0af1865578d671af0c8d79531694"
+      },
+      "player-registration-appointmentfix-1": {
+        "sha256": "a85b6a03ccd31286686bf1c3b05fe8b5ae12754d591a235032644ee5a850357d",
+        "receiptSha256": "3885e27f8ccc864160770e9015b910173545cc86999d79ce6b10d6f2ff11b817"
+      },
+      "player-registration-namefix-1": {
+        "sha256": "2535db4a60964cd6362b729eff807ffab108bfd99a532e96758ccb8cea203050",
+        "receiptSha256": "66baff6afa8509994da92870643021d15d04e60def70b0823e0a7c503e7e6e8d"
+      },
+      "player-registration-review-1": {
+        "sha256": "2c1939b788c719213eeceef5bd41f00ccc8088e09b485234366f0a4357064bb6",
+        "receiptSha256": "c2fb414bdbf6a1c432b6d35377d22f81bffb043f2c3ae84c6ce68883e7eb805c"
+      },
+      "player-registration-namefix-2": {
+        "sha256": "a364095ee675168b8be465b6147c2c2f3af83037b8f820a1e96f89b2ce25054d",
+        "receiptSha256": "44962186dacba9f9a7916a23ff00d1e873bee513f3239eca25b3516f4613908d"
+      },
+      "player-registration-withheldlookup-2": {
+        "sha256": "6980659c1ffbde937ae17e91aa8e0691e686bfc30abdc76b2619e71db1871769",
+        "receiptSha256": "e87c56d46d48285392720e014ca52930bbdd2dd8450bc7a383b4f9f9c8541742"
+      },
+      "player-registration-previousfix-2": {
+        "sha256": "0d64a96dab1f9832693f0d2912f13f8af6c3edaeb11f32d613b3a3aba5e084cc",
+        "receiptSha256": "954713059ff8e17cb6ee584c38fa1c22686b63891e1c90c9183b0e7be27b0696"
+      },
+      "player-registration-dossier-2": {
+        "sha256": "79b70220067af14f61af3be5389cdde5b3ba9ff5c2572c3cbeafbfd9c28bdf86",
+        "receiptSha256": "91b70d8b017126c1caa5cf5ccec7f1d14ebccc1a3baaaab30c67c1fe320bfd6d"
+      },
+      "player-registration-providersignature-2": {
+        "sha256": "5551ff7a8a5fae86c5d30feec35d99fcaec12126670407d8a1e122c259c6f170",
+        "receiptSha256": "bbca7eeef9d34213e2b433a8d1953b107197f7edd683bc0d5d444485e3122564"
+      },
+      "player-registration-residents-2": {
+        "sha256": "5afb79748d87ec43f1a0bca06195e594a155b1c69591fc8c0e111491b96b37b7",
+        "receiptSha256": "7443d485dc7a8bfe767093404f9f00765f59babf197b663716adf15fab86acb2"
+      },
+      "player-registration-owner-2": {
+        "sha256": "6e4779182786e326c49915627d07cbc6b1fa7ad202299f6cc270d12cb564125f",
+        "receiptSha256": "02a87bd30fb7bd34181782f1c3b94e984d1d1e10f11b784bf7d2ddd03c6d8622"
+      }
+    }
+  }
 }

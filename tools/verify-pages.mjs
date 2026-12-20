@@ -28,6 +28,11 @@ const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
     .map(file=>'assets/vendor/mespeak/2.0.7/'+file),
   ...paintings('assets/characters/closeups'),
   'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
+  'assets/buergeramt/speech/mouth-cues.js',
+  ...['knick/manifest', 'knick/phone-reactions-manifest', 'knick/phone-dismissal-manifest',
+      'player-replies/spieler-hans-peter-mustermann-manifest'].flatMap(name =>
+    JSON.parse(readFileSync('assets/voices/' + name + '.json')).clips
+      .filter(clip => clip.renderer === 'omnivoice-rs').map(clip => clip.file)),
   ...JSON.parse(readFileSync('assets/voices/rasenwache/manifest.json')).clips.map(clip=>clip.file),
   ...paintings('assets/characters/neighbors', '-detail.webp'),
   ...paintings('assets/characters/portraits'), ...paintings('assets/quiz-characters'),

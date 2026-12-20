@@ -17,8 +17,8 @@
     }
   ],
   "hashes": {
-    "For-AI/AUDIO-TEXT-LIBRARY.js": "1f3316b1d28becf703e7ab095d1da6930c235925aca44a41c39c637f0aca8aac",
-    "For-AI/VOICE-CAST.json": "d314521de520604f20126bd73baadf26dace66ddf7f3832c7220b0712fdb00f0",
+    "For-AI/AUDIO-TEXT-LIBRARY.js": "4c9353eeabeadacc8f86eba042b55a3ff272190a86e61ede5b69bc534e0ccd13",
+    "For-AI/VOICE-CAST.json": "788c9c11863d7a9e6fdfd500d8a31a42b32dab22cbeaa034a93599dbcc8e0708",
     "assets/voices/candidate-dialogue/crowd-dietmar-din-norm-01.mp3": "c68845ee898000c8d7278f0f82a619bc4d070f42f267c3e1b2c88c152769b656",
     "assets/voices/candidate-dialogue/crowd-dietmar-din-norm-02.mp3": "436ef92782c4d0e77fdfb9e0509979e5b507b685a74e934d229cb67a7f1478f5",
     "assets/voices/candidate-dialogue/crowd-dietmar-din-norm-03.mp3": "7c03560d40516ed378dd37b550aa118c4044745860d42cce9e72231d3fb1e3b9",

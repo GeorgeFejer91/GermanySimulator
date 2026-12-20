@@ -265,6 +265,6 @@ function createPaintSplat(T,paintGlsl,profileValues,prepare){
  };
 }
 let recordingModule;
-const loadRecording=(path,sha)=>{recordingModule??=import('./buergeramt-lipsync.js?v=20261015-office-mouth-233');return recordingModule.then(m=>m.resolveMouthTrack(path,sha))};
+const loadRecording=(path,sha)=>{recordingModule??=import('./buergeramt-lipsync.js?v=20261220-schalter-retakes');return recordingModule.then(m=>m.resolveMouthTrack(path,sha))};
 global.GermanyAmtLips={createTrack,score,poseAt,mouths,clerkPaintFrame,displayedMouth,displayedMouthFrame,displayedMouthAngle,displayedMouthProfile,setProfiles,installMask,createPaintSplat,loadRecording};
 })(typeof window!=="undefined"?window:globalThis);

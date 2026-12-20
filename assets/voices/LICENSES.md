@@ -1,5 +1,24 @@
 # Thorsten-Voice clips
 
+## Schalter dialogue · 20 December 2026
+
+The 156 replacements in the Knick and player reply manifests use the local
+Secret Tunnel 6 OmniVoice renderer with the same previously selected
+EmoDB-derived Knick and Thorsten-Voice player references described below.
+The specific MP3s are identified by `renderer: omnivoice-rs` and
+`previousSha256`. These supersede the corresponding historical Chatterbox
+receipts only. The existing noncommercial OmniVoice and Boson and Meta
+tokenizer notices apply. The model was k2-fsa/OmniVoice revision
+`c5fdb5ccb189668d56333f77ba2629f4cd7535f4`. No new reference or model
+is distributed. No commercial clearance is asserted.
+
+100 Knick and 56 player files total 14,398,800 bytes and 890.11 seconds.
+The normalized mono 48 kHz, 128 kb/s encodings measure −18.29 to −17.84 LUFS
+and at most −2.26 dBTP. Each has a final encoded German transcription,
+assistant listening review and updated timing. Three model disagreements
+are documented in the [voice protocol](../../For-AI/VOICE-SYNTH-PROTOCOL.md).
+No human listening sign-off is claimed.
+
 ## GS Merz supplied recordings — 20 October 2026
 
 The user explicitly supplied six MP3s from the saved `GS Merz` profile

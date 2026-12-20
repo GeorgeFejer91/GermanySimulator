@@ -1185,3 +1185,35 @@ Heiko native-parts contracts above remain authoritative for their own media.
 Preserve held takes and disagreeing ASR receipts. The final completion gate is
 `node tools/audit-neighbor-punishment-coverage.mjs --with-police`, in addition to
 the curator; incremental authoring checks alone do not prove all 26 files exist.
+
+## Schalter audio retakes · 20 December 2026
+
+The requested Secret Tunnel retakes cover 100 Brunhilde Knick and 56
+Hans-Peter Mustermann recordings. The exact clip IDs, encoded hashes and
+reviewed receipt hashes are in `VOICE-CAST.json` under `counterRetakes`.
+Only those bytes use the local Secret Tunnel 6 OmniVoice renderer with the
+existing saved profiles, references and processing. The Chatterbox default
+and native EOS requirement still apply to the remaining takes. OmniVoice
+generates a fixed frame count. Check it against the completed native
+decode, or the successful Secret Tunnel media export for the four app
+takes. Do not assign a Chatterbox EOS flag. Verify the common levels,
+review, source, speaker and timing against the final MP3 in either case.
+
+The original request concerned recording quality. Intentional phone events,
+interrupted dialogue, captions and triggers retain their existing ownership.
+Each spoken input preserves the words. Two emphasis lines and a printer
+outburst used normal capitalization for synthesis. The deadline line reads
+the section sign as Paragraph. Knick's residence correction uses three full
+sentences processed together. The final choice for each line was listened
+to by the assistant. Human listening and hardware speaker testing are open.
+
+Every encoded MP3 received a German Whisper large-v3 transcription with
+temperature zero, no hints and no previous text. Whole-word and spelled
+controls ran with each model. 153 matched using the existing spoken-word
+comparison. Three independently transcribed encodings carry both readings.
+Whisper medium matched the script for Abschiedsstempel and the singular
+Hauptwohnung. Whisper small matched Eigentümername. Large-v3 returned
+Abschiedstempel, Hauptwohnungen and Eigentümernahme respectively. Keep the
+disagreement and review in the take. These are three specific hashes. New
+recordings must pass their own full review. See `tests/counter-retakes.test.mjs`
+and the existing speech cue and voice consistency suites.
