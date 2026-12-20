@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {installedPlaywright,chromiumExecutable,serveDirectory} from './browser-harness.mjs';
-import {silenceBrowserAudio} from './browser-diagnostics.mjs';
+import {checkStreetBuffer,silenceBrowserAudio} from './browser-diagnostics.mjs';
 
 const voiced=process.argv.includes('--speech');
 const root=process.argv[2]||'output/site',out=voiced?'output/browser-ci/voiced-speakers':'output/browser-ci/speakers';
@@ -154,7 +154,8 @@ try{
     const listener=player.position.clone();listener.y+=1.31;listener.project(lens.camera);
     street={playerFacing:facing(player),speakerFacing:-facing(mesh),listenerX:listener.x,listenerY:listener.y,
       id:id||actor.special||actor.jwdRole||actor.spriteKind||actor.policeVariant,faceY:(1-head.y)/2,x:head.x,
-      pixels:world.width,texture:[texture.width,texture.height],uuid:mesh.uuid,
+      pixels:world.width,pixelHeight:world.height,dpr:devicePixelRatio,
+      pressure:GermanyAssetQueue.pressure,compact:GermanyAssetQueue.compact,texture:[texture.width,texture.height],uuid:mesh.uuid,
       textureId:mesh.material.map.uuid,columns:1/Math.abs(uv.getX(1)-uv.getX(0))};
    }
    const face=document.querySelector('.quiz-portrait-frame canvas');
@@ -217,9 +218,10 @@ try{
   assert.equal(data.filter,'none',label);
   assert.ok(metrics.light>45&&metrics.light<235&&metrics.contrast>10&&metrics.chroma>13&&metrics.edge>1.3,label+' face lost detail or colour');
   if(data.street){
-   const {x,faceY,pixels}=data.street;
+   const {x,faceY,pixels,pixelHeight,dpr,pressure,compact}=data.street;
    const {playerFacing,speakerFacing,listenerX,listenerY}=data.street;
-   assert.ok(pixels>=data.w&&Math.abs(x)<.39&&faceY>.06&&faceY<.48,label+' street framing');
+   checkStreetBuffer({vw:data.w,vh:data.h,dpr,w:pixels,h:pixelHeight,pressure,compact},true);
+   assert.ok(Math.abs(x)<.39&&faceY>.06&&faceY<.48,label+' street framing');
    assert.ok(playerFacing>.999&&speakerFacing>.999,label+' reciprocal bearing');
    assert.ok(Math.abs(listenerX)<.89&&Math.abs(listenerY)<1&&x*listenerX<0,label+' pair framing');
   }

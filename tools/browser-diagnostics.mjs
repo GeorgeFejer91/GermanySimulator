@@ -1,5 +1,16 @@
+import assert from 'node:assert/strict';
 import {appendFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+
+// A slow machine can step down between two conversations. Check both
+// dimensions against the actual tier, including the return to normal play.
+export function checkStreetBuffer({vw,vh,dpr,w,h,compact,pressure},closeup){
+ assert.ok([0,1,2].includes(pressure));
+ const caps=closeup?[compact?820000:2400000,820000,540000]:
+   [compact?540000:1600000,compact?360000:540000,230400];
+ const ratio=Math.min(dpr,closeup?3:1,Math.sqrt(caps[pressure]/(vw*vh)));
+ assert.deepEqual([w,h],[Math.floor(vw*ratio),Math.floor(vh*ratio)]);
+}
 
 export function silenceBrowserAudio() {
   const play = HTMLMediaElement.prototype.play;

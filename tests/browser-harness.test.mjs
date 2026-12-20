@@ -3,10 +3,20 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, writeFileSync, readFileSync, statSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {serveDirectory, runSuite} from '../tools/browser-harness.mjs';
-import {createArtifacts, compactSummary} from '../tools/browser-diagnostics.mjs';
+import {createArtifacts, compactSummary, checkStreetBuffer} from '../tools/browser-diagnostics.mjs';
 
 mkdirSync('output/browser-tool-development', {recursive: true});
 const directory = mkdtempSync(resolve('output/browser-tool-development/unit-'));
+
+test('close-up checks distinguish adaptive rendering from a lost resolution boost', () => {
+  const view = {vw: 960, vh: 640, dpr: 1, compact: true, pressure: 2, w: 900, h: 600};
+  checkStreetBuffer(view, true);
+  assert.throws(() => checkStreetBuffer({...view, h: 599}, true));
+  assert.throws(() => checkStreetBuffer({...view, pressure: 0}, true));
+  assert.throws(() => checkStreetBuffer(view, false));
+  checkStreetBuffer({...view, pressure: 0, w: 960, h: 640}, true);
+  checkStreetBuffer({vw: 1096, vh: 616, dpr: 1.75, compact: false, pressure: 0, w: 1918, h: 1078}, true);
+});
 
 test('static server serves the selected root and closes open connections', async () => {
   writeFileSync(resolve(directory, 'index.html'), '<button>Local fixture</button>');

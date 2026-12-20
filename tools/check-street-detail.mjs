@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {installedPlaywright,chromiumExecutable,serveDirectory} from './browser-harness.mjs';
-import {silenceBrowserAudio} from './browser-diagnostics.mjs';
+import {checkStreetBuffer,silenceBrowserAudio} from './browser-diagnostics.mjs';
 
 const root=process.argv[2]||'output/site',live=process.argv.includes('--live'),before=process.argv.includes('--baseline');
 const out='output/playwright/detail-'+(before?'before':live?'live':'after');
@@ -12,15 +12,6 @@ const {chromium}=installedPlaywright();
 const browser=await chromium.launch({executablePath:chromiumExecutable(chromium),headless:true,
  args:['--mute-audio','--enable-unsafe-swiftshader']});
 const server=live?null:await serveDirectory(root),errors=[],report=[];
-// A slow machine can step down between two conversations. Check both
-// dimensions against the actual tier, including the return to normal play.
-function checkBuffer({vw,vh,dpr,w,h,compact,pressure},closeup){
- assert.ok([0,1,2].includes(pressure));
- const caps=closeup?[compact?820000:2400000,820000,540000]:
-   [compact?540000:1600000,compact?360000:540000,230400];
- const ratio=Math.min(dpr,closeup?3:1,Math.sqrt(caps[pressure]/(vw*vh)));
- assert.deepEqual([w,h],[Math.floor(vw*ratio),Math.floor(vh*ratio)]);
-}
 function readBuffer(){
  const {width:w,height:h}=lens.renderer.domElement;
  const {compact,pressure=0}=GermanyAssetQueue;
@@ -65,7 +56,7 @@ try{
   await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen()});
   await wait(()=>!city.state.modal&&!city.state.dialogue);
   assert.equal(requests.length,0);
-  if(!before)checkBuffer(await page.evaluate(readBuffer),false);
+  if(!before)checkStreetBuffer(await page.evaluate(readBuffer),false);
   for(const role of ['ticket','warning','resident','missing']){
    if(role==='missing')await page.route('**/closeups/**',route=>route.abort());
    await page.evaluate(role=>{
@@ -123,7 +114,7 @@ try{
    await page.screenshot({path:join(out,label+'.png')});
    if(!before){
     assert.ok(data.playerFacing>.999&&data.speakerFacing>.999,label+' reciprocal bearing');
-    checkBuffer(data,true);
+    checkStreetBuffer(data,true);
     if(!mobile&&!data.compact&&!data.pressure)assert.deepEqual([data.w,data.h],[1918,1078]);
     if(role==='missing'){
      assert.equal(data.detail,null);assert.equal(data.cell,mobile||data.compact?144:192);
@@ -148,7 +139,7 @@ try{
    await page.evaluate(()=>{window.resumeGesture?.();city.nextDialogue(true)});
    await wait(()=>!city.state.dialogue&&!city.getConversationActor());
    await wait(()=>lens.camera.zoom<1.04);
-   if(!before)checkBuffer(await page.evaluate(readBuffer),false);
+   if(!before)checkStreetBuffer(await page.evaluate(readBuffer),false);
    assert.ok(await page.evaluate(()=>lens.policePaint.inspect().resources.every(r=>!r.key.startsWith('close-'))));
   }
   await page.close();
