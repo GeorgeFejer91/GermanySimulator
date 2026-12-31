@@ -1,6 +1,6 @@
 import {createStreetArt} from './stadtmobiliar.js?v=20261231-stable-paint';
 import {createLivingGrass} from './living-grass.js?v=20261220-grass';
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261231-stable-paint';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261231-arm';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
 import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261220-fitted';
