@@ -591,6 +591,24 @@
         ]
       }
     },
+    "jaywalkerBarks": {
+      "berlin": [
+        "Think of the rules! Der Zebrastreifen ist literally right there!",
+        "Think of the Kinder! So überquert man keine Straße!",
+        "Schande! You ignored die amtlich weißen stripes!",
+        "Hast du Tomaten auf den Augen?! Use the official crossing!",
+        "Unfassbar! Erst schauen, then formgerecht queren!",
+        "Verkehrsrowdy! This crossing was not approved by anybody!"
+      ],
+      "germany": [
+        "Denken Sie an die Regeln! Der Zebrastreifen ist gleich dort!",
+        "Denken Sie an die Kinder! So überquert man keine Straße!",
+        "Schande! Sie haben die amtlich markierten Streifen missachtet!",
+        "Haben Sie Tomaten auf den Augen?! Benutzen Sie den offiziellen Überweg!",
+        "Unfassbar! Erst schauen, dann formgerecht queren!",
+        "Verkehrsrowdy! Diese Querung war von niemandem genehmigt!"
+      ]
+    },
     "crowdArchetypes": [
       {
         "id": "towel-man",

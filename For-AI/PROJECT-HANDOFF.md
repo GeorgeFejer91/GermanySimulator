@@ -14,6 +14,13 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] Static voice check, 31-level build, 102 speaker captures and the supplied-state campaign passed. The Windows city voice fixture needs PYTHONUTF8=1. Its 22 checks passed with UTF-8. Historical September/October safety refs and the superseded city asset branch trip the integrated branch audit. Leave those unrelated branches untouched for this explicitly scoped publication.
 - [ ] Verify the pushed SHA, Pages job, public companion and both game entry points in the release receipt. Keep the existing device and performance follow-ups open.
 
+### Pedestrian emotion and street dialogue · 31 December 2026
+
+- [x] On `codex/street-emotion` from the verified offline repository, added 15 same-performer anger profiles using the installed Secret Tunnel 6 CLI. The attached cloud checkout was unreadable. Verified all selected profiles against 160 live entries, original bytes and normalized references. The 67 ordinary voices and 656 recording entries were unchanged. No office dialogue, movement, camera, scale or world change.
+- [x] [Street emotion audit](./VOICE-SYNTH-PROTOCOL.md#street-warnings-and-calmer-dialogue) covered 990 texts and 3,581 potential speaker and scene assignments. All 41 speakers with player-directed shouts or forceful reprimands have verified anger selections. There are 40 recorded and 1,219 caption-only assignments in that group. No new game audio. The assistant listened to the 15 new references and 94 street review recordings, plus police and traffic. No human listening or measured valence/arousal claimed.
+- [x] Passed inventory, live curator, fixture, quiz and street checks. Muted desktop and phone-sized Chromium decoded all 20 lawn calls. Monika's road warning selected her anger profile with captions, then her ordinary conversation played in her original voice. See `output/emotion/`.
+- [ ] Verify the integrated Pages revision. The remaining 137 distinct caption-only warning texts need individual renders and listening before any audio admission. Physical-device checks remain open.
+
 ### Schalter recordings · 20 December 2026
 
 - [x] Reconciled the grass zoom and opening playback changes through 3be17f1e. Screened 287 clips and replaced 100 Knick and 56 player lines using their saved Secret Tunnel profiles. All other 500 entries in the recording table retained their full metadata. No changes to phone triggers or interruption logic. See [retake approval and listening](./VOICE-SYNTH-PROTOCOL.md#schalter-audio-retakes--20-december-2026).

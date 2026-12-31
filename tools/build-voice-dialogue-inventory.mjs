@@ -56,6 +56,7 @@ const pools={
  npcDenglisch:declaration("npcDenglisch"),
  policeBarks:declaration("policeBarks"),
  pedestrianBarks:declaration("pedestrianBarks"),
+ jaywalkerBarks:declaration("jaywalkerBarks"),
  crowdArchetypes:declaration("crowdArchetypes").map(({id,barks})=>({id,barks})),
  crowdCharacterBarks:declaration("crowdCharacterBarks"),
  crowdReactiveBarks:declaration("crowdReactiveBarks"),

@@ -45,6 +45,37 @@ rules. A synthesis job finishing successfully says nothing about pronunciation.
    Browser-generated voices vary per device. Do not claim a file-based check
    covers live browser speech.
 
+### Street warnings and calmer dialogue
+
+For player-directed street shouts and forceful reprimands, use **anger,
+negative valence and high arousal**. Use the speaker who owns the line.
+The direction comes from the words and situation. The `urgent` flag controls
+presentation. A friendly exclamation, quiz, whispered complaint or sleepy
+aside can be urgent without being angry.
+
+Run `node tools/build-voice-dialogue-inventory.mjs --check` and
+`node tools/audit-street-emotion.mjs --report`. The latter exports the exact
+regional text, speaker, suggested delivery, reference label, profile, hashes
+and available audio to `output/emotion/street-sentiment.csv` and JSON. For
+quiz dialogue it assesses the approach, context, question and response
+separately for eligible speakers. Reassess changed lines in the audit before
+refreshing its test fingerprint. A reference labelled anger or fear can still
+produce a matter-of-fact question. Review the actual take wherever the scene
+direction and source label diverge. EmoDB does not provide numerical arousal
+or valence norms for these files.
+
+For a shared sidewalk, lawn, roadway or crossing warning, pass the exact
+source to `streetVoice(voiceId, clip, text)` even when there is no clip yet.
+Use the report's selected profile ID and both reference hashes for synthesis.
+The fifteen `street-shout-stadt-*` exceptions give city walkers a separate
+same-performer angry reference. Four city speakers already have one as their
+ordinary base. Quiz and towel walkers reuse their approved lawn-call
+**reference**, never the word recording. The personalized crowd complaints
+use their own actors. The sleepy sidewalk aside keeps the ordinary voice.
+Do not change a default profile, mark a caption as recorded, or substitute
+a different actor. Apply the recording checks above to each new take.
+Keep the street report out of the shipped assets. It contains no office lines.
+
 ### German pedestrian calls of “Rasenmord!”
 
 Always clone this call from an **angry German Emo-DB recording of that
@@ -52,7 +83,7 @@ pedestrian's own speaker**. This applies to every eligible witness, including
 quiz and towel characters, future additions, replacements and retakes. The
 actor is angrily confronting the player for trampling grass. Direct the line
 with negative valence, high arousal and a single forceful stress on “Ra”.
-Keep the actor's usual profile for other dialogue. Changing pitch, speed,
+Keep the actor's usual profile for calm conversation. Changing pitch, speed,
 loudness, capitalization or the prompt cannot supply an angry reference.
 
 1. Match the actor's speaker ID to the original Emo-DB speaker and file

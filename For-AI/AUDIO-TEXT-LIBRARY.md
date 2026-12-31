@@ -306,6 +306,8 @@ The40 new files total4,238,048 encoded bytes/262.50seconds; the largest is129,06
 
 ## Rasenwache
 
+For [player-directed street warnings](./VOICE-SYNTH-PROTOCOL.md#street-warnings-and-calmer-dialogue), resolve the exact source and actor together. The original conversation voice resumes on the next ordinary line.
+
 A fresh lawn injury can bring up to three pedestrians to the pavement edge. Each of the 20 eligible voices owns a separate German “Rasenmord!” recording and measured mouth cue. Always use [that speaker's angry Emo-DB profile](./VOICE-SYNTH-PROTOCOL.md#german-pedestrian-calls-of-rasenmord) for this call. Resolve it through `streetVoice` for both playback and mouth cues. Each turn rechecks the witness. The world bubble starts with recorded speech or its caption fallback. The German rail shows “RASENMORD!” and the English rail shows “LAWN MURDER!”. Missing audio and voice-off retain captions. Never pass the capitalized call to browser speech.
 
 The 42 recorded street profiles share 24 reference recordings from ten original speakers. The catalog assigns a fixed delivery rate per character. Web Audio scales the native media clock for mouth cues and subtitles. Lawn calls already include that rate in the encoded audio and play at unity. The four live parking survey voices have separate pitch and speed settings. Follow the [audio synthesis reality check](./VOICE-SYNTH-PROTOCOL.md#audio-synthesis-reality-check-before-publication) and [city rules](GAMEPLAY.md#systems).

@@ -104,6 +104,21 @@ try{
  await page.evaluate(()=>probe.call(2,false));
  assert.deepEqual(await page.evaluate(()=>[document.getElementById('police-bark-text').textContent,!!probe.source]),['RASENMORD!',false]);
  await page.screenshot({path:join(out,'muted.png')});
+ // Exercise the actual broker with an unrecorded street warning. The
+ // subsequent E interaction must resume the same actor's ordinary profile.
+ const warning=await page.evaluate(()=>{
+  const p=probe,c=window.GermanySimulatorAudioText;
+  p.stopSpeech();p.lawnWitnesses.clear();p.state.voiceOn=true;
+  const actor=p.npcs.find(n=>n.voiceId==='stadt-monika-zebra');
+  const text='HALT! Runter von der Fahrbahn!';
+  p.speak(text,{actor,candidateVoiceId:actor.voiceId,family:'pedestrian:germany:road'});
+  const item=p.item;
+  return {actor:item.actorVoiceId,profile:item.actorProfileId,mode:item.subtitleMode,
+   expected:c.productionExceptions['street-shout-'+actor.voiceId].profileId,source:!!p.source};
+ });
+ assert.equal(warning.actor,'stadt-monika-zebra');
+ assert.equal(warning.profile,warning.expected);
+ assert.equal(warning.mode,'silent');assert.equal(warning.source,false);
  const target=await page.evaluate(()=>{
   const p=probe,c=window.GermanySimulatorAudioText;
   p.stopSpeech();p.lawnWitnesses.clear();p.state.voiceOn=true;
@@ -114,9 +129,10 @@ try{
  });
  await wait(()=>probe.item?.subtitleMode==='recorded'&&probe.source);
  const actual=await page.evaluate(()=>{
-  const p=probe,result={id:p.getStreetSpeech(p.item.actor).voiceId,rate:p.source.playbackRate.value};
+  const p=probe,result={id:p.getStreetSpeech(p.item.actor).voiceId,profile:p.item.actorProfileId,rate:p.source.playbackRate.value};
   p.stopSpeech();return result;
  });
+ assert.notEqual(actual.profile,warning.profile);
  assert.equal(actual.id,target.id);assert.ok(Math.abs(actual.rate-target.rate)<.00001);
  await page.unroute('**/voices/rasenwache/**');
  // Exercise every actor even if the current randomized crowd omits them.
@@ -142,7 +158,7 @@ try{
   assert.ok(Math.abs(call[5]-row.durationSeconds*1000)<50,row.voiceId);
  }
  assert.deepEqual(errors,[]);
- console.log({url,id,delivery,failed,interrupted:actual,decodedAngryCalls:calls.length});
+ console.log({url,id,delivery,failed,warning,interrupted:actual,decodedAngryCalls:calls.length});
 }finally{
  await browser.close();await server?.close();
 }

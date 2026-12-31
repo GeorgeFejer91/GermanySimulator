@@ -5839,6 +5839,586 @@
       "targetValence": "negative",
       "targetArousal": "high",
       "reason": "User requested an angry German pedestrian shouting Rasenmord at the player for trampling grass. Preserve this speaker and use the ordinary profile for other lines."
+    },
+    {
+      "voiceId": "stadt-klaus-dieter-klein",
+      "clipId": "street-shout-stadt-klaus-dieter-klein",
+      "profileName": "GS Klaus-Dieter Klein · Straßenruf (stadt-klaus-dieter-klein)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "10",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/10b03Wb.wav",
+            "sha256": "70249d53c1aa65a520e366dd29ed0de9c60e0d3123bb4d4cc08f2f5ba0ae97ad",
+            "emotion_confidence": "0.9523999999999999"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/10a01Wa.wav",
+            "sha256": "59dc956964d92474821acd09a3e734ac73dceaf519d205cc241214a3d7e48e20",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht. Der Lappen liegt auf dem Eisschrank.",
+        "referenceDurationSeconds": 6.7758125,
+        "workingReferenceSha256": "6786f4d5b52e5992eb99766af26a09e3a0cea926f2c9717e64fc8171d2c7468a"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "98d0e9a41c6046d7b597e23be15eb4b7",
+      "originalSha256": "6786f4d5b52e5992eb99766af26a09e3a0cea926f2c9717e64fc8171d2c7468a",
+      "referenceSha256": "728749a7f900661c28bc70a0a1dc5e440091a6c3e562a499b28ba27a8f4358f3"
+    },
+    {
+      "voiceId": "stadt-brigitte-mueller",
+      "clipId": "street-shout-stadt-brigitte-mueller",
+      "profileName": "GS Brigitte Müller · Straßenruf (stadt-brigitte-mueller)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "9",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a07Wd.wav",
+            "sha256": "82de9afb361615de225f812cb5222bf060da754fc837f7ae783d8fbe162cf5b9",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09b09Wa.wav",
+            "sha256": "bbd1a3cf81cf1b565701a78b54c94d98d0dd436693600e5bb1f9ce0b90f01665",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09b01Wb.wav",
+            "sha256": "c2ea552d1dfe04eed5bbd69c53df3850c86dfab3cb11883ade1249e84d3f8e96",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "In sieben Stunden wird es soweit sein. Ich will das eben wegbringen und dann mit Karl was trinken gehen. Was sind denn das für Tüten, die da unter dem Tisch stehen?",
+        "referenceDurationSeconds": 7.3390625,
+        "workingReferenceSha256": "0304688a983e260bf083544cfea7772233ad9ff0e54467162dc057adb9d71fef"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "0a1a376f073342479274c6abbf355246",
+      "originalSha256": "0304688a983e260bf083544cfea7772233ad9ff0e54467162dc057adb9d71fef",
+      "referenceSha256": "4fd8f19301406e55bd2b72248f43c27b34c87980a3e902a3e6b42e49d272a65a"
+    },
+    {
+      "voiceId": "stadt-wolfgang-schulz",
+      "clipId": "street-shout-stadt-wolfgang-schulz",
+      "profileName": "GS Wolfgang Schulz · Straßenruf (stadt-wolfgang-schulz)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "11",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/11b03Wb.wav",
+            "sha256": "a1488071f807205cc344f9016614ac741001cb1ffb880682298a2617bf98c001",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/11b10Wa.wav",
+            "sha256": "ff2efc054f5a33eb66c28d205b7fc5168760866a0941a80c34115309cc0cfda2",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht. Die wird auf dem Platz sein, wo wir sie immer hinlegen.",
+        "referenceDurationSeconds": 8.2193125,
+        "workingReferenceSha256": "23d5a5ae61d8c37905deeb7f9a7e84a4e45bb23af4c6d295581f6e5942b42404"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "fada5c256f5d489ca6d38846cbcd1d7c",
+      "originalSha256": "23d5a5ae61d8c37905deeb7f9a7e84a4e45bb23af4c6d295581f6e5942b42404",
+      "referenceSha256": "1c4c94c1192e444dcafab4e3660157923f1341d3fac7fc01761c57e0cedffe2b"
+    },
+    {
+      "voiceId": "stadt-ursula-neumann",
+      "clipId": "street-shout-stadt-ursula-neumann",
+      "profileName": "GS Ursula Neumann · Straßenruf (stadt-ursula-neumann)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "13",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/13a05Wc.wav",
+            "sha256": "5e1b4d31beab55c6ceab2a7164e7b31c17e668bc87e215fa861c93b423dea8e1",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/13b10Wc.wav",
+            "sha256": "21bc18a59ebc4cedc5bbf956f0eb929650e1acfdf0c00d5b4c425c36773a678f",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück. Die wird auf dem Platz sein, wo wir sie immer hinlegen.",
+        "referenceDurationSeconds": 6.19325,
+        "workingReferenceSha256": "4abb86ec68f34efa815b7a68590f26c918b732833b58748d2e5b20cc02e14bdd"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "3880da0414a644baa736199e47aa6657",
+      "originalSha256": "4abb86ec68f34efa815b7a68590f26c918b732833b58748d2e5b20cc02e14bdd",
+      "referenceSha256": "fc894ac50c30abcbe78ce5b04c2ddda43dbb53c3f08cb1ce2640a36d2aba1e64"
+    },
+    {
+      "voiceId": "stadt-manfred-din",
+      "clipId": "street-shout-stadt-manfred-din",
+      "profileName": "GS Manfred DIN · Straßenruf (stadt-manfred-din)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "15",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/15b03Wb.wav",
+            "sha256": "4237c364dfd0ff38af9ba05c37f02d13aa74e69589a45009b92d282af33b23e2",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/15b09Wb.wav",
+            "sha256": "c5b06b7e8c0610bd0a436a87dbd540c7a595742535fc94141c86e644c4f38f16",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/15b02Wc.wav",
+            "sha256": "7549d31cd07a88d5964fd742362ddbf4dfa585c0ed185dfaf83830e406da0fad",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht. Ich will das eben wegbringen und dann mit Karl was trinken gehen. Sie haben es gerade hochgetragen und jetzt gehen sie wieder runter.",
+        "referenceDurationSeconds": 8.5408125,
+        "workingReferenceSha256": "eab7bc8b1e1697fd4528fa02d324685f3e2b150cb27b2e92190b3b5c68af0d43"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "0fc6a52095ba485487e8282b25d6a9a9",
+      "originalSha256": "eab7bc8b1e1697fd4528fa02d324685f3e2b150cb27b2e92190b3b5c68af0d43",
+      "referenceSha256": "a59b2e07dc6fefd83cedb9982454bcef7ab18547171e4afac490baa074fdc53f"
+    },
+    {
+      "voiceId": "stadt-irmgard-aktenstapel",
+      "clipId": "street-shout-stadt-irmgard-aktenstapel",
+      "profileName": "GS Irmgard Aktenstapel · Straßenruf (stadt-irmgard-aktenstapel)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "8",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/08b10Wa.wav",
+            "sha256": "9888fa05ed3d84cb8c700e0a59fe7d18d708fc511386e7d517f46ae781b6c0c6",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/08b09Wc.wav",
+            "sha256": "1766f75c37c4f38dde01c4e677c0602ef1adc03f7461a0208f61ccefbf08b815",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Die wird auf dem Platz sein, wo wir sie immer hinlegen. Ich will das eben wegbringen und dann mit Karl was trinken gehen.",
+        "referenceDurationSeconds": 6.5668125,
+        "workingReferenceSha256": "4ceed07a18f5c5c0e08d9c9c471407833bccf41ed207a97e2613b4f173efc753"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "cd556fec0abe481da2e3f6274782f78e",
+      "originalSha256": "4ceed07a18f5c5c0e08d9c9c471407833bccf41ed207a97e2613b4f173efc753",
+      "referenceSha256": "4a8e39e689ea6e2180e54b96877bd5e2bb412a793ec59a66e6e1692bfa2b2d03"
+    },
+    {
+      "voiceId": "stadt-hannelore-sparkasse",
+      "clipId": "street-shout-stadt-hannelore-sparkasse",
+      "profileName": "GS Hannelore Sparkasse · Straßenruf (stadt-hannelore-sparkasse)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "16",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/16b01Wa.wav",
+            "sha256": "20d38885157c79bbfef435ff9ea02fa6f9157f69439b8c4334f4651ccf1b3648",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/16b10Wb.wav",
+            "sha256": "c7854d500551c6e005e497942de8f2067ee2f81c48c9905139837f84eaa8e1e7",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/16a04Wc.wav",
+            "sha256": "706860d5e66896b279d3ac7ddefd62ccc18eb5169ee855787d24afe5824cf7c5",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Was sind denn das für Tüten, die da unter dem Tisch stehen? Die wird auf dem Platz sein, wo wir sie immer hinlegen. Heute Abend könnte ich es ihm sagen.",
+        "referenceDurationSeconds": 7.3164375,
+        "workingReferenceSha256": "d2d9920a6b491eed299cc850eb104484b04354f756cfabfcd46b0a79e677d49c"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "842648aa50554982a85722eb6c7bd0c9",
+      "originalSha256": "d2d9920a6b491eed299cc850eb104484b04354f756cfabfcd46b0a79e677d49c",
+      "referenceSha256": "4fe0fcb52670684dc606f8643df1c1e26b96e14477d48d3c0bb0a3b1ab10bdf6"
+    },
+    {
+      "voiceId": "stadt-karl-heinz-post",
+      "clipId": "street-shout-stadt-karl-heinz-post",
+      "profileName": "GS Karl-Heinz Post · Straßenruf (stadt-karl-heinz-post)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "12",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/12b02Wd.wav",
+            "sha256": "e1faf5efc628ebfb836af5d2907320dd91b64e3c354745a24fec63c77f064980",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/12b09Wc.wav",
+            "sha256": "cc932dcf658f126247102e1d229f80cc8b31d7ad515af00958d7170156d7b33a",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/12a04Wc.wav",
+            "sha256": "88fa3aada8d96fb2b4bf0b6eb00a8fc5400dccdc71d09b7d95e8ee6cdc96cebc",
+            "emotion_confidence": "0.9"
+          }
+        ],
+        "referenceTranscript": "Sie haben es gerade hochgetragen und jetzt gehen sie wieder runter. Ich will das eben wegbringen und dann mit Karl was trinken gehen. Heute Abend könnte ich es ihm sagen.",
+        "referenceDurationSeconds": 6.9056875,
+        "workingReferenceSha256": "2b9c84357f57bbbe393e97d2d21416e92f5b83e7a5f1acbe83f7fd14de256e0a"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "d9ea14a71887442187859610ac834959",
+      "originalSha256": "2b9c84357f57bbbe393e97d2d21416e92f5b83e7a5f1acbe83f7fd14de256e0a",
+      "referenceSha256": "0480c4a2e0d6f88f388a065df90735f118664feccd0d321b1cc5cfd89d89a0d1"
+    },
+    {
+      "voiceId": "stadt-erwin-archiv",
+      "clipId": "street-shout-stadt-erwin-archiv",
+      "profileName": "GS Erwin Archiv · Straßenruf (stadt-erwin-archiv)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "11",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/11a04Wc.wav",
+            "sha256": "3c82854a2848280a01d3783518531548384c090bdb457552b83f53e85be90df5",
+            "emotion_confidence": "0.9"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/11b09Wa.wav",
+            "sha256": "bb37678bcae093d2c40828a7bc50ed1a24c7e1cb5d3ce0e4ececace3a1b2c2f6",
+            "emotion_confidence": "0.9"
+          }
+        ],
+        "referenceTranscript": "Heute Abend könnte ich es ihm sagen. Ich will das eben wegbringen und dann mit Karl was trinken gehen.",
+        "referenceDurationSeconds": 6.6089375,
+        "workingReferenceSha256": "7a1b10487cee385e07ff4d1ece740a2c786330fe7114c13492b0f7cb58bc7948"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "2c5f5b4c3c86455aa0cc472aa9ecbaa3",
+      "originalSha256": "7a1b10487cee385e07ff4d1ece740a2c786330fe7114c13492b0f7cb58bc7948",
+      "referenceSha256": "d0c6eecd6612b935e9669535f4420f848475842f7f351e84a9aca292600ff665"
+    },
+    {
+      "voiceId": "stadt-heinz-mietnachweis",
+      "clipId": "street-shout-stadt-heinz-mietnachweis",
+      "profileName": "GS Heinz Mietnachweis · Straßenruf (stadt-heinz-mietnachweis)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "15",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/15b02Wa.wav",
+            "sha256": "437f439ca620bb38032f6f507c876d81fbacce1d49bdccceb169382e55cb778a",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/15a01Wa.wav",
+            "sha256": "241172ee81e65f08aea7662ccaef7106e06a3ee009dae81deba50621ef11a1fa",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/15b10Wa.wav",
+            "sha256": "06f47317a542ba6bf773d2de70dea124660187c888dfb6a6a5552b0b606b21c4",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "Sie haben es gerade hochgetragen und jetzt gehen sie wieder runter. Der Lappen liegt auf dem Eisschrank. Die wird auf dem Platz sein, wo wir sie immer hinlegen.",
+        "referenceDurationSeconds": 7.470125,
+        "workingReferenceSha256": "89bb3eb19fee8ada5016a18d22d57b47e086e83c4007154dcc3ebd1c3b9539c5"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "18e487b014b44c5fac11641659462a03",
+      "originalSha256": "89bb3eb19fee8ada5016a18d22d57b47e086e83c4007154dcc3ebd1c3b9539c5",
+      "referenceSha256": "c5127edd01cd8213e8265d02ce96b231d2189546ee3c4092fcfc32a8811a0b74"
+    },
+    {
+      "voiceId": "stadt-monika-zebra",
+      "clipId": "street-shout-stadt-monika-zebra",
+      "profileName": "GS Monika Zebra · Straßenruf (stadt-monika-zebra)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "16",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/16b01Wb.wav",
+            "sha256": "c795fac4b809606884e61c81cff6789b1a37601aac646fc42d9b22ef4c17c75d",
+            "emotion_confidence": "1.0"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/16b03Wb.wav",
+            "sha256": "4bfb312dc9638820db804cbe3c33cbd6427f71065ed715e0436995ab8e68381b",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Was sind denn das für Tüten, die da unter dem Tisch stehen? An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht.",
+        "referenceDurationSeconds": 6.70625,
+        "workingReferenceSha256": "f13495bb0352198796ac08be682fbc699a39255e7c6b69fabbf53ec180d35035"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "b6216923797540f6b45f5d6dd13507a8",
+      "originalSha256": "f13495bb0352198796ac08be682fbc699a39255e7c6b69fabbf53ec180d35035",
+      "referenceSha256": "f6f5173ed18c718c85534192a8cbb5d0b0827da6b545bfd625e4596cd361cd33"
+    },
+    {
+      "voiceId": "stadt-joachim-fundsache",
+      "clipId": "street-shout-stadt-joachim-fundsache",
+      "profileName": "GS Joachim Fundsache · Straßenruf (stadt-joachim-fundsache)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "10",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/10b02Wb.wav",
+            "sha256": "67269e864f0103709491be76e05a2dfbd4fd876782e066f4b2470030040c7d89",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/10a07Wb.wav",
+            "sha256": "c5db41de453861752f30ce72ae85fb3c1e95f406e865de61a94dbad66a30d5de",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/10a04Wb.wav",
+            "sha256": "07911f7828a76d5548514d8cb1597e0bbe1d056a9372957119103ec7cba03d41",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Sie haben es gerade hochgetragen und jetzt gehen sie wieder runter. In sieben Stunden wird es soweit sein. Heute Abend könnte ich es ihm sagen.",
+        "referenceDurationSeconds": 6.892875,
+        "workingReferenceSha256": "40d7b73b22f9675c9e1f8794f8ece1eb1bf1c72ad33ded364525573eb0c7746b"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "04645959684f4364a6a1298d427dfb78",
+      "originalSha256": "40d7b73b22f9675c9e1f8794f8ece1eb1bf1c72ad33ded364525573eb0c7746b",
+      "referenceSha256": "3a5af34617cd1d2e6614b30a5c9fe8dc587478ea1c85b4145162657fc0c31e58"
+    },
+    {
+      "voiceId": "stadt-ute-ruhe",
+      "clipId": "street-shout-stadt-ute-ruhe",
+      "profileName": "GS Ute Ruhe · Straßenruf (stadt-ute-ruhe)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "9",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/09b02Wd.wav",
+            "sha256": "5d1e1c94b453ee0a1c9d182def19bccb5346844c0edd205ca3d95e285cf5e9ea",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a05Wc.wav",
+            "sha256": "2e398c67605ec3550d9252588bc07997be3e78ddd248507896c21bf8da17dd88",
+            "emotion_confidence": "0.95"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/09a07Wb.wav",
+            "sha256": "70c9f89b1fea3e03b9979ab8ed0d4700f1d2f68f0bfc216852733993f34aee11",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Sie haben es gerade hochgetragen und jetzt gehen sie wieder runter. Das schwarze Blatt Papier befindet sich da oben neben dem Holzstück. In sieben Stunden wird es soweit sein.",
+        "referenceDurationSeconds": 8.0335625,
+        "workingReferenceSha256": "3215b5c44eca858e74dcc8c728af1f365561aa0e3b3c388fd2852a7fb7dc8e3c"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "59edf69defbb4753b1b977b4a075da54",
+      "originalSha256": "3215b5c44eca858e74dcc8c728af1f365561aa0e3b3c388fd2852a7fb7dc8e3c",
+      "referenceSha256": "25aadd1a3d39d630f3611eacb15a28d972a798eb8192ac56cb3a13256f120861"
+    },
+    {
+      "voiceId": "stadt-norbert-faxrolle",
+      "clipId": "street-shout-stadt-norbert-faxrolle",
+      "profileName": "GS Norbert Faxrolle · Straßenruf (stadt-norbert-faxrolle)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "12",
+        "gender": "male",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/12a02Wa.wav",
+            "sha256": "79e198d4ce2f2ab5aa7d558d33b573c9b94a00f0c643db064dcc1c7ce20c7030",
+            "emotion_confidence": "0.9"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/12a07Wa.wav",
+            "sha256": "6f67f9de2040e77e2df51e31cf997a57b8de4c6d1a9706cda2cd71111fc789fb",
+            "emotion_confidence": "0.8"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/12b02Wa.wav",
+            "sha256": "cb73ecd05578345b298e7c1e571c8aa70f1a4554a7f9a725e2315e018c2206d0",
+            "emotion_confidence": "1.0"
+          }
+        ],
+        "referenceTranscript": "Das will sie am Mittwoch abgeben. In sieben Stunden wird es soweit sein. Sie haben es gerade hochgetragen und jetzt gehen sie wieder runter.",
+        "referenceDurationSeconds": 6.8639375,
+        "workingReferenceSha256": "0070696694be19114cab281caeaf5bc638a04043f71bbdf55196374f59001d85"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "f86c4d9ef5554ec6a6fee8050cb92be5",
+      "originalSha256": "0070696694be19114cab281caeaf5bc638a04043f71bbdf55196374f59001d85",
+      "referenceSha256": "7919151220ddc8f2b54146127785e69e2e4f4c94b7ecd83e845d0d60f3ac8621"
+    },
+    {
+      "voiceId": "stadt-edeltraud-trennung",
+      "clipId": "street-shout-stadt-edeltraud-trennung",
+      "profileName": "GS Edeltraud Trennung · Straßenruf (stadt-edeltraud-trennung)",
+      "reference": {
+        "dataset": "EmoDB original",
+        "license": "CC0-1.0",
+        "speakerId": "8",
+        "gender": "female",
+        "emotionLabel": "anger",
+        "sourceFiles": [
+          {
+            "path": "EmoDB_original/data/emodb/wav/08b03Wd.wav",
+            "sha256": "fdec73617e1073447b99071457e52273cc2bf72996aea950f541392094347875",
+            "emotion_confidence": "0.9523999999999999"
+          },
+          {
+            "path": "EmoDB_original/data/emodb/wav/08b09Wa.wav",
+            "sha256": "a7673882220b9578f69a9fa837644bc62373d3781a90fbd2e1dc7064786b39c4",
+            "emotion_confidence": "0.95"
+          }
+        ],
+        "referenceTranscript": "An den Wochenenden bin ich jetzt immer nach Hause gefahren und habe Agnes besucht. Ich will das eben wegbringen und dann mit Karl was trinken gehen.",
+        "referenceDurationSeconds": 7.3668125,
+        "workingReferenceSha256": "a278435d3b6cfb1db6d1d730f3b4af69195e1972345a415db5c8fbef53917f0e"
+      },
+      "renderer": "ResembleAI/Chatterbox Multilingual V2 0.1.7",
+      "modelRevision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "referenceLicense": "CC0-1.0",
+      "targetValence": "negative",
+      "targetArousal": "high",
+      "reason": "Angry street warnings directed at the player. Keep the ordinary profile for conversation.",
+      "profileId": "4343fa38ab384d0d8d0f50944377c758",
+      "originalSha256": "a278435d3b6cfb1db6d1d730f3b4af69195e1972345a415db5c8fbef53917f0e",
+      "referenceSha256": "5139138c22b184c59611c53ca5ea60a0f8dee54bc35e46a08dbbb4e5268b001c"
     }
   ],
   "preservedProfileIds": [
