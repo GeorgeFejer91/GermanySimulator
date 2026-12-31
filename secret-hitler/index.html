@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Secret Hitler · Audio Companion | Germany Simulator</title>
-  <meta name="description" content="Play a hands-free English or German narration of the Secret Hitler role reveal for 5–10 players. Use 22 spoken cues for votes, policies, powers and victories, even offline.">
+  <meta name="description" content="Pick a radio announcer for Secret Hitler. Hear short cues or Weimar cabaret in English or German, with hands-free role reveals for 5–10 players and offline playback.">
   <link rel="canonical" href="https://germanysimulator.de/secret-hitler/">
   <meta name="theme-color" content="#ede5d0">
   <meta property="og:title" content="Secret Hitler · Audio Companion">
@@ -38,7 +38,7 @@
           <span data-de="Regeln">Rules</span>
         </a>
         <div class="edition">
-          <span>Berlin, 1932</span>
+          <button type="button" id="edition-switch" aria-pressed="true" aria-label="Long radio satire" data-de-label="Langes Funkkabarett"></button>
           <div id="language" role="group" aria-label="Language" data-de-label="Sprache">
             <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
             <button type="button" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
@@ -56,6 +56,7 @@
     </header>
     <div class="art">
       <img src="../assets/secret-hitler/broadcast.webp" width="1122" height="1402" alt="">
+      <span id="on-air" hidden></span>
       <p class="announcement" role="status"></p>
     </div>
     <section aria-labelledby="title">
@@ -129,7 +130,47 @@
     <details name="preferences" open>
       <summary>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
-        <span data-de="Wiedergabe">Playback</span>
+        <span data-de="Sprache und Stimmen">Language &amp; voices</span>
+      </summary>
+      <div class="stretch">
+        <div class="voice-settings">
+          <label for="spoken-language" data-de="Sprache">Language</label>
+          <select id="spoken-language">
+            <option value="en" lang="en">English</option>
+            <option value="de" lang="de">Deutsch</option>
+          </select>
+          <label for="edition" data-de="Ausgabe">Edition</label>
+          <div class="choice">
+            <select id="edition">
+              <option value="short" data-de="Kurzansagen">Quick cues</option>
+              <option value="radio" data-de="Funkkabarett · lang">Radio satire · long</option>
+            </select>
+            <span aria-hidden="true"></span>
+          </div>
+          <label for="voice-target" data-de="Ansage">Announcement</label>
+          <div class="choice">
+            <select id="voice-target"></select>
+            <span aria-hidden="true"></span>
+          </div>
+          <label for="voice" data-de="Sprecher">Announcer</label>
+          <div class="speaker-choice">
+            <button type="button" id="voice" aria-haspopup="dialog" aria-controls="station" aria-describedby="voice-name">
+              <img alt="" width="58" height="58">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 7 7-7 7"/></svg>
+            </button>
+            <span id="voice-name"></span>
+          </div>
+        </div>
+        <div class="audition">
+          <button id="reset-voices" type="button" hidden data-de="Ausnahmen löschen">Clear overrides</button>
+        </div>
+        <small id="voice-note" role="status"></small>
+      </div>
+    </details>
+    <details name="preferences">
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>
+        <span data-de="Tempo und Untertitel">Speed &amp; captions</span>
       </summary>
       <div class="stretch">
         <div>
@@ -171,11 +212,24 @@
           <a href="https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf" target="_blank" rel="noopener" data-de="Druckvorlage (EN)">Print &amp; Play</a>
         </div>
         <small>
+          <span data-de="Synthetische Stimmen mit erfundenen Namen. Das Funkkabarett karikiert die Weimarer Republik und ihr Ende. Gesetzestitel und Szenen sind frei erfunden.">Synthetic voices with fictional names. Radio satire lampoons the Weimar Republic and its downfall. The law titles and scenes are invented.</span>
           <span data-de="Inoffizielle Audioversion von">Unofficial audio adaptation of</span> <a href="https://www.secrethitler.com/">Secret Hitler</a> <span data-de="von">by</span> Mike Boxleiter,
           Tommy Maranges <span data-de="und">and</span> Mac Schubert. <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
         </small>
       </div>
     </details>
+  </dialog>
+  <dialog id="station" aria-labelledby="radio-title">
+    <form method="dialog">
+      <h2 id="radio-title" data-de="Sprecherwahl">Announcers</h2>
+      <button aria-label="Close announcers" data-de-label="Sprecherwahl schließen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+      </button>
+    </form>
+    <p id="radio-target"></p>
+    <div id="portraits" role="group" aria-labelledby="radio-target"></div>
+    <p id="air-name" role="status"></p>
+    <p id="saying"></p>
   </dialog>
 </body>
 </html>

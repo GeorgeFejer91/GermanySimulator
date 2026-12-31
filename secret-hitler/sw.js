@@ -1,24 +1,62 @@
 import {groups} from './events.js';
+import {voices, recordingPath, portrait} from './voices.js';
 
 // Bump on changes to this companion or to its shared fonts and Pretext.
 const prefix = 'gs-secret-hitler-';
-const cacheName = prefix + '3';
+const cacheName = prefix + '4';
 const base = self.registration.scope;
 const clips = ['sound-check', 'five-six', 'seven-ten', ...groups.flatMap(g => g.events.map(e => e.id))];
 const files = [
-  './', 'companion.css', 'companion.js', 'events.js', 'app.webmanifest',
+  './', 'companion.css', 'companion.js', 'events.js', 'voices.js', 'broadcasts.js', 'timings.js', 'app.webmanifest',
   '../assets/vendor/unifrakturcook/25/UnifrakturCook-700.woff2',
   '../assets/secret-hitler/broadcast.webp', '../assets/secret-hitler/icon-192.png',
   '../assets/secret-hitler/icon-512.png', '../assets/fonts/grenze/Grenze.ttf',
   '../assets/fonts/roboto-condensed/RobotoCondensed.ttf',
-  ...clips.flatMap(name => ['', 'de/'].map(folder => '../assets/secret-hitler/' + folder + name + '.mp3')),
+  ...[...Object.keys(voices), 'random', 'default'].map(portrait),
+  ...Object.keys(voices).flatMap(voice => ['en', 'de'].map(lang => recordingPath(voice, lang, 'preview'))),
+  ...['short', 'radio'].flatMap(edition => Object.keys(voices).flatMap(voice =>
+    ['en', 'de'].flatMap(lang => clips.map(id => recordingPath(voice, lang, id, edition))))),
   ...['layout', 'analysis', 'bidi', 'line-break', 'line-text', 'measurement', 'generated/bidi-data']
     .map(name => '../assets/vendor/pretext/dist/' + name + '.js')
 ].map(path => new URL(path, base).href);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(files.map(url => new Request(url, {cache: 'reload'})))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    // Keep requests bounded on phones and leave the installed version intact on failure.
+    const queue = files.values();
+    let failed = false;
+    let completed = 0;
+    async function save(url) {
+      // An interrupted download resumes from this version's cache on the next visit.
+      if (await cache.match(url)) return;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await cache.add(new Request(url, {cache: 'reload'}));
+          return;
+        } catch (error) {
+          if (attempt === 2 || error.name === 'QuotaExceededError') {
+            failed = true;
+            throw error;
+          }
+          await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+        }
+      }
+    }
+    await Promise.all(Array.from({length: 8}, async () => {
+      for (const url of queue) {
+        if (failed) break;
+        await save(url);
+        if (++completed % 32 === 0) {
+          const windows = await self.clients.matchAll({includeUncontrolled:true, type:'window'});
+          for (const client of windows) {
+            if (client.url.startsWith(base)) client.postMessage({type:'radio-cache', completed, total:files.length});
+          }
+        }
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

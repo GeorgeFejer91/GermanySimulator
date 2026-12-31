@@ -16,9 +16,18 @@ redirect and consumes no second building catalogue.
 audio tool outside the 3D level catalogue. Pages copies the directory and
 `assets/secret-hitler/` unchanged. The service worker controls this path only.
 Bump its cache version when changing the companion, its assets or shared imports.
-The first connected visit saves both languages. English recordings live in
-`assets/secret-hitler/` and German recordings in its `de/` directory, with
-matching filenames. Each language has its own reveal timings. Lock EN/DE
+The first connected visit saves both languages, all eight announcers, both
+editions and the portrait previews. Under Settings → Language & voices, set
+the default or choose any one of the 25 announcements, then open the portrait
+picker. The dice rotate voices, and the microphone restores inheritance.
+Each selection plays a separate saying without changing the table's rotation.
+The header toggles short cues and the longer radio satire.
+
+`secret-hitler/voices.js` resolves MP3 paths, omitting the voice folder for
+Otto and adding `de/` for German. The `radio/` edition combines one cabaret
+passage and the corresponding short cue in a single recording. Keep
+`broadcasts.js` and `timings.js` aligned with those edits. Each language has
+its own reveal timings. Keep language, edition and voice assignments locked
 while the reveal is running or paused. The external
 [rulebook](https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf) and
 [print files](https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf)

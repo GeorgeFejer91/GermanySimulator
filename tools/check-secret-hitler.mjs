@@ -1,9 +1,13 @@
 // Run after build-level-pages.mjs, or with --live after Pages deployment.
 import assert from 'node:assert/strict';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync, readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {installedPlaywright, chromiumExecutable, serveDirectory} from './browser-harness.mjs';
 import {silenceBrowserAudio} from './browser-diagnostics.mjs';
 import {groups} from '../secret-hitler/events.js';
+import {voices, recordingPath, portrait, sayings} from '../secret-hitler/voices.js';
+import {broadcasts} from '../secret-hitler/broadcasts.js';
+import {radioLengths} from '../secret-hitler/timings.js';
 
 const live = process.argv.includes('--live');
 const folder = 'output/secret-hitler/' + (live ? 'live' : 'package');
@@ -23,6 +27,11 @@ async function check(mobile) {
   page.on('pageerror', e => errors.push(e.message));
   const shot = name => page.screenshot({path:folder + '/' + profile + '-' + name + '.png',fullPage:true});
   const press = selector => mobile ? page.tap(selector) : page.click(selector);
+  const pick = async id => {
+    await press('#voice');
+    await press('#portraits [data-voice="' + id + '"]');
+    await press('#station form button');
+  };
   const playing = file => page.waitForFunction(name => {
     const audio = document.querySelector('audio');
     return audio.muted && !audio.paused && audio.currentTime > 0 && audio.currentSrc.endsWith('/' + name + '.mp3');
@@ -38,19 +47,19 @@ async function check(mobile) {
   const response = await page.goto(url);
   assert.equal(response.status(), 200);
   await page.waitForFunction(() => document.querySelector('#cues').style.getPropertyValue('--pad-size'));
-  await page.waitForFunction(() => document.querySelector('#offline').textContent.startsWith('Ready offline'), null, {timeout:60000});
+  await page.waitForFunction(() => document.querySelector('#offline').textContent.startsWith('Ready offline'), null, {timeout:240000});
   assert.equal(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL), url + 'sw.js');
   const files = await page.evaluate(async () => {
     const key = (await caches.keys()).find(key => key.startsWith('gs-secret-hitler-'));
     const cache = await caches.open(key);
     const files = await cache.keys();
-    const german = files.filter(f => f.url.includes('/secret-hitler/de/'));
+    const german = files.filter(f => f.url.includes('/de/'));
     const bytes = async list => (await Promise.all(list.map(async f => (await (await cache.match(f)).blob()).size))).reduce((a,b)=>a+b,0);
     return {count:files.length, bytes:await bytes(files), deCount:german.length, deBytes:await bytes(german)};
   });
-  assert.equal(files.deCount,25);
-  assert.ok(files.bytes - files.deBytes < 4000000);
-  assert.ok(files.deBytes < 2500000);
+  assert.equal(files.deCount,51 * Object.keys(voices).length);
+  // Keep the per-announcer offline cost bounded as the cast grows.
+  assert.ok(files.bytes < 14e6 * Object.keys(voices).length);
   assert.equal(await page.evaluate(() => document.querySelector('audio').currentSrc), '');
   const manifest = await page.evaluate(async () => (await fetch('app.webmanifest')).json());
   assert.equal(manifest.display, 'standalone');
@@ -60,6 +69,104 @@ async function check(mobile) {
   await context.setOffline(true);
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#cues').style.getPropertyValue('--pad-size'));
+  const paths = Object.keys(voices).flatMap(name => ['en','de'].flatMap(lang =>
+    ['short','radio'].flatMap(edition => Object.keys(broadcasts).map(id => recordingPath(name,lang,id,edition)))));
+  assert.equal(new Set(paths).size, 100 * Object.keys(voices).length);
+  paths.push(...Object.keys(voices).flatMap(name => ['en','de'].map(lang => recordingPath(name,lang,'preview'))),
+    ...[...Object.keys(voices), 'random', 'default'].map(portrait));
+  // Compare the actual offline responses, including installed public media, with the local release.
+  const hashes = await page.evaluate(async list => {
+    const hashes = {};
+    for (let i=0; i<list.length; i+=8) {
+      await Promise.all(list.slice(i,i+8).map(async path => {
+        const res = await fetch(path);
+        if (!res.ok) throw Error(path + ' returned ' + res.status);
+        const digest = await crypto.subtle.digest('SHA-256',await res.arrayBuffer());
+        hashes[path] = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+      }));
+    }
+    return hashes;
+  }, paths);
+  for (const path of paths) {
+    const digest = createHash('sha256').update(readFileSync(new URL('../secret-hitler/'+path,import.meta.url))).digest('hex');
+    assert.equal(hashes[path],digest,path);
+  }
+  await press('[data-id="liberal"]');
+  await playing('radio/guenther/liberal');
+  assert.equal(await page.textContent('#on-air'), voices.guenther);
+  await page.waitForFunction(() => document.querySelector('.announcement').textContent.includes('Liberty'));
+  await press('[data-id="liberal"]');
+  await press('#settings');
+  assert.equal(await page.inputValue('#edition'),'radio');
+  for (const lang of ['en','de']) {
+    await page.selectOption('#spoken-language',lang);
+    await press('#voice');
+    for (const [key,label] of Object.entries(voices)) {
+      const selector = '#portraits [data-voice="' + key + '"]';
+      assert.equal(await page.textContent(selector),'');
+      assert.equal(await page.getAttribute(selector,'aria-label'),label);
+      await press(selector);
+      await playing(recordingPath(key,lang,'preview').split('/secret-hitler/')[1].slice(0,-4));
+      assert.equal(await page.textContent('#air-name'),label);
+      assert.equal(await page.textContent('#saying'),sayings[key][lang === 'de' ? 1 : 0]);
+      assert.equal(await page.locator('#portraits [aria-pressed=true]').count(),1);
+      await fits();
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('audio').paused && document.activeElement.id === 'voice');
+  }
+  await pick('random');
+  await page.selectOption('#voice-target','nominate');
+  await press('#voice');
+  await press('[data-voice="fritz"]');
+  await playing('fritz/de/preview');
+  assert.match(await page.textContent('#saying'), /Miete zahlt/);
+  await press('[data-voice="horst"]');
+  await playing('horst/de/preview');
+  assert.equal(await page.locator('#portraits img').count(),Object.keys(voices).length + 2);
+  await fits();
+  await shot('voices-de');
+  await press('#station form button');
+  await press('#preferences form button');
+  await page.reload();
+  await page.waitForSelector('#language [lang="de"][aria-pressed=true]');
+  let prior = '';
+  for (const id of ['liberal','fascist','fascist','liberal']) {
+    await press('[data-id="nominate"]');
+    await playing('radio/horst/de/nominate');
+    const button = '[data-id="' + id + '"]';
+    await press(button);
+    await page.waitForFunction(id => {
+      const el = document.querySelector('audio');
+      return !el.paused && el.currentTime>0 && el.currentSrc.endsWith('/de/'+id+'.mp3');
+    },id);
+    const name = await page.textContent('#on-air');
+    assert.ok(Object.values(voices).includes(name));
+    assert.notEqual(name,prior);
+    prior = name;
+    await press(button);
+  }
+  await press('#settings');
+  await press('#reset-voices');
+  await pick('wolfram');
+  await page.selectOption('#spoken-language','en');
+  await press('#preferences form button');
+  await press('#opening');
+  await press('input[value="5"]');
+  await press('#play');
+  await playing('radio/wolfram/five-six');
+  await page.evaluate(offset => {document.querySelector('audio').currentTime = offset+13;}, radioLengths.en['five-six']);
+  await page.waitForFunction(() => document.querySelector('#caption').textContent.includes('eye contact'));
+  await press('#play');
+  await press('#settings');
+  for (const id of ['voice','voice-target','edition','spoken-language']) assert.ok(await page.isDisabled('#'+id));
+  await press('#preferences form button');
+  await press('#reset');
+  await press('#events');
+  await press('#settings');
+  await page.selectOption('#edition','short');
+  await pick('original');
+  await press('#preferences form button');
   for (const id of ['liberal', 'fascist']) {
     const selector = '[data-id="' + id + '"]';
     for (let i=0; i<2; i++) {
@@ -118,6 +225,7 @@ async function check(mobile) {
   }
   await press('#settings');
   await shot('settings');
+  await press('summary:has-text("Speed")');
   await page.selectOption('#speed','0.85');
   await press('#guard');
   await press('summary:has-text("Install")');
@@ -133,6 +241,7 @@ async function check(mobile) {
   assert.equal(await page.evaluate(() => document.querySelector('audio').playbackRate),0.85);
   await press('#cues button');
   await press('#settings');
+  await press('summary:has-text("Speed")');
   await press('#guard');
   await press('#preferences form button');
   async function checkBoard(de) {
@@ -232,7 +341,7 @@ async function check(mobile) {
   await press('[data-id="fascist"]');
   await playing('fascist');
   await context.close();
-  console.log(profile, files, 'offline reveals, controls, settings, 22 cues in EN and DE PASS');
+  console.log(profile, files, 'verified',paths.length,'media files, offline reveals, controls, settings, 22 cues in EN and DE PASS');
 }
 
 try {

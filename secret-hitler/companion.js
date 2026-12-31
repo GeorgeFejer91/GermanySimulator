@@ -1,4 +1,7 @@
 import {groups} from './events.js';
+import {voices, validVoice, voicePicker, recordingPath, portrait, sayings} from './voices.js';
+import {broadcasts, resultFirst} from './broadcasts.js';
+import {radioLengths} from './timings.js';
 
 const opening = 'Good evening, players. You should all know your secret roles by now.';
 const closeEyes = 'Everyone, close your eyes.';
@@ -83,34 +86,167 @@ const guard = $('#guard');
 const settingsKey = 'secret-hitler.preferences';
 
 const languages = document.querySelectorAll('#language button');
+const languageMenu = $('#spoken-language');
+const edition = $('#edition');
+const editionSwitch = $('#edition-switch');
+const target = $('#voice-target');
+const voice = $('#voice');
+const station = $('#station');
+const portraits = $('#portraits');
+const resetVoices = $('#reset-voices');
+const pick = voicePicker();
+const audition = voicePicker();
+const events = groups.flatMap(group => group.events);
+const targets = ['five-six', 'seven-ten', 'sound-check', ...events.map(e => e.id)];
+let defaultVoice = 'guenther';
+edition.value = 'radio';
+const overrides = new Map();
 let language = 'en';
 const t = (en, de) => language === 'de' ? de : en;
 const labelFor = event => t(event.label, event.deLabel);
 const lineFor = event => t(event.line, event.deLine);
+const feature = id => t(...broadcasts[id]);
+const extraTime = id => edition.value === 'radio' ? radioLengths[language][id] : 0;
+
+// Show one sentence at a time on the small radio display. The interlude and
+// the instructions meet at a fixed edit point in each continuous MP3.
+function announcement(id, instruction) {
+  const duration = extraTime(id);
+  if (!duration) return instruction;
+  const start = resultFirst.includes(id) ? audio.duration - duration : 0;
+  const elapsed = audio.currentTime - start;
+  if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= duration) return instruction;
+  const text = feature(id);
+  const sentences = text.split(/(?<=[.!?]) /u);
+  let end = 0;
+  for (const sentence of sentences) {
+    end += sentence.length + 1;
+    if (elapsed * text.length < end * duration) return sentence;
+  }
+  return sentences.at(-1);
+}
 
 function savePreferences() {
-  const values = {language, speed: speed.value, captions: captions.checked, guard: guard.checked, count: $('input:checked').value};
+  const values = {language, edition: edition.value, defaultVoice, overrides: Object.fromEntries(overrides),
+    speed: speed.value, captions: captions.checked, guard: guard.checked, count: $('input:checked').value};
   try { localStorage.setItem(settingsKey, JSON.stringify(values)); } catch { /* Session only */ }
 }
 try {
   const saved = JSON.parse(localStorage.getItem(settingsKey) || '{}');
   if (saved.language === 'de') language = 'de';
+  if (saved.edition === 'short') edition.value = 'short';
+  if (validVoice(saved.defaultVoice)) defaultVoice = saved.defaultVoice;
+  for (const id of targets) {
+    if (validVoice(saved.overrides?.[id])) overrides.set(id, saved.overrides[id]);
+  }
   if (['0.85', '1', '1.15'].includes(saved.speed)) speed.value = saved.speed;
   captions.checked = saved.captions !== false;
   guard.checked = saved.guard === true;
   const count = [...players.querySelectorAll('input')].find(input => input.value === saved.count);
   if (count) count.checked = true;
 } catch { /* Default preferences */ }
-$('#preferences').onchange = () => {
+const voiceName = key => key === 'random' ? t('Random', 'Zufall') : voices[key];
+const selectedVoice = () => target.value ? overrides.get(target.value) || '' : defaultVoice;
+
+function showVoices() {
+  const choice = selectedVoice();
+  const label = choice ? voiceName(choice) : t('Default', 'Standard') + ' · ' + voiceName(defaultVoice);
+  voice.querySelector('img').src = portrait(choice);
+  $('#voice-name').textContent = label;
+  for (const menu of [edition, target]) menu.nextElementSibling.textContent = menu.selectedOptions[0].text;
+  editionSwitch.setAttribute('aria-pressed', String(edition.value === 'radio'));
+  editionSwitch.textContent = edition.value === 'radio' ? t('Cabaret', 'Kabarett') : t('Brief', 'Kurz');
+  resetVoices.hidden = !overrides.size;
+  $('#voice-note').textContent = (choice || defaultVoice) === 'random'
+    ? t('Random changes the voice each time. Consecutive policies use different voices.',
+        'Zufall wechselt die Stimme bei jeder Ansage. Zwei Gesetze in Folge haben verschiedene Stimmen.')
+    : overrides.size
+      ? t('Individual voice settings', 'Einzelne Stimmzuweisungen') + ' · ' + overrides.size
+      : t('Tap the portrait to choose a voice. Pick an announcement to set its own.',
+          'Porträt antippen und Stimme wählen. Jede Ansage kann einen eigenen Sprecher haben.');
+}
+
+voice.onclick = () => {
+  $('#radio-target').textContent = target.selectedOptions[0].text;
+  $('#air-name').textContent = $('#voice-name').textContent;
+  $('#saying').textContent = t('Tap a portrait to select and hear it.', 'Ein Porträt antippen zum Auswählen und Anhören.');
+  const keys = [...Object.keys(voices), 'random'];
+  if (target.value) keys.push('');
+  portraits.replaceChildren(...keys.map(key => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.voice = key;
+    button.title = key ? voiceName(key) : t('Use default', 'Standard übernehmen');
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', String(key === selectedVoice()));
+    const image = new Image(76,76);
+    image.alt = '';
+    image.src = portrait(key);
+    button.append(image);
+    button.onclick = () => {
+      if (!target.value) defaultVoice = key;
+      else if (key) overrides.set(target.value, key);
+      else overrides.delete(target.value);
+      for (const option of portraits.children) option.setAttribute('aria-pressed', String(option === button));
+      showVoices();
+      savePreferences();
+      start('preview');
+    };
+    return button;
+  }));
+  station.showModal();
+  portraits.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+};
+station.onclose = () => {
+  if (mode === 'preview') clear();
+  voice.focus({preventScroll:true});
+};
+
+function showTargets() {
+  const id = target.value;
+  const labels = [
+    t('Default for all', 'Standard für alle'),
+    t('Reveal · 5–6 players', 'Rollenrunde · 5–6 Spieler'),
+    t('Reveal · 7–10 players', 'Rollenrunde · 7–10 Spieler'),
+    t('Sound check', 'Tontest'), ...events.map(labelFor)
+  ];
+  target.replaceChildren(...['', ...targets].map((key, i) => new Option(labels[i], key)));
+  target.value = id;
+  showVoices();
+}
+
+$('#preferences').onchange = ({target: menu}) => {
+  if (menu === languageMenu) return changeLanguage(languageMenu.value);
+  if (menu === edition) {
+    showVoices();
+    selectPlayers();
+  }
+  if (menu === target) showVoices();
   audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value);
   update();
   savePreferences();
+};
+editionSwitch.onclick = () => {
+  edition.value = edition.value === 'radio' ? 'short' : 'radio';
+  edition.dispatchEvent(new Event('change', {bubbles:true}));
+};
+resetVoices.onclick = () => {
+  if (mode === 'preview') clear();
+  overrides.clear();
+  showVoices();
+  savePreferences();
+  voice.focus();
 };
 
 function selectPlayers() {
   const count = Number($('input:checked').value);
   const fascists = Math.floor((count - 3) / 2);
   track = count < 7 ? t(small, deSmall) : t(large, deLarge);
+  const offset = extraTime(track.file);
+  if (offset) {
+    track = {...track, seconds: track.seconds + offset,
+      cues: [[0, feature(track.file)], ...track.cues.map(([start,...rest]) => [start + offset, ...rest])]};
+  }
   const roles = [
     `${count - fascists - 1} ${t('Liberals', 'Liberale')}`,
     fascists === 1 ? t('1 Fascist', '1 Faschist') : `${fascists} ${t('Fascists', 'Faschisten')}`,
@@ -143,6 +279,8 @@ function update() {
   const playing = active && !audio.paused;
   players.disabled = active;
   for (const button of languages) button.disabled = active;
+  for (const control of [languageMenu, edition, editionSwitch, target, voice, resetVoices]) control.disabled = active;
+  voice.disabled = active || (!!cue && guard.checked);
   $('#events').disabled = active;
   check.hidden = active;
   reset.hidden = !active;
@@ -153,8 +291,8 @@ function update() {
   const seconds = active ? audio.currentTime : finished ? track.seconds : 0;
   progress.value = seconds;
   $('#elapsed').textContent = time(seconds);
-  const line = active ? track.cues.findLast(([start]) => start <= seconds)[1]
-    : mode === 'test' ? t(soundCheck, deSoundCheck) : finished ? t(nominate, deNominate) : t(intro, deIntro);
+  const line = active ? announcement(track.file, track.cues.findLast(([start]) => start <= seconds)[1])
+    : mode === 'test' ? announcement('sound-check', t(soundCheck, deSoundCheck)) : finished ? t(nominate, deNominate) : t(intro, deIntro);
   const revealText = !captions.checked && (active || mode === 'test') ? t('Listen to the narrator.', 'Hört auf die Ansage.') : line;
   if (caption.textContent !== revealText) caption.textContent = revealText;
   if (!$('#board').hidden) {
@@ -164,7 +302,7 @@ function update() {
       button.setAttribute('aria-pressed', String(current));
       button.disabled = !!cue && !current && guard.checked;
     }
-    const message = cue ? (captions.checked ? lineFor(cue) : labelFor(cue)) : '';
+    const message = cue ? (captions.checked ? announcement(cue.id, lineFor(cue)) : labelFor(cue)) : '';
     if ($('.announcement').textContent !== message) $('.announcement').textContent = message;
   }
 }
@@ -172,6 +310,7 @@ function update() {
 function clear() {
   mode = 'idle';
   cue = null;
+  $('#on-air').hidden = true;
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
@@ -180,12 +319,23 @@ function clear() {
 }
 
 async function start(next, event = null) {
-  if (mode !== next || event) {
+  if (mode !== next || event || next === 'preview') {
     clear();
     mode = next;
     cue = event;
-    const id = cue?.id || (mode === 'test' ? 'sound-check' : track.file);
-    audio.src = '../assets/secret-hitler/' + t('', 'de/') + id + '.mp3';
+    const id = cue?.id || (mode === 'narration' ? track.file : mode === 'preview' ? 'preview' : 'sound-check');
+    const speaker = mode === 'preview'
+      ? audition(selectedVoice() || defaultVoice, id)
+      : pick(overrides.get(id) || defaultVoice, id);
+    if (mode === 'preview') {
+      const selected = selectedVoice();
+      $('#air-name').textContent = (selected === 'random' ? t('Random · ', 'Zufall · ') :
+        !selected ? t('Default · ', 'Standard · ') : '') + voices[speaker];
+      $('#saying').textContent = t(...sayings[speaker]);
+    }
+    $('#on-air').textContent = voices[speaker];
+    $('#on-air').hidden = mode === 'preview';
+    audio.src = recordingPath(speaker, language, id, mode === 'preview' ? 'short' : edition.value);
     audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value);
   }
   try {
@@ -199,6 +349,11 @@ async function start(next, event = null) {
 
 function playbackError() {
   if (mode === 'idle') return;
+  if (mode === 'preview') {
+    clear();
+    $('#saying').textContent = t('Voice unavailable. Reconnect and try again.', 'Stimme nicht verfügbar. Bitte Internetverbindung prüfen.');
+    return;
+  }
   const fallback = cue ? lineFor(cue) : t('Open View script to read the cues aloud.', 'Öffnet „Text ansehen“ und lest die Ansagen vor.');
   clear();
   status.textContent = t('Could not play audio. ', 'Wiedergabe fehlgeschlagen. ') + fallback;
@@ -213,7 +368,8 @@ check.onclick = () => mode === 'test' ? clear() : start('test');
 reset.onclick = () => { clear(); play.focus(); };
 audio.onended = () => {
   if (!audio.ended) return;
-  if (mode === 'test' || mode === 'event') clear();
+  $('#on-air').hidden = true;
+  if (mode !== 'narration') clear();
   else {
     mode = 'ended';
     update();
@@ -267,7 +423,6 @@ function makePad(event) {
   };
   return button;
 }
-const events = groups.flatMap(group => group.events);
 const titles = [document.title, 'Secret Hitler · Audiobegleiter | Germany Simulator'];
 const texts = [...document.querySelectorAll('[data-de]')].map(el => [el, el.textContent]);
 const ariaLabels = [...document.querySelectorAll('[data-de-label]')].map(el => [el, el.getAttribute('aria-label')]);
@@ -283,6 +438,8 @@ function renderLanguage() {
   $('#offline').textContent = t(...offlineMessage);
   if (isInstalled) installed();
   for (const button of languages) button.setAttribute('aria-pressed', String(button.lang === language));
+  languageMenu.value = language;
+  showTargets();
   $('#policies').replaceChildren(...events.filter(isPolicy).map(makePad));
   $('.groups').replaceChildren(...groups.map(group => {
     const button = document.createElement('button');
@@ -294,14 +451,13 @@ function renderLanguage() {
   showCategory(currentGroup);
 }
 
-for (const button of languages) {
-  button.onclick = () => {
-    if (button.lang === language || mode === 'narration') return;
-    language = button.lang;
-    renderLanguage();
-    savePreferences();
-  };
+function changeLanguage(next) {
+  if (next === language || mode === 'narration') return;
+  language = next;
+  renderLanguage();
+  savePreferences();
 }
+for (const button of languages) button.onclick = () => changeLanguage(button.lang);
 window.addEventListener('pagehide', clear);
 renderLanguage();
 play.disabled = false;
@@ -309,17 +465,30 @@ play.disabled = false;
 // Keep the controls still when captions change. Text remains free to grow
 // on narrow screens, at large text sizes, or if measurement is unavailable.
 async function reserveCaptionSpace() {
-  const {prepare, layout, measureNaturalWidth} = await import('../assets/vendor/pretext/dist/layout.js');
+  const {prepareWithSegments, measureLineStats, measureNaturalWidth, setLocale} =
+    await import('../assets/vendor/pretext/dist/layout.js');
   await document.fonts.ready;
+  const prepared = new Map();
+  function measure(text, style, size = style.fontSize) {
+    const font = [style.fontStyle, style.fontWeight, size, style.fontFamily].join(' ');
+    const letterSpacing = parseFloat(style.letterSpacing) || 0;
+    const key = [language, text, font, letterSpacing].join('|');
+    if (!prepared.has(key)) {
+      if (prepared.size > 400) prepared.clear();
+      prepared.set(key, prepareWithSegments(text, font, {letterSpacing}));
+    }
+    return prepared.get(key);
+  }
   const lines = [intro, deIntro, soundCheck, deSoundCheck,
+    ...['five-six', 'seven-ten', 'sound-check'].flatMap(id => broadcasts[id].flatMap(s => s.split(/(?<=[.!?]) /u))),
     ...small.cues.concat(large.cues, deSmall.cues, deLarge.cues).map(cue => cue[1])];
-  new ResizeObserver(() => {
+  function fitCaption() {
     if (!caption.clientWidth) return;
     const style = getComputedStyle(caption);
-    const font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
-    const heights = lines.map(text => layout(prepare(text, font), caption.clientWidth, parseFloat(style.lineHeight)).height);
+    const heights = lines.map(text => measureLineStats(measure(text, style), caption.clientWidth - 2).lineCount * parseFloat(style.lineHeight));
     caption.style.minHeight = Math.ceil(Math.max(...heights)) + 'px';
-  }).observe(caption);
+  }
+  new ResizeObserver(fitCaption).observe(caption);
 
   // Size the event grid as a set. Keep the preferred size when even the
   // minimum would wrap, and allow rows to grow for zoomed or long labels.
@@ -333,16 +502,44 @@ async function reserveCaptionSpace() {
     const preferred = Math.max(rem, Math.min(1.15 * rem, inner / 8, innerHeight / 43));
     let size = preferred;
     while (size >= rem) {
-      const font = style.fontWeight + ' ' + size + 'px ' + style.fontFamily;
-      if (labels.every(label => measureNaturalWidth(prepare(label, font)) <= inner - 1)) break;
+      if (labels.every(label => measureNaturalWidth(measure(label, style, size + 'px')) <= inner - 1)) break;
       size -= .5;
     }
     pads.style.setProperty('--pad-size', (size < rem ? preferred : size) + 'px');
   }
   new ResizeObserver(fitPads).observe(pads);
-  window.addEventListener('resize', fitPads);
+  const choices = [...document.querySelectorAll('.choice')];
+  function fitChoices() {
+    if (!voice.clientWidth) return;
+    const results = choices.map(box => {
+      const menu = box.querySelector('select');
+      const style = getComputedStyle(menu);
+      const width = menu.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 28;
+      const item = measure(menu.selectedOptions[0].text, style);
+      return measureNaturalWidth(item) > width || measureLineStats(item, width).lineCount !== 1 ||
+        parseFloat(style.lineHeight) > menu.clientHeight || parseFloat(style.wordSpacing) > 0;
+    });
+    choices.forEach((box, i) => box.toggleAttribute('data-wrap', results[i]));
+  }
+  const observer = new ResizeObserver(fitChoices);
+  choices.forEach(box => observer.observe(box));
+  new MutationObserver(fitChoices).observe(target, {childList:true});
+  $('#preferences').addEventListener('change', fitChoices);
+  function fitAll() {
+    setLocale(language);
+    fitCaption();
+    fitPads();
+    fitChoices();
+  }
+  new MutationObserver(fitAll).observe(document.documentElement, {attributeFilter:['lang','style']});
+  window.addEventListener('resize', fitAll);
+  fitAll();
+  document.documentElement.dataset.textMeasurement = 'ready';
 }
-reserveCaptionSpace().catch(() => { /* Natural paragraph height is the fallback. */ });
+reserveCaptionSpace().catch(() => {
+  document.documentElement.dataset.textMeasurement = 'unavailable';
+  document.querySelectorAll('.choice').forEach(box => box.setAttribute('data-wrap', ''));
+});
 
 let installPrompt;
 window.addEventListener('beforeinstallprompt', event => {
@@ -369,13 +566,23 @@ function setOffline(en, de) {
   $('#offline').textContent = t(en, de);
 }
 if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', ({data}) => {
+    if (data?.type !== 'radio-cache' || data.completed >= data.total) return;
+    const progress = Math.floor(100 * data.completed / data.total) + '%';
+    setOffline('Saving for offline use · ' + progress, 'Offline speichern · ' + progress);
+  });
   navigator.serviceWorker.register('./sw.js', {type: 'module'}).then(registration => {
     const worker = registration.installing;
-    worker?.addEventListener('statechange', () => {
-      if (worker.state === 'redundant' && !registration.active) setOffline('Offline download failed. Reload while connected.', 'Download fehlgeschlagen. Bitte online neu laden.');
+    if (worker) return new Promise((resolve, reject) => {
+      const state = () => {
+        if (worker.state === 'activated') resolve();
+        if (worker.state === 'redundant') reject(new Error('Offline download failed'));
+      };
+      worker.addEventListener('statechange', state);
+      state();
     });
     return navigator.serviceWorker.ready;
   }).then(() => {
-    setOffline('Ready offline • English and German saved.', 'Offline verfügbar • Deutsch und Englisch gespeichert.');
-  }).catch(() => { setOffline('Offline access unavailable. Keep this page connected.', 'Kein Offlinezugriff. Bitte online bleiben.'); });
+    setOffline('Ready offline • All voices saved in English and German.', 'Offline verfügbar • Alle Stimmen auf Deutsch und Englisch gespeichert.');
+  }).catch(() => { setOffline('Offline download failed. Reload while connected.', 'Download fehlgeschlagen. Bitte online neu laden.'); });
 } else setOffline('This browser needs an internet connection to play audio.', 'Dieser Browser braucht zum Abspielen eine Internetverbindung.');

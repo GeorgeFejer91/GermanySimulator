@@ -107,7 +107,21 @@ nav {
 }
 nav a, nav button { font: 650 1.05rem "Roboto Condensed", sans-serif }
 .edition, #language { display: flex; align-items: center }
-.edition { gap: 1.2rem }
+.edition { gap: .6rem; flex-wrap: wrap; justify-content: center; min-width: 0 }
+#edition-switch { font: 600 1.2rem/1.1 Grenze, Georgia, serif; text-decoration: underline; text-underline-offset: .15em }
+#edition-switch[aria-pressed=true] { color: var(--brick) }
+#on-air {
+  position: relative;
+  align-self: start;
+  justify-self: start;
+  max-width: 100%;
+  padding: .25em .65em;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 1.15rem/1.2 Grenze, Georgia, serif;
+  overflow-wrap: break-word;
+}
+.art:has(#on-air:not([hidden])) { grid-template-rows: auto 1fr }
 #language { padding-block: 3px }
 #language button { font: 700 1rem "Roboto Condensed", sans-serif; border: 1px solid var(--ink) }
 #language button[aria-pressed=true] { color: var(--paper); background: var(--ink) }
@@ -123,7 +137,7 @@ nav a, nav button { font: 650 1.05rem "Roboto Condensed", sans-serif }
   background: #d7cebb;
   border: 1px solid var(--ink);
 }
-img {
+.art img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -352,6 +366,7 @@ summary::after { content: "+"; margin-left: auto; font-size: 1.3em }
 details[open] summary::after { content: "−" }
 details[open] summary { color: var(--brick) }
 details { border-bottom: 1px solid var(--rule) }
+details:not([open]) > .stretch { display: none }
 .stretch {
   --gap: clamp(12px, min(4vw, 2.4dvh), 22px);
   display: grid;
@@ -367,6 +382,131 @@ details { border-bottom: 1px solid var(--rule) }
   margin-bottom: 14px;
 }
 .stretch > * { min-width: 0; max-width: 100% }
+.voice-settings {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--gap) clamp(10px, min(3vw, 2.5dvh), 20px);
+  align-items: center;
+  text-align: left;
+  font-size: clamp(1rem, min(2.4dvh, 4vw), 1.09rem);
+}
+.voice-settings > * { min-width: 0 }
+.voice-settings label { font-weight: 650 }
+.voice-settings select, .choice span {
+  width: 100%;
+  margin: 0;
+  line-height: 1.25;
+}
+.choice { position: relative; min-width: 0 }
+.choice span { display: none }
+/* Keep the native picker and keyboard handling at large text sizes. */
+.choice[data-wrap] select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice[data-wrap] span {
+  display: block;
+  background: var(--paper);
+  border: 1px solid;
+  padding: .55em 1.6em .55em .45em;
+  min-height: 46px;
+  overflow-wrap: break-word;
+}
+.choice[data-wrap]::after {
+  content: "▾";
+  pointer-events: none;
+  position: absolute;
+  right: .45em;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.choice select:focus-visible + span { outline: 3px solid #097da3; outline-offset: 3px }
+.choice select:disabled + span { opacity: .6 }
+.speaker-choice { display: flex; align-items: center; flex-wrap: wrap; gap: .6em }
+#voice, #portraits button {
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  padding: 4px;
+  min-width: 0;
+  gap: 0;
+}
+#voice img { width: clamp(44px, min(12vw, 7dvh), 58px); height: auto }
+#voice-name { flex: 1 1 5em; overflow-wrap: break-word; line-height: 1.2 }
+#voice:disabled { opacity: .6 }
+#voice:hover, #portraits button:hover { box-shadow: inset 0 0 0 2px var(--ink) }
+#station { width: min(94vw, 30rem); text-align: center; min-width: 0 }
+#station form { background-color: var(--paper) }
+#station p { margin: .55rem 0; line-height: 1.25 }
+#portraits {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: clamp(6px,min(2vw,1.3dvh),12px);
+}
+#portraits button { position: relative; background: #e7daba; min-height: 48px }
+#portraits img { width: 100%; max-height: clamp(52px, 13dvh, 118px); object-fit: contain; mix-blend-mode: multiply }
+#portraits button[data-voice=random], #portraits button[data-voice=""] { grid-column: span 2 }
+#portraits button[data-voice=random]:last-child { grid-column: 1/-1 }
+#portraits button[data-voice=random] img, #portraits button[data-voice=""] img { height: 45px }
+#portraits [aria-pressed=true] { border-color: var(--brick); background: #fff9e6; box-shadow: inset 0 0 0 3px var(--brick) }
+#portraits [aria-pressed=true]::after {
+  content: "✓";
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--brick);
+  color: white;
+  font: bold 16px/1.35 sans-serif;
+  width: 1.4em;
+}
+#air-name { font: 500 1.65rem/1.1 Grenze, Georgia, serif; color: var(--brick) }
+#saying { min-height: 2.5em; text-wrap: pretty; font-size: 1.05rem }
+.audition:has([hidden]) { display: none }
+#reset-voices { text-decoration: underline; text-underline-offset: .2em; font-size: 1rem }
+#voice-note { font-size: .96rem; line-height: 1.32 }
+#preferences { container-type: inline-size }
+#preferences summary span, #preferences form h2 { min-width: 0 }
+#preferences .stretch { min-height: 0; min-block-size: clamp(150px, 30dvh, 360px) }
+#preferences .stretch:has(.voice-settings) { min-block-size: clamp(270px, 42dvh, 420px) }
+@media (max-height: 760px) {
+  #preferences { padding-bottom: 4px; max-height: 98dvh }
+  #preferences form { padding-block: 4px }
+  #preferences summary { padding-block: .28em; min-height: 44px; font-size: 1.03rem }
+  #preferences .stretch { --gap: 8px; margin-bottom: 4px }
+}
+@media (max-height: 600px) and (min-width: 550px) {
+  #preferences { width: min(94vw, 48rem) }
+  #preferences[open] { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 8px }
+  #preferences form, #preferences details[open] { grid-column: 1 / -1 }
+  #preferences summary { gap: .3em }
+  #preferences summary svg { display: none }
+  .voice-settings { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) }
+  #preferences .stretch:has(.voice-settings) { min-block-size: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center }
+  #station { width: min(94vw, 43rem) }
+  #portraits { grid-template-columns: repeat(5, minmax(0,1fr)) }
+  #portraits button[data-voice=random], #portraits button[data-voice=""] { grid-column: span 1 }
+  #portraits button[data-voice=random]:last-child { grid-column: span 2 }
+  #station form { padding-block: 4px }
+  #station p { margin: .25rem 0 }
+  #station img { max-height: 13dvh }
+  #saying { min-height: 0 }
+  .voice-settings { grid-column: 1 / -1 }
+}
+@container (max-width: 38rem) {
+  .voice-settings { grid-template-columns: auto minmax(0, 1fr) }
+}
+@container (max-width: 17rem) {
+  .voice-settings { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .voice-settings label:not(:first-child) { margin-top: .35em }
+}
+@media (forced-colors: active) {
+  .choice[data-wrap] span { color: ButtonText; border-color: ButtonText }
+}
 .stretch p { margin: 0; max-width: 36ch; text-wrap: pretty }
 select {
   display: block;
@@ -414,7 +554,7 @@ select {
   }
   h1 { font-size: min(12.9vw, calc((100vw - 130px) / 5), 4.5rem) }
   nav a, nav button { font-size: .97rem; gap: .3em }
-  .edition > span { display: none }
+  #edition-switch { font-size: 1.05rem }
   .art { min-height: clamp(85px, 45svh - 220px, 192px); align-items: stretch }
   img { object-position: center 45% }
   section { border: 0; padding: 0 }
@@ -442,11 +582,16 @@ select {
   .options button { max-width: 100%; overflow-wrap: anywhere }
   .groups button { padding-inline: .3em }
   nav { display: flex; flex-wrap: wrap; justify-content: space-between }
+  .edition { gap: .35rem; margin-inline: auto }
   nav > a, nav > button { flex: 1 0 5.85rem }
   nav > a { justify-content: flex-start }
   nav > button { justify-content: flex-end }
 }
 @media (max-width: 360px) {
+  nav > a, nav > button { flex-basis: auto }
+  #edition-switch { font-size: 1rem }
+  nav { gap: 3px }
+  nav svg { display: none }
   .groups button { font-size: .89rem }
   :lang(de) .groups button { font-size: .83rem }
   nav a, nav button { font-size: .9rem }

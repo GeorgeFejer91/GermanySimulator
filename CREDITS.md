@@ -7,10 +7,32 @@ Tommy Maranges and Mac Schubert. The unofficial [audio companion](./secret-hitle
 adapts the [setup and game rules](https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf)
 into new spoken prompts and timed role reveals. This adaptation is available under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-The radio illustration was made with OpenAI Image Generation. The English and
-German announcements were produced with OpenAI Sound, edited and levelled for mono
-MP3 playback. The SVG symbols are original. The shared fonts and Pretext
-retain their own licenses.
+The radio illustration and original portrait designs were made with OpenAI Image
+Generation. The portrait buttons use vector paths traced with VTracer. The shared
+fonts and Pretext retain their own licenses.
+
+All eight announcers use synthetic speech and stage names. Otto retains the
+original English and German short recordings produced with OpenAI Sound.
+Additional speech was rendered locally with OmniVoice. The first four Weimar voice
+references came from the [Weimar Republic learning portal](https://lernportal.weimarer-republik.net/lernmodule/die-goldenen-zwanziger/das-radio-erobert-die-republik/hoerbeispiele/).
+Wolfram uses the Kanzler profile derived from [a historical recording of Hitler](https://www.youtube.com/watch?v=DmvFOEs575g).
+Two more profiles use spoken dialogue from period records marked public domain
+by their archives. Lotti draws on [Grete Wiedecke, Vox 5004, circa 1922](https://archive.org/details/heye-hut).
+Hildegard draws on [Elsie Bendix, Victor, 27 March 1923](https://archive.org/details/loc-jukebox-66677-auf-dem-electrischen-stuhl),
+a German-language recording from the US held by the Library of Congress.
+Only newly voiced lines are included from these profiles. All jokes, encounters
+and mock statutes are fictional. No dialogue is attributed to the historical speakers.
+
+The cabaret's form of address draws on [early Berlin radio](https://www.deutschlandfunk.de/90-jahre-radio-100.html)
+and the [Deutsches Rundfunkarchiv collection](https://hoerspiele.dra.de/kollektionen/weimarer-rundfunk).
+The liberal reader's letter lampoons Article 118 of the
+[Weimar Constitution](https://www.1000dokumente.de/Dokumente/Die_Weimarer_Reichsverfassung).
+The fascist envelope decree satirises the loss of postal privacy under §1 of
+the [Reichstag Fire Decree of 28 February 1933](https://www.1000dokumente.de/Dokumente/Volltext%3AVerordnung_des_Reichspr%C3%A4sidenten_zum_Schutz_von_Volk_und_Staat?setlang=de).
+Period references include the [1932 elections](https://www.bundestag.de/parlament/geschichte/parlamentarismus/weimar/weimar-199620),
+the [Prussian coup](https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/preussenschlag-1932),
+[Kurt Tucholsky's pen names](https://www.dhm.de/lemo/biografie/kurt-tucholsky)
+and [Marlene Dietrich's film career](https://www.dhm.de/lemo/biografie/marlene-dietrich).
 
 For the 1932 newspaper layout, see the period front pages of
 [Volksstimme](https://library.fes.de/magdeburg/pdf/1932/1932-151.pdf) and

@@ -2,6 +2,7 @@
 import {readdirSync, readFileSync} from 'node:fs';
 import {setTimeout as delay} from 'node:timers/promises';
 import {resolve} from 'node:path';
+import {voices, recordingPath, portrait} from '../secret-hitler/voices.js';
 
 const root = resolve(process.argv[2] || 'output/site');
 const origin = 'https://germanysimulator.de/';
@@ -16,7 +17,11 @@ const runtime = readdirSync(root, {withFileTypes:true})
   .map(entry => entry.name);
 const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
   ...readdirSync(resolve(root, 'secret-hitler')).map(name => 'secret-hitler/' + name),
-  ...['liberal', 'fascist'].flatMap(id => ['', 'de/'].map(dir => 'assets/secret-hitler/' + dir + id + '.mp3')),
+  ...[...Object.keys(voices),'random','default'].map(key => portrait(key).slice(3)),
+  ...Object.keys(voices).flatMap(id => ['en','de'].map(lang => recordingPath(id,lang,'preview').slice(3))),
+  ...Object.keys(voices).flatMap(id => ['en','de'].flatMap(lang =>
+    ['short','radio'].flatMap(edition => ['liberal','fascist'].map(key =>
+      recordingPath(id, lang, key, edition).slice(3))))),
   'assets/characters/street/manifest.json', 'assets/voices/closeup-cues.js',
   'assets/models/open-l-gauge-nwagen/n-wagen-coach-compact.glb',
   ...['characters/borderPourer','characters/bayern','characters/alice','characters/merkel',
