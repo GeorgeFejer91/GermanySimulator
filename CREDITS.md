@@ -12,6 +12,12 @@ announcements were produced with OpenAI Sound, edited and levelled for mono
 MP3 playback. The SVG symbols are original. The shared fonts and Pretext
 retain their own licenses.
 
+For the 1932 newspaper layout, see the period front pages of
+[Volksstimme](https://library.fes.de/magdeburg/pdf/1932/1932-151.pdf) and
+[Schlesische Arbeiter-Zeitung](https://library.fes.de/breslau/schlesische-arbeiterzeitung/pdf/1932/1932-147.pdf)
+in the Friedrich-Ebert-Stiftung library. The masthead uses the site's
+[UnifrakturCook](assets/vendor/unifrakturcook/25/OFL.txt).
+
 ## Local speech fallback
 
 When a browser reading cannot start, the game can generate the line locally

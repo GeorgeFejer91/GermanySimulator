@@ -1,7 +1,7 @@
 // Recorded, public announcements only. The physical board owns game state.
 export const groups = [
   {
-    name: 'Election', hint: 'An election needs more than half the votes. A tie fails.',
+    name: 'Election',
     events: [
       {
         id: 'nominate', label: 'Nominate',
@@ -36,7 +36,7 @@ export const groups = [
     ]
   },
   {
-    name: 'Policies', hint: 'Keep discards secret. Reset the tracker after any policy passes.',
+    name: 'Policies',
     events: [
       {
         id: 'session', label: 'Legislative session',
@@ -66,7 +66,7 @@ export const groups = [
     ]
   },
   {
-    name: 'Veto', hint: 'Available after the fifth Fascist policy. An accepted veto can trigger chaos.',
+    name: 'Veto',
     events: [
       {
         id: 'veto', label: 'Request veto',
@@ -86,7 +86,7 @@ export const groups = [
     ]
   },
   {
-    name: 'Powers', hint: 'Use the power on the covered space before the next election. Skip powers after chaos.',
+    name: 'Powers',
     events: [
       {
         id: 'investigate', label: 'Investigate loyalty',
@@ -111,7 +111,7 @@ export const groups = [
     ]
   },
   {
-    name: 'Endings', hint: 'Choose the outcome shown on the board or confirmed at the table.',
+    name: 'Endings',
     events: [
       {
         id: 'blue-win', label: 'Five Liberal policies',

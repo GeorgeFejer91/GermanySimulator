@@ -29,7 +29,7 @@ async function check(mobile) {
   }, file);
   const fits = async () => {
     const result = await page.evaluate(() => {
-      const bad = [...document.querySelectorAll('body, dialog[open], button, summary, select, #roles, .stretch, .players, .hint, #caption')]
+      const bad = [...document.querySelectorAll('body, dialog[open], button, summary, select, #roles, .stretch, .players, .masthead, nav, #caption, .announcement')]
         .filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2);
       return bad.map(el => [el.tagName,el.id,el.className,el.clientWidth,el.scrollWidth]);
     });
@@ -37,7 +37,7 @@ async function check(mobile) {
   };
   const response = await page.goto(url);
   assert.equal(response.status(), 200);
-  await page.waitForFunction(() => document.querySelector('#caption').style.minHeight);
+  await page.waitForFunction(() => document.querySelector('#cues').style.getPropertyValue('--pad-size'));
   await page.waitForFunction(() => document.querySelector('#offline').textContent.startsWith('Ready offline'), null, {timeout:60000});
   assert.equal(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL), url + 'sw.js');
   const files = await page.evaluate(async () => {
@@ -55,6 +55,17 @@ async function check(mobile) {
   // No network after the first visit, including the first time each clip plays.
   await context.setOffline(true);
   await page.reload();
+  await page.waitForFunction(() => document.querySelector('#cues').style.getPropertyValue('--pad-size'));
+  for (const id of ['liberal', 'fascist']) {
+    const selector = '[data-id="' + id + '"]';
+    for (let i=0; i<2; i++) {
+      await press(selector);
+      await playing(id);
+      if (i===0) await shot(id);
+      await page.waitForSelector(selector + '[aria-pressed=false]');
+    }
+  }
+  await press('#opening');
   await page.waitForFunction(() => document.querySelector('#caption').style.minHeight);
   const probe = await page.evaluate(async () => {
     const response = await fetch('../assets/secret-hitler/vote.mp3', {headers:{Range:'bytes=0-1'}});
@@ -109,15 +120,14 @@ async function check(mobile) {
   assert.equal(await page.locator('details[open]').count(),1);
   await press('#preferences form button');
   await page.reload();
-  await page.waitForSelector('#events:enabled');
+  await page.waitForSelector('#opening:enabled');
   assert.equal(await page.inputValue('input:checked'),'10');
-  await press('#events');
   await shot('soundboard');
-  await press('.pads button');
+  await press('#cues button');
   await playing('nominate');
-  assert.ok(await page.isDisabled('.pads button:nth-child(2)'));
+  assert.ok(await page.isDisabled('#cues button:nth-child(2)'));
   assert.equal(await page.evaluate(() => document.querySelector('audio').playbackRate),0.85);
-  await press('.pads button');
+  await press('#cues button');
   await press('#settings');
   await press('#guard');
   await press('#preferences form button');
