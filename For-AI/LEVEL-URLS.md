@@ -10,6 +10,25 @@ records through `tools/build-level-pages.mjs`. Do not reconstruct geometry or
 route copy by parsing JavaScript source text. The compatibility entry remains a
 redirect and consumes no second building catalogue.
 
+## Standalone tabletop companion
+
+[/secret-hitler/](https://germanysimulator.de/secret-hitler/) is an installable
+audio tool outside the 3D level catalogue. Pages copies the directory and
+`assets/secret-hitler/` unchanged. The service worker controls this path only.
+Bump its cache version when changing the companion, its assets or shared imports.
+The first connected visit saves the player and announcements. The external
+[rulebook](https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf) and
+[print files](https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf)
+stay on the creators’ site. See [credits](../CREDITS.md#secret-hitler-audio-companion).
+
+Use the rules on pages 2–3 for the player mix and two reveal scripts. The
+soundboard follows pages 3–6. Votes, chaos, Chancellor checks, policies, vetoes,
+powers and results are manual announcements. Never infer a power from policy
+color alone, since a chaos policy skips the power. The device saves preferences
+and starting player count only. One audio element owns playback and caption time.
+After the Pages build run `node tools/check-secret-hitler.mjs`, then repeat with
+`--live` after publication.
+
 ## Current public checks
 
 Production HTTP, static social metadata, aliases and PNG dimensions checked 2026-10-14T17:32:34.753Z. Browser evidence and its device limits are recorded below. Platform caches may retain an earlier preview.
