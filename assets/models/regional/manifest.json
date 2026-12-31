@@ -1,0 +1,242 @@
+{
+  "wasserschloss": {
+    "state": "hh",
+    "name": "Wasserschloss, Hamburg",
+    "dimensions": [
+      14.14,
+      16.72,
+      16.685
+    ],
+    "triangles": 2108,
+    "bytes": 82104,
+    "sha256": "2301eb5e7207bafbb351d66926c4b5ff296a45e16eebcef2f0e7e5a2ea260fed"
+  },
+  "stadtwaage": {
+    "state": "hb",
+    "name": "Stadtwaage, Bremen",
+    "dimensions": [
+      13.254,
+      20.59,
+      15.345
+    ],
+    "triangles": 2462,
+    "bytes": 103708,
+    "sha256": "09afce35612f35da76aa2fa90216f69165a700c9ff08793f2c1bdaa7d8433f66"
+  },
+  "buddenbrookhaus": {
+    "state": "sh",
+    "name": "Buddenbrookhaus, Lübeck",
+    "dimensions": [
+      11.3,
+      16.24,
+      14.245
+    ],
+    "triangles": 2492,
+    "bytes": 89932,
+    "sha256": "49213ae211cb8275330e380ce66f11e7e4e4946a3d08f7d6c8866c97e8a8b421"
+  },
+  "alter-schwede": {
+    "state": "mv",
+    "name": "Alter Schwede, Wismar",
+    "dimensions": [
+      11.254,
+      17.17,
+      14.775
+    ],
+    "triangles": 2758,
+    "bytes": 113924,
+    "sha256": "cb6b895f7e18925097ac025e7e722dd0a6d9d4d0de64438aab31756a692a443b"
+  },
+  "jan-bouman-haus": {
+    "state": "bb",
+    "name": "Jan Bouman Haus, Potsdam",
+    "dimensions": [
+      8.254,
+      10.8031,
+      10.971
+    ],
+    "triangles": 1274,
+    "bytes": 52584,
+    "sha256": "6128d18558d33de038969f73b74d6320151c3f8e66f5aef3e0df5ae5b6c248e3"
+  },
+  "haus-lemke": {
+    "state": "be",
+    "name": "Haus Lemke, Berlin",
+    "dimensions": [
+      16.346,
+      3.85,
+      12.32
+    ],
+    "triangles": 1264,
+    "bytes": 56548,
+    "sha256": "014022027a8b6acd08d651e808c20493ad2dc491b724225b417ce7e2fa5ac540"
+  },
+  "schoenhof": {
+    "state": "sn",
+    "name": "Schönhof, Görlitz",
+    "dimensions": [
+      15.3692,
+      20.55,
+      14.9342
+    ],
+    "triangles": 2870,
+    "bytes": 111992,
+    "sha256": "353a03599ac0ccb41d61f67d67037dc60bada79a7d44dd096c75222583410b0d"
+  },
+  "prellerhaus": {
+    "state": "st",
+    "name": "Prellerhaus, Dessau",
+    "dimensions": [
+      20.61,
+      17.875,
+      11.747
+    ],
+    "triangles": 3224,
+    "bytes": 104308,
+    "sha256": "4520b4a711a256f5065a209ecfb12d6f2371080ab9de3baba7d45f1ae8ff9d41"
+  },
+  "knochenhaueramtshaus": {
+    "state": "ni",
+    "name": "Knochenhaueramtshaus, Hildesheim",
+    "dimensions": [
+      13.55,
+      24.7,
+      16.1
+    ],
+    "triangles": 1955,
+    "bytes": 90828,
+    "sha256": "eb265db4573c81a65a4c74effac4b07a0b8d04db360c7132fe71235119e8d271"
+  },
+  "goethe-haus": {
+    "state": "he",
+    "name": "Frankfurter Goethe-Haus, Frankfurt am Main",
+    "dimensions": [
+      14.63,
+      18.5132,
+      11.185
+    ],
+    "triangles": 1106,
+    "bytes": 49448,
+    "sha256": "699d7488bfe6612955e6e12ebb3368799b340e16625a4fe6f23277899ecf83da"
+  },
+  "zollverein": {
+    "state": "nw",
+    "name": "Zeche Zollverein, Schacht XII, Essen",
+    "dimensions": [
+      18.28,
+      24.1335,
+      12.45
+    ],
+    "triangles": 2662,
+    "bytes": 67428,
+    "sha256": "2b5fdd7d8b54104ac389212319f7307fda5a0f496d43dab769cbc2fc2311cb5a"
+  },
+  "spitzhaeuschen": {
+    "state": "rp",
+    "name": "Spitzhäuschen, Bernkastel-Kues",
+    "dimensions": [
+      5.52,
+      14.66,
+      9.1136
+    ],
+    "triangles": 1204,
+    "bytes": 50560,
+    "sha256": "fd9f6458b6d95f4bb07e840be5db8335137627bb8e638211393165de6f50d9ff"
+  },
+  "altes-rathaus": {
+    "state": "sl",
+    "name": "Altes Rathaus, Saarbrücken",
+    "dimensions": [
+      24.3,
+      21.38,
+      10.64
+    ],
+    "triangles": 2498,
+    "bytes": 87848,
+    "sha256": "b92365a9b1f1723e203c362ea4c67a664469cf14b7a8b88396a1d2b142b1208d"
+  },
+  "haus-am-horn": {
+    "state": "th",
+    "name": "Haus Am Horn, Weimar",
+    "dimensions": [
+      13.25,
+      5.365,
+      14.045
+    ],
+    "triangles": 996,
+    "bytes": 44868,
+    "sha256": "573f4ea565421f0c551d23e48917860b9129b027a827d79b95f5a2e4cf5b8269"
+  },
+  "historisches-kaufhaus": {
+    "state": "bw",
+    "name": "Historisches Kaufhaus, Freiburg im Breisgau",
+    "dimensions": [
+      19.81,
+      18.54,
+      12.865
+    ],
+    "triangles": 3291,
+    "bytes": 115840,
+    "sha256": "5d44f40c81d27c7f4a00019dbdfb18b6e8163d7f0643c01bddd7ae3c7c5891d6"
+  },
+  "pilatushaus": {
+    "state": "by",
+    "name": "Pilatushaus, Oberammergau",
+    "dimensions": [
+      19.75,
+      10.85,
+      12.38
+    ],
+    "triangles": 1238,
+    "bytes": 56764,
+    "sha256": "813fed5405de1165d39d9d985ccb97f1b5e0367191edd73e62edfc4455ac6980"
+  },
+  "britz": {
+    "state": "be",
+    "name": "Reihenhäuser, Britz",
+    "dimensions": [
+      15.3,
+      6.255,
+      8.97
+    ],
+    "triangles": 1572,
+    "bytes": 73592,
+    "sha256": "9416e14f7dc4a31b54d0da9747242619b2d129c6f07cb4fec07bf8b11d05370c"
+  },
+  "haidhausen": {
+    "state": "by",
+    "name": "Weißenburger Straße 39, München",
+    "dimensions": [
+      16.52,
+      19.735,
+      10.925
+    ],
+    "triangles": 3126,
+    "bytes": 145128,
+    "sha256": "33abb42cf2695d8d17685da0dd30ac8ae097c6c20cb068e40b42d2fdf368b0b1"
+  },
+  "marzahn": {
+    "state": "be",
+    "name": "Mehrower Allee, Marzahn",
+    "dimensions": [
+      16.23,
+      14.675,
+      10.795
+    ],
+    "triangles": 3432,
+    "bytes": 159160,
+    "sha256": "e70110e5ba46fe7416c0d6b8416be80226f14705a58791aeb16ca04dd2bbbcca"
+  },
+  "biq": {
+    "state": "hh",
+    "name": "BIQ, Hamburg-Wilhelmsburg",
+    "dimensions": [
+      16.63,
+      15.085,
+      11.92
+    ],
+    "triangles": 3336,
+    "bytes": 154728,
+    "sha256": "83fe6445395d9866a38fd3b8cd60b30e83e16def8ffe72395f84830f5289a55f"
+  }
+}

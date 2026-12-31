@@ -210,6 +210,26 @@ test("office texture placeholders count settled required loads and share the ass
 });
 
 
+test('regional blocks and coach detail wait for play and share the existing admission limit',async()=>{
+  const f=fixture(),h=f.context,calls=[];
+  let started=false;
+  h.bridge.getHUDState=()=>({started});
+  h.bridge.preparingStart=true;
+  h.isCityAssetVisible=()=>true;
+  for(let i=0;i<5;i++)h.queueCityModel(()=>({x:i,z:0}),0,()=>calls.push(i),{deferred:true});
+  h.captureStartupAssets();h.startupModelsCaptured=true;
+  assert.equal(h.startupModelJobs.size,0);
+  h.prepareNearbyAssets();await flush();
+  h.bridge.preparingStart=false;f.setTime(300);h.prepareNearbyAssets();await flush();
+  assert.deepEqual(calls,[]);
+  started=true;f.setTime(600);h.prepareNearbyAssets();await flush();
+  assert.deepEqual(calls,[0,1]);
+  h.document.hidden=true;f.setTime(900);h.prepareNearbyAssets();await flush();
+  assert.deepEqual(calls,[0,1]);
+  h.document.hidden=false;f.setTime(1200);h.prepareNearbyAssets();await flush();
+  assert.deepEqual(calls,[0,1,2,3]);
+});
+
 test("initial visible distant assets are critical readiness jobs before Start",async()=>{
  const f=fixture(),far=city(f,"visible-far",80);f.context.isCityAssetVisible=job=>job===far.job;
  f.context.captureStartupAssets();f.context.startupModelsCaptured=true;

@@ -155,7 +155,10 @@ test('compact train uses the bundled coach and preserves the full-length fit',()
   const values=points.map(p=>p[axis]);
   assert.ok(Math.abs(Math.max(...values)-Math.min(...values)-extent)<1e-5);
  }
- assert.ok(triangles(coach(false))>40000);
+ assert.equal(coach(false),compact,"distant trains always start with the lightweight coach");
+ const detail=source.match(/loadLocalModel\("([^"]+\/n-wagen-coach\.glb)\?/)[1];
+ assert.ok(triangles(detail)>40000);
+ assert.match(source,/if\(!lowPower\)queueCityModel[\s\S]*?deferred:true,nearRail:true/);
  assert.match(source,/sourceIndex===1\?\{x:1\.12,y:1\.28,z:4\.82\}/);
 });
 

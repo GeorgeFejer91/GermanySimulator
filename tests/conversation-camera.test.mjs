@@ -179,9 +179,9 @@ test('the close-up eases in, reverses on dismissal, and restores the current cit
   assert.equal(frame({x:400,y:0}),1);
 });
 
-test('zoom takes time in both directions and keeps the same pace at 30, 60 and 120 fps',()=>{
+test('zoom takes time in both directions and keeps the same pace from 20 to 120 fps',()=>{
   const results=[];
-  for(const fps of [30,60,120]){
+  for(const fps of [20,24,30,60,120]){
     const {frame,camera}=fixture(),samples=[];
     for(const speaker of [{x:60,y:0},null]){
       const sign=speaker?1:-1;
@@ -198,6 +198,24 @@ test('zoom takes time in both directions and keeps the same pace at 30, 60 and 1
   for(const samples of results.slice(1))samples.forEach((value,i)=>assert.ok(Math.abs(value-results[0][i])<.001));
 });
 
+test('a planted speaker eases out of the conversation bearing before the sharp front retires',()=>{
+  for(const [x,y] of [[35,0],[-45,0],[0,62],[0,-110]]){
+    const {camera,frame}=fixture(),speaker={x,y};
+    const foot=new T.Vector3(x*.02,0,y*.02);
+    for(let i=0;i<240;i++)frame(speaker);
+    let facing=citySpriteFacing(camera,foot,false,true).clone();
+    frame(null);
+    assert.ok(facing.angleTo(citySpriteFacing(camera,foot,false,true))<.003,'no turn on the dismissal frame');
+    while(camera.zoom>2){
+      frame(null);
+      const next=citySpriteFacing(camera,foot,false,true);
+      assert.ok(facing.angleTo(next)<.13,'turn stays gradual through the pullback');
+      facing.copy(next);
+    }
+    assert.ok(facing.angleTo(citySpriteFacing(camera,foot,false,false))<.01,'ready for idle facing');
+  }
+});
+
 test('a change of speaker, rotated phone or delayed frame cannot snap the lens or aim',()=>{
   const {camera,frame}=fixture(),a={x:70,y:0},b={x:-100,y:0};
   for(let i=0;i<240;i++)frame(a);
@@ -210,6 +228,41 @@ test('a change of speaker, rotated phone or delayed frame cannot snap the lens o
   assert.ok(oldAim.angleTo(camera.quaternion)<.002);
   for(let i=0;i<120;i++)frame(b);
   assert.ok(camera.zoom>6&&camera.zoom<8);
+});
+
+test('waiting room turns and lens changes brake through interruptions without steering the player',()=>{
+  const camera=new T.PerspectiveCamera(69,1.6,.1,100),motion={matches:false};
+  const actor=id=>({id,mesh:new T.Mesh(new T.PlaneGeometry(1.2,1.8))});
+  const actors=[actor('a'),actor('b')];
+  actors[0].mesh.position.set(-1.5,.9,-1.7);
+  actors[1].mesh.position.set(1,.9,-2.5);
+  const view=Object.freeze({x:0,z:0,pitch:.1,yaw:.03});
+  const level={view,omen:{phase:null},characterMood:{id:'a'}};
+  const h=vm.createContext({T,amtCamera:camera,canvas:{height:720},amtReducedMotion:motion,amtCharacters:actors,amtMoving:[],window:{}});
+  vm.runInContext(world.slice(world.indexOf('  const conversationView='),world.indexOf('  function prepareLevelExterior('))+
+    world.slice(world.indexOf('  // The lens belongs to presentation.'),world.indexOf('  function renderAmt(')),h);
+  const frame=(dt=1/60)=>h.frameOfficeSpeaker(level,dt);
+  for(let i=0;i<80;i++)frame();
+  const from=camera.quaternion.clone(),lens=camera.fov;
+  assert.ok(lens<50);
+  level.characterMood.id='b';frame(0);
+  assert.ok(from.angleTo(camera.quaternion)<1e-7);
+  assert.equal(camera.fov,lens);
+  frame();
+  assert.ok(from.angleTo(camera.quaternion)<.04);
+  for(let i=0;i<80;i++)frame();
+  assert.ok(from.angleTo(camera.quaternion)>1);
+  level.characterMood=null;
+  const close=camera.fov;
+  frame();assert.ok(camera.fov>close&&camera.fov-close<1);
+  for(let i=0;i<80;i++)frame();
+  assert.equal(camera.fov,69);
+  assert.equal(camera.rotation.y,-view.yaw);
+  motion.matches=true;
+  level.characterMood={id:'a'};frame(0);
+  assert.ok(from.angleTo(camera.quaternion)<.0001);
+  level.characterMood=null;frame(0);
+  assert.equal(camera.fov,69);
 });
 
 test('the lens follows the speaking person, even across a crowd or a change of height',()=>{

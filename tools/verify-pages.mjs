@@ -33,6 +33,7 @@ const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
   'assets/welcome-fax.webp', 'assets/fax-machine-paper-feed.mp3',
   ...['mespeak-core.js','voices/de.json','voices/en/en-us.json','License.txt']
     .map(file=>'assets/vendor/mespeak/2.0.7/'+file),
+  ...paintings('assets/models/regional', '.glb'),
   ...paintings('assets/characters/closeups'),
   'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
   'assets/buergeramt/speech/mouth-cues.js', 'assets/buergeramt/characters/mouth-profiles.json',

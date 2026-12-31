@@ -49,7 +49,99 @@
     return selected.map(building=>({...building,x:building.x+offset,y:building.y+offset,doorX:building.doorX+offset,doorY:building.doorY+offset}));
   }
 
-  const api=Object.freeze({catalogue,createBuildings});
+  // Ground footprints in the same units as roads. Source dimensions are
+  // width, height, depth in Blender metres. Keep the whole model to scale.
+  const regionalDimensions={
+    "wasserschloss":[14.14,16.72,16.685],
+    "stadtwaage":[13.254,20.59,15.345],
+    "buddenbrookhaus":[11.3,16.24,14.245],
+    "alter-schwede":[11.254,17.17,14.775],
+    "jan-bouman-haus":[8.254,10.8031,10.971],
+    "haus-lemke":[16.346,3.85,12.32],
+    "schoenhof":[15.3692,20.55,14.9342],
+    "prellerhaus":[20.61,17.875,11.747],
+    "knochenhaueramtshaus":[13.55,24.7,16.1],
+    "goethe-haus":[14.63,18.5132,11.185],
+    "zollverein":[18.28,24.1335,12.45],
+    "spitzhaeuschen":[5.52,14.66,9.1136],
+    "altes-rathaus":[24.3,21.38,10.64],
+    "haus-am-horn":[13.25,5.365,14.045],
+    "historisches-kaufhaus":[19.81,18.54,12.865],
+    "pilatushaus":[19.75,10.85,12.38],
+    "britz":[15.3,6.255,8.97],
+    "haidhausen":[16.52,19.735,10.925],
+    "marzahn":[16.23,14.675,10.795],
+    "biq":[16.63,15.085,11.92]
+  };
+  function regionalStreets(){
+    const lots=[];
+    function row(x,y,width,depth,models,turn=0){
+      const sites=models.split(' ').map(model=>{
+        const [w,h,d]=regionalDimensions[model];
+        return {model,w:turn%2?d:w,d:turn%2?w:d,h};
+      });
+      // One shared street line, with alleys wide enough to pass on foot.
+      const fit=(width-64*(sites.length-1))/sites.reduce((sum,b)=>sum+b.w,0);
+      const sizes=sites.map(b=>Math.min(fit,depth/b.d,46));
+      const space=width-sites.reduce((sum,b,i)=>sum+b.w*sizes[i],0);
+      if(sites.length===1)x+=space/2;
+      for(const [i,b] of sites.entries()){
+        const s=sizes[i],w=b.w*s,h=b.d*s;
+        const top=y+(turn%2?(depth-h)/2:turn?0:depth-h);
+        // Locate the street frontage for the shared clearance checks.
+        const doorX=x+(turn===1?w:turn===3?0:w/2),doorY=top+(turn===0?h:turn===2?0:h/2);
+        lots.push({id:'regional-'+lots.length,model:b.model,turn,x,y:top,
+          w,h,doorX,doorY,height:b.h*s,interactive:false});
+        x+=w+space/Math.max(1,sites.length-1);
+      }
+    }
+    // Northern rail arc, then the open ends of the east and west streets.
+    row(525,364,550,346,'britz');
+    row(3490,338,1150,400,'buddenbrookhaus stadtwaage jan-bouman-haus');
+    row(5460,345,640,380,'biq');
+    row(6920,345,670,370,'prellerhaus');
+    row(8420,345,570,380,'alter-schwede jan-bouman-haus');
+    row(9840,655,535,580,'wasserschloss');
+    row(9840,2910,540,540,'schoenhof');
+    row(1980,4150,865,610,'knochenhaueramtshaus goethe-haus');
+    row(3370,4520,1440,292,'britz britz britz');
+    row(5240,4470,1060,335,'haus-lemke britz');
+    row(6750,4470,1060,335,'marzahn britz');
+
+    // The six avenues south of the offices run to the station platforms.
+    // Preserve east-west passage between blocks. Outside units also face
+    // the avenues, so views from the train and side streets have frontage.
+    row(1970,4870,870,490,'spitzhaeuschen goethe-haus');
+    row(3290,4870,1560,490,'zollverein marzahn jan-bouman-haus');
+    row(5250,4870,1060,490,'haus-am-horn haus-lemke');
+    row(6730,4870,1070,490,'prellerhaus jan-bouman-haus');
+    row(8230,4870,1210,490,'schoenhof alter-schwede',2);
+    row(9840,4880,550,480,'marzahn',3);
+    row(1970,5460,870,475,'altes-rathaus');
+    row(3290,5460,1560,475,'goethe-haus spitzhaeuschen historisches-kaufhaus');
+    row(5250,5460,1060,475,'stadtwaage buddenbrookhaus');
+    row(6730,5460,1070,475,'marzahn marzahn');
+    row(8230,5460,1210,475,'jan-bouman-haus jan-bouman-haus jan-bouman-haus');
+    row(9840,5460,550,475,'alter-schwede',3);
+    row(1970,6040,870,440,'jan-bouman-haus spitzhaeuschen',1);
+    row(3290,6040,1560,440,'britz haidhausen britz');
+    row(5250,6040,1060,440,'goethe-haus spitzhaeuschen jan-bouman-haus');
+    row(6730,6040,1070,440,'haus-am-horn haidhausen',2);
+    row(8230,6040,1210,440,'biq haus-lemke');
+    row(9840,6040,550,440,'jan-bouman-haus',3);
+    row(1970,6580,870,420,'historisches-kaufhaus');
+    row(3290,6580,1560,420,'pilatushaus haidhausen spitzhaeuschen');
+    row(5250,6580,1060,420,'haidhausen haidhausen');
+    row(6730,6580,1070,420,'pilatushaus goethe-haus');
+    row(8230,6580,1210,420,'haus-lemke pilatushaus');
+    row(9840,6580,550,420,'britz');
+    row(2410,342,250,350,'spitzhaeuschen');
+    row(1970,3890,310,340,'jan-bouman-haus');
+    row(2450,3890,365,340,'spitzhaeuschen');
+    return lots;
+  }
+
+  const api=Object.freeze({catalogue,createBuildings,regionalStreets});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.GermanyBuildings=api;
 })(globalThis);

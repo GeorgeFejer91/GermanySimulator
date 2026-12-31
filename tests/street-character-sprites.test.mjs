@@ -55,8 +55,15 @@ test('street detail sharpens the original mesh in place and releases it on speak
   assert.equal(focus(n,asset),null);
   assert.equal(f.queue.length,0);
   const first=f.finish(1,1024,1280);await initial;
+  assert.equal(first.minFilter,THREE.LinearMipmapLinearFilter);
+  assert.equal(first.generateMipmaps,true);
+  assert.equal(low.generateMipmaps,false);
   const foot=mesh.position.clone();
   paint.sync(true,true,focus(n,asset));
+  assert.equal(paint.loaded,true);
+  const version=mesh.geometry.attributes.uv.version;
+  for(let i=0;i<60;i++)paint.sync(true,true,focus(n,asset));
+  assert.equal(mesh.geometry.attributes.uv.version,version,'one steady front needs no UV uploads');
   assert.equal(material.map,first);
   assert.equal(mesh.material,material);
   assert.ok(mesh.position.equals(foot));
@@ -85,6 +92,7 @@ test('street detail sharpens the original mesh in place and releases it on speak
   assert.equal(late.disposals,1);
   assert.equal(material.map,low);
   paint.dispose();
+  assert.equal(paint.loaded,false);
 });
 
 function canvasFixture(){

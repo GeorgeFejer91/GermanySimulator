@@ -116,13 +116,14 @@ test('re-entry keeps the existing office readiness gate',()=>{
 
 test('direct renderer exit creates the skipped city buildings exactly once and enables the normal sync path',()=>{
  const renderer=readFileSync(new URL('../world3d.js',import.meta.url),'utf8'),built=[],mounted=[],buildingSlots=[],buildings=[{id:'buergeramt'},{id:'spaeti'}];
- const h=vm.createContext({GermanyBuildings:buildingData,amtDirectRoute:true,bridge:{buildings},buildingSlots,building:b=>{built.push(b.id);buildingSlots.push({building:b})},mountBuildingDoor:slot=>mounted.push(slot.building.id)});
- vm.runInContext(fn('leaveAmtDirectMode',renderer),h);h.leaveAmtDirectMode();
+ const h=vm.createContext({GermanyBuildings:buildingData,amtDirectRoute:true,bridge:{buildings},buildingSlots,streetOccluders:[],streamRegionalBuildings:()=>{},building:b=>{built.push(b.id);buildingSlots.push({building:b})},mountBuildingDoor:slot=>mounted.push(slot.building.id)});
+ vm.runInContext(fn('buildCityBlocks',renderer)+'\n'+fn('leaveAmtDirectMode',renderer),h);h.leaveAmtDirectMode();
  assert.equal(h.amtDirectRoute,false);assert.deepEqual(built,['buergeramt','spaeti']);
  assert.deepEqual(mounted,built,'direct-route fallback buildings receive their common doors');
  h.leaveAmtDirectMode();assert.equal(built.length,2,'repeated ejections cannot duplicate city geometry');
  assert.match(renderer.slice(renderer.indexOf('window.Germany3D={')),/\bleaveAmtDirectMode\s*,/,'the renderer exports its direct-route exit seam');
  assert.match(renderer,/get amtEntry\(\)/,'office entry inspection remains available alongside other renderer APIs');
  assert.equal(mounted.length,2,'repeated ejections cannot duplicate doors');
+ assert.deepEqual(h.streetOccluders,buildingSlots,'the new city meshes also own camera obstruction on return');
  assert.match(renderer,/if\(amtDirectRoute&&!window\.BuergeramtLevel\?\.active\)/,'disabling direct-only state releases the existing city sync path');
 });

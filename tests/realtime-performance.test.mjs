@@ -185,7 +185,7 @@ test('a stale Wurst handoff cannot restart its successor after mute or backgroun
 test('distant building contacts skip exact rectangle tests, while edge contact and overlap escape remain exact',()=>{
  const buildings=Array.from({length:50},(_,i)=>({x:1000+i*50,y:1000,w:40,h:80}));let exactCalls=0;
  const signed=(x,y,b)=>{exactCalls++;return Math.max(b.x-x,x-b.x-b.w,b.y-y,y-b.y-b.h)};
- const check=new Function('buildings','signedRectDistance',`const WORLD={w:10000,h:10000},goerlitzerPark={x:8000,y:8000,w:20,h:20},wirtschaftswunderSite={x:9000,y:9000,collisionRadius:20},kiesingerMemorial={x:9500,y:9500},dist=(a,b,c,d)=>Math.hypot(a-c,b-d),groundCircleCandidates=()=>[];${take(game,'groundContactBlocks')} ${take(game,'groundStaticMotionBlocked')};return groundStaticMotionBlocked`)(buildings,signed);
+ const check=new Function('buildings','signedRectDistance',`const WORLD={w:10000,h:10000},goerlitzerPark={x:8000,y:8000,w:20,h:20},wirtschaftswunderSite={x:9000,y:9000,collisionRadius:20},kiesingerMemorial={x:9500,y:9500},dist=(a,b,c,d)=>Math.hypot(a-c,b-d),props=[],trees=[],normObjects=[];${take(game,'groundCircleCandidates')} ${take(game,'groundContactBlocks')} ${take(game,'groundStaticMotionBlocked')};return groundStaticMotionBlocked`)(buildings,signed);
  assert.equal(check(200,200,13,199,200),false);assert.equal(exactCalls,0,'distant rectangles do no narrow-phase work');
  const b=buildings[0];
  const oracle=(x,y,r,fx,fy)=>{const d=(x,y)=>Math.max(b.x-x,x-b.x-b.w,b.y-y,y-b.y-b.h),n=d(x,y),p=d(fx,fy);return n<r-1e-6&&(p>=r-1e-6||n<=p+1e-6)};

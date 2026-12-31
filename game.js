@@ -2400,6 +2400,8 @@ for(const [i,[x,y]] of [
  props.push({id:"laube-"+i,asset:"gartenlaube",interactive:false,x,y,w,d,h:90,
   collisionRect:{x:x-w/2,y:y-d/2,w,h:d},collisionRadius:Math.hypot(w,d)/2});
 }
+// Scenery has no mission entrance, front lawn or interactive door.
+buildings.push(...globalThis.GermanyBuildings.regionalStreets());
 const missions=[
 {title:"ANMELDUNG I",text:"Gehen Sie zum Bürgeramt. Beantragen Sie die Erlaubnis, einen Antrag zu stellen.",target:"buergeramt",form:"a38"},
 {title:"ANMELDUNG II",text:"Die Wohnungsgeberbestätigung fehlt natürlich. Holen Sie sie bei der Hausverwaltung.",target:"hausverwaltung",form:"wohnung"},
@@ -3152,14 +3154,15 @@ for(const p of props)p.collisionRadius=propRadius(p);
 function groundCircleCandidates(x,y,r){
  // ponytail: fixed authored scenery needs one 256-unit grid; moving bodies keep their live exact scans.
  let grid=groundCircleCandidates.grid;
- if(!grid||grid.props!==props||grid.normObjects!==normObjects||grid.trees!==trees||grid.count!==props.length+normObjects.length+trees.length){
-  const records=[...props.map(item=>({item,radius:propRadius(item),prop:true})),...normObjects.map(item=>({item,radius:normObjectRadius(item)})),...trees.map(item=>({item,radius:TREE_RADIUS}))],cells=new Map();
+ if(!grid||grid.props!==props||grid.normObjects!==normObjects||grid.trees!==trees||grid.buildings!==buildings||grid.count!==props.length+normObjects.length+trees.length+buildings.length){
+  const records=[...props.map(item=>({item,radius:propRadius(item),prop:true})),...normObjects.map(item=>({item,radius:normObjectRadius(item)})),...trees.map(item=>({item,radius:TREE_RADIUS})),...buildings.map(item=>({item,radius:0,parcel:true}))],cells=new Map();
   for(const record of records){const {item,radius}=record,pad=radius+145+1e-6;
-   for(let cx=Math.floor((item.x-pad)/256);cx<=Math.floor((item.x+pad)/256);cx++)for(let cy=Math.floor((item.y-pad)/256);cy<=Math.floor((item.y+pad)/256);cy++){
+   const right=item.x+(record.parcel?item.w:0),bottom=item.y+(record.parcel?item.h:0);
+   for(let cx=Math.floor((item.x-pad)/256);cx<=Math.floor((right+pad)/256);cx++)for(let cy=Math.floor((item.y-pad)/256);cy<=Math.floor((bottom+pad)/256);cy++){
     const key=cx+","+cy;let bucket=cells.get(key);if(!bucket)cells.set(key,bucket=[]);bucket.push(record);
    }
   }
-  grid=groundCircleCandidates.grid={props,normObjects,trees,count:records.length,records,cells,empty:[]};
+  grid=groundCircleCandidates.grid={props,normObjects,trees,buildings,count:records.length,records,cells,empty:[]};
  }
  // Positions and dimensions are immutable; station activation is checked by each consumer, never cached.
  return r>145?grid.records:grid.cells.get(Math.floor(x/256)+","+Math.floor(y/256))||grid.empty;
@@ -3184,8 +3187,7 @@ function vehicleMotionBlocked(x,y,car,fromX=car.x,fromY=car.y,fromAngle=car.angl
  const extX=Math.abs(Math.cos(car.angle||0))*94+Math.abs(Math.sin(car.angle||0))*51,extY=Math.abs(Math.sin(car.angle||0))*94+Math.abs(Math.cos(car.angle||0))*51;
  if(y<extY+9||y>WORLD.h-extY-9||((x<extX+9||x>WORLD.w-extX-9)||car.roadBound)&&!vehicleOnRoad(x,y,car.angle))return true;
  if(rect(goerlitzerPark)||rect({x:kiesingerMemorial.x-173,y:kiesingerMemorial.y-147,w:346,h:294})||circle(wirtschaftswunderSite,wirtschaftswunderSite.collisionRadius))return true;
- for(const b of buildings)if(rect(b))return true;
- for(const {item,radius,prop} of groundCircleCandidates(x,y,145))if((!prop||!item.decorative&&(!item.stationFixture||item.active))&&(item.collisionRect?rect(item.collisionRect):circle(item,radius)))return true;
+ for(const {item,radius,prop,parcel} of groundCircleCandidates(x,y,145))if(parcel?rect(item):(!prop||!item.decorative&&(!item.stationFixture||item.active))&&(item.collisionRect?rect(item.collisionRect):circle(item,radius)))return true;
  for(const train of trains)for(const coach of train.cars)if(body(coach,TRAIN_CAR_HALF_LENGTH,TRAIN_CAR_HALF_WIDTH))return true;
  for(const other of [...trafficCars,...policeVehicles])if(other!==car&&other.vortexPhase!=="swallowed"&&body(other,94,51))return true;
  for(const officer of police)if(circle(officer,14))return true;
@@ -3196,8 +3198,7 @@ function groundStaticMotionBlocked(x,y,r,fromX,fromY){
  const circle=(cx,cy,radius)=>Math.abs(x-cx)<=r+radius+1e-6&&Math.abs(y-cy)<=r+radius+1e-6&&groundContactBlocks(dist(x,y,cx,cy),dist(fromX,fromY,cx,cy),r+radius),rect=b=>x>=b.x-r&&x<=b.x+b.w+r&&y>=b.y-r&&y<=b.y+b.h+r&&groundContactBlocks(signedRectDistance(x,y,b),signedRectDistance(fromX,fromY,b),r);
  if(groundContactBlocks(x,fromX,r+9)||groundContactBlocks(y,fromY,r+9)||groundContactBlocks(WORLD.w-x,WORLD.w-fromX,r+9)||groundContactBlocks(WORLD.h-y,WORLD.h-fromY,r+9))return true;
  if(rect(goerlitzerPark)||circle(wirtschaftswunderSite.x,wirtschaftswunderSite.y,wirtschaftswunderSite.collisionRadius)||rect({x:kiesingerMemorial.x-173,y:kiesingerMemorial.y-147,w:346,h:294}))return true;
- for(const b of buildings)if(rect(b))return true;
- for(const {item,radius,prop} of groundCircleCandidates(x,y,r))if((!prop||!item.decorative&&(!item.stationFixture||item.active))&&(item.collisionRect?rect(item.collisionRect):circle(item.x,item.y,radius)))return true;
+ for(const {item,radius,prop,parcel} of groundCircleCandidates(x,y,r))if(parcel?rect(item):(!prop||!item.decorative&&(!item.stationFixture||item.active))&&(item.collisionRect?rect(item.collisionRect):circle(item.x,item.y,radius)))return true;
  return false
 }
 function pedestrianRouteContains(n,x,y,r=13){if(n.gardenPaths?.length)return n.gardenPaths.some(b=>x>=b.x+r&&x<=b.x+b.w-r&&y>=b.y+r&&y<=b.y+b.h-r);const b=n.routeBounds;return !b||x>=b.x+r&&x<=b.x+b.w-r&&y>=b.y+r&&y<=b.y+b.h-r}

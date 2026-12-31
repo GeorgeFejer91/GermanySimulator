@@ -859,7 +859,12 @@ function acquireTexture(T,id,variant,atlas,signal){
     const load=(ok,fail)=>entry.controller?loadThreeTexture(T,url,entry.controller.signal).then(ok,fail):new T.TextureLoader().load(url,ok,undefined,fail);
     entry.promise=new Promise((resolve,reject)=>load(texture=>{
       if(texture.image?.width!==atlas.width||texture.image?.height!==atlas.height){texture.dispose();if(cache.get(key)===entry)cache.delete(key);reject(new RangeError('Street atlas dimensions do not match manifest'));return}
-      texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=texture.magFilter=T.LinearFilter;texture.premultiplyAlpha=true;
+      // Only a single full-size front can be reduced without neighbouring
+      // poses bleeding into it. Filter fine brushwork throughout the zoom.
+      texture.colorSpace=T.SRGBColorSpace;texture.premultiplyAlpha=true;
+      texture.generateMipmaps=variant==='detail';
+      texture.minFilter=texture.generateMipmaps?T.LinearMipmapLinearFilter:T.LinearFilter;
+      texture.magFilter=T.LinearFilter;
       entry.texture=texture;
       if(!entry.references){texture.dispose();if(cache.get(key)===entry)cache.delete(key)}
       resolve(texture);
@@ -923,7 +928,12 @@ function applyPose(sprite,person,pose,host,camera,standing=false,delivery=null){
   const column=slot%columns,row=Math.floor(slot/columns);
   const u0=column/columns,u1=(column+1)/columns,v0=1-(row+1)/rows,v1=1-row/rows;
   const uv=sprite.geometry.attributes.uv;
-  uv.setXY(0,u0,v1);uv.setXY(1,u1,v1);uv.setXY(2,u0,v0);uv.setXY(3,u1,v0);uv.needsUpdate=true;
+  // The eye moves every frame. The atlas cell usually stays put.
+  // Rig recovery needs all four corners restored, even for an idle pose.
+  if(uv.count!==4||uv.getX(0)!==Math.fround(u0)||uv.getY(0)!==Math.fround(v1)||
+     uv.getX(3)!==Math.fround(u1)||uv.getY(3)!==Math.fround(v0)){
+    uv.setXY(0,u0,v1);uv.setXY(1,u1,v1);uv.setXY(2,u0,v0);uv.setXY(3,u1,v0);uv.needsUpdate=true;
+  }
   faceStreetPaint(sprite,person,host,camera);
 }
 
@@ -1135,6 +1145,7 @@ export function createStreetCharacterSprite(T,actor,host,queueAsset,camera){
   },owner);
   return {
     sync,prepareMotion,
+    get loaded(){return !!sprite},
     occlusionTargets(){
       if(owner.retired||failed||stage!=='standing'||person?.standingOnly!==true||!person.occlusionSamples||!sprite?.parent||sprite.material.visible===false)return null;
       for(let node=sprite;node;node=node.parent)if(node.visible===false)return null;
