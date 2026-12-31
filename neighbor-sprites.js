@@ -2,7 +2,7 @@ import {attachStreetCharacterMouth} from './street-character-mouth.js?v=20261220
 import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {loadThreeTexture} from './asset-loaders.js?v=20261219-compact';
 import {schwabingenPropFrame,createSchwabingenProps} from './schwabingen-props.js?v=20261209-schwabingen-adult';
-import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
+import {installSpriteDepth} from './sprite-depth.js?v=20261231-stable-paint';
 import {citySpriteFacing} from './billboard-ground.js?v=20261220-facing';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT} from './street-stature.js';
 const NEIGHBOR_PAINT={parent:'heiko',watcher:'inga',swabian:'schwabingen',child:'theodore'};

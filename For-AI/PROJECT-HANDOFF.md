@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Stable character color and Anmeldung glow · 31 December 2026
+
+- [x] Started from verified main a7aa24a6 in the sprite-saturation worktree. The attached `C:\Users\cogpsy-vrlab\Documents\GitHub\GermanySimulator` cloud checkout could not hydrate and was left untouched.
+- [x] One 1.18× saturation setting follows the street, detail, office, mouth and Gaussian paint. Wide scenery keeps the former close-up color. Breathing and zoom no longer change color. The active Anmeldung speaker gets a 4.8 s sinusoid with a soft halo and eased entrance and release. Respect reduced motion, disabled cinematics and the authored mood cues.
+- [x] Checked 3,016 Node tests during development, reran the affected tests after tuning, built 31 pages, reviewed 102 speaker views and passed 153 object checks, eight street detail cases, three-day progression and character delivery. Across six WebGL runs all 24 color samples matched through zoom and texture replacement. The halo left 401 projected picker samples unchanged.
+- [x] Checked refusals at all four counters, assigned Schalter 3 on desktop and Schalter 2 in phone emulation, a walking speaker, reduced motion and return to walking. The local registration harness followed the current QR ticket to the walking prompt. No physical phone or listening check. Confirm publication and live checks in the release receipt.
+
 ### Schalter recordings · 20 December 2026
 
 - [x] Reconciled the grass zoom and opening playback changes through 3be17f1e. Screened 287 clips and replaced 100 Knick and 56 player lines using their saved Secret Tunnel profiles. All other 500 entries in the recording table retained their full metadata. No changes to phone triggers or interruption logic. See [retake approval and listening](./VOICE-SYNTH-PROTOCOL.md#schalter-audio-retakes--20-december-2026).

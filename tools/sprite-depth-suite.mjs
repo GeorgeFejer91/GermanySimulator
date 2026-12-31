@@ -127,6 +127,27 @@ export default {
             }
           }
         }finally{T.TextureLoader.prototype.load=load;neighbor.dispose();scene.remove(host)}
+        // A flat midtone exposes changes that pure red/green clipping can hide.
+        // Sample actual GPU output across zooms and texture resolution changes.
+        const swatch=new T.Mesh(new T.PlaneGeometry(1,2),new T.MeshBasicMaterial({transparent:true,alphaTest:.08}));
+        installSpriteDepth(T,swatch,[0,-1,0]);
+        const chips=new T.Scene();chips.add(swatch);
+        const eye=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,50);eye.position.set(0,0,6);
+        let reference;
+        for(const size of [32,512]){
+          const chip=document.createElement('canvas');chip.width=chip.height=size;
+          const brush=chip.getContext('2d');brush.fillStyle='#98684a';brush.fillRect(0,0,size,size);
+          const map=new T.CanvasTexture(chip);map.colorSpace=T.SRGBColorSpace;
+          swatch.material.map=map;
+          for(const zoom of [1,3,9,1]){
+            eye.zoom=zoom;eye.updateProjectionMatrix();renderer.render(chips,eye);
+            const rgba=new Uint8Array(4);gl.readPixels(gl.drawingBufferWidth>>1,gl.drawingBufferHeight>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+            reference??=rgba;
+            check('steady-saturation-'+size+'-'+zoom,rgba[0]>rgba[1]&&rgba[1]>rgba[2]&&rgba.every((n,i)=>Math.abs(n-reference[i])<=1),[...rgba]);
+          }
+          map.dispose();
+        }
+        swatch.geometry.dispose();swatch.material.dispose();
         // Exercise the office's real late-person pass against painted props.
         const amtScene=new T.Scene(),amtPaintedProps=[];
         const amtPaintMaterial=eval(`(${officePaint})`),amtPaintedProp=eval(`(${officeProp})`);

@@ -1,4 +1,5 @@
 // Native-image Gaussian patches transport the whole painting on the paired paths.
+import {applyCharacterColor} from './sprite-depth.js?v=20261231-stable-paint';
 import {mouthPaintGlsl,nativeMouthRect,nativeMouthAngle,nativeMouthProfile,mouthProfileValues} from './buergeramt-mouth-paint.js?v=20261018-mouth-single-exit';
 const smooth=value=>{const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t)};
 // A bounded spatial delay gives liquid motion, using only the existing phase.
@@ -45,7 +46,7 @@ export async function createPaintedAnchor({THREE,owner,manifest,manifestUrl,sign
   // Every support is coplanar. One double-sided pass preserves its paint and
   // avoids compiling/drawing separate front and back variants of each actor.
   const material=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.0001,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
-  const breath={value:0},mouth={value:0},lipShape={value:new THREE.Vector4()},mouthA={value:new THREE.Vector4()},mouthB={value:new THREE.Vector4()},mapB={value:null},mix={value:0},phase={value:0},segment={value:0},mode={value:0},effect={value:0};material.userData.breath=breath;
+  const pulse={value:0},mouth={value:0},lipShape={value:new THREE.Vector4()},mouthA={value:new THREE.Vector4()},mouthB={value:new THREE.Vector4()},mapB={value:null},mix={value:0},phase={value:0},segment={value:0},mode={value:0},effect={value:0};
   const speaking={value:0};
   const mouthAngleA={value:0},mouthAngleB={value:0};
   const profileUniforms=()=>({curves:{value:new THREE.Matrix4()},lower:{value:new THREE.Vector4()},ends:{value:new THREE.Vector4()},tail:{value:new THREE.Vector3()},style:{value:new THREE.Vector3()}});
@@ -71,7 +72,7 @@ export async function createPaintedAnchor({THREE,owner,manifest,manifestUrl,sign
     shader.uniforms.anchorSpeaking=speaking;
     for(const [suffix,profile] of [['A',profileA],['B',profileB]])for(const [name,uniform] of Object.entries(profile))shader.uniforms['anchorLip'+name[0].toUpperCase()+name.slice(1)+suffix]=uniform;
     shader.uniforms.anchorLipAngleA=mouthAngleA;shader.uniforms.anchorLipAngleB=mouthAngleB;
-    shader.uniforms.anchorBreath=breath;shader.uniforms.anchorMouth=mouth;shader.uniforms.anchorLipShape=lipShape;shader.uniforms.anchorMouthA=mouthA;shader.uniforms.anchorMouthB=mouthB;shader.uniforms.anchorMapB=mapB;shader.uniforms.anchorMix=mix;shader.uniforms.anchorPhase=phase;
+    shader.uniforms.anchorMouth=mouth;shader.uniforms.anchorLipShape=lipShape;shader.uniforms.anchorMouthA=mouthA;shader.uniforms.anchorMouthB=mouthB;shader.uniforms.anchorMapB=mapB;shader.uniforms.anchorMix=mix;shader.uniforms.anchorPhase=phase;
     shader.uniforms.anchorSegment=segment;shader.uniforms.anchorMode=mode;shader.uniforms.anchorEffect=effect;
     shader.uniforms.anchorXY={value:paired?.textures[0]??null};shader.uniforms.anchorStart={value:paired?.textures[1]??null};shader.uniforms.anchorEnd={value:paired?.textures[2]??null};
     shader.vertexShader=`attribute float anchorSlot;uniform sampler2D anchorXY;uniform sampler2D anchorStart;uniform sampler2D anchorEnd;uniform float anchorSegment;uniform float anchorMode;uniform float anchorPhase;uniform float anchorMix;uniform float anchorEffect;varying vec2 anchorUvA;varying vec2 anchorUvB;varying vec2 anchorKernel;varying vec2 anchorPresent;varying float anchorPaintMix;
@@ -98,7 +99,7 @@ export async function createPaintedAnchor({THREE,owner,manifest,manifestUrl,sign
         anchorKernel=position.xy*2.7;
       }
     `);
-    shader.fragmentShader='uniform float anchorSpeaking;uniform mat4 anchorLipCurvesA,anchorLipCurvesB;uniform vec4 anchorLipLowerA,anchorLipLowerB,anchorLipEndsA,anchorLipEndsB;uniform vec3 anchorLipTailA,anchorLipTailB;uniform vec3 anchorLipStyleA,anchorLipStyleB;uniform float anchorLipAngleA;uniform float anchorLipAngleB;uniform float anchorBreath;uniform float anchorMouth;uniform vec4 anchorLipShape;uniform vec4 anchorMouthA;uniform vec4 anchorMouthB;uniform sampler2D anchorMapB;uniform float anchorMix;uniform float anchorMode;uniform float anchorEffect;varying vec2 anchorUvA;varying vec2 anchorUvB;varying vec2 anchorKernel;varying vec2 anchorPresent;varying float anchorPaintMix;\n'+mouthPaintGlsl+shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.fragmentShader='uniform float anchorSpeaking;uniform mat4 anchorLipCurvesA,anchorLipCurvesB;uniform vec4 anchorLipLowerA,anchorLipLowerB,anchorLipEndsA,anchorLipEndsB;uniform vec3 anchorLipTailA,anchorLipTailB;uniform vec3 anchorLipStyleA,anchorLipStyleB;uniform float anchorLipAngleA;uniform float anchorLipAngleB;uniform float anchorMouth;uniform vec4 anchorLipShape;uniform vec4 anchorMouthA;uniform vec4 anchorMouthB;uniform sampler2D anchorMapB;uniform float anchorMix;uniform float anchorMode;uniform float anchorEffect;varying vec2 anchorUvA;varying vec2 anchorUvB;varying vec2 anchorKernel;varying vec2 anchorPresent;varying float anchorPaintMix;\n'+mouthPaintGlsl+shader.fragmentShader.replace('#include <map_fragment>',`
       vec2 uvA=anchorUvA,uvB=anchorUvB;
       vec4 oralShape=anchorLipShape;oralShape.x=anchorMouth;
       vec4 a=amtMouthPaint(map,uvA,anchorMouthA,oralShape,anchorLipAngleA,anchorLipCurvesA,anchorLipLowerA,anchorLipEndsA,anchorLipTailA,anchorLipStyleA,anchorSpeaking);
@@ -116,8 +117,8 @@ export async function createPaintedAnchor({THREE,owner,manifest,manifestUrl,sign
         float mass=6.20;
         diffuseColor.a=1.-exp(log(max(1.-diffuseColor.a,1e-5))*weight/mass);
       }
-      float paintLightness=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(paintLightness),diffuseColor.rgb,1.085+.055*anchorBreath)*(1.015+.035*anchorBreath);
-    `)
+    `);
+    applyCharacterColor(shader,pulse);
   };
   const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;mesh.visible=false;mesh.userData.anchorActive=false;owner.attachPaint(mesh);
   const free=entry=>{entry.texture.dispose();entry.bitmap.close()};
@@ -169,7 +170,7 @@ export async function createPaintedAnchor({THREE,owner,manifest,manifestUrl,sign
       const sy=source.scale.y||1;
       mesh.scale.set(height*(source.scale.x??sy)/sy,height,height*(source.scale.z??sy)/sy);
       mesh.renderOrder=source.renderOrder??0;material.depthTest=source.material?.depthTest??true;
-      material.color.copy(source.material?.color??new THREE.Color(1,1,1));const atmosphere=animation.atmosphere??1;material.color.r*=atmosphere;material.color.g*=atmosphere;material.color.b*=atmosphere;breath.value=source.material?.userData?.breath?.value??0;
+      material.color.copy(source.material?.color??new THREE.Color(1,1,1));const atmosphere=animation.atmosphere??1;material.color.r*=atmosphere;material.color.g*=atmosphere;material.color.b*=atmosphere;pulse.value=source.material?.userData?.pulse?.value??0;
       if(material.fog!==source.material?.fog){material.fog=source.material?.fog;material.needsUpdate=true}
       const a=cache.get(pair.from),b=cache.get(pair.to),entry=a??b;
       if(!entry)return 0;

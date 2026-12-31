@@ -1,5 +1,6 @@
 // One registered Gaussian cloud per actor. The simulation supplies all action time.
-import {createPaintedAnchor,gaussianFlowGlsl} from './buergeramt-painted-anchor.js?v=20261023-realtime-performance';
+import {characterColorGlsl} from './sprite-depth.js?v=20261231-stable-paint';
+import {createPaintedAnchor,gaussianFlowGlsl} from './buergeramt-painted-anchor.js?v=20261231-stable-paint';
 const clamp=value=>Math.max(0,Math.min(1,Number.isFinite(value)?value:0));
 const RECORD_BYTES=24,TEXTURE_WIDTH=256,MAX_SAMPLES=20000,MAX_SEGMENTS=32;
 
@@ -152,9 +153,9 @@ export async function createGaussianActor({THREE,owner,manifestUrl,variant='desk
       texture.generateMipmaps=false;texture.flipY=false;texture.needsUpdate=true;
       textures.push(texture);
     }
-    const segment=dyno.dynoFloat(0),blend=dyno.dynoFloat(0),strength=dyno.dynoFloat(1),painted=dyno.dynoFloat(0),tint=dyno.dynoVec3(new THREE.Vector3(1,1,1)),breath=dyno.dynoFloat(0);
+    const segment=dyno.dynoFloat(0),blend=dyno.dynoFloat(0),strength=dyno.dynoFloat(1),painted=dyno.dynoFloat(0),tint=dyno.dynoVec3(new THREE.Vector3(1,1,1)),pulse=dyno.dynoFloat(0);
     const modifier=dyno.dynoBlock({gsplat:dyno.Gsplat},{gsplat:dyno.Gsplat},({gsplat})=>({gsplat:new dyno.Dyno({
-      inTypes:{gsplat:dyno.Gsplat,segment:'float',blend:'float',strength:'float',painted:'float',tint:'vec3',breath:'float',xy:'sampler2D',start:'sampler2D',end:'sampler2D'},
+      inTypes:{gsplat:dyno.Gsplat,segment:'float',blend:'float',strength:'float',painted:'float',tint:'vec3',pulse:'float',xy:'sampler2D',start:'sampler2D',end:'sampler2D'},
       outTypes:{gsplat:dyno.Gsplat},
       statements:({inputs:i,outputs:o})=>dyno.unindentLines(`
         ${o.gsplat}=${i.gsplat};
@@ -175,14 +176,13 @@ export async function createGaussianActor({THREE,owner,manifestUrl,variant='desk
         vec3 premul=mix(linearA*paintA.a,linearB*paintB.a,paintPhase);
         vec3 linear=alpha>1e-5?premul/alpha:vec3(0.);
         linear*=${i.tint};
-        float lightness=dot(linear,vec3(.2126,.7152,.0722));
-        linear=mix(vec3(lightness),linear,1.085+.055*${i.breath})*(1.015+.035*${i.breath});
         vec3 srgb=mix(linear*12.92,1.055*pow(max(linear,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),linear));
+        ${characterColorGlsl('srgb',i.pulse)}
         // Spark decodes Gsplat RGB as sRGB during rendering.
         ${o.gsplat}.rgba=vec4(srgb,alpha);
         ${o.gsplat}.rgba.a*=${i.strength};
       `),
-    }).apply({gsplat,segment,blend,strength,painted,tint,breath,xy:dyno.dynoSampler2D(textures[0]),start:dyno.dynoSampler2D(textures[1]),end:dyno.dynoSampler2D(textures[2])}).gsplat}));
+    }).apply({gsplat,segment,blend,strength,painted,tint,pulse,xy:dyno.dynoSampler2D(textures[0]),start:dyno.dynoSampler2D(textures[1]),end:dyno.dynoSampler2D(textures[2])}).gsplat}));
     mesh=new SplatMesh({maxSplats:data.count,lod:false,enableLod:false,editable:false,raycastable:false,
       objectModifier:modifier,constructSplats:splats=>{
         const center=new THREE.Vector3(),scale=new THREE.Vector3(data.stride/manifest.canvas_xy[1]*.65,data.stride/manifest.canvas_xy[1]*.65,.0008),rotation=new THREE.Quaternion(),white=new THREE.Color(1,1,1);
@@ -214,11 +214,11 @@ export async function createGaussianActor({THREE,owner,manifestUrl,variant='desk
           // A temporarily missing native pair keeps the existing full-detail
           // sprite. Do not compile a transient packed cloud just for that gap.
           strength.value=paint||state.speaking?0:1;
-          const color=sourceMesh.material?.color,paintBreath=sourceMesh.material?.userData?.breath?.value??0;
-          const key=[sample.segment,sample.u,anchorOpacity,state.speaking,...(state.lipShape||[]),reducedMotion,atmosphere,sourceMesh.position.x,sourceMesh.position.y,sourceMesh.position.z,sourceMesh.scale.x,sourceMesh.scale.y,sourceMesh.scale.z,sourceMesh.rotation.x,sourceMesh.rotation.y,sourceMesh.rotation.z,color?.r,color?.g,color?.b,paintBreath].join(':');
+          const color=sourceMesh.material?.color,paintPulse=sourceMesh.material?.userData?.pulse?.value??0;
+          const key=[sample.segment,sample.u,anchorOpacity,state.speaking,...(state.lipShape||[]),reducedMotion,atmosphere,sourceMesh.position.x,sourceMesh.position.y,sourceMesh.position.z,sourceMesh.scale.x,sourceMesh.scale.y,sourceMesh.scale.z,sourceMesh.rotation.x,sourceMesh.rotation.y,sourceMesh.rotation.z,color?.r,color?.g,color?.b,paintPulse].join(':');
           if(key!==lastKey){
             segment.value=sample.segment;blend.value=sample.u;
-            tint.value.set((color?.r??1)*atmosphere,(color?.g??1)*atmosphere,(color?.b??1)*atmosphere);breath.value=paintBreath;
+            tint.value.set((color?.r??1)*atmosphere,(color?.g??1)*atmosphere,(color?.b??1)*atmosphere);pulse.value=paintPulse;
             mesh.position.copy(sourceMesh.position);mesh.position.y=sourceMesh.position.y-height*sourceMesh.scale.y/2;
             mesh.quaternion.copy(sourceMesh.quaternion);
             mesh.scale.set(height*(sourceMesh.scale.x??sourceMesh.scale.y),height*sourceMesh.scale.y,height*(sourceMesh.scale.z??sourceMesh.scale.y));
