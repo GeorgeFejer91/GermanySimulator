@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Secret Hitler audio companion · 31 December 2026
+
+- [x] Added the [standalone PWA](./LEVEL-URLS.md#standalone-tabletop-companion) on main based on published a7aa24a6. No changes to the game, shared phone PWA, 3D scene, physics or cameras. The two world reviews do not apply.
+- [x] Reviewed all 25 final audio files. In muted packaged Chromium on desktop and emulated Android, both reveals, all six player counts, 22 event controls, offline reload, audio byte ranges, keyboard, touch, settings persistence, narrow reflow and doubled text passed. Saved 42 files (3,718,163 bytes) for offline playback. Audio decoding starts on user action. No timers run at idle. Evidence under output/secret-hitler/. Physical phone installation and listening through device speakers remain untested.
+- [x] Static voice check, 31-level build, 102 speaker captures and the supplied-state campaign passed. The Windows city voice fixture needs PYTHONUTF8=1. Its 22 checks passed with UTF-8. Historical September/October safety refs and the superseded city asset branch trip the integrated branch audit. Leave those unrelated branches untouched for this explicitly scoped publication.
+- [ ] Verify the pushed SHA, Pages job, public companion and both game entry points in the release receipt. Keep the existing device and performance follow-ups open.
+
 ### Schalter recordings · 20 December 2026
 
 - [x] Reconciled the grass zoom and opening playback changes through 3be17f1e. Screened 287 clips and replaced 100 Knick and 56 player lines using their saved Secret Tunnel profiles. All other 500 entries in the recording table retained their full metadata. No changes to phone triggers or interruption logic. See [retake approval and listening](./VOICE-SYNTH-PROTOCOL.md#schalter-audio-retakes--20-december-2026).
