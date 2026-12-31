@@ -4,28 +4,35 @@ import {readFileSync} from 'node:fs';
 import * as T from '../assets/vendor/three/0.186.0/build/three.module.min.js';
 import {citySpriteFacing} from '../billboard-ground.js';
 import {installFrontMouth} from '../street-character-portrait.js';
-import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from '../sprite-depth.js';
+import {installSpriteDepth,installCharacterPaint,applyCharacterColor} from '../sprite-depth.js';
 
-test('street and desk character paint shares the scene filter setting without touching scenery',()=>{
+test('zoom, dialogue, detail and breathing leave the same paint grade on every character path',()=>{
   const street=new T.Mesh(new T.PlaneGeometry(1,2),new T.MeshBasicMaterial());
   installSpriteDepth(T,street,[0,-1,0]);
-  const desk=installCharacterPaint(new T.MeshBasicMaterial());
+  const world=readFileSync(new URL('../world3d.js',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+  assert.doesNotMatch(css,/#world3d[^{}]*\{[^}]*saturate|#world3d\.speaking/);
+  assert.doesNotMatch(world,/setStreetPaintFilter/);
+  const factory=world.slice(world.indexOf('  function amtPaintMaterial('),world.indexOf('  function amtTexture('));
+  const office=new Function('T','installCharacterPaint',factory+';return amtPaintMaterial(1.82)')(T,installCharacterPaint);
   const compile=material=>{
     const shader={uniforms:{},vertexShader:T.ShaderLib.basic.vertexShader,fragmentShader:T.ShaderLib.basic.fragmentShader};
     material.onBeforeCompile(shader);return shader;
   };
-  const city=compile(street.material),office=compile(desk),building=compile(new T.MeshBasicMaterial());
-  assert.equal(building.uniforms.characterStreetFilter,undefined);
-  assert.equal(city.uniforms.characterStreetFilter,office.uniforms.characterStreetFilter);
+  const city=compile(street.material),desk=compile(office),building=compile(new T.MeshBasicMaterial());
+  assert.doesNotMatch(building.fragmentShader,/paintFootprint|characterPulse/);
   assert.match(city.fragmentShader,/paintFootprint/);
-  assert.match(office.fragmentShader,/paintFootprint/);
-  assert.match(office.fragmentShader,/gl_FragColor\.rgb=max\(gl_FragColor\.rgb,vec3\(0\.\)\);\s*#include <colorspace_fragment>/);
-  assert.doesNotMatch(office.fragmentShader,/spriteDenominator/);
-  assert.equal(city.fragmentShader.match(/uniform float characterStreetFilter/g).length,1);
-  try{
-    setStreetPaintFilter(true);assert.equal(city.uniforms.characterStreetFilter.value,1);
-    setStreetPaintFilter(false);assert.equal(city.uniforms.characterStreetFilter.value,0);
-  }finally{setStreetPaintFilter(false)}
+  assert.match(desk.fragmentShader,/paintFootprint/);
+  assert.doesNotMatch(desk.fragmentShader,/spriteDenominator|amtBreath/);
+  assert.match(desk.vertexShader,/amtBreath/);
+  assert.equal(city.uniforms.characterPulse,undefined);
+  assert.equal(desk.uniforms.characterPulse.value,0);
+  office.userData.pulse.value=.5;
+  assert.equal(desk.uniforms.characterPulse.value,.5);
+  const patch=compile(new T.MeshBasicMaterial());
+  applyCharacterColor(patch,office.userData.pulse);
+  assert.equal(patch.uniforms.characterPulse,desk.uniforms.characterPulse);
+  assert.equal(patch.fragmentShader.split('#include <colorspace_fragment>')[1],desk.fragmentShader.split('#include <colorspace_fragment>')[1]);
 });
 import {createNeighborSprite} from '../neighbor-sprites.js';
 import {createAtlasCharacterMouth} from '../atlas-character-mouth.js';

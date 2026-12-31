@@ -82,9 +82,9 @@ export function createAmtGaussianScene({THREE,renderer,scene,camera,compilePaint
         const prepare=async({signal}={})=>{
           signal?.addEventListener('abort',()=>request.abort(signal.reason),{once:true});
           if(request.signal.aborted||controller.signal.aborted||document.hidden)return null;
-          const [module,shared]=await Promise.all([import('./buergeramt-gaussian-animation.js?v=20261023-realtime-performance'),getOwner()]);
+          const [module,shared]=await Promise.all([import('./buergeramt-gaussian-animation.js?v=20261231-office-lips'),getOwner()]);
           request.signal.throwIfAborted();
-          const effect=await module.createGaussianActor({THREE,owner:shared,manifestUrl:`./assets/buergeramt/animation/${item.manifestId??item.id}.json?v=20261013-character-lips`,variant:mobile?'mobile':'desktop',signal:request.signal,queueLoad:enqueue});
+          const effect=await module.createGaussianActor({THREE,owner:shared,manifestUrl:`./assets/buergeramt/animation/${item.manifestId??item.id}.json?v=20261231-office-lips`,variant:mobile?'mobile':'desktop',signal:request.signal,queueLoad:enqueue});
           if(request.signal.aborted){effect?.dispose();return null}return effect;
         };
         enqueue(prepare,{signal:request.signal}).then(effect=>{

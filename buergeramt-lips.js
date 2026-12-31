@@ -178,7 +178,8 @@ function installMask(T,actor){
    "vec2 lipPatch=(amtFace-amtLipRect.xy)/amtLipRect.zw;\nfloat lipCover=1.-smoothstep(.48,.64,max(abs(lipPatch.x),abs(lipPatch.y)));\ndiffuseColor.a*=1.-amtLipHole*lipCover;\n#include <alphatest_fragment>");
  };
 }
-function createPaintSplat(T,paintGlsl,profileValues,prepare){
+function createPaintSplat(T,paintGlsl,profileValues,prepare,applyCharacterColor){
+ const pulse={value:0};
  const speaking={value:0};
  const angle={value:0},frame={value:new T.Vector4()},profileCache=new WeakMap();
  const curves={value:new T.Matrix4()},lower={value:new T.Vector4()},ends={value:new T.Vector4()},tail={value:new T.Vector3()},style={value:new T.Vector3()};
@@ -206,16 +207,15 @@ function createPaintSplat(T,paintGlsl,profileValues,prepare){
    float upper=smoothstep(-lipSize.y*.42,lipSize.y*.1,transformed.y);
    transformed.y+=.008*lipBreath*upper;transformed.x*=1.+.006*lipBreath*upper;
    `);
-  shader.fragmentShader=`uniform float lipSpeaking;uniform mat4 lipCurves;uniform vec4 lipLower,lipEnds,lipFrame;uniform vec3 lipTail,lipStyle;uniform vec4 lipShape,lipRect,lipCrop;uniform float lipBreath;varying vec2 lipUv,lipKernel,lipFace;
+  shader.fragmentShader=`uniform float lipSpeaking;uniform mat4 lipCurves;uniform vec4 lipLower,lipEnds,lipFrame;uniform vec3 lipTail,lipStyle;uniform vec4 lipShape,lipRect,lipCrop;varying vec2 lipUv,lipKernel,lipFace;
    ${paintGlsl}
    `+shader.fragmentShader.replace("#include <map_fragment>",`
    float kernel=exp(-.5*dot(lipKernel,lipKernel));
    vec4 paint=amtMouthPaintFrame(map,lipUv,vec4(lipCrop.xy+lipRect.xy*lipCrop.zw,lipRect.zw*lipCrop.zw),lipShape,lipFrame,lipCurves,lipLower,lipEnds,lipTail,lipStyle,lipSpeaking);diffuseColor*=paint;
-   float lightness=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-   diffuseColor.rgb=mix(vec3(lightness),diffuseColor.rgb,1.085+.055*lipBreath)*(1.015+.035*lipBreath);
     // Partition optical depth among overlapping native-image Gaussians.
     diffuseColor.a=1.-exp(log(max(1.-diffuseColor.a,1e-5))*kernel/6.20);
    `);
+  applyCharacterColor?.(shader,pulse);
  };
  const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;mesh.visible=false;
  let actor=null,disposed=false;
@@ -245,6 +245,7 @@ function createPaintSplat(T,paintGlsl,profileValues,prepare){
    angle.value=Math.atan2(frame.value.y,frame.value.x);
    size.value.set(actor.mesh.geometry.parameters.width,actor.mesh.geometry.parameters.height);
    breath.value=actor.mesh.material.userData.breath.value;
+   pulse.value=actor.mesh.material.userData.pulse?.value??0;
    if(material.map!==actor.mesh.material.map){material.map=actor.mesh.material.map;material.needsUpdate=true}
    if(material.fog!==actor.mesh.material.fog){material.fog=actor.mesh.material.fog;material.needsUpdate=true}
    material.color.copy(actor.mesh.material.color);material.opacity=actor.mesh.material.opacity;material.depthTest=actor.mesh.material.depthTest;mesh.renderOrder=actor.mesh.renderOrder;

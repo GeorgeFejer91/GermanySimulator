@@ -37,5 +37,30 @@ function create(){
   inspect(){return state?{active:true,id:state.id,theme:state.theme,cue:state.cue,generation:state.generation,phase:state.phase,strength:state.strength,time:state.time,progress:state.progress,paused:state.paused,timing:state.timing,mode:state.mode,pressure:state.strength*(.45+.35*state.progress)}:{active:false,strength:0,time:0,pressure:0}}
  };
 }
-window.BuergeramtFever=Object.freeze({themes,create});
+// A registration interview holds its color through player replies. Optional
+// encounters follow their authored release. Never hand a lit halo to a new face.
+function createGlow(){
+ let visit,lastTime,amount=0;
+ return {id:null,strength:0,phase:0,pulse:0,
+  update(level,reduced){
+   const {visualTime,visit:current}=level.floorState;
+   if(visit!==current){
+    visit=current;lastTime=visualTime;amount=0;this.id=null;
+   }
+   const dt=Math.min(.1,Math.max(0,visualTime-lastTime));lastTime=visualTime;
+   const {fever,omen,counterConversation}=level;
+   const enabled=level.active&&!level.leaving&&!omen.phase&&omen.enabled!==false&&!reduced;
+   const speaker=counterConversation?'clerk':fever?.active?fever.id:null;
+   const target=!enabled?null:speaker==='clerk'?'clerk-desk-'+level.activeClerkCounter:speaker;
+   if(!amount)this.id=target;
+   const goal=target&&target===this.id?(counterConversation?1:fever.strength):0;
+   amount+=Math.max(-dt/.75,Math.min(dt/.85,goal-amount));
+   this.strength=ease(amount);
+   this.phase=visualTime*(2*Math.PI/4.8);
+   this.pulse=this.strength?this.strength*(.19+.33*Math.sin(this.phase)):0;
+   return dt;
+  }
+ };
+}
+window.BuergeramtFever=Object.freeze({themes,create,createGlow});
 })();

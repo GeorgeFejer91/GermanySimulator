@@ -47,8 +47,15 @@ vec4 amtMouthPaintFrame(sampler2D image,vec2 uv,vec4 rect,vec4 shape,vec4 axes,
   }
   float crease=amtLipCurve(sourceX,curves[0],ends.x,corners);
   float r=(sourceX-(corners.x+corners.y)*.5)/((corners.y-corners.x)*.5);
+#ifdef AMT_OFFICE_LIPS
+  // Interpolate travel relative to the painted seam. Independent absolute
+  // curves can flatten a frown and run the opening out onto the cheek.
+  float topLimit=crease-amtLipCurve(sourceX,curves[0]-curves[1],0.,corners);
+  float bottomLimit=crease+amtLipCurve(sourceX,curves[2]-curves[0],0.,corners);
+#else
   float topLimit=min(crease,amtLipCurve(sourceX,curves[1],ends.y,corners));
   float bottomLimit=max(crease,amtLipCurve(sourceX,curves[2],ends.z,corners));
+#endif
   float sourceTop=min(crease,amtLipCurve(sourceX,curves[3],ends.w,corners));
   float sourceBottom=max(crease,amtLipCurve(sourceX,lower,tail.x,corners));
 #ifdef PAINTED_CAVITY
@@ -62,15 +69,28 @@ vec4 amtMouthPaintFrame(sampler2D image,vec2 uv,vec4 rect,vec4 shape,vec4 axes,
   float upperFraction=(crease-topLimit)/max(.0001,fullOpening);
   upperFraction=mix(upperFraction,.78,shape.w);
   float amount=opening*(1.+.4*shape.z*(1.-opening));
+#ifdef AMT_OFFICE_LIPS
+  // Rounding brings the lip edges into contact from the corners inward.
+  amount*=1.-shape.z*smoothstep(.22,.88,abs(r));
+#endif
   float top=max(topLimit,crease-upperFraction*fullOpening*amount);
   float bottom=min(bottomLimit,crease+(1.-upperFraction)*fullOpening*amount);
   float aperture=bottom-top,taper=max(0.,1.-r*r);
   float sourceY=q.y;
   if(q.y<top)sourceY=-1.6+amtLipSkinDistance(q.y+1.6,top+1.6,sourceTop+1.6);
   else if(q.y>bottom)sourceY=3.-amtLipSkinDistance(3.-q.y,3.-bottom,3.-sourceBottom);
+#ifdef AMT_OFFICE_LIPS
+  // The antialiased edge needs lip colour even on subpixel openings.
+  // Sampling the middle of a pre-open mouth can flash a tooth at closure.
+  else sourceY=q.y<(top+bottom)*.5?sourceTop:sourceBottom;
+  // Roll the lower lip in for F/V without pulling the upper edge across it.
+  float chin=max(0.,q.y-bottom);
+  sourceY+=.22*shape.w*taper*chin*exp(-4.*chin*chin)*guardWeight;
+#else
   else sourceY=crease;
   float lowerSlope=min(1.,(3.-sourceBottom)/(3.-bottom));
   sourceY+=.125*shape.w*taper*exp(-pow((q.y-crease-.125)/.5625,2.))*guardWeight*lowerSlope*lowerSlope;
+#endif
   vec2 source=uv+(frame*vec2(sourceX,sourceY)-delta)*vec2(1.,-1.)/pixels;
   vec4 paint=texture2D(image,source);
   if(paint.a<original.a*.95)paint.rgb=original.rgb;
@@ -80,6 +100,28 @@ vec4 amtMouthPaintFrame(sampler2D image,vec2 uv,vec4 rect,vec4 shape,vec4 axes,
   inside*=1.-smoothstep(.92,1.01,abs(r));
   inside*=smoothstep(.05/extent.y,.8/extent.y,aperture);
   float v=clamp((q.y-top)/max(.0001,aperture),0.,1.);
+#ifdef AMT_OFFICE_LIPS
+  // Keep the original lip pigment at the rim. Deepen the recess under
+  // the upper lip and let the tongue catch light only at the lower edge.
+  float centre=max(0.,1.-r*r);
+  vec3 oral=mix(vec3(.009,.001,.002),vec3(.105,.012,.013),centre*smoothstep(.44,1.,v));
+  float exposure=smoothstep(1.5,4.,aperture*extent.y)*(1.-.85*shape.z);
+  if(closedSource){
+    float teeth=(1.-smoothstep(.12,.32,v))*smoothstep(0.,.09,v);
+    oral=mix(oral,vec3(.52,.38,.25),teeth*style.z*centre*exposure);
+  }else if(abs(r)<1.){
+    // Transport the painted teeth with the upper lip, never the jaw.
+    // On closure the two painted edges meet at a single dark crease.
+    float gap=sourceBottom-sourceTop;
+    float insideY=sourceTop+min(gap,v*max(gap,aperture));
+    vec2 insideUv=uv+(frame*vec2(sourceX,insideY)-delta)*vec2(1.,-1.)/pixels;
+    vec3 interior=texture2D(image,insideUv).rgb;
+    float painted=smoothstep(1.,2.5,gap*extent.y)*(1.-smoothstep(.6,1.,(insideY-sourceTop)/max(.001,gap)));
+    oral=mix(oral,interior,painted*exposure);
+    float seam=(1.-smoothstep(.0,1.3,abs(q.y-crease)*extent.y))*smoothstep(0.,.25,centre);
+    paint.rgb=mix(paint.rgb,vec3(.028,.003,.004),seam*(1.-smoothstep(.0,1.6,aperture*extent.y)));
+  }
+#else
   vec3 oral=vec3(.035,.007,.011)*(1.+.3*abs(r));
   float tongue=smoothstep(.5,.85,v)*(1.-smoothstep(.6,.95,abs(r)));
   oral=mix(oral,vec3(.17,.035,.04),tongue*.6);
@@ -94,6 +136,7 @@ vec4 amtMouthPaintFrame(sampler2D image,vec2 uv,vec4 rect,vec4 shape,vec4 axes,
   float seal=(1.-smoothstep(.0,1.1/extent.y,abs(q.y-crease)))*smoothstep(0.,.2,taper);
   paint.rgb=mix(paint.rgb,vec3(.09,.009,.012),seal*(1.-smoothstep(.01,.12,aperture))*.8);
 #endif
+#endif
   paint.rgb=mix(paint.rgb,oral,inside);
   return paint;
 }
@@ -107,6 +150,9 @@ vec4 amtMouthPaint(sampler2D image,vec2 uv,vec4 rect,vec4 shape,float angle,
   }
   return paint;
 }`;
+
+// The street portraits have their own fitted styles and cavity treatment.
+export const officeMouthPaintGlsl = '#define AMT_OFFICE_LIPS\n' + mouthPaintGlsl;
 
 // Every key owns an oral registration measured on its encoded source painting.
 // Facial landmarks and arc times cannot locate lips in separately painted keys.
