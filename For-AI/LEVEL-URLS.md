@@ -16,7 +16,10 @@ redirect and consumes no second building catalogue.
 audio tool outside the 3D level catalogue. Pages copies the directory and
 `assets/secret-hitler/` unchanged. The service worker controls this path only.
 Bump its cache version when changing the companion, its assets or shared imports.
-The first connected visit saves the player and announcements. The external
+The first connected visit saves both languages. English recordings live in
+`assets/secret-hitler/` and German recordings in its `de/` directory, with
+matching filenames. Each language has its own reveal timings. Lock EN/DE
+while the reveal is running or paused. The external
 [rulebook](https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf) and
 [print files](https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf)
 stay on the creators’ site. See [credits](../CREDITS.md#secret-hitler-audio-companion).

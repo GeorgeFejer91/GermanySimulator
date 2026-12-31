@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Secret Hitler Audio Companion",
   "short_name": "SH Audio",
-  "description": "A spoken role reveal and event soundboard for the tabletop game.",
+  "description": "Role reveals and tabletop announcements in English and German.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

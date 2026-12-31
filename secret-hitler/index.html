@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Secret Hitler · Audio Companion | Germany Simulator</title>
-  <meta name="description" content="Play a hands-free English narration of the Secret Hitler role reveal for 5–10 players. Use 22 spoken cues for votes, policies, powers and victories, even offline.">
+  <meta name="description" content="Play a hands-free English or German narration of the Secret Hitler role reveal for 5–10 players. Use 22 spoken cues for votes, policies, powers and victories, even offline.">
   <link rel="canonical" href="https://germanysimulator.de/secret-hitler/">
   <meta name="theme-color" content="#ede5d0">
   <meta property="og:title" content="Secret Hitler · Audio Companion">
@@ -22,29 +22,35 @@
   <main class="soundboard">
     <header>
       <div class="masthead">
-        <a href="../" aria-label="Back to Germany Simulator" title="Germany Simulator">
+        <a href="../" aria-label="Back to Germany Simulator" data-de-label="Zurück zu Germany Simulator" title="Germany Simulator">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
           <span>Germany Simulator</span>
         </a>
         <h1 id="title">Secret Hitler</h1>
-        <button id="settings" aria-label="Settings and installation" title="Settings and installation" aria-haspopup="dialog">
+        <button id="settings" aria-label="Settings and installation" data-de-label="Einstellungen und Installation" title="Settings and installation" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>
-          <span>Settings</span>
+          <span data-de="Einstellungen">Settings</span>
         </button>
       </div>
-      <nav aria-label="Companion controls">
+      <nav aria-label="Companion controls" data-de-label="Bedienung">
         <a href="https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>
-          Rules
+          <span data-de="Regeln">Rules</span>
         </a>
-        <span>Berlin, 1932</span>
+        <div class="edition">
+          <span>Berlin, 1932</span>
+          <div id="language" role="group" aria-label="Language" data-de-label="Sprache">
+            <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <button type="button" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
+          </div>
+        </div>
         <button id="opening" aria-controls="reveal">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12 12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-          Role reveal
+          <span data-de="Rollenrunde">Role reveal</span>
         </button>
         <button id="events" aria-controls="board" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
-          Soundboard
+          <span data-de="Ansagen">Soundboard</span>
         </button>
       </nav>
     </header>
@@ -57,7 +63,7 @@
       <div id="reveal" hidden>
         <p id="caption">Check your role in secret, then press play.</p>
         <fieldset>
-          <legend>Number of players</legend>
+          <legend data-de="Spielerzahl">Number of players</legend>
           <div class="players">
             <label><input type="radio" name="players" value="5" checked><span>5</span></label>
             <label><input type="radio" name="players" value="6"><span>6</span></label>
@@ -71,7 +77,7 @@
         <div class="player">
           <div class="timeline">
             <span id="elapsed">0:00</span>
-            <progress aria-label="Playback position" value="0" max="43"></progress>
+            <progress aria-label="Playback position" data-de-label="Wiedergabeposition" value="0" max="43"></progress>
             <span id="duration">0:43</span>
           </div>
           <button id="play" type="button" disabled>
@@ -85,19 +91,19 @@
             </button>
             <button type="button" id="reset" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 3v7h7"/></svg>
-              Reset
+              <span data-de="Zurücksetzen">Reset</span>
             </button>
             <button type="button" id="script" aria-haspopup="dialog">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h5"/></svg>
-              View script
+              <span data-de="Text ansehen">View script</span>
             </button>
           </div>
           <noscript>Please enable JavaScript to use the player. The setup script is on page 3 of the game rules.</noscript>
         </div>
       </div>
       <div id="board">
-        <div class="pads" id="policies" role="group" aria-label="Announce a policy"></div>
-        <div class="groups" role="group" aria-label="Event category"></div>
+        <div class="pads" id="policies" role="group" aria-label="Announce a policy" data-de-label="Gesetz verkünden"></div>
+        <div class="groups" role="group" aria-label="Event category" data-de-label="Kategorie"></div>
         <div class="pads" id="cues"></div>
       </div>
       <p id="status" role="alert"></p>
@@ -105,8 +111,8 @@
   </main>
   <dialog id="transcript" aria-labelledby="script-title">
     <form method="dialog">
-      <h2 id="script-title">Narration script</h2>
-      <button aria-label="Close script" autofocus>
+      <h2 id="script-title" data-de="Sprechertext">Narration script</h2>
+      <button aria-label="Close script" data-de-label="Text schließen" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
       </button>
     </form>
@@ -115,58 +121,58 @@
   </dialog>
   <dialog id="preferences" aria-labelledby="settings-title">
     <form method="dialog">
-      <h2 id="settings-title">Settings</h2>
-      <button aria-label="Close settings" autofocus>
+      <h2 id="settings-title" data-de="Einstellungen">Settings</h2>
+      <button aria-label="Close settings" data-de-label="Einstellungen schließen" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
       </button>
     </form>
     <details name="preferences" open>
       <summary>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
-        Playback
+        <span data-de="Wiedergabe">Playback</span>
       </summary>
       <div class="stretch">
         <div>
-          <label for="speed">Narration speed</label>
+          <label for="speed" data-de="Sprechtempo">Narration speed</label>
           <select id="speed">
-            <option value="0.85">0.85×</option>
+            <option value="0.85" data-de="0,85×">0.85×</option>
             <option value="1" selected>1×</option>
-            <option value="1.15">1.15×</option>
+            <option value="1.15" data-de="1,15×">1.15×</option>
           </select>
         </div>
-        <label class="toggle"><input id="captions" type="checkbox" checked>Show spoken captions</label>
-        <label class="toggle"><input id="guard" type="checkbox">Finish a cue before playing another</label>
+        <label class="toggle"><input id="captions" type="checkbox" checked><span data-de="Untertitel anzeigen">Show spoken captions</span></label>
+        <label class="toggle"><input id="guard" type="checkbox"><span data-de="Ansagen immer zu Ende spielen">Finish a cue before playing another</span></label>
       </div>
     </details>
     <details name="preferences">
       <summary>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6zM11 19h2M9 5h6"/></svg>
-        Install &amp; offline use
+        <span data-de="Installation und Offlinebetrieb">Install &amp; offline use</span>
       </summary>
       <div class="stretch">
         <p id="offline" role="status">Checking offline access…</p>
         <button id="install" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>
-          Install app
+          <span data-de="App installieren">Install app</span>
         </button>
-        <p id="instructions">On iPhone, open in Safari and choose Share → Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.</p>
+        <p id="instructions" data-de="Auf dem iPhone in Safari auf „Teilen“ und „Zum Home-Bildschirm“ tippen. Unter Android im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.">On iPhone, open in Safari and choose Share → Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.</p>
       </div>
     </details>
     <details name="preferences">
       <summary>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>
-        At the table
+        <span data-de="Am Spieltisch">At the table</span>
       </summary>
       <div class="stretch">
-        <p>Pick the starting player count and check the volume. Play the reveal after everyone has seen their role.</p>
-        <p>Tap an event to play it. Tap again to stop. After a policy passes, reset the election tracker. In chaos, skip the printed power.</p>
+        <p data-de="Wählt die Spielerzahl und prüft die Lautstärke. Startet die Ansage, sobald alle ihre Rolle kennen.">Pick the starting player count and check the volume. Play the reveal after everyone has seen their role.</p>
+        <p data-de="Tippen startet eine Ansage, erneutes Tippen stoppt sie. Setzt nach jedem Gesetz den Wahlmarker zurück. Bei Chaos entfällt die Sonderbefugnis.">Tap an event to play it. Tap again to stop. After a policy passes, reset the election tracker. In chaos, skip the printed power.</p>
         <div class="resources">
-          <a href="https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf" target="_blank" rel="noopener">Official rules</a>
-          <a href="https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf" target="_blank" rel="noopener">Print &amp; Play</a>
+          <a href="https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf" target="_blank" rel="noopener" data-de="Spielregeln (EN)">Official rules</a>
+          <a href="https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf" target="_blank" rel="noopener" data-de="Druckvorlage (EN)">Print &amp; Play</a>
         </div>
         <small>
-          Unofficial audio adaptation of <a href="https://www.secrethitler.com/">Secret Hitler</a> by Mike Boxleiter,
-          Tommy Maranges and Mac Schubert. <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+          <span data-de="Inoffizielle Audioversion von">Unofficial audio adaptation of</span> <a href="https://www.secrethitler.com/">Secret Hitler</a> <span data-de="von">by</span> Mike Boxleiter,
+          Tommy Maranges <span data-de="und">and</span> Mac Schubert. <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
         </small>
       </div>
     </details>

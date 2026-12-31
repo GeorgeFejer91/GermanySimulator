@@ -33,6 +33,36 @@ const large = {
   ]
 };
 
+const deOpening = 'Guten Abend. Ihr solltet jetzt alle eure geheimen Rollen kennen.';
+const deCloseEyes = 'Alle schließen die Augen.';
+const deEnding = 'Jetzt dürfen alle die Augen öffnen. Falls etwas schiefgegangen ist, sagt bitte vor der ersten Wahl Bescheid.';
+const deNominate = 'Die Nominierungen können beginnen.';
+const deSoundCheck = 'Das ist ein Tontest. Können mich alle am Tisch gut hören?';
+const deSmall = {
+  file: 'five-six', seconds: 47,
+  cues: [
+    [0, deOpening],
+    [6, deCloseEyes, 4],
+    [13, 'Der Faschist und Hitler öffnen jetzt die Augen und sehen einander an.', 8],
+    [27, deCloseEyes, 3],
+    [33, deEnding],
+    [43, deNominate]
+  ]
+};
+const deLarge = {
+  file: 'seven-ten', seconds: 70,
+  cues: [
+    [0, deOpening],
+    [6, 'Alle schließen die Augen und strecken eine Hand als Faust nach vorne.', 4],
+    [16, 'Nur die Faschisten, außer Hitler, öffnen jetzt die Augen. Seht euch gegenseitig an.', 3],
+    [26, 'Hitler, lass die Augen geschlossen und strecke den Daumen nach oben.', 3],
+    [35, 'Faschisten, achtet auf den erhobenen Daumen. Diese Person ist Hitler.', 7],
+    [48, 'Alle schließen die Augen und nehmen die Hände zurück.', 4],
+    [56, deEnding],
+    [66, deNominate]
+  ]
+};
+
 const $ = selector => document.querySelector(selector);
 const audio = $('audio');
 const players = $('fieldset');
@@ -41,6 +71,7 @@ const check = $('#check');
 const reset = $('#reset');
 const caption = $('#caption');
 const intro = caption.textContent;
+const deIntro = 'Seht euch heimlich eure Rolle an und startet dann die Ansage.';
 const progress = $('progress');
 const status = $('#status');
 const time = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
@@ -51,12 +82,19 @@ const captions = $('#captions');
 const guard = $('#guard');
 const settingsKey = 'secret-hitler.preferences';
 
+const languages = document.querySelectorAll('#language button');
+let language = 'en';
+const t = (en, de) => language === 'de' ? de : en;
+const labelFor = event => t(event.label, event.deLabel);
+const lineFor = event => t(event.line, event.deLine);
+
 function savePreferences() {
-  const values = {speed: speed.value, captions: captions.checked, guard: guard.checked, count: $('input:checked').value};
+  const values = {language, speed: speed.value, captions: captions.checked, guard: guard.checked, count: $('input:checked').value};
   try { localStorage.setItem(settingsKey, JSON.stringify(values)); } catch { /* Session only */ }
 }
 try {
   const saved = JSON.parse(localStorage.getItem(settingsKey) || '{}');
+  if (saved.language === 'de') language = 'de';
   if (['0.85', '1', '1.15'].includes(saved.speed)) speed.value = saved.speed;
   captions.checked = saved.captions !== false;
   guard.checked = saved.guard === true;
@@ -72,20 +110,24 @@ $('#preferences').onchange = () => {
 function selectPlayers() {
   const count = Number($('input:checked').value);
   const fascists = Math.floor((count - 3) / 2);
-  track = count < 7 ? small : large;
-  const roles = [`${count - fascists - 1} Liberals`, fascists === 1 ? '1 Fascist' : `${fascists} Fascists`, '1 Hitler'];
+  track = count < 7 ? t(small, deSmall) : t(large, deLarge);
+  const roles = [
+    `${count - fascists - 1} ${t('Liberals', 'Liberale')}`,
+    fascists === 1 ? t('1 Fascist', '1 Faschist') : `${fascists} ${t('Fascists', 'Faschisten')}`,
+    '1 Hitler'
+  ];
   $('#roles').replaceChildren(...roles.map(role => {
     const span = document.createElement('span');
     span.textContent = role;
     return span;
   }));
-  $('#script-count').textContent = count + ' players';
+  $('#script-count').textContent = count + t(' players', ' Spieler');
   $('ol').replaceChildren(...track.cues.map(([, text, pause]) => {
     const li = document.createElement('li');
     li.textContent = text;
     if (pause) {
       const note = document.createElement('small');
-      note.textContent = `Pause for ${pause} seconds.`;
+      note.textContent = t(`Pause for ${pause} seconds.`, `${pause} Sekunden Pause.`);
       li.append(note);
     }
     return li;
@@ -100,18 +142,20 @@ function update() {
   const finished = mode === 'ended';
   const playing = active && !audio.paused;
   players.disabled = active;
+  for (const button of languages) button.disabled = active;
   $('#events').disabled = active;
   check.hidden = active;
   reset.hidden = !active;
-  check.querySelector('span').textContent = mode === 'test' ? 'Stop test' : 'Test sound';
-  play.querySelector('span').textContent = playing ? 'Pause' : active ? 'Resume' : finished ? 'Play again' : 'Start narration';
+  check.querySelector('span').textContent = mode === 'test' ? t('Stop test', 'Test stoppen') : t('Test sound', 'Tontest');
+  play.querySelector('span').textContent = playing ? 'Pause' : active ? t('Resume', 'Fortsetzen')
+    : finished ? t('Play again', 'Wiederholen') : t('Start narration', 'Ansage starten');
   play.querySelector('path').setAttribute('d', playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M5 3 21 12 5 21Z');
   const seconds = active ? audio.currentTime : finished ? track.seconds : 0;
   progress.value = seconds;
   $('#elapsed').textContent = time(seconds);
   const line = active ? track.cues.findLast(([start]) => start <= seconds)[1]
-    : mode === 'test' ? soundCheck : finished ? nominate : intro;
-  const revealText = !captions.checked && (active || mode === 'test') ? 'Listen to the narrator.' : line;
+    : mode === 'test' ? t(soundCheck, deSoundCheck) : finished ? t(nominate, deNominate) : t(intro, deIntro);
+  const revealText = !captions.checked && (active || mode === 'test') ? t('Listen to the narrator.', 'Hört auf die Ansage.') : line;
   if (caption.textContent !== revealText) caption.textContent = revealText;
   if (!$('#board').hidden) {
     for (const tab of $('.groups').children) tab.disabled = !!cue && guard.checked;
@@ -120,7 +164,7 @@ function update() {
       button.setAttribute('aria-pressed', String(current));
       button.disabled = !!cue && !current && guard.checked;
     }
-    const message = cue ? (captions.checked ? cue.line : cue.label) : '';
+    const message = cue ? (captions.checked ? lineFor(cue) : labelFor(cue)) : '';
     if ($('.announcement').textContent !== message) $('.announcement').textContent = message;
   }
 }
@@ -141,7 +185,7 @@ async function start(next, event = null) {
     mode = next;
     cue = event;
     const id = cue?.id || (mode === 'test' ? 'sound-check' : track.file);
-    audio.src = '../assets/secret-hitler/' + id + '.mp3';
+    audio.src = '../assets/secret-hitler/' + t('', 'de/') + id + '.mp3';
     audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value);
   }
   try {
@@ -155,9 +199,9 @@ async function start(next, event = null) {
 
 function playbackError() {
   if (mode === 'idle') return;
-  const fallback = cue?.line || 'Open View script to read the cues aloud.';
+  const fallback = cue ? lineFor(cue) : t('Open View script to read the cues aloud.', 'Öffnet „Text ansehen“ und lest die Ansagen vor.');
   clear();
-  status.textContent = 'Could not play audio. ' + fallback;
+  status.textContent = t('Could not play audio. ', 'Wiedergabe fehlgeschlagen. ') + fallback;
 }
 audio.onerror = () => { if (audio.error) playbackError(); };
 
@@ -196,10 +240,12 @@ $('#events').onclick = () => showBoard(true);
 
 const red = ['fascist', 'red-win', 'chancellor', 'rejected', 'deny', 'execute', 'chaos'];
 const teal = ['liberal', 'blue-win', 'out', 'elected', 'accept'];
+let currentGroup = groups[0];
 function showCategory(group) {
-  clear();
-  for (const button of $('.groups').children) {
-    button.setAttribute('aria-pressed', String(button.textContent === group.name));
+  if (cue) clear();
+  currentGroup = group;
+  for (const [i, button] of [...$('.groups').children].entries()) {
+    button.setAttribute('aria-pressed', String(groups[i] === group));
   }
   pads.replaceChildren(...group.events.filter(event => !isPolicy(event)).map(makePad));
 }
@@ -214,7 +260,7 @@ function makePad(event) {
   button.dataset.tone = red.includes(event.id) ? 'red' : teal.includes(event.id) ? 'teal' : '';
   button.setAttribute('aria-pressed', 'false');
   button.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${event.icon}"/></svg><span></span>`;
-  button.querySelector('span').textContent = event.label;
+  button.querySelector('span').textContent = labelFor(event);
   button.onclick = () => {
     if (cue === event) clear();
     else start('event', event);
@@ -222,16 +268,42 @@ function makePad(event) {
   return button;
 }
 const events = groups.flatMap(group => group.events);
-$('#policies').replaceChildren(...events.filter(isPolicy).map(makePad));
-for (const group of groups) {
-  const button = document.createElement('button');
-  button.textContent = group.name;
-  button.onclick = () => showCategory(group);
-  $('.groups').append(button);
+const titles = [document.title, 'Secret Hitler · Audiobegleiter | Germany Simulator'];
+const texts = [...document.querySelectorAll('[data-de]')].map(el => [el, el.textContent]);
+const ariaLabels = [...document.querySelectorAll('[data-de-label]')].map(el => [el, el.getAttribute('aria-label')]);
+let offlineMessage = [$('#offline').textContent, 'Offlinezugriff wird geprüft …'];
+let isInstalled = false;
+
+function renderLanguage() {
+  document.documentElement.lang = language;
+  document.title = t(...titles);
+  for (const [el, en] of texts) el.textContent = t(en, el.dataset.de);
+  for (const [el, en] of ariaLabels) el.setAttribute('aria-label', t(en, el.dataset.deLabel));
+  $('#settings').title = $('#settings').getAttribute('aria-label');
+  $('#offline').textContent = t(...offlineMessage);
+  if (isInstalled) installed();
+  for (const button of languages) button.setAttribute('aria-pressed', String(button.lang === language));
+  $('#policies').replaceChildren(...events.filter(isPolicy).map(makePad));
+  $('.groups').replaceChildren(...groups.map(group => {
+    const button = document.createElement('button');
+    button.textContent = t(group.name, group.deName);
+    button.onclick = () => showCategory(group);
+    return button;
+  }));
+  selectPlayers();
+  showCategory(currentGroup);
 }
-showCategory(groups[0]);
+
+for (const button of languages) {
+  button.onclick = () => {
+    if (button.lang === language || mode === 'narration') return;
+    language = button.lang;
+    renderLanguage();
+    savePreferences();
+  };
+}
 window.addEventListener('pagehide', clear);
-selectPlayers();
+renderLanguage();
 play.disabled = false;
 
 // Keep the controls still when captions change. Text remains free to grow
@@ -239,7 +311,8 @@ play.disabled = false;
 async function reserveCaptionSpace() {
   const {prepare, layout, measureNaturalWidth} = await import('../assets/vendor/pretext/dist/layout.js');
   await document.fonts.ready;
-  const lines = [intro, soundCheck, ...small.cues.concat(large.cues).map(cue => cue[1])];
+  const lines = [intro, deIntro, soundCheck, deSoundCheck,
+    ...small.cues.concat(large.cues, deSmall.cues, deLarge.cues).map(cue => cue[1])];
   new ResizeObserver(() => {
     if (!caption.clientWidth) return;
     const style = getComputedStyle(caption);
@@ -250,7 +323,7 @@ async function reserveCaptionSpace() {
 
   // Size the event grid as a set. Keep the preferred size when even the
   // minimum would wrap, and allow rows to grow for zoomed or long labels.
-  const labels = events.map(event => event.label);
+  const labels = events.flatMap(event => [event.label, event.deLabel]);
   function fitPads() {
     if (!pads.clientWidth) return;
     const button = pads.firstElementChild;
@@ -284,21 +357,25 @@ $('#install').onclick = async () => {
   if (prompt) await prompt.prompt();
 };
 function installed() {
+  isInstalled = true;
   $('#install').hidden = true;
-  $('#instructions').textContent = 'Installed on this device.';
+  $('#instructions').textContent = t('Installed on this device.', 'Auf diesem Gerät installiert.');
 }
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) installed();
 window.addEventListener('appinstalled', installed);
 
-const offline = $('#offline');
+function setOffline(en, de) {
+  offlineMessage = [en, de];
+  $('#offline').textContent = t(en, de);
+}
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js', {type: 'module'}).then(registration => {
     const worker = registration.installing;
     worker?.addEventListener('statechange', () => {
-      if (worker.state === 'redundant' && !registration.active) offline.textContent = 'Offline download failed. Reload while connected.';
+      if (worker.state === 'redundant' && !registration.active) setOffline('Offline download failed. Reload while connected.', 'Download fehlgeschlagen. Bitte online neu laden.');
     });
     return navigator.serviceWorker.ready;
   }).then(() => {
-    offline.textContent = 'Ready offline • Both reveals and all 22 events saved.';
-  }).catch(() => { offline.textContent = 'Offline access unavailable. Keep this page connected.'; });
-} else offline.textContent = 'This browser needs an internet connection to play audio.';
+    setOffline('Ready offline • English and German saved.', 'Offline verfügbar • Deutsch und Englisch gespeichert.');
+  }).catch(() => { setOffline('Offline access unavailable. Keep this page connected.', 'Kein Offlinezugriff. Bitte online bleiben.'); });
+} else setOffline('This browser needs an internet connection to play audio.', 'Dieser Browser braucht zum Abspielen eine Internetverbindung.');

@@ -44,9 +44,13 @@ async function check(mobile) {
     const key = (await caches.keys()).find(key => key.startsWith('gs-secret-hitler-'));
     const cache = await caches.open(key);
     const files = await cache.keys();
-    return {count:files.length, bytes:(await Promise.all(files.map(async f => (await (await cache.match(f)).blob()).size))).reduce((a,b)=>a+b,0)};
+    const german = files.filter(f => f.url.includes('/secret-hitler/de/'));
+    const bytes = async list => (await Promise.all(list.map(async f => (await (await cache.match(f)).blob()).size))).reduce((a,b)=>a+b,0);
+    return {count:files.length, bytes:await bytes(files), deCount:german.length, deBytes:await bytes(german)};
   });
-  assert.ok(files.bytes < 4000000);
+  assert.equal(files.deCount,25);
+  assert.ok(files.bytes - files.deBytes < 4000000);
+  assert.ok(files.deBytes < 2500000);
   assert.equal(await page.evaluate(() => document.querySelector('audio').currentSrc), '');
   const manifest = await page.evaluate(async () => (await fetch('app.webmanifest')).json());
   assert.equal(manifest.display, 'standalone');
@@ -131,44 +135,104 @@ async function check(mobile) {
   await press('#settings');
   await press('#guard');
   await press('#preferences form button');
-  let tested = 0;
-  for (const group of groups) {
-    await press('.groups button:text-is("' + group.name + '")');
-    await fits();
-    for (const event of group.events) {
-      const selector = '[data-id="' + event.id + '"]';
-      assert.equal(await page.locator(selector + ' svg path').count(),1);
-      await press(selector);
-      await playing(event.id);
-      assert.equal(await page.innerText('.announcement'),event.line);
-      assert.equal(await page.locator('.pads [aria-pressed=true]').count(),1);
-      tested++;
+  async function checkBoard(de) {
+    let tested = 0;
+    for (const group of groups) {
+      await press('.groups button:text-is("' + (de ? group.deName : group.name) + '")');
+      await fits();
+      for (const event of group.events) {
+        const selector = '[data-id="' + event.id + '"]';
+        assert.equal(await page.locator(selector + ' svg path').count(),1);
+        await press(selector);
+        await playing((de ? 'de/' : '') + event.id);
+        if (de && ['liberal', 'fascist'].includes(event.id)) await shot('de-'+event.id);
+        assert.equal(await page.textContent(selector),de ? event.deLabel : event.label);
+        assert.equal(await page.innerText('.announcement'),de ? event.deLine : event.line);
+        assert.equal(await page.locator('.pads [aria-pressed=true]').count(),1);
+        tested++;
+      }
+      await press('.pads [aria-pressed=true]');
+      assert.equal(await page.evaluate(() => document.querySelector('audio').paused),true);
     }
-    await press('.pads [aria-pressed=true]');
-    assert.equal(await page.evaluate(() => document.querySelector('audio').paused),true);
-  }
-  assert.equal(tested,22);
-  if (mobile) {
-    for (const [width,height,size] of [[844,390,100],[320,640,100],[320,640,200]]) {
-      await page.setViewportSize({width,height});
-      await page.evaluate(n => {document.documentElement.style.fontSize=n+'%';},size);
-      await press('.groups button');
-      await fits();
-      await press('#settings');
-      await fits();
-      await shot('settings-'+width+'-'+size);
-      await press('#preferences form button');
-      await press('#opening');
-      await fits();
-      await page.locator('#caption').evaluate(el => {
-        el.textContent = 'Überprüft eure Parteizugehörigkeit und gebt die Präsidentschaftskandidatur weiter. Check your party membership card and pass the presidential placard.';
-      });
-      await fits();
-      await press('#events');
+    assert.equal(tested,22);
+    if (mobile) {
+      const original = page.viewportSize();
+      for (const [width,height,size] of [[844,390,100],[320,640,100],[320,640,200]]) {
+        await page.setViewportSize({width,height});
+        await page.evaluate(n => {document.documentElement.style.fontSize=n+'%';},size);
+        await press('.groups button');
+        await fits();
+        if (de) await shot('de-board-'+width+'-'+size);
+        await press('#settings');
+        await fits();
+        await shot((de ? 'de-' : '')+'settings-'+width+'-'+size);
+        await press('#preferences form button');
+        await press('#opening');
+        await fits();
+        await page.locator('#caption').evaluate(el => {
+          el.textContent = 'Überprüft eure Parteizugehörigkeit und gebt die Präsidentschaftskandidatur weiter. Check your party membership card and pass the presidential placard.';
+        });
+        await fits();
+        await press('#events');
+      }
+      await page.setViewportSize(original);
+      await page.evaluate(() => {document.documentElement.style.fontSize = '';});
     }
   }
+
+  const english = '#language button[lang="en"]';
+  const german = '#language button[lang="de"]';
+  assert.equal(await page.getAttribute(english,'aria-pressed'),'true');
+  await checkBoard(false);
+  await press('.groups button:last-child');
+  await press(german);
+  assert.equal(await page.textContent('.groups [aria-pressed=true]'),groups.at(-1).deName);
+  await page.reload();
+  await page.waitForSelector(german+'[aria-pressed=true]');
+  assert.equal(await page.getAttribute('html','lang'),'de');
+  assert.equal(await page.inputValue('input:checked'),'10');
+  assert.equal(await page.inputValue('#speed'),'0.85');
+  await page.waitForFunction(() => document.querySelector('#offline').textContent.startsWith('Offline verfügbar'));
+  await shot('de-opening');
+  await press('#settings');
+  assert.equal(await page.textContent('#settings-title'),'Einstellungen');
+  await shot('de-settings');
+  await press('#preferences form button');
+  await checkBoard(true);
+  await press('#opening');
+  await press('#check');
+  await playing('de/sound-check');
+  for (const count of [5,7]) {
+    await press(`input[value="${count}"]`);
+    assert.deepEqual(await page.locator('#roles span').allTextContents(),
+      count === 5 ? ['3 Liberale','1 Faschist','1 Hitler'] : ['4 Liberale','2 Faschisten','1 Hitler']);
+    await press('#script');
+    assert.equal((await page.innerText('ol')).includes('Daumen'), count === 7);
+    await press('#transcript button');
+    await press('#play');
+    await playing(count === 5 ? 'de/five-six' : 'de/seven-ten');
+    assert.ok(await page.isDisabled(english));
+    assert.equal(await page.innerText('#duration'), count === 5 ? '0:47' : '1:10');
+    await page.evaluate(time => {document.querySelector('audio').currentTime = time;},count === 5 ? 14 : 27);
+    await page.waitForFunction(text => document.querySelector('#caption').textContent.includes(text),count === 5 ? 'einander' : 'Daumen');
+    await press('#play');
+    await page.waitForFunction(() => document.querySelector('#play').textContent.includes('Fortsetzen'));
+    assert.ok(await page.isDisabled(english));
+    await shot('de-reveal-'+count);
+    await press('#reset');
+    assert.ok(await page.isEnabled(english));
+  }
+  await press('#events');
+  await press('[data-id="liberal"]');
+  await playing('de/liberal');
+  await press(english);
+  assert.equal(await page.evaluate(() => document.querySelector('audio').paused),true);
+  assert.equal(await page.getAttribute('html','lang'),'en');
+  assert.equal(await page.inputValue('input:checked'),'7');
+  await press('[data-id="fascist"]');
+  await playing('fascist');
   await context.close();
-  console.log(profile, files, 'offline reveals, controls, settings, 22 cues PASS');
+  console.log(profile, files, 'offline reveals, controls, settings, 22 cues in EN and DE PASS');
 }
 
 try {

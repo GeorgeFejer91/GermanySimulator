@@ -7,8 +7,8 @@ Tommy Maranges and Mac Schubert. The unofficial [audio companion](./secret-hitle
 adapts the [setup and game rules](https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf)
 into new spoken prompts and timed role reveals. This adaptation is available under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-The radio illustration was made with OpenAI Image Generation. The English
-announcements were produced with OpenAI Sound, edited and levelled for mono
+The radio illustration was made with OpenAI Image Generation. The English and
+German announcements were produced with OpenAI Sound, edited and levelled for mono
 MP3 playback. The SVG symbols are original. The shared fonts and Pretext
 retain their own licenses.
 

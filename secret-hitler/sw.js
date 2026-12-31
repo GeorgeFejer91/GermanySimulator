@@ -2,7 +2,7 @@ import {groups} from './events.js';
 
 // Bump on changes to this companion or to its shared fonts and Pretext.
 const prefix = 'gs-secret-hitler-';
-const cacheName = prefix + '2';
+const cacheName = prefix + '3';
 const base = self.registration.scope;
 const clips = ['sound-check', 'five-six', 'seven-ten', ...groups.flatMap(g => g.events.map(e => e.id))];
 const files = [
@@ -11,7 +11,7 @@ const files = [
   '../assets/secret-hitler/broadcast.webp', '../assets/secret-hitler/icon-192.png',
   '../assets/secret-hitler/icon-512.png', '../assets/fonts/grenze/Grenze.ttf',
   '../assets/fonts/roboto-condensed/RobotoCondensed.ttf',
-  ...clips.map(name => '../assets/secret-hitler/' + name + '.mp3'),
+  ...clips.flatMap(name => ['', 'de/'].map(folder => '../assets/secret-hitler/' + folder + name + '.mp3')),
   ...['layout', 'analysis', 'bidi', 'line-break', 'line-text', 'measurement', 'generated/bidi-data']
     .map(name => '../assets/vendor/pretext/dist/' + name + '.js')
 ].map(path => new URL(path, base).href);

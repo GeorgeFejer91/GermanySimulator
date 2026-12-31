@@ -15,6 +15,8 @@ const runtime = readdirSync(root, {withFileTypes:true})
   .filter(entry => entry.isFile() && /\.(?:m?js|css)$/.test(entry.name))
   .map(entry => entry.name);
 const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
+  ...readdirSync(resolve(root, 'secret-hitler')).map(name => 'secret-hitler/' + name),
+  ...['liberal', 'fascist'].flatMap(id => ['', 'de/'].map(dir => 'assets/secret-hitler/' + dir + id + '.mp3')),
   'assets/characters/street/manifest.json', 'assets/voices/closeup-cues.js',
   'assets/models/open-l-gauge-nwagen/n-wagen-coach-compact.glb',
   ...['characters/borderPourer','characters/bayern','characters/alice','characters/merkel',

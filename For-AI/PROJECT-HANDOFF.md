@@ -5,6 +5,14 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### English and German audio companion · 31 December 2026
+
+- [x] Starting from published main `61b462bd`, added a persistent EN/DE switch to [the companion](./LEVEL-URLS.md#standalone-tabletop-companion). Both languages include menus, captions, setup scripts, two timed reveals, a sound check and 22 announcements. Switching keeps the chosen category, player count and audio settings. An active or paused reveal locks the switch. No changes to the game world, characters, cameras, physics or shared PWA.
+- [x] Cache 3 saved 68 responses (6,066,013 bytes). Muted packaged Chromium passed desktop and emulated Android offline reloads, all 50 recordings, policy playback, pause and reset, keyboard and touch, doubled type and the settings accordion. Also checked missing German audio, translated accessible names, preference retention and 44 px language controls at 11 widths. Fresh Chromium reported no installation errors. No physical phone test.
+- [x] The assistant listened to the German recordings, replaced four unclear lines and checked the final joins. Local Whisper small provided a separate transcription check with German whole-word and spelled controls. The large-v3 model was unavailable. No human listening sign-off. Kept raw readings, screenshots and logs in `output/secret-hitler/`.
+- [x] All 3,029 base tests, voice curator, 31-level build, 102 speaker captures, staged campaign, root and compatibility redirect passed. Unrelated September and October safety branches and the replaced city branch still flag the integrated audit. Keep them out of this scoped publication.
+- [ ] Record the pushed revision, Pages result, public mobile and returning installation checks in the release receipt. Keep the hardware follow-ups open.
+
 ### Dialogue resolution · 31 December 2026
 
 - [x] All 3,029 tests passed on `1575ce08`. Pages then sampled Schwabingen's 96 × 192 standing image before her sheet loaded. The staged approach now waits for her animated body before holding the priority request. On compact Chromium the same mesh changed from 16 columns to one, with a different texture. Both images measured 1024 × 1536. Keep the existing identity and pose checks.
