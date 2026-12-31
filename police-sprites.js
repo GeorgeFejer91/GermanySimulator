@@ -3,7 +3,7 @@ import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {loadThreeTexture} from './asset-loaders.js?v=20261219-compact';
 import {ADULT_STREET_HEIGHT} from './street-stature.js';
 import {citySpriteFacing} from './billboard-ground.js?v=20261220-facing';
-import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
+import {installSpriteDepth} from './sprite-depth.js?v=20261231-stable-paint';
 
 export const POLICE_TIERS=Object.freeze(['patrol','protective','riot','heavy']);
 // The third column of each action row holds the full point or receipt.
