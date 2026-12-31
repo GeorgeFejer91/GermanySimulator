@@ -54,7 +54,7 @@ try{
   await page.goto(gameUrl.href,{waitUntil:'domcontentloaded',timeout:30000});
   await page.evaluate(async()=>{
     const THREE=await import('./assets/vendor/three/0.186.0/build/three.module.min.js');
-    const {mouthPaintGlsl,nativeMouthRect,nativeMouthAngle,nativeMouthGap,nativeMouthProfile,mouthProfileValues}=await import('./buergeramt-mouth-paint.js');
+    const {officeMouthPaintGlsl:mouthPaintGlsl,nativeMouthRect,nativeMouthAngle,nativeMouthGap,nativeMouthProfile,mouthProfileValues}=await import('./buergeramt-mouth-paint.js');
     const sharedGlsl=(await import('./shared-mouth.mjs')).mouthPaintGlsl.replace(/\bamt/g,'sharedAmt');
     const width=96,height=64,canvas=document.createElement('canvas');
     canvas.width=width;canvas.height=height;document.body.append(canvas);

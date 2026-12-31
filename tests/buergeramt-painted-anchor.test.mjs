@@ -1,8 +1,18 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {anchorBlend,createPaintedAnchor,gaussianFlowPhase} from '../buergeramt-painted-anchor.js';
+import {anchorBlend,createPaintedAnchor,gaussianFlowPhase,lipFrame} from '../buergeramt-painted-anchor.js';
 import {nativeMouthRect,nativeMouthAngle,nativeMouthGap,nativeMouthProfile,mouthProfileValues,validateMouthProfile} from '../buergeramt-mouth-paint.js';
 const manifest=JSON.parse(readFileSync(new URL('../assets/buergeramt/animation/clerk.json',import.meta.url)));
+
+test('paired lip coordinates follow the painted centre and slope, including the stamp reversal',()=>{
+ const [w,h]=manifest.canvas_xy;
+ const frames=new Map(manifest.states.map(state=>[state.id,lipFrame(state,manifest.canvas_xy)]));
+ for(const [key,cx,cy,dx,dy] of [['ready',578,167,16,-1.5],['knick-stamp-handoff2',558,187,15,1],['stamp-2',554,204,15.5,3.5],['contact',538,228,15,3]]){
+  const [x,y,a,b]=frames.get(key);
+  assert(Math.hypot(w/2+x*h-cx,h-y*h-cy)<1,key+' centre');
+  assert(Math.hypot(a*h-dx,-b*h-dy)<1,key+' corner span');
+ }
+});
 
 test('mouth registrations belong to each encoded painting, independently of names and arc timing',()=>{
  for(const name of ['clerk','aktenkurier','archivbotin','formularsammler','nummernfluesterer','nachtschichtmelderin','pfandarchitektin','kopiependler','warteschlangenpoetin','renter','parent','pensioner']){
@@ -134,6 +144,10 @@ test('paint keeps registered canvas aspect/floor, bounds residency and cancels l
   paint.update({segment:0,u:.25,arc:'raise'},r.source,true,{speaking:true,lipShape:[.9,.2,.1,0]});
   assert.equal(paint.inspect().opacity,1);assert.equal(shader.uniforms.anchorMouth.value,.9);
   assert.equal(shader.uniforms.anchorSpeaking.value,1);
+  for(const [index,name] of ['lipFrameA','lipFrameB'].entries()){
+   const {x,y,z,w}=shader.uniforms[name].value;
+   assert.deepEqual([x,y,z,w],lipFrame(manifest.states[index],manifest.canvas_xy));
+  }
   assert.equal(shader.uniforms.anchorPhase.value,.25);assert.equal(shader.uniforms.anchorMix.value,.15625);assert.equal(paint.inspect().resident,2);
   assert.equal(shader.uniforms.anchorMode.value,1);assert.equal(mesh.material.opacity,1);
   r.source.scale.x=1.8;r.source.scale.z=.6;r.source.position.x=-4;r.source.quaternion.z=.2;

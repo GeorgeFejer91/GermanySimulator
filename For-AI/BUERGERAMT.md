@@ -1409,6 +1409,19 @@ partially invalid metadata keeps original paint without a mouth hole. Explicit
 inactive/replaced relief ownership suppresses stale legacy omen speech; only
 clients that omit authoritative ownership may use the legacy recording fallback.
 
+**Anmeldung lip contours (2026-12-31).** Measure the seam between the lips
+in the oriented frame of the displayed painting. Knick's cheek folds extend
+past both ends of her downturned mouth. Keep those folds outside the opening,
+including on the stamp handoffs. Her close detail sheet and native action
+paintings have different crops. For the office cast, interpolate upper and lower
+travel relative to each seam, with most travel in the lower lip. Rounding
+closes the sides first. Only register a source gap where the original actually
+shows a cavity. Transport its teeth with the upper lip and keep a single seam
+on closed consonants. The office variant of the shared shader leaves the
+street portraits on their own settings. Check the original, closed, open,
+rounded and contact frames with `tools/playtest-connected-lips.mjs` and inspect
+changing poses and fallback sheets in the production renderer.
+
 The audit inventories both directions of every native arc, generated atlas
 samples, normal native-media completion and replay/replacement separately.
 Former held-Ah/forward-only captures and recordings cancelled before their end

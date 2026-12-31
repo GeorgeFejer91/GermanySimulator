@@ -6,8 +6,8 @@ import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
 import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261220-fitted';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261219-compact';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
-import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261231-stable-paint';
-import {mouthPaintGlsl,mouthProfileValues,validateMouthProfile} from './buergeramt-mouth-paint.js?v=20261106-horst-lower-domain-v1';
+import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261231-office-lips';
+import {officeMouthPaintGlsl as mouthPaintGlsl,mouthProfileValues,validateMouthProfile} from './buergeramt-mouth-paint.js?v=20261231-office-lips';
 import {createAmtFloor} from './buergeramt-floor.js?v=20261014-rivulets1';
 import {createAmtPortraitMelt} from './buergeramt-portrait-melt.js?v=20261014-rivulets1';
 import {createAmtLampWear} from './buergeramt-lamps.js?v=20261012-counter-recovery';
@@ -2129,7 +2129,7 @@ function showRendererFailure(error){
     amtImagesRequested=true;officePreparationBackground=background;
     officeAssetTotal++;officeAssetPending++;
     const loadLipProfiles=async({signal}={})=>{
-      const response=await fetch('./assets/buergeramt/characters/mouth-profiles.json?v=20261013-mouth-audit',{signal});
+      const response=await fetch('./assets/buergeramt/characters/mouth-profiles.json?v=20261231-office-lips',{signal});
       if(!response.ok)throw new Error('Lip profiles unavailable: '+response.status);
       const profiles=await response.json();if(!signal?.aborted)window.GermanyAmtLips.setProfiles(profiles,validateMouthProfile);
     };

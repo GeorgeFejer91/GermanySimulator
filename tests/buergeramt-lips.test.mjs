@@ -2,11 +2,46 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {validateMouthProfile,mouthPaintGlsl,mouthProfileValues} from '../buergeramt-mouth-paint.js';
+import {validateMouthProfile,officeMouthPaintGlsl as mouthPaintGlsl,mouthProfileValues} from '../buergeramt-mouth-paint.js';
 import * as THREE from '../assets/vendor/three/0.186.0/build/three.module.min.js';
 import {harness,source} from './amt-harness.mjs';
 await import('../buergeramt-lips.js');
 const {createTrack,score,poseAt,mouths}=globalThis.GermanyAmtLips;
+test('Knick opens along the painted frown, inside the cheek folds, in both renderers',()=>{
+ const load=file=>JSON.parse(readFileSync(new URL('../assets/buergeramt/'+file,import.meta.url)));
+ const {states}=load('animation/clerk.json'),lips=globalThis.GermanyAmtLips;
+ lips.setProfiles(load('characters/mouth-profiles.json'),validateMouthProfile);
+ // Left, centre and right points read from the unarticulated paintings.
+ // The stamp handoff and fallback poses have different crops and slopes.
+ function check(label,p,[x,y,w,h],angle,marks){
+  assert.deepEqual(p.source_upper,p.crease,label);
+  assert.deepEqual(p.source_lower,p.crease,label);
+  for(const [j,[px,py]] of marks.entries()){
+   const dx=w*(p.corners[0]+(p.corners[1]-p.corners[0])*j/2),dy=h*p.crease[2*j];
+   const X=x+dx*Math.cos(angle)-dy*Math.sin(angle),Y=y+dx*Math.sin(angle)+dy*Math.cos(angle);
+   assert(Math.hypot(X-px,Y-py)<1.6,label+' lip landmark '+j);
+  }
+  const lift=h*(p.crease[2]-p.open_upper[2]),drop=h*(p.open_lower[2]-p.crease[2]);
+  assert(lift>0&&lift<2&&drop>lift&&drop<7,label+' keeps most travel in the lower lip');
+ }
+ for(const [id,marks] of Object.entries({
+  ready:[[563,174],[578,167],[595,171]],raised:[[578,205],[593,201],[609,208]],
+  'stamp-1':[[556,188],[570,184],[584,189]],'knick-stamp-handoff1':[[546,192],[559,191],[571,197]],
+  contact:[[522,228],[538,228],[552,234]],refusal:[[525,171],[540,166],[554,169]]
+ })){
+  const state=states.find(s=>s.id===id);
+  check(id,state.mouth_profile,state.mouth_xywh,state.mouth_angle,marks);
+ }
+ const poses=[
+  [[240,175],[256,167],[274,171]],[[201,173],[218,166],[235,171]],
+  [[256,205],[274,201],[290,209]],[[201,228],[217,228],[233,234]]
+ ];
+ for(const [mouthPose,marks] of poses.entries()){
+  const actor={performance:true,lipId:'clerk',mouthPose,renderKey:'detail:'+mouthPose};
+  const [u,v,w,h]=lips.displayedMouth(actor);
+  check('detail '+mouthPose,lips.displayedMouthProfile(actor),[384*u,832*(1-v),384*w,832*h],lips.displayedMouthAngle(actor),marks);
+ }
+});
 test('speech paint retains the complete source mouth until its native fog variant is prepared',async()=>{
  const lips=globalThis.GermanyAmtLips,profiles=JSON.parse(readFileSync(new URL('../assets/buergeramt/characters/mouth-profiles.json',import.meta.url)));
  lips.setProfiles(profiles,validateMouthProfile);

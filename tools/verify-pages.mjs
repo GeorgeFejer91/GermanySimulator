@@ -28,7 +28,8 @@ const pending = new Map(['index.html', '3d.html', 'jury.html', ...runtime,
     .map(file=>'assets/vendor/mespeak/2.0.7/'+file),
   ...paintings('assets/characters/closeups'),
   'For-AI/AUDIO-TEXT-LIBRARY.js', 'assets/voices/quiz-wrong-answer.mp3',
-  'assets/buergeramt/speech/mouth-cues.js',
+  'assets/buergeramt/speech/mouth-cues.js', 'assets/buergeramt/characters/mouth-profiles.json',
+  ...paintings('assets/buergeramt/animation', '.json'),
   ...['knick/manifest', 'knick/phone-reactions-manifest', 'knick/phone-dismissal-manifest',
       'player-replies/spieler-hans-peter-mustermann-manifest'].flatMap(name =>
     JSON.parse(readFileSync('assets/voices/' + name + '.json')).clips

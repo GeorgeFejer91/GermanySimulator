@@ -37,14 +37,14 @@ async function poseCue(page,id,index,settleMs=150){
 }
 async function faceClip(page,id,forceAtlas=false){
  return page.evaluate(async({id,nativePaint})=>{
-  const T=await import('https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js');
+  const T=await import('./assets/vendor/three/0.186.0/build/three.module.min.js');
   const actor=[...__lipRender.amtMoving,...__lipRender.amtCharacters].find(a=>a.id===id||a.lipId===id),height=actor.mesh.geometry.parameters.height*actor.mesh.scale.y;
   let rect,aspect=actor.mesh.geometry.parameters.width/actor.mesh.geometry.parameters.height;
   if(nativePaint){
    const gaussianId=actor.performance&&actor.lead?'clerk':actor.animationId??actor.id;
    const entry=Germany3D.amtGaussian.actors.find(a=>a.anchor?.visible&&a.id===gaussianId);
    const manifest=await(await fetch('./assets/buergeramt/animation/'+entry.manifestId+'.json')).json();
-   const {nativeMouthRect}=await import('./buergeramt-mouth-paint.js?v=20261013-character-lips');
+   const {nativeMouthRect}=await import('./buergeramt-mouth-paint.js?v=20261231-office-lips');
    const pair=entry.anchor.pair,a=nativeMouthRect(manifest,pair.from),b=nativeMouthRect(manifest,pair.to);
    const left=Math.min(a[0]-3*a[2],b[0]-3*b[2]),right=Math.max(a[0]+3*a[2],b[0]+3*b[2]);
    const bottom=Math.min(a[1]-3*a[3],b[1]-3*b[3]),top=Math.max(a[1]+3*a[3],b[1]+3*b[3]);
@@ -254,6 +254,13 @@ try{
    await page.evaluate(()=>{lipTestSpeech.onresume?.();window.lipFixtureTime=0;lipTestSpeech.onboundary({charIndex:1});window.lipFixtureTime=35;window.lipFixtureRenderTime+=100;Germany3D.sync();lipTestSpeech.onpause?.()});
    await page.waitForTimeout(120);
    await page.evaluate(()=>{Germany3D.sync();lipTestSpeech.onpause?.();Germany3D.sync()});await page.waitForTimeout(100);
+   // Like the native material, the fallback waits for its mapped shader
+   // to compile. Keep the held cue and inspect only the admitted painting.
+   if(!nativePaint)await page.waitForFunction(id=>{
+    Germany3D.sync();
+    const paint=Germany3D.amtLipSplat;
+    return paint?.actor===id&&paint.visible;
+   },id,{timeout:30000});
    const open=await page.evaluate(()=>({speech:BuergeramtLevel.lipSpeech,splat:Germany3D.amtLipSplat,actor:(()=>{const a=[...__lipRender.amtMoving,...__lipRender.amtCharacters].find(a=>a.id===BuergeramtLevel.lipSpeech.actor||a.lipId===BuergeramtLevel.lipSpeech.actor);return{hole:a.mesh.material.userData.lipHole.value,foot:a.mesh.position.y-a.mesh.geometry.parameters.height/2,crop:a.renderKey}})(),memory:Germany3D.inspectAssets().memory}));
    assert.equal(open.speech.actor,id);assert.equal(open.speech.paused,true);assert(open.speech.shape[0]>.75);assert.equal(open.splat.kernels,425);assert.equal(open.actor.foot,0);
    if(nativePaint){
@@ -402,7 +409,7 @@ try{
   await page.evaluate(()=>__lipProbe.cancelSpeech());
   // A real opaque blocker must occlude the mouth with its source actor.
   const occlusion=await page.evaluate(async()=>{
-   const T=await import('https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js');
+   const T=await import('./assets/vendor/three/0.186.0/build/three.module.min.js');
    window.GermanySimulatorAudioText=lipControlledCatalog;__lipProbe.content('FRAU KNICK','Mama');
    await new Promise(r=>setTimeout(r,35));lipTestSpeech.onpause();Germany3D.sync();
    const a=__lipRender.amtCharacters[0],wall=new T.Mesh(new T.PlaneGeometry(.9,1),new T.MeshBasicMaterial({color:0x2560a0}));

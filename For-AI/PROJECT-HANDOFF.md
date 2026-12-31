@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Anmeldung lip movement · 31 December 2026
+
+- [x] On `codex/anmeldung-lips` from a7aa24a6, c3ae2603 fits 67 native poses, 41 atlas poses and 24 facing profiles across all twelve office character sets. The crease and corner measurements follow each painting. During motion both sources now sample the same local lip coordinates. Kept the original paint, recordings, cue timing and street mouth shader. Integrated the separate color and active speaker change from cbc6b648.
+- [x] Reviewed the enlarged paint and mouth shapes, including Frau Knick before and after. The isolated WebGL check passed 67 native poses. Silent Chromium captured 72 desktop gesture samples in both directions and six samples each in emulated portrait and desktop reduced motion. Eight forced German Knick recordings passed cue, pause, rate and cancellation checks. The staged campaign passed, including 200% zoom. All 98 focused tests and a repeat of the 72 desktop samples passed with the color change. A separate 143-frame capture reached full closure at the end of a Knick line. See local `output/lips/` in the anmeldung-lips worktree.
+- [x] Independent source reviews of the mouth change found no movement or camera edits. Pose probes held foot position. Some upper-face softness remains in the original stamp blend. No physical Android, listening, full obstruction matrix or exhaustive walk-up coverage claimed.
+- [ ] Main was a7aa24a6 at integration. Check the combined package, speaker images, Pages and public entry in the release receipt. Keep the existing performance follow-up open.
+
 ### Patrol reprimands · 31 December 2026
 
 - [x] On `codex/police-arm` from a7aa24a6, 687df54f replaces the repeating one-second pose changes with an eased lift and small follow-up gestures. The receipt stays in the issuing hand. No additional artwork, downloads or clock. The attached cloud checkout was unreadable, so the change uses a linked worktree of the verified offline repository.
