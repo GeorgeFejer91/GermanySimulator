@@ -61,19 +61,71 @@ test('featured mouth follows only the current speaker and decoded voice, includi
   h.state.voiceOn=false;assert.equal(h.getConversationOpening(actor),0);
 });
 
-function fixture(aspect=1.6){
+function fixture(aspect=1.6,mesh=null,pixels=0,detailHeight=0){
   const camera=new T.PerspectiveCamera(48,aspect,.1,150);
-  const h=vm.createContext({T,camera,S:.02,ADULT_STREET_HEIGHT:1.8,CHILD_STREET_HEIGHT:1.088,bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});
+  const h=vm.createContext({T,camera,canvas:{height:pixels},speakerMesh:()=>mesh,S:.02,ADULT_STREET_HEIGHT:1.8,CHILD_STREET_HEIGHT:1.088,bridge:{stationElevation:()=>0},X:x=>x*.02,Z:y=>y*.02});
   vm.runInContext(world.slice(world.indexOf('  const conversationView='),world.indexOf('  function prepareLevelExterior(')),h);
   function frame(actor,dt=1/60,shallow=false,bottom=1,reduced=false){
     camera.position.set(0,11.5,14);
     camera.lookAt(0,1,-2.7);
-    h.updateConversationCamera(actor,dt,0,0,bottom,reduced);
+    h.updateConversationCamera(actor,dt,0,0,detailHeight,bottom,reduced);
     camera.updateMatrixWorld();
     return camera.zoom;
   }
   return {camera,frame,turn:h.faceConversationPartner};
 }
+
+test('zoom uses the painted cell, including padding, and eases closer only after sharp paint arrives',()=>{
+  const mesh=new T.Mesh(new T.PlaneGeometry(1.7,2.1),new T.MeshBasicMaterial());
+  const uv=mesh.geometry.attributes.uv,actor={x:65,y:15};
+  const {frame,camera}=fixture(16/9,mesh,1080);
+  const settle=()=>{for(let i=0;i<180;i++)frame(actor,1/30);return camera.zoom};
+  mesh.material.map=new T.Texture({width:1024,height:1280});
+  const full=settle();
+  // Same sheet dimensions but eight times less detail per pose.
+  for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)/8);
+  const fallback=settle();
+  assert.ok(fallback>4&&fallback<full*.9,'keep a readable, wider shot for the low-resolution action');
+  for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*8);
+  assert.equal(frame(actor,0),fallback);
+  assert.ok(frame(actor)>fallback&&camera.zoom<fallback*1.01);
+  assert.equal(settle(),full);
+  const eye=new T.Vector3(1.3,1.8,.3).project(camera);
+  const feet=new T.Vector3(1.3,0,.3).project(camera);
+  assert.ok((eye.y-feet.y)*540<=1100,'the body fits its share of the 1280 texel cell');
+  const phone=fixture(390/844,mesh,2279,1280);
+  const phoneZoom=phone.frame(actor,0,false,.84,true);
+  assert.ok(phoneZoom>4&&phoneZoom<6.4,'retain a close shot on high-density phones');
+  assert.equal(phone.frame(null,0,false,1,true),1);
+});
+
+test('a gesture appended to the officer plane cannot change the measured pose height',()=>{
+  const mesh=new T.Mesh(new T.PlaneGeometry(1.7,2.1),new T.MeshBasicMaterial());
+  mesh.userData.policePaint=true;
+  mesh.material.map=new T.Texture({width:1280,height:1536});
+  const {frame,camera}=fixture(16/9,mesh,640);
+  const actor={x:65,y:15,encounter:true};
+  const settle=()=>{for(let i=0;i<180;i++)frame(actor,1/30);return camera.zoom};
+  const corners=[0,1,.5,1,0,.5,.5,.5];
+  mesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(corners,2));
+  const zoom=settle();
+  mesh.geometry.setAttribute('uv',new T.Float32BufferAttribute([...corners,.3,.95],2));
+  assert.equal(settle(),zoom);
+});
+
+test('a late detail texture never reframes a reduced-motion conversation',()=>{
+  const actor={x:-45,y:-36};
+  for(const [w,h] of [[960,640],[1280,720],[390,844]]){
+    const mesh=new T.Mesh(new T.PlaneGeometry(1.7,2.1),new T.MeshBasicMaterial());
+    const {frame,camera}=fixture(w/h,mesh,h,1280);
+    mesh.material.map=new T.Texture({width:128,height:160});
+    const zoom=frame(actor,0,false,.84,true),pose=camera.quaternion.clone();
+    assert.ok(zoom>4);
+    mesh.material.map=new T.Texture({width:1024,height:1280});
+    assert.equal(frame(actor,1/60,false,.84,true),zoom);
+    assert.ok(camera.quaternion.equals(pose));
+  }
+});
 
 test('street conversations use the original city render without hiding or redrawing either character',()=>{
   const sync=world.slice(world.indexOf('  },sync(){'),world.indexOf('  },layoutMissionPointer'));

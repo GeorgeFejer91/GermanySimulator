@@ -40,6 +40,24 @@ function fixture({shared=true,loader=true}={}){
   return {context,requests,pending,warnings,installed,player,level,streetBodies,staticPreparations,setTime:value=>{now=value},get streetPrepareCalls(){return streetPrepareCalls},get maxActive(){return maxActive}};
 }
 const source=()=>({scene:{clone:()=>({})}});
+test('a close-up takes the next shared slot ahead of queued scenery and cancels with its speaker',async()=>{
+  const {context}=fixture(),queue=createAssetQueue({concurrency:1}),calls=[];
+  context.bridge.queueAssetLoad=queue.enqueue;
+  let release;
+  const held=queue.enqueue(()=>new Promise(done=>{release=done}));
+  const scenery=queue.enqueue(()=>calls.push('scenery'),{streaming:true});
+  const request=id=>{
+    const owner={foreground:true,controller:new AbortController()};
+    context.queueCityAsset(()=>({x:0,z:0}),2,()=>calls.push(id),owner);
+    return owner;
+  };
+  request('old').controller.abort();
+  request('speaker');
+  await flush();assert.deepEqual(calls,[]);
+  release();await Promise.all([held,scenery]);await flush();
+  assert.deepEqual(calls,['speaker','scenery']);
+  assert.equal(queue.inspect().pending,0);
+});
 function group(x=0,z=0){return {position:{x,z},children:[],add(model){this.children.push(model)}}}
 function city(f,file,x=0,z=0,radius=1){const target=group(x,z),fallback={visible:true};f.context.installCityModel(target,fallback,file,{x:radius,y:1,z:radius});return {target,fallback,job:f.context.cityModelJobs.at(-1)}}
 

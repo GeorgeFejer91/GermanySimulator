@@ -118,7 +118,7 @@ The Bürgeramt interior uses code-native geometry and signs through the existing
 
 The eight moving office regulars have original four-view painted source sheets and four action poses each: work, gesture, look, and flinch. `tools/amt-character-motion.py` registers these under the same source directory and emits one 8-column, 8-row desktop WebP per character plus a half-resolution mobile WebP. The runtime loads only the selected variant on office entry. Continuous whole-silhouette warping keeps side-view shoes attached to their trousers; the segmented leg method exposed a detached foot on this source and was rejected. A separate 8-column, 6-row desk-performance atlas reuses Frau Knick's approved source strip and adds a small lower-lip cycle. Exact encoded frame hashes and contact sheets are local review evidence under `output/amt-character-motion/` and `output/buergeramt-sprite-qa/`. Neither Python nor a new animation dependency ships to the browser.
 
-The same source sheets yield four-pose 640 × 832 action detail cells plus four directional eight-frame close walk sheets per moving regular, 384 × 832 detail poses for waiting patrons, and a compact shared detail sheet with six clerk poses and eight high-resolution lip frames. Moving detail is requested only on approach, one walk direction at a time, and released after the actor leaves; the compact desktop/mobile atlas remains the distance and load-failure fallback. Close walk sheets use a 4 × 2 grid so their maximum texture dimension is 2560 px. This preserves close brushwork without eight full high-resolution 64-frame atlases. The office-only shader gently varies per-character saturation and lightness without modifying the painted files; its renderer follows the shared one-pixel-per-CSS-pixel and 1.6 MP drawing-buffer budget in the browser playability gate below.
+The same source sheets yield four-pose 640 × 832 action detail cells plus four directional eight-frame close walk sheets per moving regular, 384 × 832 detail poses for waiting patrons, and a compact shared detail sheet with six clerk poses and eight high-resolution lip frames. Moving detail is requested only on approach, one walk direction at a time, and released after the actor leaves; the compact desktop/mobile atlas remains the distance and load-failure fallback. Close walk sheets use a 4 × 2 grid so their maximum texture dimension is 2560 px. This preserves close brushwork without eight full high-resolution 64-frame atlases. The [Anmeldung interaction effect](./BUERGERAMT.md#production-workflow) shares the sprite grade with native mouths and Gaussian paint, uses one depth-tested light behind the speaker and adds no image downloads. Its renderer follows the shared one-pixel-per-CSS-pixel and 1.6 MP drawing-buffer budget in the browser playability gate below.
 
 The Aktenkurier's omen approach and blackout alone may replace his sprite with the offline-authored
 Gaussian volume in `assets/buergeramt/omen/`. The deterministic builder and source
@@ -808,7 +808,12 @@ after hiding and resuming. Keep the hardware target open until measured on that 
 - The normal and compact world caps start at 1,600,000 and 540,000 pixels.
   Their first reduction uses 540,000 and 360,000 respectively, with a final
   cap of 230,400 on either profile. Close-ups start at 2,400,000 or 820,000
-  and step down to 820,000 then 540,000. Never exceed the existing DPR limits.
+  and step down to 820,000 then 540,000. During a close-up, preserve one
+  backing pixel per CSS pixel when available, up to 1,600,000 pixels on
+  normal devices or 820,000 on compact ones. Keep the existing DPR limits.
+  The active street speaker's detail image takes the next available shared
+  foreground slot. Cancel it on a speaker change or dismissal. A decoded
+  front can stay on a stationary actor until the returning lens reaches 2×.
   The shared queue tracks active frame intervals over 28 ms for the first
   reduction, then over 35 ms for the second. A 40 ms frame adds one point,
   capped at three for a long stall. Faster frames subtract 0.2 down to zero.

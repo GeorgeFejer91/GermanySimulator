@@ -36,7 +36,7 @@ try{
    await page.route('**/'+file+'*',async route=>{
     const response=await route.fetch(),body=(await response.text()).replace(/\r\n/g,'\n');
     if(body!==code)errors.push(file+' differs from build');
-    // Hold silent fixture lines through the eight-frame pose check on slow GPUs.
+    // Hold silent fixture lines through the gesture check on slow GPUs.
     const held=file==='game.js'?body.replace('placement==="law"?8500:', 'options.family==="dialogue"?60000:placement==="law"?8500:'):body;
     await route.fulfill({response,body:held.replace(mark,access+mark)});
    });
@@ -75,14 +75,14 @@ try{
    if(!before&&role!=='missing'&&role!=='resident')await wait(()=>lens.speakerMesh(city.getConversationActor()).userData.closeup);
    if(role!=='resident'){
     if(!mobile)await wait(()=>lens.camera.zoom>3.18);
-    // Sample a complete cycle in actual game updates, including the planted hold.
+    // Watch eight distinct arm positions during the planted speaking hold.
     await page.evaluate(()=>{window.keysSeen=new Map()});
     await wait(()=>{
      const pose=lens.policePaint.inspect().actors.find(a=>a.pose?.row>=5)?.pose;
-     const mesh=lens.speakerMesh(city.getConversationActor()),uv=mesh.geometry.attributes.uv;
-     if(pose)keysSeen.set(pose.frame,[uv.getX(0),uv.getY(0),mesh.position.y,pose.moving]);
-     if(keysSeen.size<8||pose?.frame!==2)return false;
-     // After observing the full real-time cycle, hold only its clock during
+     const mesh=lens.speakerMesh(city.getConversationActor()),{uv,position}=mesh.geometry.attributes;
+     if(pose)keysSeen.set(pose.lift==null?pose.frame:position.array.join(','),[uv.getX(0),uv.getY(0),mesh.position.y,pose.moving,pose.lift]);
+     if(keysSeen.size<8||pose?.frame!==2||pose.lift<.98)return false;
+     // After observing the motion, hold only its clock during
      // PNG capture so a slow software renderer also shows the outstretched hand.
      const update=lens.policePaint.update;
      lens.policePaint.update=(actor,options)=>update(actor,{...options,dt:0});
@@ -106,7 +106,7 @@ try{
      compact:window.GermanyAssetQueue?.compact,pressure:window.GermanyAssetQueue?.pressure??0,
      map:[t.width,t.height],cell:Math.round(t.height*Math.abs(uv.getY(0)-uv.getY(2))),
      actor:lens.registeredStreetPaint(actor)||'patrol-'+actor.policeVariant,source:t.width,
-     pose:p?.pose,keys:p?Object.fromEntries(keysSeen):undefined};
+     pose:p?.pose,keys:p?[...keysSeen.values()]:undefined};
     return result;
    });
    const label=(mobile?'phone-':'desktop-')+role;
@@ -125,8 +125,9 @@ try{
     else {
      assert.ok(data.cell===768&&data.detail===data.actor);
      const hold=role==='ticket'?3:2;
-     for(const [frame,key] of [0,1,hold,hold,hold,1,0,0].entries()){
-      assert.deepEqual(data.keys[frame],[key%2/2,1-(key>>1)/2,data.keys[0][2],false]);
+     for(const sample of data.keys){
+      assert.deepEqual(sample.slice(0,4),[hold%2/2,1-(hold>>1)/2,data.keys[0][2],false]);
+      assert.ok(sample[4]>=0&&sample[4]<=1);
      }
     }
    }

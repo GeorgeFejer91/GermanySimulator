@@ -51,8 +51,12 @@ for(const lowPower of [false,true])for(const underPressure of [0,1,2])for(const 
  assert.ok(ratio<=Math.min(dpr,closeupBuffer?3:1));
  if(lowPower)assert.ok(size[0]*size[1]<=(closeupBuffer?820000:underPressure?360000:540000));
  if(!closeupBuffer&&underPressure)assert.ok(size[0]*size[1]<=540000);
- if(underPressure===2)assert.ok(size[0]*size[1]<=(closeupBuffer?540000:230400));
- if(underPressure&&closeupBuffer)assert.ok(size[0]*size[1]<=820000);
+ if(underPressure===2&&!closeupBuffer)assert.ok(size[0]*size[1]<=230400);
+ if(underPressure&&closeupBuffer){
+   const cap=lowPower?820000:1600000;
+   assert.ok(size[0]*size[1]<=cap);
+   if(width*height<=cap)assert.ok(ratio>=1,'a slow walk must not make the next dialogue subpixel');
+ }
  if(!lowPower&&!underPressure&&closeupBuffer&&width===1096)assert.deepEqual(size,[1918,1078]);
  assert.equal(hudLayouts,1,'resize also refreshes the separately tested mission HUD layout');
 }

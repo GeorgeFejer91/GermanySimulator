@@ -34,6 +34,19 @@ async function standing(a,f){const view=S.createStreetCharacterSprite(f.T,a,f.ho
 async function motion(view,f){const pending=view.prepareMotion().task();await Promise.resolve();const atlas=selectedAtlas(view);f.decode(atlas.width,atlas.height);assert.equal(await pending,true)}
 async function ready(){const a=actor(),f=fixture(),v=await standing(a,f);await motion(v,f);v.sync();return {a,f,v}}
 
+test('the first planted atlas start cell ends the stationary dialogue pullback',async()=>{
+ const {a,f,v}=await ready(),focus=S.createStreetDetail(f.T,f.queue,a=>a);
+ const detail={file:'./assets/characters/street/detail/test.webp',width:1024,height:1280,sha256:'c'.repeat(64)};
+ focus(a,detail);
+ const load=f.jobs.at(-1).task();await Promise.resolve();
+ f.decode(detail.width,detail.height);assert.ok(await load);
+ assert.equal(focus.returning(),a);
+ assert.ok(S.requestStreetSimulationMove(a,1,0));
+ assert.deepEqual([a.x,a.y],[0,0]);
+ assert.equal(focus.returning(),null);
+ focus(null);v.dispose();
+});
+
 test('atlas metadata rejects unbounded cells, bad timing, bridge mismatch and competing owner',()=>{
  for(const change of [p=>p.atlasMotion.walks.down.frames=17,p=>p.atlasMotion.transitions['down-to-up'].frames[0].ms=0,p=>p.atlasMotion.neutral.col=0,p=>p.atlasMotion.cycle_distance=4,p=>p.atlasMotion.bridges.left.stop_cols=[-1],p=>p.atlasMotion.transitions['down-to-right'].frames[0].col=7,p=>p.motionRig={}]){
   const p=structuredClone(original);change(p);assert.throws(()=>S.registerStreetCharacterManifest(manifest(p)));

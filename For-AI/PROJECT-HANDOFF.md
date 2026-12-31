@@ -5,6 +5,35 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Dialogue resolution · 31 December 2026
+
+- [x] On `codex/dialogue-resolution` from `a7aa24a6`, the current speaker gets priority in the existing loading queue. Match zoom to one painted pose, preserve the counter resolution and release the stationary front on the first turn, movement or reaction. Keep reduced-motion framing steady through image swaps. The original action sheets remain necessary for unmatched gestures. No new downloads at startup.
+- [x] Used a verified worktree of GermanySimulator-offline because the attached `C:\Users\cogpsy-vrlab\Documents\GitHub\GermanySimulator` cloud files could not hydrate. Joined the patrol arm, color and Anmeldung changes with public main `112821fc`. Ignore the extra arm vertices when measuring the officer's painted cell.
+- [x] Independent camera and physics reviews confirmed the reduced-motion and turn fixes. Muted Chromium covered 102 staged speakers, the three-day campaign with supplied setup, six depth cases and 153 geometry checks. On a busy host the geometry retry waited longer for scenery and for the startup overlay to clear. Forced slow loading verified that Klein's 128 × 160 front switched to 1024 × 1280 on the same body. At 1280 × 800 and maximum pressure the walking buffer returned to 607 × 379. See `output/focus-pressure.json` and `output/playwright/detail-after/`.
+- [x] Three cold starts per profile on the base and zoom branch passed the desktop and Android-emulated browser budgets. All nine movement inputs registered each run. Startup grew by about 2.9 KB. See `output/bench-before/` and `output/bench-after/`. Concurrent host load prevents a timing comparison.
+- [ ] Record the final integrated checks, Pages run and ordinary live URLs in the release receipt. Physical Android, perceptual listening and the existing hardware performance follow-up remain open.
+
+### Anmeldung lip movement · 31 December 2026
+
+- [x] On `codex/anmeldung-lips` from a7aa24a6, c3ae2603 fits 67 native poses, 41 atlas poses and 24 facing profiles across all twelve office character sets. The crease and corner measurements follow each painting. During motion both sources now sample the same local lip coordinates. Kept the original paint, recordings, cue timing and street mouth shader. Integrated the separate color and active speaker change from cbc6b648.
+- [x] Reviewed the enlarged paint and mouth shapes, including Frau Knick before and after. The isolated WebGL check passed 67 native poses. Silent Chromium captured 72 desktop gesture samples in both directions and six samples each in emulated portrait and desktop reduced motion. Eight forced German Knick recordings passed cue, pause, rate and cancellation checks. The staged campaign passed, including 200% zoom. All 98 focused tests and a repeat of the 72 desktop samples passed with the color change. A separate 143-frame capture reached full closure at the end of a Knick line. See local `output/lips/` in the anmeldung-lips worktree.
+- [x] Independent source reviews of the mouth change found no movement or camera edits. Pose probes held foot position. Some upper-face softness remains in the original stamp blend. No physical Android, listening, full obstruction matrix or exhaustive walk-up coverage claimed.
+- [ ] Main was a7aa24a6 at integration. Check the combined package, speaker images, Pages and public entry in the release receipt. Keep the existing performance follow-up open.
+
+### Patrol reprimands · 31 December 2026
+
+- [x] On `codex/police-arm` from a7aa24a6, 687df54f replaces the repeating one-second pose changes with an eased lift and small follow-up gestures. The receipt stays in the issuing hand. No additional artwork, downloads or clock. The attached cloud checkout was unreadable, so the change uses a linked worktree of the verified offline repository.
+- [x] Integrated the character color change and checked tree 558756fd. All 138 focused tests and eight packaged street detail cases passed. Silent desktop and emulated phone captures covered both action sheets, rotation, blocked detail and dismissal. Each encounter showed 17–47 distinct positions during the sample with a fixed root. Inspect `output/arm/` and `output/playwright/detail-after/` locally. The first city pass exposed interference between sleeve and arm. A 1 cm foreground depth separation cleared it.
+- [x] Independent Physics and Camera reviews passed for the planted gesture and depth. The movement review covered 15–120 Hz and the geometry review checked 6,000 updates. No changes to collision, routes, cars, buildings, fades, camera or world scale. The player can obscure the ticket at some angles. No physical Android or listening test.
+- [ ] At integration origin/main was a7aa24a6. Confirm the final combined release, Pages and public close-ups in the release receipt.
+
+### Stable character color and Anmeldung glow · 31 December 2026
+
+- [x] Started from verified main a7aa24a6 in the sprite-saturation worktree. The attached `C:\Users\cogpsy-vrlab\Documents\GitHub\GermanySimulator` cloud checkout could not hydrate and was left untouched.
+- [x] One 1.18× saturation setting follows the street, detail, office, mouth and Gaussian paint. Wide scenery keeps the former close-up color. Breathing and zoom no longer change color. The active Anmeldung speaker gets a 4.8 s sinusoid with a soft halo and eased entrance and release. Respect reduced motion, disabled cinematics and the authored mood cues.
+- [x] Checked 3,016 Node tests during development, reran the affected tests after tuning, built 31 pages, reviewed 102 speaker views and passed 153 object checks, eight street detail cases, three-day progression and character delivery. Across six WebGL runs all 24 color samples matched through zoom and texture replacement. The halo left 401 projected picker samples unchanged.
+- [x] Checked refusals at all four counters, assigned Schalter 3 on desktop and Schalter 2 in phone emulation, a walking speaker, reduced motion and return to walking. The local registration harness followed the current QR ticket to the walking prompt. No physical phone or listening check. Confirm publication and live checks in the release receipt.
+
 ### Secret Hitler audio companion · 31 December 2026
 
 - [x] Newspaper revision from 112821fc. Soundboard opens first. Both policy controls stay above all five categories, reusing the original events. The settings accordion owns instructions and credits. Cache version 2 includes the masthead font. The package saved 43 files (3,734,795 bytes). Desktop and Android-emulated Chromium passed all 22 offline cues and two complete, consecutive plays of each policy. The manifest and installability check passed in a fresh non-private Chromium profile. All 3,015 project tests passed with Python UTF-8 before the layout change. The earlier Pages run was still in progress at the revision freeze.

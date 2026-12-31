@@ -54,8 +54,13 @@ It reuses the current source-bound street-family movement implementation and
 native packing. All eight variants retain four eight-frame walks, four idle
 directions, a warning row and a ticket row on the existing eight-column/seven-row
 layout. Action holds deliberately repeat their four painted source keys; eight
-cells do not mean eight independent action drawings. Closed face paint remains
-intact; this module owns no new voice or mouth system.
+cells do not mean eight independent action drawings. During patrol contact,
+`police-sprites.js` turns the painted forearm about its elbow on the existing
+mesh. The neutral cell supplies the exposed uniform. Each variant has separate
+contours in the 640 × 768 action coordinate system for the warning and receipt.
+The lift lasts one second, followed by a small 2.6-second emphasis cycle. The
+same clock runs on the ordinary atlas and the close-up. Reduced motion holds
+the intact raised pose. The face, registered mouth and feet stay on the body.
 
 The common working figure is400 pixels with sole472 in a614.4-pixel frame.
 Desktop cells remain160×192 (1280×1344,6,881,280 base RGBA bytes); mobile cells

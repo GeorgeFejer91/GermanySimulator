@@ -11,8 +11,6 @@
 @media(prefers-reduced-motion:reduce){#preload-fill{transition:none}}
 @media(max-height:420px){#preload{padding:12px}.preload-content{width:min(100%,600px);grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.preload-content b,.preload-content p,#preload-retry{grid-column:1/-1}.preload-content output{align-self:center}}
 *{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}body{background:#77756f}button,a,input,select{font:inherit}button{cursor:pointer}#game{display:none}
-.three-ready #world3d{filter:saturate(.46) contrast(.96) brightness(.9)}
-.three-ready #world3d.speaking{filter:none}
 #app.face-to-face :is(#city-notices,#interact-hint,#mission-fax){visibility:hidden}
 @media(max-height:500px),(max-width:560px){
  #app.face-to-face #city-status{visibility:hidden}

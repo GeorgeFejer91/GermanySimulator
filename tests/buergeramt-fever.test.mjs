@@ -83,3 +83,31 @@ test('a long paused encounter rebuilds its bounded sound bed only on visible res
  h.synth.resume();h.advanceGame(.1);assert.equal(h.audio.nodes.filter(n=>n.kind==='oscillator'&&n.started.length).length,before+3);
  h.node('amt-exit').click();h.tick(100);h.audio.flushEnded();assert(h.audio.nodes.filter(n=>n.kind==='oscillator'&&n.started.length).slice(1).every(n=>n.ended));
 });
+
+test('Anmeldung color follows the assigned speaker and the office clock through replies, release and replay',()=>{
+ const glow=clock().createGlow(),level={active:true,floorState:{visit:4,visualTime:0},omen:{enabled:true},fever:{active:false},activeClerkCounter:2};
+ const step=(seconds,reduced=false)=>{
+  for(let i=0;i<Math.round(seconds*60);i++){level.floorState.visualTime+=1/60;glow.update(level,reduced)}
+ };
+ step(2);assert.equal(glow.strength,0);
+ level.counterConversation=true;
+ step(1/60);assert.ok(glow.strength>0&&glow.strength<.01);
+ step(1);assert.equal(glow.id,'clerk-desk-2');assert.equal(glow.strength,1);
+ const first=glow.pulse;glow.update(level,false);assert.equal(glow.pulse,first,'paused time');
+ let min=Infinity,max=-Infinity,previous=first;
+ for(let i=0;i<288;i++){
+  step(1/60);min=Math.min(min,glow.pulse);max=Math.max(max,glow.pulse);
+  assert.ok(Math.abs(glow.pulse-previous)<.012);previous=glow.pulse;
+ }
+ assert.ok(min<0&&max>.5&&Math.abs(first-glow.pulse)<1e-8);
+ level.counterConversation=false;
+ step(.2);assert.ok(glow.strength>0&&glow.strength<1);
+ step(1);assert.equal(glow.strength,0);assert.equal(glow.pulse,0);
+ level.fever={active:true,id:'archivbotin',strength:1};step(1);
+ assert.equal(glow.id,'archivbotin');assert.equal(glow.strength,1);
+ step(1,true);assert.equal(glow.pulse,0);assert.equal(glow.strength,0);
+ step(1);level.floorState.visit++;glow.update(level,false);
+ assert.equal(glow.strength,0);
+ level.omen.phase='glare';step(1);assert.equal(glow.strength,0);
+ level.omen.phase='';level.omen.enabled=false;step(1);assert.equal(glow.strength,0);
+});

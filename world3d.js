@@ -1,13 +1,13 @@
-import {createStreetArt} from './stadtmobiliar.js?v=20261218-character-color-v2';
+import {createStreetArt} from './stadtmobiliar.js?v=20261231-stable-paint';
 import {createLivingGrass} from './living-grass.js?v=20261220-grass';
-import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261220-facing';
+import {createPoliceSprites,policeTier,POLICE_SPRITE_LAYOUT} from './police-sprites.js?v=20261231-focus';
 import {ADULT_STREET_HEIGHT,CHILD_STREET_HEIGHT,STREET_DOOR_HEIGHT} from './street-stature.js';
 import {createDenkmalHologram} from './denkmal-hologram.js?v=20261216-denkmal';
 import {createStreetPortraitDisplay,portraitPath,installFrontMouth} from './street-character-portrait.js?v=20261220-fitted';
 import {modelLoaderWithSignal,loadTextureImage} from './asset-loaders.js?v=20261219-compact';
 import {createAmtTouchPicker} from './buergeramt-touch-target.js?v=20261013-double-tap';
-import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261023-realtime-performance';
-import {mouthPaintGlsl,mouthProfileValues,validateMouthProfile} from './buergeramt-mouth-paint.js?v=20261106-horst-lower-domain-v1';
+import {createAmtGaussianScene,loadAmtSplatModule} from './buergeramt-gaussian-scene.js?v=20261231-office-lips';
+import {officeMouthPaintGlsl as mouthPaintGlsl,mouthProfileValues,validateMouthProfile} from './buergeramt-mouth-paint.js?v=20261231-office-lips';
 import {createAmtFloor} from './buergeramt-floor.js?v=20261014-rivulets1';
 import {createAmtPortraitMelt} from './buergeramt-portrait-melt.js?v=20261014-rivulets1';
 import {createAmtLampWear} from './buergeramt-lamps.js?v=20261012-counter-recovery';
@@ -18,11 +18,11 @@ import {createJobcenterBuilding,createJobcenterEncounter} from './jobcenter.js?v
 import {createCityDaylight} from './city-daylight.js?v=20261220-grass';
 import {createLevelDoor} from './level-transitions.js?v=20261014-building-levels';
 import {createBuildingLevels} from './building-levels.js?v=20261020-explicit-update';
-import {createNeighborSprite} from './neighbor-sprites.js?v=20261220-facing';
+import {createNeighborSprite} from './neighbor-sprites.js?v=20261231-stable-paint';
 import {citySpriteFacing,createBillboardGroundProjector} from './billboard-ground.js?v=20261220-facing';
-import {installSpriteDepth,installCharacterPaint,setStreetPaintFilter} from './sprite-depth.js?v=20261218-character-color-v2';
+import {installSpriteDepth,installCharacterPaint,applyCharacterColor} from './sprite-depth.js?v=20261231-stable-paint';
 import {createAtlasCharacterMouth} from './atlas-character-mouth.js?v=20261220-fitted';
-import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261220-facing';
+import {createStreetDetail,streetCharacterDetail,loadStreetCharacterManifest,resolveStreetCharacter,createStreetCharacterSprite,advanceStreetAnimation,acceptsStreetSimulation,requestStreetSimulationMove,acceptStreetSimulationSegment,tickStreetSimulation,invalidateStreetSimulation,inspectStreetSimulation,requestStreetReaction as requestPaintedStreetReaction,hasStreetReaction as hasPaintedStreetReaction,cancelStreetReaction as cancelPaintedStreetReaction} from './street-character-sprites.js?v=20261231-focus';
 const THREE_URL="./assets/vendor/three/0.186.0/build/three.module.min.js";
 const GLTF_LOADER_URL="./assets/vendor/three/0.186.0/examples/jsm/loaders/GLTFLoader.js";
 function buergeramtDoorRadiance(time,reducedMotion=false){
@@ -93,6 +93,14 @@ function showRendererFailure(error){
     const position=job.position(x,z);return Math.max(0,Math.hypot(position.x-x,position.z-z)-job.radius);
   }
   function queueCityAsset(position,radius,task,owner=null){
+    // The active speaker is already in reach. Use the next shared slot
+    // without waiting for the scenery scan or adding another loader.
+    if(owner?.foreground&&bridge.queueAssetLoad){
+      return bridge.queueAssetLoad(task,{foreground:true,signal:owner.controller.signal}).catch(error=>{
+        if(!owner.retired)console.warn("Keeping current speaker paint",error);
+        return false;
+      });
+    }
     const job={position,radius,task,owner,state:"pending",failed:false};cityModelJobs.push(job);
     return job;
   }
@@ -1996,14 +2004,11 @@ function showRendererFailure(error){
   presidentNameplate.position.set(0,-1.06,.14);presidentFrame.add(presidentNameplate);
   function amtPaintMaterial(height){
     const material=new T.MeshBasicMaterial({transparent:true,alphaTest:.035,depthWrite:true,side:T.DoubleSide,forceSinglePass:true});
-    const breath={value:0};material.userData.breath=breath;
+    const breath={value:0};material.userData.breath=breath;material.userData.pulse={value:0};
     material.onBeforeCompile=shader=>{shader.uniforms.amtBreath=breath;shader.uniforms.amtBodyHeight={value:height};
       // Continuous chest/shoulder motion, with the lower body and sole pivot planted.
       shader.vertexShader="uniform float amtBreath;\nuniform float amtBodyHeight;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\nfloat amtUpper=smoothstep(-amtBodyHeight*.42,amtBodyHeight*.1,position.y);transformed.y+=.008*amtBreath*amtUpper;transformed.x*=1.+.006*amtBreath*amtUpper;");
-      shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",
-        "#include <map_fragment>\nfloat amtLightness=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(amtLightness),diffuseColor.rgb,1.085+.055*amtBreath)*(1.015+.035*amtBreath);");
-      shader.fragmentShader="uniform float amtBreath;\n"+shader.fragmentShader;
     };
     return installCharacterPaint(material);
   }
@@ -2033,7 +2038,7 @@ function showRendererFailure(error){
     const geometry=new T.PlaneGeometry(height*192/416,height),uv=geometry.attributes.uv,base=Float32Array.from(uv.array);
     const mesh=new T.Mesh(geometry,amtPaintMaterial(height));
     mesh.position.set(x,height/2,z);amtScene.add(mesh);
-    const actor={name,url,mesh,uv,base,phase,frame:-1,renderKey:"",performance,lead:performance&&x===3.9,mood:0,lipId:performance?(x===3.9?"clerk":x===-5.8?"clerk-left":"clerk-middle"):name,...identity};
+    const actor={name,url,mesh,uv,base,phase,frame:-1,renderKey:"",performance,lead:performance&&x===3.9,lipId:performance?(x===3.9?"clerk":x===-5.8?"clerk-left":"clerk-middle"):name,...identity};
     window.GermanyAmtLips.installMask(T,actor);amtCharacters.push(actor);
   }
   amtCharacter("clerk",3.9,-9.77,.25,1.82,{id:"amt-brunhilde-knick",fullName:"Brunhilde Knick",voiceId:"amt-brunhilde-knick",animationId:"clerk-desk-3",counter:3});
@@ -2051,7 +2056,7 @@ function showRendererFailure(error){
     const mesh=new T.Mesh(geometry,amtPaintMaterial(height));
     mesh.visible=false;amtScene.add(mesh);
     const walkFrames=["aktenkurier","archivbotin"].includes(id)?16:8;
-    const actor={id,height,mesh,uv,base,walkFrames,cell:-1,renderKey:"",mood:0};
+    const actor={id,height,mesh,uv,base,walkFrames,cell:-1,renderKey:""};
     window.GermanyAmtLips.installMask(T,actor);amtMoving.push(actor);
   }
   const amtPaintedProps=[];
@@ -2132,7 +2137,7 @@ function showRendererFailure(error){
     amtImagesRequested=true;officePreparationBackground=background;
     officeAssetTotal++;officeAssetPending++;
     const loadLipProfiles=async({signal}={})=>{
-      const response=await fetch('./assets/buergeramt/characters/mouth-profiles.json?v=20261013-mouth-audit',{signal});
+      const response=await fetch('./assets/buergeramt/characters/mouth-profiles.json?v=20261231-office-lips',{signal});
       if(!response.ok)throw new Error('Lip profiles unavailable: '+response.status);
       const profiles=await response.json();if(!signal?.aborted)window.GermanyAmtLips.setProfiles(profiles,validateMouthProfile);
     };
@@ -2218,11 +2223,59 @@ function showRendererFailure(error){
     }
   }
   const amtNeutral=new T.Color(0xffffff),amtTone={dread:new T.Color(0xaeb3c9),warning:new T.Color(0xc7adb8),procedural:new T.Color(0xc0c8c0),relief:new T.Color(0xd6c5a5)};
-  let lastAmtRender=performance.now();
+  const amtTint=new T.Color(),amtGlow=window.BuergeramtFever.createGlow();
+  // One soft light behind the speaker. It inherits the billboard and mirror
+  // pose, respects room depth and never writes depth into transparent gaps.
+  const amtHalo=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    uniforms:{phase:{value:0},strength:{value:0}},
+    vertexShader:`varying vec2 point;
+      void main(){point=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 point;
+      uniform float phase, strength;
+      void main(){
+        float r=length(point);
+        float bend=.07*sin(6.*point.y+phase)*cos(5.*point.x-phase);
+        float rim=(r-.43-.055*sin(phase)+bend)/.18;
+        float falloff=(.54*exp(-rim*rim)+.46*exp(-3.*r*r))*(1.-smoothstep(.76,1.,r));
+        vec3 hue=.54+.46*cos(vec3(0.,2.1,4.2)+phase+4.*point.x+5.*r);
+        gl_FragColor=vec4(hue,strength*(.78+.22*sin(phase))*falloff);
+      }`
+  }));
+  // Paint before the transparent Gaussian patches, which do not write depth.
+  // Sorting at the same order as the face lets the glow cover leaning poses.
+  amtHalo.layers.set(1);amtHalo.renderOrder=199;amtHalo.visible=false;
+  let amtHaloOwner=null;
+  const amtHaloTarget=new T.Vector3();
+  function updateAmtColor(level){
+    const mood=level.characterMood;
+    const dt=amtGlow.update(level,amtReducedMotion.matches);
+    const blend=1-Math.exp(-dt/1.05);
+    amtHalo.visible=false;
+    for(const actor of [...amtCharacters,...amtMoving]){
+      const {mesh}=actor,material=mesh.material;
+      const selected=mood?.id===(actor.lead?'clerk':actor.id);
+      // Ease the actual color so switching tone or counter cannot snap a tint.
+      const tint=selected?Math.min(actor.lead ? .22 : .25,.08+Math.abs(mood.valence)*(actor.lead ? .16 : .2)):0;
+      amtTint.copy(amtNeutral).lerp(amtTone[mood?.tone]||amtTone.procedural,tint);
+      material.color.lerp(amtTint,blend);
+      const glowing=amtGlow.strength>0&&amtGlow.id===(actor.animationId??actor.id);
+      material.userData.pulse.value=glowing?amtGlow.pulse:0;
+      if(!glowing)continue;
+      const {width,height}=mesh.geometry.parameters;
+      const face=window.GermanyAmtLips?.displayedMouth(actor);
+      amtHaloTarget.set(width*((face?.[0]??.5)-.5),height*((face?.[1]??.76)-.45),-.045);
+      amtHalo.position.lerp(amtHaloTarget,amtHaloOwner===mesh?1-Math.exp(-dt/.22):1);
+      amtHaloOwner=mesh;
+      amtHalo.scale.set(height*.61,height*.71,1);
+      amtHalo.material.uniforms.phase.value=amtGlow.phase;
+      amtHalo.material.uniforms.strength.value=amtGlow.strength;
+      amtHalo.visible=true;
+    }
+    if(!amtHalo.visible)amtHaloOwner=null;
+  }
   function animateAmtMoving(now,level){
-    const speech=level.lipSpeech;
-    const dt=Math.min(.1,Math.max(0,(now-lastAmtRender)/1000));lastAmtRender=now;
-    const states=level.characters||[],mood=level.characterMood;
+    const states=level.characters||[];
     for(const actor of amtMoving){
       const state=states.find(item=>item.id===actor.id);
       if(!state)continue;
@@ -2251,7 +2304,6 @@ function showRendererFailure(error){
       const direction=facePlayer?"down":departing?"up":turning?state.direction:travelDirection;
       actor.direction=direction;
       // Hold the registered frontal gesture as the paint becomes a relief.
-      const speaking=speech?.active&&speech.actor===actor.id;
       const row=facePlayer&&omen.life.opacity>0?5:state.mode==="walk"||turning?({down:0,right:1,up:2,left:3}[direction]??0):({work:4,gesture:5,look:6,flinch:7}[state.mode]??4);
       if(close&&row<4&&!turning&&actor.walkDirection!==direction){
         if(actor.mesh.material.map===actor.walkDetail){actor.mesh.material.map=actor.atlas}
@@ -2284,15 +2336,8 @@ function showRendererFailure(error){
       if(distance>7){amtWalkSpare.release(actor.id);actor.walkDetail?.dispose();actor.walkDetail=null;actor.walkDirection="";actor.detail?.dispose();actor.detail=null}
       actor.mesh.material.userData.breath.value=Math.sin(now/1750+actor.height*7)*.75+Math.sin(now/2900+actor.height*11)*.25;
       actor.mesh.scale.y=1;actor.mesh.position.y=actor.height/2;
-      if(mood?.id===actor.id)actor.tone=mood.tone;
-      const target=mood?.id===actor.id?Math.min(.25,.08+Math.abs(mood.valence)*.2):0;
-      actor.mood+=(target-actor.mood)*(1-Math.exp(-dt/1.05));
-      actor.mesh.material.color.copy(amtNeutral).lerp(amtTone[actor.tone]||amtTone.procedural,actor.mood);
     }
-    const knick=amtCharacters.find(actor=>actor.performance&&actor.lead);
-    if(knick){const target=mood?.id==="clerk"?Math.min(.22,.08+Math.abs(mood.valence)*.16):0;
-      knick.mood+=(target-knick.mood)*(1-Math.exp(-dt/1.05));
-      knick.mesh.material.color.copy(amtNeutral).lerp(amtTone[mood?.tone]||amtTone.procedural,knick.mood)}
+    updateAmtColor(level);
   }
   const callCanvas=document.createElement("canvas");callCanvas.width=768;callCanvas.height=256;const callCtx=callCanvas.getContext("2d");const callTexture=new T.CanvasTexture(callCanvas);callTexture.colorSpace=T.SRGBColorSpace;
   ab(3.3,1.1,.11,screen,0,3.43,-4.22);
@@ -2459,12 +2504,15 @@ function showRendererFailure(error){
     if(!amtMouthSplat&&actor&&speech.active&&window.GermanyAmtLips.displayedMouthProfile(actor))amtMouthSplat=window.GermanyAmtLips.createPaintSplat(T,mouthPaintGlsl,mouthProfileValues,(mesh,fog)=>{
       const prepare=()=>compileAmtPaint(mesh,fog);
       return bridge.queueAssetLoad?bridge.queueAssetLoad(prepare):prepare();
-    });
+    },applyCharacterColor);
     amtMouthSplat?.update(actor||null,speech,now);
   }
   let lastCall="",amtHiDpi=false;
   function restoreAmtCharacterLayers(){
+    amtHalo.visible=false;amtHaloOwner=null;
     for(const actor of [...amtCharacters,...amtMoving]){
+      actor.mesh.material.userData.pulse.value=0;
+      actor.mesh.material.color.copy(amtNeutral);
       actor.mesh.material.opacity=1;actor.mesh.material.depthTest=true;actor.mesh.renderOrder=100;actor.mesh.layers.set(0);actor.mesh.userData.amtForeground=false;
       const keep=actor.mesh.material.userData.amtKeep;if(keep)keep.value=0;
     }
@@ -2640,7 +2688,10 @@ function showRendererFailure(error){
         const distance=Math.max(.15,Math.hypot(dx,dz));
         // Reserve the bottom for responses. Keep both temples inside a
         // narrow viewport and widen naturally at very short distances.
-        const span=Math.max(1.05,(atDesk ? .70 : .60)/amtCamera.aspect);
+        // All office dialogue paintings use 832 px per pose, including
+        // the two rows of the clerk sheet. Hold the lens through pose changes.
+        const span=dialogueSpan(Math.max(1.05,(atDesk ? .70 : .60)/amtCamera.aspect),
+          officeAim.mesh.geometry.parameters.height,832,1.24);
         const lens=T.MathUtils.clamp(2*Math.atan(span/(2*distance))*180/Math.PI,28,69);
         const pitch=Math.atan2(y*2*((mouth?.[1]??.82)+.06)-1.68,distance)-Math.atan(.36*Math.tan(lens*Math.PI/360));
         const turn=Math.atan2(dx,dz)-view.yaw;
@@ -2660,7 +2711,7 @@ function showRendererFailure(error){
       amtMouthSplat?.dispose();amtMouthSplat=null;
       amtGaussian.clear();
       amtIsolation.value=0;amtEnvironment.visible=true;amtActorEnvironment.visible=true;fadeAmtStructure(0);
-      restoreAmtCharacterLayers();
+      if(amtHiDpi)restoreAmtCharacterLayers();
       officeFocus=0;officeAim=null;
       if(amtHiDpi){amtHiDpi=false;resize()}
       return false;
@@ -2700,9 +2751,15 @@ function showRendererFailure(error){
     const background=amtScene.background;amtScene.background=null;
     renderer.autoClear=false;renderCamera.layers.set(1);
     if(reflection)renderCamera.layers.enable(2);
+    // The touch picker measures even hidden children. Borrow the speaker's
+    // transform only for the draw, including when the mirror turns it.
     try{
+      amtHaloOwner?.add(amtHalo);
       renderer.render(amtScene,renderCamera);
-    }finally{renderCamera.layers.set(0);renderer.autoClear=true;amtScene.background=background}
+    }finally{
+      amtHalo.removeFromParent();
+      renderCamera.layers.set(0);renderer.autoClear=true;amtScene.background=background;
+    }
     }
     amtPotatoMirror.render(renderer,amtCamera,mirrorCamera=>{
       const actors=[...amtCharacters,...amtMoving],poses=actors.map(actor=>[actor.mesh.rotation.clone(),actor.mesh.visible,actor.mesh.material.opacity]);
@@ -2737,9 +2794,13 @@ function showRendererFailure(error){
     }
   }
   function resize(scaleChangeOnly=false){
-    const budget=closeupBuffer?(underPressure===2?540000:lowPower||underPressure?820000:2400000)
+    const pixels=Math.max(1,innerWidth*innerHeight);
+    // Recover one sample per CSS pixel for speech where the profile allows
+    // it, even when a busy street has reduced the walking resolution.
+    const budget=closeupBuffer?Math.max(Math.min(pixels,lowPower?820000:1600000),
+      underPressure===2?540000:lowPower||underPressure?820000:2400000)
       :underPressure===2?230400:lowPower?(underPressure?360000:540000):(underPressure?540000:1600000);
-    const ratio=Math.min(devicePixelRatio||1,closeupBuffer?3:1,Math.sqrt(budget/Math.max(1,innerWidth*innerHeight)));
+    const ratio=Math.min(devicePixelRatio||1,closeupBuffer?3:1,Math.sqrt(budget/pixels));
     if(scaleChangeOnly===true&&renderer.getPixelRatio()===ratio)return;
     renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio);
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -2815,6 +2876,12 @@ function showRendererFailure(error){
   let parkCameraFrame=0,lawPickupCameraFrame=0,neighborTourCameraFrame=0,previousCameraTime=performance.now();
   // Pitch, yaw, log magnification and blend with the current city view.
   const conversationView=new T.Vector4(0,0,0,0),conversationVelocity=new T.Vector4(0,0,0,0);
+  // Match a source pixel to a drawing-buffer pixel at the speaker plane.
+  // On a very dense screen or a missing key, keep a readable two-shot.
+  function dialogueSpan(framing,height,texels,maxWidening){
+    const nativeSpan=texels>0?canvas.height*height/texels:framing;
+    return Math.max(framing,Math.min(framing*maxWidening,nativeSpan));
+  }
   const conversationTarget=new T.Vector4(),conversationStep=new T.Vector4(),cityAngles=new T.Euler(0,0,0,'YXZ');
   // Orbit about the two actors' actual location. Keep movement headings and
   // collision authoritative, including when a speaker starts behind the player.
@@ -2863,7 +2930,7 @@ function showRendererFailure(error){
     turnSpeed=(turnSpeed-rate*change)*decay;
     return listenerAngle=current+delta+(change-delta)*decay;
   }
-  function updateConversationCamera(actor,dt,px,pz,bottom=1,reduced=false){
+  function updateConversationCamera(actor,dt,px,pz,detailHeight,bottom=1,reduced=false){
     const view=conversationView,velocity=conversationVelocity;
     camera.userData.listenerYaw=null;
     if(!actor&&!view.w&&!partner)return;
@@ -2878,7 +2945,14 @@ function showRendererFailure(error){
       const y=bridge.stationElevation(actor.x,actor.y)+height*(actor.special ? .8 : .69)-camera.position.y;
       const distance=Math.hypot(x,y,z),flat=Math.hypot(x,z);
       // In portrait, reserve a shoulder and head even beside a shorter child.
-      const span=Math.max(Math.max(1.05,height*(actor.special?1.36:.76))/Math.max(.48,bottom),1.12/camera.aspect);
+      const framing=Math.max(Math.max(1.05,height*(actor.special?1.36:.76))/Math.max(.48,bottom),1.12/camera.aspect);
+      // Measure the last painted cell from the plane's opposite corners.
+      // The patrol gesture adds vertices after the four original corners.
+      // Reduced motion uses the declared front from the first frame so
+      // decoding a texture never causes a second, instantaneous zoom.
+      const mesh=reduced?null:speakerMesh(actor),uv=mesh?.geometry.attributes.uv;
+      const texels=uv?mesh.material.map.image.height*Math.abs(uv.getY(0)-uv.getY(mesh.userData.policePaint?3:uv.count-1)):detailHeight;
+      const span=dialogueSpan(framing,mesh?.geometry.parameters?.height??height,texels,1.5);
       const fit=distance*Math.tan(camera.fov*Math.PI/360)*2/span;
       const pitch=Math.atan2(y,flat)-Math.atan((1-bottom)*span/(2*distance));
       const baseYaw=Math.atan2(-x,-z);
@@ -2993,16 +3067,17 @@ function showRendererFailure(error){
     const inCity=!level?.active&&!amtDirectRoute&&!buildingLevels.active&&!buildingLevels.office&&!jobcenter.active&&!campaign?.desk;
     const actor=inCity&&!document.hidden&&!window.GermanyHUD?.paused&&bridge.getConversationActor?.();
     const speaker=actor&&Math.hypot(actor.x-bridge.player.x,actor.y-bridge.player.y)<=145?actor:null;
-    const detail=speaker&&(streetCharacterDetail(registeredStreetPaint(speaker))||
-      extraDetails.get(speaker.special||(speaker.sandale?speaker.spriteKind:speaker.jwdRole==='child'?'theodore':neighborDetails[speaker.jwdRole])));
+    const pullingBack=inCity&&!speaker&&camera.zoom>2&&!amtReducedMotion.matches&&!document.hidden&&!window.GermanyHUD?.paused;
+    const previous=pullingBack&&streetDetail.returning();
+    const painted=speaker||(previous&&bridge.getNPCs().includes(previous)?previous:null);
+    const detail=painted&&(streetCharacterDetail(registeredStreetPaint(painted))||
+      extraDetails.get(painted.special||(painted.sandale?painted.spriteKind:painted.jwdRole==='child'?'theodore':neighborDetails[painted.jwdRole])));
     if(speaker)bridge.prepareCloseupSpeech?.();
-    const focusTexture=streetDetail(speaker,detail);
+    const focusTexture=streetDetail(painted,detail);
     if(streetCloseup!==!!speaker){streetCloseup=!!speaker;app.classList.toggle("face-to-face",streetCloseup)}
-    const close=!!(speaker||campaign?.desk||jobcenter.active||level?.active&&(level.characterMood||officeAim||level.omen.phase));
+    const close=!!(speaker||pullingBack||campaign?.desk||jobcenter.active||
+      level?.active&&(level.counterConversation||level.characterMood||officeAim||level.omen.phase));
     if(closeupBuffer!==close){closeupBuffer=close;resize(true)}
-    const speaking=!!(speaker||campaign?.desk||level?.active&&level.characterMood||bridge.getQuizActor?.());
-    canvas.classList.toggle("speaking",speaking);
-    setStreetPaintFilter(!speaking);
     if(!cityModelsEnabled()||jobcenter.active||buildingLevels.office)releaseStreetPaintViews();
     if(!bridge.getQuizActor?.()||document.hidden||window.GermanyHUD?.paused||buildingLevels.active||buildingLevels.office||jobcenter.active||window.BuergeramtLevel?.active||amtDirectRoute)quizPortrait.clear();
     if(buildingLevels.render()){showMissionPointer(false);previousOcclusionTime=presentationNow;return}
@@ -3045,7 +3120,8 @@ function showRendererFailure(error){
     parkCameraFrame+=(parkTarget-parkCameraFrame)*(1-Math.exp(-6*cameraStep));previousCameraTime=now;
     if(parkCameraFrame>.001){const narrow=Math.max(0,Math.min(1,.95/camera.aspect-1)),cx=X(park.x+park.w/2),cz=Z(park.y+park.h/2),focus=parkCameraFrame*(1-.65*narrow);camera.position.set(px+(cx-px)*focus,11.5+(5+2*narrow)*parkCameraFrame,pz+14+2*narrow*parkCameraFrame);camera.lookAt(px+(cx-px)*focus,1+parkCameraFrame,pz-2.7+(cz-(pz-2.7))*parkCameraFrame)}
     if(Math.max(lawPickupCameraFrame,neighborTourCameraFrame)>.001)camera.rotateX(-.16*Math.max(lawPickupCameraFrame,neighborTourCameraFrame));
-    updateConversationCamera(speaker,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,shotBottom,amtReducedMotion.matches);
+    const detailHeight=detail?.height??(speaker?.encounter?POLICE_SPRITE_LAYOUT.cellHeight*4:0);
+    updateConversationCamera(speaker,document.hidden||window.GermanyHUD?.paused?0:cameraStep,px,pz,detailHeight,shotBottom,amtReducedMotion.matches);
 
     syncNeighborHalo();
     syncSurveyTape();
@@ -3055,20 +3131,20 @@ function showRendererFailure(error){
     for(const slot of trainSlots){for(let i=0;i<slot.cars.length;i++){const car=slot.train.cars[i],group=slot.cars[i].group,jolt=Math.sin(performance.now()*.04+i)*slot.train.bump*.1;group.position.set(X(car.x),.07+jolt,Z(car.y));group.rotation.y=Math.PI/2-car.angle}for(let i=0;i<slot.gangways.length;i++){const a=slot.train.cars[i],b=slot.train.cars[i+1],ax=X(a.x),az=Z(a.y),bx=X(b.x),bz=Z(b.y),mesh=slot.gangways[i],length=Math.hypot(bx-ax,bz-az);mesh.position.set((ax+bx)/2,.54,(az+bz)/2);mesh.rotation.y=Math.atan2(bx-ax,bz-az);mesh.scale.z=Math.max(.18,length-4.64)}}
     const streetNow=performance.now()/1000;
     ns.forEach(n=>{
+      const facing=painted===n,texture=facing?focusTexture:null;
       let q=npcMeshes.get(n),kind=n.special||n.spriteKind;
       if(kind&&!q?.userData[kind+"Sprite"]&&!q?.userData.streetPaintView?.paint.inspect().loaded){const sprite=npcSprite(n);if(sprite){if(q){if(q.userData.streetPaintView){sprite.userData.streetPaintView=q.userData.streetPaintView;delete q.userData.streetPaintView}retireNpcMesh(q)}q=sprite;scene.add(q);npcMeshes.set(n,q)}}
       if(!q){q=npcAppearance(n);scene.add(q);npcMeshes.set(n,q)}
-      if(syncStreetPaint(q,n,presentationDt,speaker===n,speaker===n?focusTexture:null))return;
-      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches,speaker===n?focusTexture:null,speaker===n?bridge.getConversationShape?.(n):null,speaker===n)}
-      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,speaker===n,focusTexture);
-      else if(q.userData.merkelSprite)syncMerkel(q,n,speaker===n,focusTexture);
-      else if(q.userData.bayernSprite)syncBayern(q,n,speaker===n,focusTexture);
-      else if(q.userData.aliceSprite)syncAlice(q,n,speaker===n,focusTexture);
+      if(syncStreetPaint(q,n,presentationDt,facing,texture))return;
+      if(n.jwdRole){q.userData.neighborPaint?.restore();syncJwdCharacter(q,n);q.userData.neighborPaint?.sync(streetNow,bridge.getHUDState?.(),bridge.getNeighborDialogue?.(),amtReducedMotion.matches,texture,speaker===n?bridge.getConversationShape?.(n):null,speaker===n)}
+      else if(q.userData.borderPourerSprite)syncBorderPourer(q,n,facing,texture);
+      else if(q.userData.merkelSprite)syncMerkel(q,n,facing,texture);
+      else if(q.userData.bayernSprite)syncBayern(q,n,facing,texture);
+      else if(q.userData.aliceSprite)syncAlice(q,n,facing,texture);
       else if(n.spriteKind&&q.userData[n.spriteKind+"Sprite"]){
         // A queued Sandale gesture may be side-on. Keep the speaking front
         // and its own mouth for the full exchange, even during atlas loading.
-        const facing=speaker===n;
-        syncAtlasSprite(q,n,1.21,facing,facing&&n.sandale?focusTexture:null);
+        syncAtlasSprite(q,n,1.21,facing,n.sandale?texture:null);
       }
       else if(q.userData.grid)syncAtlasSprite(q,{...n,spriteFrame:q.userData.spriteFrame,spriteRow:q.userData.spriteRow,spriteFlip:q.userData.spriteFlip},1.21);
       else syncChar(q,n);

@@ -821,7 +821,7 @@ Codex coordinates affected domains under [`SKILLS.md`](./SKILLS.md) and the [pro
 
 The offline character builder is `tools/amt-character-motion.py`; `tools/build-amt-sprites.py --clerk-performance` bakes the desk performance. Source sheets and registered poses stay under `assets/sprite-sources/buergeramt/`; only desktop/mobile WebP atlases are loaded from `assets/buergeramt/characters/` on office entry. Review the exact encoded desktop and mobile cells, connected silhouettes, alpha edges, props, and scale together before accepting a new art pass. `output/amt-character-motion/interaction-build-report.json` and the clerk performance report record source/atlas hashes and frame hashes; they are local review artifacts, not runtime inputs.
 
-Close characters use additional detail WebPs baked from the original paintings: four action poses and four directional walk sheets (16 frames for Aktenkurier/Archivbotin, eight for the other six walkers), a single pose for each waiting patron, and a compact performance sheet for Frau Knick with eight lip frames. The renderer requests only the nearby moving character's current walk direction and releases its detail textures after the character leaves the near field; compact atlases remain the distance and load-failure fallback. The two dense walkers also have half-resolution mobile close-up sheets; their normalized phase retains the existing gait cadence. See `SPRITE-GENERATION-PROTOCOL.md` for the reviewed field/matte repairs and exact export checks. Every figure has a staggered, slow saturation and lightness breath in linear color; the active speaker's dialogue tint still eases by emotional tone. The office shares the one-pixel-per-CSS-pixel and 1.6 MP drawing-buffer budget.
+Close characters use additional detail WebPs baked from the original paintings: four action poses and four directional walk sheets (16 frames for Aktenkurier/Archivbotin, eight for the other six walkers), a single pose for each waiting patron, and a compact performance sheet for Frau Knick with eight lip frames. The renderer requests only the nearby moving character's current walk direction and releases its detail textures after the character leaves the near field; compact atlases remain the distance and load-failure fallback. The two dense walkers also have half-resolution mobile close-up sheets; their normalized phase retains the existing gait cadence. See `SPRITE-GENERATION-PROTOCOL.md` for the reviewed field/matte repairs and exact export checks. Breathing moves the upper body without changing the paint. Storyboard tints ease between emotional tones. With cinematics enabled, the active fever speaker or assigned registration clerk receives a 4.8-second sinusoidal saturation cycle and a soft halo behind the head. Both follow office visual time. Keep that phase through replies and pose changes, ease out on release, and clear the effect on exit or replay. Reduced motion keeps the paint steady. The courier omen retains its own lighting. Dialogue framing uses the 832-pixel pose height throughout each exchange, including clerk gestures. The shared [drawing-buffer budget](./ASSET-POLICY.md#older-laptops-and-real-time-loading) applies from the first counter frame.
 
 The reusable event-to-motion authoring procedure lives in `.agents/skills/animate-2d-characters/references/narrative-action-rigging.md`. Its ordered action verbs and source poses join the shared audio beat card before new sprites or cues are made. For the `omen` beat: Story owns the exact line; Storyboard owns isolated approach→build→arrival/line→stare→unwind→planted turn→slow retreat→normal walk; Character owns identity/prop hand; ColorMood owns restrained valence/return; Animation owns registered views and encoded QA; Gameplay owns path, state priority, committed event, and queue pause; Soundscape owns the bounded buildup and release; Mix owns the existing bus and speech clarity; Phone is unchanged; Voice audits the approved recording and its exact text, selected profile and documented browser/caption fallback under the fixed-voice protocol; Review and QA accept the same candidate revision. Static graph validation checks only the optional runner configuration; playable, visual, and listening evidence comes from the integrated game.
 
@@ -1408,6 +1408,19 @@ Its requested frame/cadence and source images remain unchanged. Missing or
 partially invalid metadata keeps original paint without a mouth hole. Explicit
 inactive/replaced relief ownership suppresses stale legacy omen speech; only
 clients that omit authoritative ownership may use the legacy recording fallback.
+
+**Anmeldung lip contours (2026-12-31).** Measure the seam between the lips
+in the oriented frame of the displayed painting. Knick's cheek folds extend
+past both ends of her downturned mouth. Keep those folds outside the opening,
+including on the stamp handoffs. Her close detail sheet and native action
+paintings have different crops. For the office cast, interpolate upper and lower
+travel relative to each seam, with most travel in the lower lip. Rounding
+closes the sides first. Only register a source gap where the original actually
+shows a cavity. Transport its teeth with the upper lip and keep a single seam
+on closed consonants. The office variant of the shared shader leaves the
+street portraits on their own settings. Check the original, closed, open,
+rounded and contact frames with `tools/playtest-connected-lips.mjs` and inspect
+changing poses and fallback sheets in the production renderer.
 
 The audit inventories both directions of every native arc, generated atlas
 samples, normal native-media completion and replay/replacement separately.

@@ -1,6 +1,6 @@
 import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261219-compact';
 import {citySpriteFacing} from './billboard-ground.js?v=20261220-facing';
-import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
+import {installSpriteDepth} from './sprite-depth.js?v=20261231-stable-paint';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261220-fitted';
@@ -876,13 +876,13 @@ function acquireTexture(T,id,variant,atlas,signal){
 // replace the next actor's paint or keep a retired conversation alive.
 export function createStreetDetail(T,queueAsset,position){
   let current=null;
-  return function focus(actor,asset){
+  function focus(actor,asset){
     if(current&&(actor!==current.actor||asset!==current.asset)){
-      current.retired=true;current.lease?.release();current=null;
+      current.retired=true;current.controller.abort();current.lease?.release();current=null;
     }
     if(!actor||!asset)return null;
     if(!current){
-      const owner=current={actor,asset,retired:false,texture:null};
+      const owner=current={actor,asset,retired:false,texture:null,foreground:true,controller:new AbortController()};
       queueAsset(()=>position(actor),2,async({signal}={})=>{
         if(owner.retired||signal?.aborted)return false;
         try{
@@ -897,8 +897,20 @@ export function createStreetDetail(T,queueAsset,position){
         }
       },owner);
     }
+    current.x=actor.x;current.y=actor.y;
     return current.texture;
+  }
+  // Keep the decoded front only while the previous speaker is planted.
+  // Never finish a pending download for a line that has already ended.
+  focus.returning=()=>{
+    if(!current?.texture)return null;
+    const {actor,x,y}=current;
+    // Both legacy and registered actors can start a turn with planted feet.
+    if(actor.x!==x||actor.y!==y||actor.characterInteraction||actor.touristTurn||
+      playbackByActor.get(actor)?.atlasMotion?.controller.touristTurn||hasStreetReaction(actor))return null;
+    return actor;
   };
+  return focus;
 }
 
 function faceStreetPaint(sprite,person,host,camera){
