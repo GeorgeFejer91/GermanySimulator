@@ -9,12 +9,13 @@ mkdirSync('output/browser-tool-development', {recursive: true});
 const directory = mkdtempSync(resolve('output/browser-tool-development/unit-'));
 
 test('close-up checks distinguish adaptive rendering from a lost resolution boost', () => {
-  const view = {vw: 960, vh: 640, dpr: 1, compact: true, pressure: 2, w: 900, h: 600};
+  const view = {vw: 960, vh: 640, dpr: 2, compact: true, pressure: 2, w: 960, h: 640};
   checkStreetBuffer(view, true);
   assert.throws(() => checkStreetBuffer({...view, h: 599}, true));
   assert.throws(() => checkStreetBuffer({...view, pressure: 0}, true));
   assert.throws(() => checkStreetBuffer(view, false));
-  checkStreetBuffer({...view, pressure: 0, w: 960, h: 640}, true);
+  checkStreetBuffer({...view, pressure: 0, dpr: 1}, true);
+  checkStreetBuffer({...view, compact:false, vw:1920,vh:1080,w:1686,h:948},true);
   checkStreetBuffer({vw: 1096, vh: 616, dpr: 1.75, compact: false, pressure: 0, w: 1918, h: 1078}, true);
 });
 

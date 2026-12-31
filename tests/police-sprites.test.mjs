@@ -70,6 +70,8 @@ test('only the speaking patrol borrows action keys without changing pose, footpr
     assert.equal(jobs.length,1);
     const options={talking:true,closeup:true};
     system.update(actor,options);assert.equal(mesh.material.map,base);
+    assert.equal(jobs[0].owner.foreground,false);
+    assert.equal(jobs[1].owner.foreground,true);
     assert.equal(await jobs[1].run(),true);
     assert.match(paths[1],/closeups\/patrol-female\.webp/);
     let detail;

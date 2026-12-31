@@ -808,7 +808,12 @@ after hiding and resuming. Keep the hardware target open until measured on that 
 - The normal and compact world caps start at 1,600,000 and 540,000 pixels.
   Their first reduction uses 540,000 and 360,000 respectively, with a final
   cap of 230,400 on either profile. Close-ups start at 2,400,000 or 820,000
-  and step down to 820,000 then 540,000. Never exceed the existing DPR limits.
+  and step down to 820,000 then 540,000. During a close-up, preserve one
+  backing pixel per CSS pixel when available, up to 1,600,000 pixels on
+  normal devices or 820,000 on compact ones. Keep the existing DPR limits.
+  The active street speaker's detail image takes the next available shared
+  foreground slot. Cancel it on a speaker change or dismissal. A decoded
+  front can stay on a stationary actor until the returning lens reaches 2×.
   The shared queue tracks active frame intervals over 28 ms for the first
   reduction, then over 35 ms for the second. A 40 ms frame adds one point,
   capped at three for a long stall. Faster frames subtract 0.2 down to zero.

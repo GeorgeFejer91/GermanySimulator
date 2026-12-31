@@ -41,7 +41,7 @@ export function createPoliceSprites(T,{queueAsset,camera,mobile=false}={}){
   function acquire(name,host,closeup=false){
     const key=closeup?'close-'+name:name;
     let resource=resources.get(key);if(resource){resource.refs++;return resource}
-    resource={key,refs:1,texture:null,settled:false,failed:false,owner:{retired:false,controller:new AbortController()}};
+    resource={key,refs:1,texture:null,settled:false,failed:false,owner:{retired:false,foreground:closeup,controller:new AbortController()}};
     resources.set(key,resource);
     const load=async({signal}={})=>{
       try{

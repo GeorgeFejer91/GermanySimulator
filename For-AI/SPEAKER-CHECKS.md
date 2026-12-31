@@ -102,8 +102,16 @@ Neighbor front views are 1024 × 1536. The two Sandale visitors and four
 featured characters use their front frame at four times its native dimensions,
 768 × 832 or 896 × 896. The latter four use the matching head from their
 own rig parts, registered to the first frame when baking the full-body WebP.
-Check the mouth center at both resolutions, the sole pivot and the return
-to the original sheet, including the first frame after dismissal.
+Check the mouth center at both resolutions and the sole pivot. During
+pullback, stationary speakers can retain their loaded front until 2×.
+Movement, planted turns, reactions, a different speaker or reduced-motion
+dismissal must release it immediately. With reduced motion, a late texture
+must leave framing unchanged. Verify the walking sheet and drawing buffer
+after the return.
+For close framing, compare the height of a single pose in the texture with
+its projected height in drawing-buffer pixels. Count the padding in both.
+Allow up to 50% more vertical field in the city and 24% more in the office
+to limit enlargement while keeping faces legible on dense screens.
 Keep the original action sheets for poses with different hand or body positions.
 Delay or block a request and check that the original actor stays visible.
 
