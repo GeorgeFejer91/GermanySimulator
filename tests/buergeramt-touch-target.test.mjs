@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import * as T from '../assets/vendor/three/0.186.0/build/three.module.min.js';
 import {createAmtTouchPicker} from '../buergeramt-touch-target.js';
@@ -76,4 +77,27 @@ test('a narrow visible edge within tap tolerance survives a nearly complete opaq
  const h=fixture();h.add('person',0,0,-4);
  const wall=new T.Mesh(new T.PlaneGeometry(.39,3),new T.MeshBasicMaterial());wall.position.set(-.005,0,-2);h.scene.add(wall);
  assert.deepEqual(h.pick(195,422),{actorId:'person'});
+});
+
+test('Anmeldung halo never enlarges a tap target, even after an interrupted mirror pass',()=>{
+ const source=readFileSync(new URL('../world3d.js',import.meta.url),'utf8');
+ const start=source.indexOf('    const background=amtScene.background;amtScene.background=null;');
+ const end=source.indexOf('\n    }\n    amtPotatoMirror.render',start);
+ assert.ok(start>=0&&end>start);
+ const draw=new Function('amtScene','renderCamera','renderer','amtHalo','amtHaloOwner','reflection',source.slice(start,end));
+ const h=fixture(),person=h.add('renter',0,0,-4,1.83*192/416,1.83);
+ const light=new T.Mesh(new T.PlaneGeometry(1.12,1.30),new T.ShaderMaterial());
+ light.position.set(0,.63,-.045);light.layers.set(1);
+ const taps=()=>[130,203,280,422,650].map(y=>h.pick(195,y)?.actorId);
+ const before=taps();assert.equal(before[1],'renter');
+ for(const mirror of [false,true]){
+  const renderer={render(){
+   assert.equal(light.parent,person);
+   if(mirror)throw Error('interrupted');
+  }};
+  const run=()=>draw(h.scene,h.camera,renderer,light,person,mirror);
+  if(mirror)assert.throws(run,/interrupted/);else run();
+  assert.equal(light.parent,null);
+  assert.deepEqual(taps(),before);
+ }
 });

@@ -108,10 +108,13 @@ Keep the original action sheets for poses with different hand or body positions.
 Delay or block a request and check that the original actor stays visible.
 
 Inspect the character colors during the approach as well as during speech.
-The street canvas has a desaturation filter outside dialogue. Character
-materials compensate more strongly while that filter is on. Check skin,
-cloth and saturated highlights against the environment, and verify that
-the shared wardrobe atlas leaves scenery unchanged. Check edges around
+The canvas stays unfiltered through approach, close-up and dismissal.
+The same paint grade covers detail and fallback textures, lips and Gaussian
+poses. Check skin, cloth and highlights against the environment, including
+a delayed image handover. The shared wardrobe atlas must leave scenery unchanged.
+In Anmeldung, inspect a full color cycle and release with cinematics enabled.
+Only the interacting character should pulse. Check that the glow stays behind
+leaning poses and that reduced motion restores steady paint. Check edges around
 hair, transparent props and moving mouths at both display densities.
 For changes to character shading or its imports, run the packaged depth
 scenes on the final build before publishing. Both isolated scenes evaluate

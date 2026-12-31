@@ -242,6 +242,8 @@ try{
  await page.locator('#campaign-paper[open] [data-decision="continue"]').click();
  if(await page.evaluate(()=>!!document.fullscreenElement))await page.evaluate(()=>document.exitFullscreen());
  await wait(()=>!city.state.modal&&!city.state.dialogue);
+ const canvasFilter=()=>page.evaluate(()=>getComputedStyle(document.getElementById('world3d')).filter);
+ assert.equal(await canvasFilter(),'none','wide view must use the same saturation as speech');
  for(const role of ['street','borderPourer','merkel','bayern','alice','swabian','parent','watcher','child','police',...(voiced?['police-female']:[])]){
   await page.evaluate(role=>{
    const {player,npcs,state}=city;
@@ -281,6 +283,7 @@ try{
   }
   await page.evaluate(()=>city.nextDialogue(true));
   await wait(()=>!city.state.dialogue&&!city.getConversationActor());
+  assert.equal(await canvasFilter(),data.filter,role+' changed color after dismissal');
  }
  // Exercise each registered resident independently of the randomized quiz bag.
  await page.setViewportSize({width:390,height:844});

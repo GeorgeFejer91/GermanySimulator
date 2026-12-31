@@ -1,6 +1,6 @@
 import {loadThreeTexture,leaseWithSignal} from './asset-loaders.js?v=20261219-compact';
 import {citySpriteFacing} from './billboard-ground.js?v=20261220-facing';
-import {installSpriteDepth} from './sprite-depth.js?v=20261218-character-color-v2';
+import {installSpriteDepth} from './sprite-depth.js?v=20261231-stable-paint';
 import {expandStreetManifest} from './street-manifest.js?v=20261105-compact-clips';
 import {closeupMouth} from './closeup-mouths.js?v=20261220-fitted';
 import {attachStreetCharacterMouth,validateStreetMouthRegistration} from './street-character-mouth.js?v=20261220-fitted';
