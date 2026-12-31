@@ -89,10 +89,13 @@ try{
   await page.evaluate(({nativePaint,transforms,motionOnly})=>{
    window.lipTransformOverrides={};
    window.lipOriginalCatalog=GermanySimulatorAudioText;
-   // Synthetic shape probes explicitly bypass Knick's captions-only missing
-   // recording policy. The real-media pass restores the production catalogue.
-   const clerkVoice=BuergeramtStory.clerkIdentity.voiceId;
-   window.lipControlledCatalog={...lipOriginalCatalog,recordedClip:()=>null,candidateClip:()=>null,productionVoices:{...lipOriginalCatalog.productionVoices,[clerkVoice]:{...lipOriginalCatalog.productionVoices?.[clerkVoice],fallback:'browser'}}};
+   // The synthetic line has no recording. Give every tested speaker the
+   // silent browser stub. The media pass restores the production catalogue.
+   const productionVoices={...lipOriginalCatalog.productionVoices};
+   for(const {voiceId} of [BuergeramtStory.clerkIdentity,...Object.values(BuergeramtStory.clerks),...Object.values(BuergeramtStory.characters),...Object.values(BuergeramtStory.patrons)]){
+    if(voiceId)productionVoices[voiceId]={...productionVoices[voiceId],fallback:'browser'};
+   }
+   window.lipControlledCatalog={...lipOriginalCatalog,recordedClip:()=>null,candidateClip:()=>null,productionVoices};
    window.GermanySimulatorAudioText=lipControlledCatalog;
    // This fixture checks the atlas fallback; active native Gaussian paint has
    // its own production-scene fixture. Disable only admission in this context.
@@ -244,7 +247,7 @@ try{
    await page.waitForTimeout(300);
    await page.evaluate(id=>{
     // Fixture-only text exercises the local visemes. Node tests cover authored lines.
-    const who=id==='clerk'?'FRAU KNICK':id;
+    const who=id==='clerk'?'FRAU KNICK':BuergeramtStory.characters[id]?.speaker||BuergeramtStory.patrons[id]?.speaker||id;
     window.lipTestSpeech=null;
     __lipProbe.content(who,'Mama fünf Omi schöne Euro!',[],null,null,null,{id,tone:'procedural',valence:0});
     Germany3D.sync();
@@ -259,7 +262,9 @@ try{
    if(!nativePaint)await page.waitForFunction(id=>{
     Germany3D.sync();
     const paint=Germany3D.amtLipSplat;
-    return paint?.actor===id&&paint.visible;
+    // A seated patron's dialogue ID differs from the atlas name.
+    const actor=[...__lipRender.amtMoving,...__lipRender.amtCharacters].find(a=>a.id===id||a.lipId===id);
+    return paint?.visible&&paint.actor===(actor?.lipId||id);
    },id,{timeout:30000});
    const open=await page.evaluate(()=>({speech:BuergeramtLevel.lipSpeech,splat:Germany3D.amtLipSplat,actor:(()=>{const a=[...__lipRender.amtMoving,...__lipRender.amtCharacters].find(a=>a.id===BuergeramtLevel.lipSpeech.actor||a.lipId===BuergeramtLevel.lipSpeech.actor);return{hole:a.mesh.material.userData.lipHole.value,foot:a.mesh.position.y-a.mesh.geometry.parameters.height/2,crop:a.renderKey}})(),memory:Germany3D.inspectAssets().memory}));
    assert.equal(open.speech.actor,id);assert.equal(open.speech.paused,true);assert(open.speech.shape[0]>.75);assert.equal(open.splat.kernels,425);assert.equal(open.actor.foot,0);
