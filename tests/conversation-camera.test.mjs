@@ -75,6 +75,25 @@ function fixture(aspect=1.6,mesh=null,pixels=0,detailHeight=0){
   return {camera,frame,turn:h.faceConversationPartner};
 }
 
+test('the northern skyline stays behind the eye throughout station conversations',()=>{
+  const parcels=[],regionalFamilies=new Map([['goethe-haus',[]]]);
+  const h=vm.createContext({T,regionalFamilies,Z:y=>y*.02,queueCityModel:(_p,_r,_fn,{quay})=>parcels.push(...quay)});
+  vm.runInContext(world.slice(world.indexOf('function streamRegionalBuildings('),world.indexOf('function buildCityBlocks(')),h);
+  h.streamRegionalBuildings();
+  assert.ok(parcels.length);
+  const front=Math.max(...parcels.map(b=>b.max.z));
+  const {frame,camera}=fixture();
+  for(let heading=0;heading<360;heading+=5){
+    const a=heading*Math.PI/180,actor={x:-45*Math.cos(a),y:-45*Math.sin(a)};
+    frame(null,0,false,1,true);
+    for(let i=0;i<36;i++){
+      frame(actor,1/20);
+      const eye=(366.5-actor.y)*.02+camera.position.z;
+      assert.ok(eye>front,'station camera entered the skyline at '+heading+' degrees');
+    }
+  }
+});
+
 test('zoom uses the painted cell, including padding, and eases closer only after sharp paint arrives',()=>{
   const mesh=new T.Mesh(new T.PlaneGeometry(1.7,2.1),new T.MeshBasicMaterial());
   const uv=mesh.geometry.attributes.uv,actor={x:65,y:15};

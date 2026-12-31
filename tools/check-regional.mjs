@@ -66,11 +66,9 @@ try{
      const blocked=compact&&b.model==='marzahn';
      assert.equal(result.fallback,blocked,b.model);
      assert.equal(result.loaded,!blocked,b.model);
-     if(!blocked){
-       const {width,height,depth,ground}=result.bounds;
-       assert.ok(Math.max(Math.abs(width-b.w*.02),Math.abs(depth-b.h*.02),
-         Math.abs(height-b.height*.02),Math.abs(ground))<.002,b.model+' exceeds solid footprint');
-     }
+     const {width,height,depth,ground}=result.bounds;
+     assert.ok(Math.max(Math.abs(width-b.w*.02),Math.abs(depth-b.h*.02),
+       Math.abs(height-b.height*.02),Math.abs(ground))<.002,b.model+' exceeds solid footprint');
     }
     checks.push({compact,requests,frames,lots,models:frame.models});
    }
