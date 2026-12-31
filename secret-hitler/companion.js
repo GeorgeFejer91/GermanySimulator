@@ -45,8 +45,7 @@ const progress = $('progress');
 const status = $('#status');
 const time = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 let track, mode = 'idle', cue = null;
-const pads = $('.pads');
-const defaultAnnouncement = $('.announcement').textContent;
+const pads = $('#cues');
 const speed = $('#speed');
 const captions = $('#captions');
 const guard = $('#guard');
@@ -116,12 +115,12 @@ function update() {
   if (caption.textContent !== revealText) caption.textContent = revealText;
   if (!$('#board').hidden) {
     for (const tab of $('.groups').children) tab.disabled = !!cue && guard.checked;
-    for (const button of pads.children) {
+    for (const button of document.querySelectorAll('.pads button')) {
       const current = cue?.id === button.dataset.id;
       button.setAttribute('aria-pressed', String(current));
       button.disabled = !!cue && !current && guard.checked;
     }
-    const message = cue ? (captions.checked ? cue.line : cue.label) : defaultAnnouncement;
+    const message = cue ? (captions.checked ? cue.line : cue.label) : '';
     if ($('.announcement').textContent !== message) $('.announcement').textContent = message;
   }
 }
@@ -145,9 +144,9 @@ async function start(next, event = null) {
     audio.src = '../assets/secret-hitler/' + id + '.mp3';
     audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value);
   }
-  const attempt = audio.play();
-  update();
   try {
+    const attempt = audio.play();
+    update();
     await attempt;
   } catch (error) {
     if (error.name !== 'AbortError' && mode === next && cue === event) playbackError();
@@ -187,8 +186,9 @@ function showBoard(visible) {
   $('main').classList.toggle('soundboard', visible);
   $('#board').hidden = !visible;
   $('#reveal').hidden = visible;
-  $('#opening').setAttribute('aria-pressed', String(!visible));
-  $('#events').setAttribute('aria-pressed', String(visible));
+  $('#opening').hidden = !visible;
+  $('#events').hidden = visible;
+  $(visible ? '#opening' : '#events').focus({preventScroll:true});
   update();
 }
 $('#opening').onclick = () => showBoard(false);
@@ -201,21 +201,28 @@ function showCategory(group) {
   for (const button of $('.groups').children) {
     button.setAttribute('aria-pressed', String(button.textContent === group.name));
   }
-  $('.hint').textContent = group.hint;
-  pads.replaceChildren(...group.events.map(event => {
-    const button = document.createElement('button');
-    button.dataset.id = event.id;
-    button.dataset.tone = red.includes(event.id) ? 'red' : teal.includes(event.id) ? 'teal' : '';
-    button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${event.icon}"/></svg><span></span>`;
-    button.querySelector('span').textContent = event.label;
-    button.onclick = () => {
-      if (cue === event) clear();
-      else start('event', event);
-    };
-    return button;
-  }));
+  pads.replaceChildren(...group.events.filter(event => !isPolicy(event)).map(makePad));
 }
+
+function isPolicy(event) {
+  return event.id === 'liberal' || event.id === 'fascist';
+}
+
+function makePad(event) {
+  const button = document.createElement('button');
+  button.dataset.id = event.id;
+  button.dataset.tone = red.includes(event.id) ? 'red' : teal.includes(event.id) ? 'teal' : '';
+  button.setAttribute('aria-pressed', 'false');
+  button.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${event.icon}"/></svg><span></span>`;
+  button.querySelector('span').textContent = event.label;
+  button.onclick = () => {
+    if (cue === event) clear();
+    else start('event', event);
+  };
+  return button;
+}
+const events = groups.flatMap(group => group.events);
+$('#policies').replaceChildren(...events.filter(isPolicy).map(makePad));
 for (const group of groups) {
   const button = document.createElement('button');
   button.textContent = group.name;
@@ -243,7 +250,7 @@ async function reserveCaptionSpace() {
 
   // Size the event grid as a set. Keep the preferred size when even the
   // minimum would wrap, and allow rows to grow for zoomed or long labels.
-  const labels = groups.flatMap(group => group.events.map(event => event.label));
+  const labels = events.map(event => event.label);
   function fitPads() {
     if (!pads.clientWidth) return;
     const button = pads.firstElementChild;

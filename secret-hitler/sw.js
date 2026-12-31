@@ -2,11 +2,12 @@ import {groups} from './events.js';
 
 // Bump on changes to this companion or to its shared fonts and Pretext.
 const prefix = 'gs-secret-hitler-';
-const cacheName = prefix + '1';
+const cacheName = prefix + '2';
 const base = self.registration.scope;
 const clips = ['sound-check', 'five-six', 'seven-ten', ...groups.flatMap(g => g.events.map(e => e.id))];
 const files = [
   './', 'companion.css', 'companion.js', 'events.js', 'app.webmanifest',
+  '../assets/vendor/unifrakturcook/25/UnifrakturCook-700.woff2',
   '../assets/secret-hitler/broadcast.webp', '../assets/secret-hitler/icon-192.png',
   '../assets/secret-hitler/icon-512.png', '../assets/fonts/grenze/Grenze.ttf',
   '../assets/fonts/roboto-condensed/RobotoCondensed.ttf',

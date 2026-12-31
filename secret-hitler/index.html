@@ -6,7 +6,7 @@
   <title>Secret Hitler · Audio Companion | Germany Simulator</title>
   <meta name="description" content="Play a hands-free English narration of the Secret Hitler role reveal for 5–10 players. Use 22 spoken cues for votes, policies, powers and victories, even offline.">
   <link rel="canonical" href="https://germanysimulator.de/secret-hitler/">
-  <meta name="theme-color" content="#0e2926">
+  <meta name="theme-color" content="#ede5d0">
   <meta property="og:title" content="Secret Hitler · Audio Companion">
   <meta property="og:description" content="Gather 5–10 players and let the radio host guide your opening reveal.">
   <meta property="og:url" content="https://germanysimulator.de/secret-hitler/">
@@ -19,43 +19,43 @@
   <script type="module" src="companion.js"></script>
 </head>
 <body>
-  <nav aria-label="Resources">
-    <a href="../">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
-      Germany Simulator
-    </a>
-    <a href="https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>
-      Game rules
-      <svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-    </a>
-  </nav>
-  <main>
-    <div class="art"><img src="../assets/secret-hitler/broadcast.webp" width="1122" height="1402" alt=""></div>
-    <section aria-labelledby="title">
-      <header>
-        <div class="eyebrow">
-          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-16v20m4-14v8m4-11v14m4-16v18m4-13v8m4-10v12m4-8v4"/></svg>
-          Audio companion
-        </div>
+  <main class="soundboard">
+    <header>
+      <div class="masthead">
+        <a href="../" aria-label="Back to Germany Simulator" title="Germany Simulator">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+          <span>Germany Simulator</span>
+        </a>
         <h1 id="title">Secret Hitler</h1>
-      </header>
-      <div class="modes" role="group" aria-label="Companion controls">
-        <button id="opening" aria-pressed="true" aria-controls="reveal">
+        <button id="settings" aria-label="Settings and installation" title="Settings and installation" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+      <nav aria-label="Companion controls">
+        <a href="https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>
+          Rules
+        </a>
+        <span>Berlin, 1932</span>
+        <button id="opening" aria-controls="reveal">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12 12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
           Role reveal
         </button>
-        <button id="events" aria-pressed="false" aria-controls="board">
+        <button id="events" aria-controls="board" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
           Soundboard
         </button>
-        <button id="settings" aria-label="Settings and installation" title="Settings and installation" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>
-        </button>
-      </div>
+      </nav>
+    </header>
+    <div class="art">
+      <img src="../assets/secret-hitler/broadcast.webp" width="1122" height="1402" alt="">
+      <p class="announcement" role="status"></p>
+    </div>
+    <section aria-labelledby="title">
       <audio preload="none"></audio>
-      <div id="reveal">
-        <p id="caption">Check your role cards in secret. Once everyone is ready, let the narrator guide the reveal.</p>
+      <div id="reveal" hidden>
+        <p id="caption">Check your role in secret, then press play.</p>
         <fieldset>
           <legend>Number of players</legend>
           <div class="players">
@@ -95,19 +95,14 @@
           <noscript>Please enable JavaScript to use the player. The setup script is on page 3 of the game rules.</noscript>
         </div>
       </div>
-      <div id="board" hidden>
+      <div id="board">
+        <div class="pads" id="policies" role="group" aria-label="Announce a policy"></div>
         <div class="groups" role="group" aria-label="Event category"></div>
-        <p class="hint"></p>
-        <div class="pads"></div>
-        <p class="announcement" role="status">Tap a cue to play it. Tap again to stop.</p>
+        <div class="pads" id="cues"></div>
       </div>
       <p id="status" role="alert"></p>
     </section>
   </main>
-  <footer>
-    Unofficial audio adaptation of <a href="https://www.secrethitler.com/">Secret Hitler</a> by Mike Boxleiter,
-    Tommy Maranges and Mac Schubert. <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
-  </footer>
   <dialog id="transcript" aria-labelledby="script-title">
     <form method="dialog">
       <h2 id="script-title">Narration script</h2>
@@ -164,11 +159,15 @@
       </summary>
       <div class="stretch">
         <p>Pick the starting player count and check the volume. Play the reveal after everyone has seen their role.</p>
-        <p>Follow the physical board. Tap a soundboard event to announce it. Roles, ballots and scores stay at the table.</p>
+        <p>Tap an event to play it. Tap again to stop. After a policy passes, reset the election tracker. In chaos, skip the printed power.</p>
         <div class="resources">
           <a href="https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf" target="_blank" rel="noopener">Official rules</a>
           <a href="https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf" target="_blank" rel="noopener">Print &amp; Play</a>
         </div>
+        <small>
+          Unofficial audio adaptation of <a href="https://www.secrethitler.com/">Secret Hitler</a> by Mike Boxleiter,
+          Tommy Maranges and Mac Schubert. <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+        </small>
       </div>
     </details>
   </dialog>

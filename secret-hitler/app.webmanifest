@@ -7,8 +7,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0e2926",
-  "theme_color": "#0e2926",
+  "background_color": "#ede5d0",
+  "theme_color": "#ede5d0",
   "icons": [
     {
       "src": "../assets/secret-hitler/icon-192.png",
