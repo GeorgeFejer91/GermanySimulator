@@ -245,6 +245,19 @@ try{
  const canvasFilter=()=>page.evaluate(()=>getComputedStyle(document.getElementById('world3d')).filter);
  assert.equal(await canvasFilter(),'none','wide view must use the same saturation as speech');
  for(const role of ['street','borderPourer','merkel','bayern','alice','swabian','parent','watcher','child','police',...(voiced?['police-female']:[])]){
+  if(role==='swabian'){
+   // Approach before holding the foreground request. Compact profiles
+   // defer streaming the animation sheet while any request is active.
+   await page.evaluate(()=>{
+    const n=city.npcs.find(a=>a.jwdRole==='swabian');
+    Object.assign(city.player,{x:n.x+45,y:n.y+36});
+   });
+   await wait(()=>{
+    const n=city.npcs.find(a=>a.jwdRole==='swabian');
+    const uv=lens.speakerMesh(n)?.geometry.attributes.uv;
+    return uv&&Math.abs(uv.getX(1)-uv.getX(0))===1/16;
+   });
+  }
   await page.evaluate(role=>{
    const {player,npcs,state}=city;
    if(role.startsWith('police')){
