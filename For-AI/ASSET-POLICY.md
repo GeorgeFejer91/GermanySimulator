@@ -1,5 +1,9 @@
 # Asset and efficiency policy
 
+## Regional streets · 31 December 2026
+
+[Regional streets](../docs/engineering/REGIONAL-STREETS.md) links the architectural references, Blender source, export procedure and measurements. Keep the 70 solid footprints independent of network success. The city loader admits each of the 20 shared meshes only after startup, near the player or in view. Keep the distant row beyond the full camera orbit. Run `node tools/check-regional.mjs output/site` after packaging and repeat with `--live` after deployment. The compact test deliberately blocks Marzahn to check the rotated shells.
+
 ## Original street miniatures · 16 December 2026
 
 The November wear belongs primarily on the street. [The revised building palette](../assets/models/ALLTAGSKUNST.md#berlin-façades) reserves boarded windows and cracked plaster for the Bezirksfaxlager, Bundesformulararchiv and Mietprüfstelle. Keep the existing starter house shabby. Apply individual GLB finishes after material isolation. The Rathaus and Post use one indexed mesh each, sharing the street atlas, placards, hinged doors and camera fading. No landmark-specific download, texture or frame callback is needed.

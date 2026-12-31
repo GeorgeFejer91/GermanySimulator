@@ -170,7 +170,14 @@ export async function runBuildingTransitions({page,context,baseURL,profile,itera
   // JWD remains outdoors: its house door is geometry, not an artificial episode.
   await page.evaluate(()=>{const b=Germany3DBridge.buildings.find(b=>b.id==='jwd-home');Object.assign(Germany3DBridge.player,{x:b.doorX,y:b.doorY+35});});await page.keyboard.press('KeyE');
   assert.equal(await page.evaluate(()=>Germany3D.levelTransition.active||!!Germany3D.indoorLevel),false);
-  const doors=await page.evaluate(()=>Germany3D.levelDoors);assert.equal(doors.length,await page.evaluate(()=>Germany3DBridge.buildings.length));assert.ok(doors.every(door=>door.height>=1.97&&door.leafAngles.length===2));
+  // Regional exteriors have painted entrances only. All other buildings,
+  // even outdoor homes, still need their own pair of hinged leaves.
+  const {doors,expected}=await page.evaluate(()=>({
+   doors:Germany3D.levelDoors,
+   expected:Germany3DBridge.buildings.filter(b=>!b.id.startsWith('regional-')||b.interactive!==false).map(b=>b.id)
+  }));
+  assert.deepEqual(doors.map(d=>d.id).sort(),expected.sort(),'door owners must match the playable catalogue');
+  assert.ok(doors.every(door=>door.height>=1.97&&door.leafAngles.length===2));
   if(mobile){await resizeViewport(page,{width:844,height:390});await shot('landscape');}
   const frames=await page.evaluate(()=>__transitionFrames),costs=frames.map(frame=>frame.cost).sort((a,b)=>a-b);
   assert.deepEqual(errors,[]);assert.deepEqual(warnings.filter(warning=>/shader error|VALIDATE_STATUS|GL_INVALID|3D renderer unavailable|Building transition keeps direct travel/i.test(warning)&&!warning.includes('injected level capture failure')),[]);
