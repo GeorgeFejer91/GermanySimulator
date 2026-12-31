@@ -99,7 +99,12 @@ async function check(mobile) {
   await press('#settings');
   assert.equal(await page.inputValue('#edition'),'radio');
   for (const lang of ['en','de']) {
-    await page.selectOption('#spoken-language',lang);
+    const selector = '#spoken-language button[lang="' + lang + '"]';
+    await press(selector);
+    assert.equal(await page.getAttribute(selector,'aria-pressed'),'true');
+    assert.equal(await page.getAttribute('#language button[lang="'+lang+'"]','aria-pressed'),'true');
+    assert.equal(await page.locator('#spoken-language .flag:visible').count(),2);
+    assert.equal(await page.locator('#spoken-language .tick:visible').count(),1);
     await press('#voice');
     for (const [key,label] of Object.entries(voices)) {
       const selector = '#portraits [data-voice="' + key + '"]';
@@ -149,7 +154,7 @@ async function check(mobile) {
   await press('#settings');
   await press('#reset-voices');
   await pick('wolfram');
-  await page.selectOption('#spoken-language','en');
+  await press('#spoken-language [lang=en]');
   await press('#preferences form button');
   await press('#opening');
   await press('input[value="5"]');
@@ -159,7 +164,8 @@ async function check(mobile) {
   await page.waitForFunction(() => document.querySelector('#caption').textContent.includes('eye contact'));
   await press('#play');
   await press('#settings');
-  for (const id of ['voice','voice-target','edition','spoken-language']) assert.ok(await page.isDisabled('#'+id));
+  for (const id of ['voice','voice-target','edition']) assert.ok(await page.isDisabled('#'+id));
+  assert.equal(await page.locator('#spoken-language button:disabled').count(),2);
   await press('#preferences form button');
   await press('#reset');
   await press('#events');
@@ -226,6 +232,7 @@ async function check(mobile) {
   await press('#settings');
   await shot('settings');
   await press('summary:has-text("Speed")');
+  assert.ok(await page.isVisible('#spoken-language button[lang=de]'));
   await page.selectOption('#speed','0.85');
   await press('#guard');
   await press('summary:has-text("Install")');
@@ -266,7 +273,7 @@ async function check(mobile) {
     assert.equal(tested,22);
     if (mobile) {
       const original = page.viewportSize();
-      for (const [width,height,size] of [[844,390,100],[320,640,100],[320,640,200]]) {
+      for (const [width,height,size] of [[844,390,100],[384,724,100],[320,640,100],[320,640,200]]) {
         await page.setViewportSize({width,height});
         await page.evaluate(n => {document.documentElement.style.fontSize=n+'%';},size);
         await press('.groups button');
@@ -340,11 +347,32 @@ async function check(mobile) {
   assert.equal(await page.inputValue('input:checked'),'7');
   await press('[data-id="fascist"]');
   await playing('fascist');
+  await page.goto(url+'settings.html');
+  await page.waitForSelector('#preferences[open]');
+  assert.equal(await page.getAttribute('#spoken-language [lang=en]','aria-pressed'),'true');
+  await press('#spoken-language [lang=de]');
+  assert.equal(await page.textContent('#settings-title'),'Einstellungen');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.waitForSelector('#preferences[open] #spoken-language [lang=de][aria-pressed=true]');
   await context.close();
   console.log(profile, files, 'verified',paths.length,'media files, offline reveals, controls, settings, 22 cues in EN and DE PASS');
 }
 
 try {
+  // Exercise the generated direct entry without a worker serving the cached index.
+  const direct = await browser.newContext({viewport:{width:384,height:724},hasTouch:true,serviceWorkers:'block'});
+  await direct.addInitScript(silenceBrowserAudio);
+  const page = await direct.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  assert.equal((await page.goto(url+'settings.html')).status(),200);
+  await page.waitForSelector('#preferences[open] #spoken-language [lang=en][aria-pressed=true]');
+  await page.tap('#spoken-language [lang=de]');
+  assert.equal(await page.textContent('#settings-title'),'Einstellungen');
+  assert.equal(await page.textContent('[data-id=liberal]'),'Liberales Gesetz');
+  await page.reload();
+  await page.waitForSelector('#preferences[open] #spoken-language [lang=de][aria-pressed=true]');
+  await direct.close();
   await check(false);
   await check(true);
   assert.deepEqual(errors, []);

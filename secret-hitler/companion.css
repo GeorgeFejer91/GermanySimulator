@@ -96,6 +96,7 @@ svg {
 }
 .masthead > a, nav a { justify-self: start }
 header button { justify-self: end }
+#settings svg { width: 24px; height: 24px; stroke-width: 1.7 }
 header a, header button { min-width: 44px }
 h1 {
   font: 700 clamp(3.2rem, 8.5vw, 5.85rem)/1.07 UnifrakturCook, Georgia, serif;
@@ -263,7 +264,7 @@ label { position: relative }
   opacity: 0;
   margin: 0;
 }
-input + span {
+.players input + span {
   display: grid;
   place-items: center;
   font-size: 1.45rem;
@@ -273,11 +274,11 @@ input + span {
   border-radius: 0;
   background: #fffaf168;
 }
-input:enabled:hover + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
-input:checked + span { color: var(--paper); background: var(--ink); border-color: var(--ink) }
+.players input:enabled:hover + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.players input:checked + span { color: var(--paper); background: var(--ink); border-color: var(--ink) }
 input:disabled { cursor: default }
 input:disabled:not(:checked) + span { opacity: .58 }
-:focus-visible, input:focus-visible + span { outline: 3px solid #097da3; outline-offset: 4px }
+:focus-visible, .players input:focus-visible + span { outline: 3px solid #097da3; outline-offset: 4px }
 output { display: flex; flex-wrap: wrap; column-gap: 1.2em; row-gap: .35em; font-size: 1rem }
 output span { display: inline-flex; gap: .45em; align-items: center }
 output span::before { content: ""; width: .63em; height: .63em; border-radius: 50%; background: #267573 }
@@ -339,6 +340,7 @@ form {
   border-bottom: 1px solid var(--rule);
 }
 form button { min-width: 44px }
+form button:focus-visible { outline-offset: -3px }
 form button:hover { background: #0001 }
 h2 { font: 400 2.25rem/1.1 Grenze, Georgia, serif; margin: 0 }
 #script-count, li::marker { color: var(--brick) }
@@ -470,9 +472,41 @@ details:not([open]) > .stretch { display: none }
 #reset-voices { text-decoration: underline; text-underline-offset: .2em; font-size: 1rem }
 #voice-note { font-size: .96rem; line-height: 1.32 }
 #preferences { container-type: inline-size }
+#spoken-language {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, min(2vw, 1.2dvh), 12px);
+  padding-block: clamp(8px, min(3vw, 1.6dvh), 16px);
+  border-bottom: 1px solid var(--rule);
+}
+#spoken-language[data-stack] { grid-template-columns: minmax(0, 1fr) }
+#spoken-language button {
+  min-width: 0;
+  min-height: clamp(46px, min(14vw, 7dvh), 58px);
+  padding: 6px;
+  gap: clamp(5px, 1.8cqi, 9px);
+  border: 1px solid var(--ink);
+  font-size: clamp(1.05rem, min(5cqi, 2.4dvh), 1.2rem);
+  line-height: 1.2;
+  font-weight: 650;
+  overflow-wrap: break-word;
+}
+#spoken-language .flag {
+  width: 30px;
+  height: 18px;
+  stroke: none;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #817968;
+}
+#spoken-language .tick { width: 16px; height: 16px; stroke-width: 2.8 }
+#spoken-language [aria-pressed=false] .tick { display: none }
+#spoken-language [aria-pressed=true] { background: var(--ink); color: var(--paper) }
+#spoken-language button:enabled:hover { box-shadow: inset 0 0 0 2px var(--rule) }
+#spoken-language button:disabled { opacity: .65; cursor: default }
+#spoken-language button:focus-visible { outline-offset: 1px }
 #preferences summary span, #preferences form h2 { min-width: 0 }
 #preferences .stretch { min-height: 0; min-block-size: clamp(150px, 30dvh, 360px) }
-#preferences .stretch:has(.voice-settings) { min-block-size: clamp(270px, 42dvh, 420px) }
+#preferences .stretch:has(.voice-settings) { min-block-size: clamp(210px, 33dvh, 350px) }
 @media (max-height: 760px) {
   #preferences { padding-bottom: 4px; max-height: 98dvh }
   #preferences form { padding-block: 4px }
@@ -482,7 +516,8 @@ details:not([open]) > .stretch { display: none }
 @media (max-height: 600px) and (min-width: 550px) {
   #preferences { width: min(94vw, 48rem) }
   #preferences[open] { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 8px }
-  #preferences form, #preferences details[open] { grid-column: 1 / -1 }
+  #preferences form, #spoken-language, #preferences details[open] { grid-column: 1 / -1 }
+  #spoken-language { padding-block: 4px }
   #preferences summary { gap: .3em }
   #preferences summary svg { display: none }
   .voice-settings { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) }
@@ -569,7 +604,7 @@ select {
   #caption { font-size: 1.06rem }
   fieldset { margin-top: 19px }
   .players { gap: 5px; margin: 8px 0 }
-  input + span { min-height: 45px; font-size: 1.25rem }
+  .players input + span { min-height: 45px; font-size: 1.25rem }
   output { column-gap: .95em; font-size: .94rem }
   .timeline { margin: 21px 0 11px }
   #play { min-height: 54px; font-size: 1.2rem }

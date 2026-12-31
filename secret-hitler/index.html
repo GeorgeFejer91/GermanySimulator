@@ -28,7 +28,7 @@
         </a>
         <h1 id="title">Secret Hitler</h1>
         <button id="settings" aria-label="Settings and installation" data-de-label="Einstellungen und Installation" title="Settings and installation" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9L19 4.1l2.8 3.2-1.6 2.1.5 2 2.3 1-.9 4.1-2.7.1-1.4 1.7.5 2.5-3.8 1.8-1.5-2.2h-2.4l-1.5 2.2-3.8-1.8.5-2.5-1.4-1.7-2.7-.1-.9-4.1 2.3-1 .5-2-1.6-2.1L5 4.1l2.4 1.4 2-.9z"/><circle cx="12" cy="12" r="3.7"/></svg>
           <span data-de="Einstellungen">Settings</span>
         </button>
       </div>
@@ -127,18 +127,35 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
       </button>
     </form>
+    <div id="spoken-language" role="group" aria-label="Language" data-de-label="Sprache">
+      <button type="button" lang="en" aria-pressed="true">
+        <svg class="flag" viewBox="0 0 60 36" aria-hidden="true">
+          <path fill="#18376a" d="M0 0h60v36H0z"/>
+          <path stroke="white" stroke-width="8" d="M0 0l60 36M0 36 60 0"/>
+          <path stroke="#b4282e" stroke-width="3" d="M0 0l60 36M0 36 60 0"/>
+          <path stroke="white" stroke-width="12" d="M30 0v36M0 18h60"/>
+          <path stroke="#b4282e" stroke-width="7" d="M30 0v36M0 18h60"/>
+        </svg>
+        <span>English</span>
+        <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10 5 5 9-10"/></svg>
+      </button>
+      <button type="button" lang="de" aria-pressed="false">
+        <svg class="flag" viewBox="0 0 60 36" aria-hidden="true">
+          <path fill="#171513" d="M0 0h60v12H0z"/>
+          <path fill="#c03026" d="M0 12h60v12H0z"/>
+          <path fill="#ffcc36" d="M0 24h60v12H0z"/>
+        </svg>
+        <span>Deutsch</span>
+        <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10 5 5 9-10"/></svg>
+      </button>
+    </div>
     <details name="preferences" open>
       <summary>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
-        <span data-de="Sprache und Stimmen">Language &amp; voices</span>
+        <span data-de="Stimmen und Ausgabe">Voices &amp; edition</span>
       </summary>
       <div class="stretch">
         <div class="voice-settings">
-          <label for="spoken-language" data-de="Sprache">Language</label>
-          <select id="spoken-language">
-            <option value="en" lang="en">English</option>
-            <option value="de" lang="de">Deutsch</option>
-          </select>
           <label for="edition" data-de="Ausgabe">Edition</label>
           <div class="choice">
             <select id="edition">

@@ -85,8 +85,8 @@ const captions = $('#captions');
 const guard = $('#guard');
 const settingsKey = 'secret-hitler.preferences';
 
-const languages = document.querySelectorAll('#language button');
 const languageMenu = $('#spoken-language');
+const languages = document.querySelectorAll('#language button, #spoken-language button');
 const edition = $('#edition');
 const editionSwitch = $('#edition-switch');
 const target = $('#voice-target');
@@ -216,7 +216,6 @@ function showTargets() {
 }
 
 $('#preferences').onchange = ({target: menu}) => {
-  if (menu === languageMenu) return changeLanguage(languageMenu.value);
   if (menu === edition) {
     showVoices();
     selectPlayers();
@@ -279,7 +278,7 @@ function update() {
   const playing = active && !audio.paused;
   players.disabled = active;
   for (const button of languages) button.disabled = active;
-  for (const control of [languageMenu, edition, editionSwitch, target, voice, resetVoices]) control.disabled = active;
+  for (const control of [edition, editionSwitch, target, voice, resetVoices]) control.disabled = active;
   voice.disabled = active || (!!cue && guard.checked);
   $('#events').disabled = active;
   check.hidden = active;
@@ -378,7 +377,12 @@ audio.onended = () => {
 audio.onpause = audio.onplay = audio.ontimeupdate = update;
 players.onchange = () => { selectPlayers(); savePreferences(); };
 $('#script').onclick = () => $('#transcript').showModal();
-$('#settings').onclick = () => $('#preferences').showModal();
+function openSettings() {
+  const menu = $('#preferences');
+  menu.showModal();
+  menu.scrollTop = 0;
+}
+$('#settings').onclick = openSettings;
 
 function showBoard(visible) {
   if (visible === !$('#board').hidden) return;
@@ -438,7 +442,6 @@ function renderLanguage() {
   $('#offline').textContent = t(...offlineMessage);
   if (isInstalled) installed();
   for (const button of languages) button.setAttribute('aria-pressed', String(button.lang === language));
-  languageMenu.value = language;
   showTargets();
   $('#policies').replaceChildren(...events.filter(isPolicy).map(makePad));
   $('.groups').replaceChildren(...groups.map(group => {
@@ -461,6 +464,7 @@ for (const button of languages) button.onclick = () => changeLanguage(button.lan
 window.addEventListener('pagehide', clear);
 renderLanguage();
 play.disabled = false;
+if (location.pathname.endsWith('/settings.html')) openSettings();
 
 // Keep the controls still when captions change. Text remains free to grow
 // on narrow screens, at large text sizes, or if measurement is unavailable.
@@ -508,6 +512,23 @@ async function reserveCaptionSpace() {
     pads.style.setProperty('--pad-size', (size < rem ? preferred : size) + 'px');
   }
   new ResizeObserver(fitPads).observe(pads);
+  // Budget both flags for a check mark, even before a language is selected.
+  // Always test the two-column width so wider windows can undo a stack.
+  function fitLanguages() {
+    if (!languageMenu.clientWidth) return;
+    const column = (languageMenu.clientWidth - parseFloat(getComputedStyle(languageMenu).columnGap)) / 2;
+    const tick = languageMenu.querySelector('[aria-pressed=true] .tick').getBoundingClientRect().width;
+    const stack = [...languageMenu.children].some(button => {
+      const style = getComputedStyle(button);
+      const width = column - 2 * (parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth) +
+        parseFloat(style.columnGap)) - button.querySelector('.flag').getBoundingClientRect().width - tick;
+      const label = measure(button.querySelector('span').textContent, style);
+      return width < 1 || measureNaturalWidth(label) > width - 1 || measureLineStats(label, width).lineCount !== 1 ||
+        parseFloat(style.lineHeight) > button.clientHeight - 2 * parseFloat(style.paddingTop);
+    });
+    languageMenu.toggleAttribute('data-stack', stack);
+  }
+  new ResizeObserver(fitLanguages).observe(languageMenu);
   const choices = [...document.querySelectorAll('.choice')];
   function fitChoices() {
     if (!voice.clientWidth) return;
@@ -529,6 +550,7 @@ async function reserveCaptionSpace() {
     setLocale(language);
     fitCaption();
     fitPads();
+    fitLanguages();
     fitChoices();
   }
   new MutationObserver(fitAll).observe(document.documentElement, {attributeFilter:['lang','style']});

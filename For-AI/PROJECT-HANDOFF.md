@@ -5,6 +5,13 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Tabletop language menu · 31 December 2026
+
+- [x] Started from published main `eed656aa` in the healthy Windows checkout. The gear opens Settings with English and Deutsch flag buttons above all sections. Both selectors share their state, including the lock on a running or paused reveal. No recordings, profiles, shared gameplay, world objects, camera or 3D assets changed.
+- [x] [Direct settings](https://germanysimulator.de/secret-hitler/settings.html) opens the same controls even on a connected browser with the old Playback menu. See [the build and cache notes](./LEVEL-URLS.md#standalone-tabletop-companion). Tested upgrades from cache 2 and cache 4 to cache 5. Both showed the language buttons before installation finished, saved German and played Lotti offline. The cache 4 test reused all 816 recordings with zero MP3 downloads. Remove this version-specific reuse when changing recordings.
+- [x] Eleven package and radio tests, 31-page build, packaged startup, compatibility redirect and silent desktop and Android-emulated companion checks passed. Verified 847 cached responses, 826 media digests, touch, keyboard, persisted selection, offline direct entry and reveal locks. Inspected both languages at 384 × 724. Checked 320–1920 CSS px, landscape, 200% text and a spacing override. Large type can need vertical scrolling. Logs and captures are local under `output/secret-hitler/`.
+- [ ] Record the deployment SHA, Pages run and live results in the task receipt. A physical phone check remains outstanding.
+
 ### Tabletop radio cast and cabaret · 31 December 2026
 
 - [x] Started from main `192e6432` in the healthy Windows checkout. Changes are scoped to [the standalone companion](./LEVEL-URLS.md#standalone-tabletop-companion), its media, tests, release checks and documentation. No campaign, game character, street voice, camera or shared PWA changes.
@@ -13,7 +20,7 @@ and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 - [x] Cache 4 contains 847 responses including 816 MP3s and 10 SVGs. Muted packaged Chromium verified the entire offline media set against disk, per-button and global choices, language, the dice, a paused reveal, all portrait auditions, captions, keyboard, touch and 200% text. Also tested a cache 3 installation with a transient HTTP 503, retained settings and an offline preview after activation. Narrow windows at large text sizes allow vertical dialog scrolling. Phone coverage used Chromium emulation. No hardware phone or human listening sign-off.
 - [x] The 3,029 base tests and three companion tests passed. The staged campaign, package startup, 3D redirect with query and fragment, street playback, 31-level build and 102-frame speaker check passed. Inspected sample street, office, quiz and landscape captures. Local logs and captures stay under `output/secret-hitler/`. Release validation reruns the integrated speaker gate and Pages byte checks.
 - [x] Local multilingual Whisper large-v3, temperature zero, no text prompt or history. Checked all final encoded files at the default playback speed, including joins, against the scripts in their respective languages. Both independent whole-word and spelled controls passed. All 16 auditions matched after case and punctuation normalization. Assistant listening covered auditions, short takes, selected cabaret passages, joins and flagged lines. Used new takes for clipped starts, additions, omissions and unclear policy names. Remaining transcription differences include proper names, numbers, German compounds and accented words. No exhaustive listening pass on every monologue or transcription at optional speed settings.
-- [ ] Record the deployed SHA, final playback and transcription evidence, limitations and Pages run in the task receipt. Retain the physical device and human listening follow-ups.
+- [x] [Pages run for eed656aa](https://github.com/GeorgeFejer91/GermanySimulator/actions/runs/53038031957) succeeded. The task receipt includes final playback and transcription evidence. The physical device and human listening follow-ups remain open.
 
 ### English and German audio companion · 31 December 2026
 

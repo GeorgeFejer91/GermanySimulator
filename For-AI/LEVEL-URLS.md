@@ -13,11 +13,17 @@ redirect and consumes no second building catalogue.
 ## Standalone tabletop companion
 
 [/secret-hitler/](https://germanysimulator.de/secret-hitler/) is an installable
-audio tool outside the 3D level catalogue. Pages copies the directory and
-`assets/secret-hitler/` unchanged. The service worker controls this path only.
+audio tool outside the 3D level catalogue. The service worker controls this path only.
+[Open Settings directly](https://germanysimulator.de/secret-hitler/settings.html)
+when a phone still shows the old Playback menu. The Pages build generates that
+entry from the same HTML, styles, player and event list. Old workers ignore query
+strings and can serve all four from a previous installation. The direct entry
+embeds them so a connected player can choose a language during the update.
+The new worker serves the canonical page at both addresses when offline.
 Bump its cache version when changing the companion, its assets or shared imports.
 The first connected visit saves both languages, all eight announcers, both
-editions and the portrait previews. Under Settings → Language & voices, set
+editions and the portrait previews. The gear opens Settings with English and
+Deutsch above the other controls. Under Voices & edition, set
 the default or choose any one of the 25 announcements, then open the portrait
 picker. The dice rotate voices, and the microphone restores inheritance.
 Each selection plays a separate saying without changing the table's rotation.
