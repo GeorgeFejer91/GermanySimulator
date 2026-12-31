@@ -5,6 +5,14 @@ development branches at every major delivery, and keep speakers clearly
 visible on desktop and phones. Follow [the release loop](./AGENT-START.md#automatic-integrated-releases)
 and [speaker verification](./SPEAKER-CHECKS.md) before closing a milestone.
 
+### Dialogue resolution · 31 December 2026
+
+- [x] On `codex/dialogue-resolution` from `a7aa24a6`, the current speaker gets priority in the existing loading queue. Match zoom to one painted pose, preserve the counter resolution and release the stationary front on the first turn, movement or reaction. Keep reduced-motion framing steady through image swaps. The original action sheets remain necessary for unmatched gestures. No new downloads at startup.
+- [x] Used a verified worktree of GermanySimulator-offline because the attached `C:\Users\cogpsy-vrlab\Documents\GitHub\GermanySimulator` cloud files could not hydrate. Joined the patrol arm, color and Anmeldung changes with public main `112821fc`. Ignore the extra arm vertices when measuring the officer's painted cell.
+- [x] Independent camera and physics reviews confirmed the reduced-motion and turn fixes. Muted Chromium covered 102 staged speakers, the three-day campaign with supplied setup, six depth cases and 153 geometry checks. On a busy host the geometry retry waited longer for scenery and for the startup overlay to clear. Forced slow loading verified that Klein's 128 × 160 front switched to 1024 × 1280 on the same body. At 1280 × 800 and maximum pressure the walking buffer returned to 607 × 379. See `output/focus-pressure.json` and `output/playwright/detail-after/`.
+- [x] Three cold starts per profile on the base and zoom branch passed the desktop and Android-emulated browser budgets. All nine movement inputs registered each run. Startup grew by about 2.9 KB. See `output/bench-before/` and `output/bench-after/`. Concurrent host load prevents a timing comparison.
+- [ ] Record the final integrated checks, Pages run and ordinary live URLs in the release receipt. Physical Android, perceptual listening and the existing hardware performance follow-up remain open.
+
 ### Anmeldung lip movement · 31 December 2026
 
 - [x] On `codex/anmeldung-lips` from a7aa24a6, c3ae2603 fits 67 native poses, 41 atlas poses and 24 facing profiles across all twelve office character sets. The crease and corner measurements follow each painting. During motion both sources now sample the same local lip coordinates. Kept the original paint, recordings, cue timing and street mouth shader. Integrated the separate color and active speaker change from cbc6b648.
