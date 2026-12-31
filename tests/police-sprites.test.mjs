@@ -23,12 +23,46 @@ test('actions use painted ticket and warning keys only while planted',()=>{
   assert.equal(policeSpriteFrame({},{gesture:'ticket',distance:1}).row,0);
   assert.equal(policeSpriteFrame({age:100},{talking:true,reducedMotion:true}).frame,2);
 });
+test('a reprimand lifts once, then eases through small accents on the same clock at 30 and 60 Hz',()=>{
+  for(const gesture of ['warning','ticket']){
+    const sample=hz=>{
+      const state={};
+      const poses=Array.from({length:hz*6+1},(_,i)=>policeSpriteFrame(state,{gesture,dt:i?1/hz:0}));
+      const lift=poses.map(p=>p.lift);
+      assert.equal(lift[0],0);
+      assert.ok(new Set(lift.slice(0,hz)).size>hz*.8,'a continuous first lift');
+      assert.ok(lift.slice(hz).every(value=>value>=.8&&value<=1),'no full drops while talking');
+      assert.ok(new Set(lift.slice(hz)).size>hz,'a living hold');
+      assert.ok(lift.slice(1).every((v,i)=>Math.abs(v-lift[i])<2/hz),'no snaps at reversals');
+      assert.equal(policeSpriteFrame(state,{gesture,dt:0}).lift,lift.at(-1));
+      assert.equal(policeSpriteFrame(state,{gesture,reducedMotion:true}).lift,1);
+      return lift;
+    };
+    const slow=sample(30),fast=sample(60);
+    assert.ok(slow.every((v,i)=>Math.abs(v-fast[2*i])<1e-10));
+  }
+});
 test('a cancelled planted gesture lowers its arm before returning to idle',()=>{
   const state={};policeSpriteFrame(state,{gesture:'warning'});
   for(let i=0;i<4;i++)policeSpriteFrame(state,{gesture:'warning',dt:.1});
   assert.equal(policeSpriteFrame(state,{dt:.1}).row,5);
   for(let i=0;i<4;i++)policeSpriteFrame(state,{dt:.1});
   assert.equal(policeSpriteFrame(state,{dt:0}).row,4);
+});
+test('stopping mid-accent lowers from the displayed angle and never pumps the arm again',()=>{
+  const state={};
+  for(let i=0;i<72;i++)policeSpriteFrame(state,{gesture:'warning',dt:1/30});
+  const start=state.pose.lift;
+  assert.ok(start<.95&&start>.8);
+  let previous=start;
+  for(let i=0;i<31;i++){
+    const pose=policeSpriteFrame(state,{dt:1/30});
+    const lift=pose.row===4?0:pose.lift;
+    assert.ok(lift<=previous&&previous-lift<.055);
+    previous=lift;
+  }
+  assert.equal(state.pose.row,4);
+  assert.equal(policeSpriteFrame(state,{gesture:'warning'}).lift,0);
 });
 test('view-relative facing uses actual front, rear and both side rows',()=>{
   assert.deepEqual([0,Math.PI/2,Math.PI,-Math.PI/2].map(facing=>policeSpriteFrame({},{facing,distance:1}).row),[0,1,2,3]);
@@ -74,17 +108,26 @@ test('only the speaking patrol borrows action keys without changing pose, footpr
     assert.match(paths[1],/closeups\/patrol-female\.webp/);
     let detail;
     for(const gesture of ['warning','ticket']){
-      const expected=[0,1,gesture==='ticket'?3:2,gesture==='ticket'?3:2,gesture==='ticket'?3:2,1,0,0];
+      const key=gesture==='ticket'?3:2,positions=new Set();
       for(let tick=0;tick<16;tick++){
         system.update(actor,{...options,gesture,dt:tick?1/16:0});
         assert.equal(host.children[0],mesh);assert.equal(mesh.geometry.attributes.spriteDepthFoot,foot);
         assert.notEqual(mesh.material.map,base);detail=mesh.material.map;
-        const key=expected[tick>>1],uv=mesh.geometry.attributes.uv;
+        const {uv,position}=mesh.geometry.attributes;
+        const {start,count}=mesh.geometry.drawRange,indices=mesh.geometry.index.array.subarray(start,start+count);
+        const foreground=[...new Set(indices)].filter(i=>foot.getZ(i)>0);
+        assert.ok(foreground.length>3,'the hand has depth ahead of the shirt');
+        assert.ok([0,1,2,3].every(i=>foot.getZ(i)===0),'the body stays on its original plane');
+        positions.add(foreground.map(i=>position.getX(i)).join(','));
         assert.equal(uv.getX(0),key%2/2);assert.equal(uv.getY(0),1-(key>>1)/2);
       }
+      assert.ok(positions.size>=14,'the arm geometry moves between painted keys');
+      system.update(actor,{...options,gesture,reducedMotion:true});
+      assert.equal(mesh.geometry.drawRange.count,6,'reduced motion uses the intact raised painting');
     }
     let freed=0;detail.addEventListener('dispose',()=>freed++);
     system.update(actor,{distance:1});
+    assert.deepEqual(mesh.geometry.drawRange,{start:0,count:6},'walk draws the original quad only');
     assert.equal(freed,1);assert.equal(mesh.material.map,base);
     assert.equal(system.inspect().resources.length,1);
     system.update(actor,options);system.detach(actor);

@@ -21,8 +21,8 @@ A screenshot of one applicant cannot clear another speaker.
    Confirm that the officer's original body performs the gesture in the city, with
    one visible officer and no inset. Compare the ticket, warning, resident and
    blocked texture captures under `output/playwright/detail-{after,live}/`.
-   Check the shoe position and outstretched hand throughout the eight-frame
-   gesture. The 1096 × 616 desktop at 1.75× must resolve to 1918 × 1078
+   Check the shoe position, elbow and hand across the lift and at least eight
+   distinct positions during speech. The 1096 × 616 desktop at 1.75× must resolve to 1918 × 1078
    during the shot. Confirm that the drawing buffer and texture count return
    to normal afterwards.
 3. Inspect the new PNGs and report in `output/browser-ci/speakers/` and
