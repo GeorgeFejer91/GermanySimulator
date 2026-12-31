@@ -1001,6 +1001,37 @@ function showRendererFailure(error){
     if(b.id==="buergeramt")makeBuergeramtDoorGlow(slot,dx,d/2+.12,Math.min(1.3,w*.18));
     const url=buildingModels[b.id]||cityModelUrl("municipal-office");installBuildingModel(slot,b.id==="bundestag"?url+"?v=20260926-city1":url,w,h,d);
   }
+  // The unplayable gap behind the rail loop gives the station camera room
+  // to turn. Paint the water once, without a reflection pass or a new file.
+  const canal=new T.Group(),canalBounds=new T.Box3();
+  function buildCanal(){
+    const bank=Z(0),width=225,surface=document.createElement('canvas');
+    surface.width=512;surface.height=256;
+    const c=surface.getContext('2d'),wash=c.createLinearGradient(0,0,0,256);
+    wash.addColorStop(0,'#253b40');wash.addColorStop(.52,'#678489');wash.addColorStop(.94,'#506c70');wash.addColorStop(1,'#25383a');
+    c.fillStyle=wash;c.fillRect(0,0,512,256);
+    let seed=127;
+    const sample=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const reflections=['#bd8b76','#b69276','#d7d0bc','#965a50','#d7b373'];
+    for(let i=0;i<2200;i++){
+      const x=sample()*512,y=sample()*256;
+      c.globalAlpha=.05+sample()*.3;
+      c.fillStyle=sample()<.8-y/160?reflections[Math.floor(x*5/512)]:sample()<.55?'#c7dee1':'#28424a';
+      c.fillRect(x,y,2+sample()*26,.5+sample()*1.5);
+    }
+    const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace;
+    map.wrapS=T.RepeatWrapping;map.repeat.x=6;
+    const water=mat(0xffffff,.52);water.map=map;
+    canal.add(plane(width,21,water,0,bank-10.5,-.49),plane(width,17,M.walk,0,bank-29.5,0));
+    staticBoxes('Quay wall',M.wall,[-21,0].map(z=>[0,-.29,bank+z,width,.58,.24]),canal);
+    staticBoxes('Quay coping',M.border,[-21,-.18].map(z=>[0,.045,bank+z,width,.09,.36]),canal);
+    const moorings=[];
+    for(let x=-110;x<=110;x+=5){
+      moorings.push([x,.22,bank-21.4,.22,.44,.22],[x,.44,bank-21.4,.36,.1,.36]);
+    }
+    staticBoxes('Mooring posts',M.dark,moorings,canal);
+    canalBounds.setFromObject(canal);world.add(canal);
+  }
   // A single, texture-free draw per lot, even before its Blender mesh arrives.
   const regionalFamilies=new Map(),regionalCube=new T.BoxGeometry(1,1,1);
   function regionalBuilding(b){
@@ -1082,7 +1113,7 @@ function showRendererFailure(error){
   function buildCityBlocks(){
     bridge.buildings.forEach(building);
     for(const slot of buildingSlots)if(!slot.building.model)mountBuildingDoor(slot);
-    streamRegionalBuildings();
+    streamRegionalBuildings();buildCanal();
   }
   if(!amtDirectRoute)buildCityBlocks();
 
@@ -3296,6 +3327,7 @@ function showRendererFailure(error){
     updateGroupVisibility(speaker);
     livingGrass.update(px,pz,firePixelScale,amtReducedMotion.matches,camera,amtMobile,cityAnimationTime);
     updateBuergeramtDoorGlow(now);updateBuildingOcclusion(undefined,conversationSightlines(speaker),streetOccluders);updateWirtschaftswunder(now);denkmal?.update(now,amtReducedMotion.matches);updateMissionPointer(plaqueDistance<96);
+    canal.visible=renderFrustum.intersectsBox(canalBounds);
     renderer.render(scene,camera);
     if(!speaker&&missionPointer.visible){renderer.autoClear=false;renderer.clearDepth();renderer.info.autoReset=false;renderer.render(missionHudScene,missionHudCamera);renderer.info.autoReset=true;renderer.autoClear=true}
     syncQuizPortrait(now);
