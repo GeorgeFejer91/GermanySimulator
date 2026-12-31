@@ -41,17 +41,17 @@ The same admission policy defers the 1.56 MB detailed train coach until a normal
 
 ## Browser measurements
 
-Three seeded cold runs per viewport, before and after the loading and rendering changes (before the final canal detail), with Chromium 159, Windows, Intel Iris Xe via ANGLE, DPR 2, local uncompressed HTTP, seed 321, 1.5 s warmup and a 3 s gameplay sample. Medians of the existing benchmark. Transfer is in decimal MB. Triangle counts are snapshots of the rendered frame at the end of each run.
+Three seeded cold runs per viewport on the original and the final city, with Chromium 159, Windows, Intel Iris Xe via ANGLE, DPR 2, local uncompressed HTTP, seed 321, 1.5 s warmup and a 3 s gameplay sample. Medians of the existing benchmark. Transfer is in decimal MB. Triangle counts are snapshots of the rendered frame at the end of each run.
 
 | Metric | 1280 × 800 before | After | 390 × 844 phone emulation before | After |
 | --- | ---: | ---: | ---: | ---: |
 | Startup transfer | 16.07 | 14.55 | 15.68 | 14.16 |
-| Ready time, s | 1.80 | 1.49 | 1.24 | 0.87 |
-| Gameplay p95 frame interval, ms | 19.6 | 18.7 | 18.1 | 18.3 |
-| Triangles | 747,688 | 342,800 | 504,720 | 161,926 |
-| Draw calls | 637 | 637 | 278 | 260 |
+| Ready time, s | 1.80 | 2.11 | 1.24 | 0.85 |
+| Gameplay p95 frame interval, ms | 19.6 | 19.2 | 18.1 | 18.3 |
+| Triangles | 747,688 | 313,996 | 504,720 | 152,082 |
+| Draw calls | 637 | 628 | 278 | 256 |
 
-All six candidate runs accepted all nine inputs. Each desktop sample still had two intervals above 50 ms. Phone emulation had none. The small variation in frame times is within the limits of these short samples. This test measures one machine. Physical Android, battery operation and the older laptop target remain open.
+All six candidate runs accepted all nine inputs. Median desktop readiness was slower in this sample despite the lower transfer. The three desktop times varied from 1.56 to 2.90 seconds before the work and 1.50 to 2.33 seconds after it. An intermediate run before the final quay measured 1.49 seconds. These results cannot establish a desktop startup speedup. Desktop intervals over 50 ms increased from one to two per sample. Phone emulation had none. The small variation in frame times is within the limits of these short samples. This test measures one machine. Physical Android, battery operation and the older laptop target remain open.
 
 ### Other browser checks
 
