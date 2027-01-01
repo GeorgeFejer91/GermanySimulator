@@ -16,10 +16,10 @@ redirect and consumes no second building catalogue.
 audio tool outside the 3D level catalogue. The service worker controls this path only.
 [Open Settings directly](https://germanysimulator.de/secret-hitler/settings.html)
 when a phone still shows the old Playback menu. The Pages build generates that
-entry from the same HTML, styles, player and event list. Old workers ignore query
-strings and can serve all four from a previous installation. The direct entry
-embeds them so a connected player can choose a language during the update.
-The new worker serves the canonical page at both addresses when offline.
+entry from the same HTML, styles, player, captions and timing data. Old workers
+can serve a previous installation even with a query string. When updating,
+let the offline download finish and reload once to use the new player and
+recordings together. Both addresses work offline. Cache 6 replaces all audio.
 Bump its cache version when changing the companion, its assets or shared imports.
 The first connected visit saves both languages, all eight announcers, both
 editions and the portrait previews. The gear opens Settings with English and
@@ -27,13 +27,13 @@ Deutsch above the other controls. Under Voices & edition, set
 the default or choose any one of the 25 announcements, then open the portrait
 picker. The dice rotate voices, and the microphone restores inheritance.
 Each selection plays a separate saying without changing the table's rotation.
-The header toggles short cues and the longer radio satire.
+The header toggles short cues and cabaret.
 
 `secret-hitler/voices.js` resolves MP3 paths, omitting the voice folder for
-Otto and adding `de/` for German. The `radio/` edition combines one cabaret
-passage and the corresponding short cue in a single recording. Keep
-`broadcasts.js` and `timings.js` aligned with those edits. Each language has
-its own reveal timings. Keep language, edition and voice assignments locked
+Otto and adding `de/` for German. Each `radio/` recording delivers the action
+and joke once. See the [cue timings and rationale](./SECRET-HITLER-CUES.md).
+Keep `broadcasts.js` and `timings.js` aligned with the recordings. Reveals share
+one clock across languages and editions. Keep language, edition and voice assignments locked
 while the reveal is running or paused. The external
 [rulebook](https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf) and
 [print files](https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf)

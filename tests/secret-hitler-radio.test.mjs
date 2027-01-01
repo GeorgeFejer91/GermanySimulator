@@ -4,25 +4,49 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {groups} from '../secret-hitler/events.js';
 import {voices, sayings, recordingPath, portrait, validVoice, voicePicker} from '../secret-hitler/voices.js';
-import {broadcasts, resultFirst} from '../secret-hitler/broadcasts.js';
-import {radioLengths} from '../secret-hitler/timings.js';
+import {broadcasts, quickCheck} from '../secret-hitler/broadcasts.js';
+import {revealTrack} from '../secret-hitler/timings.js';
 
 const ids = ['five-six','seven-ten','sound-check',...groups.flatMap(g => g.events.map(e => e.id))];
 const hosts = Object.keys(voices);
 const file = path => readFileSync(new URL('../secret-hitler/' + path, import.meta.url));
 
-test('every radio interlude has two texts and a matching edit point', () => {
+test('both editions give the outcome immediately and finish voting on the signal', () => {
   assert.equal(new Set(ids).size,25);
-  assert.deepEqual(Object.keys(broadcasts).sort(),ids.toSorted());
-  for (const id of ids) {
-    assert.equal(broadcasts[id].length,2);
-    for (const [i,lang] of ['en','de'].entries()) {
-      assert.ok(broadcasts[id][i].length > 180,id);
-      assert.ok(Number.isInteger(radioLengths[lang][id]) && radioLengths[lang][id] > 0,id);
+  assert.deepEqual(Object.keys(broadcasts).sort(),ids.slice(2).sort());
+  const short = Object.fromEntries(groups.flatMap(g => g.events.map(e => [e.id,[e.line,e.deLine]])));
+  short['sound-check'] = quickCheck;
+  for (const lines of [short,broadcasts]) {
+    for (const id of ids.slice(2)) {
+      assert.equal(lines[id].length,2);
+      for (const text of lines[id]) assert.ok(text.length > 0 && text.length <= 120,id);
+    }
+    assert.match(lines.vote[0],/Three, two, one, show!$/);
+    assert.match(lines.vote[1],/Drei, zwei, eins, aufdecken!$/);
+    assert.match(lines.liberal[0],/^(A )?Liberal policy/);
+    assert.match(lines.liberal[1],/^Liberales Gesetz/);
+    assert.match(lines.fascist[0],/^(A )?Fascist policy/);
+    assert.match(lines.fascist[1],/^Faschistisches Gesetz/);
+  }
+});
+
+test('the two reveal sizes keep distinct instructions and silent action windows', () => {
+  for (const lang of ['en','de']) for (const edition of ['short','radio']) {
+    for (const count of [5,6,7,8,9,10]) {
+      const {file,cues,seconds} = revealTrack(count,lang,edition);
+      assert.equal(file,count < 7 ? 'five-six' : 'seven-ten');
+      assert.ok(seconds / .85 <= 20);
+      assert.equal(cues[0][0],0);
+      assert.equal(cues.some(([,text]) => /thumb|Daumen/i.test(text)),count >= 7);
+      assert.ok(cues.at(-3)[2] >= 2.8);
+      assert.ok(cues.at(-2)[2] >= 1.2);
+      assert.match(cues.at(-2)[1],/shut|Augen zu/);
+      assert.match(cues.at(-1)[1],/Everyone, eyes open|Alle Augen auf/);
+      for (const [i,[start,text,pause]] of cues.entries()) {
+        assert.ok(text && start + pause < (cues[i+1]?.[0] ?? seconds));
+      }
     }
   }
-  for (const id of ['liberal','fascist']) assert.ok(resultFirst.includes(id));
-  for (const id of ['five-six','seven-ten','vote']) assert.ok(!resultFirst.includes(id));
 });
 
 test('random avoids the previous speaker and previous policy even across other announcements', () => {

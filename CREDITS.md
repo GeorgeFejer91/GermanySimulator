@@ -11,9 +11,9 @@ The radio illustration and original portrait designs were made with OpenAI Image
 Generation. The portrait buttons use vector paths traced with VTracer. The shared
 fonts and Pretext retain their own licenses.
 
-All eight announcers use synthetic speech and stage names. Otto retains the
-original English and German short recordings produced with OpenAI Sound.
-Additional speech was rendered locally with OmniVoice. The first four Weimar voice
+All eight announcers use synthetic speech and stage names. The current recordings
+were rendered locally with OmniVoice. Otto's references come from the original
+English and German speech produced with OpenAI Sound. The first four Weimar voice
 references came from the [Weimar Republic learning portal](https://lernportal.weimarer-republik.net/lernmodule/die-goldenen-zwanziger/das-radio-erobert-die-republik/hoerbeispiele/).
 Wolfram uses the Kanzler profile derived from [a historical recording of Hitler](https://www.youtube.com/watch?v=DmvFOEs575g).
 Two more profiles use spoken dialogue from period records marked public domain
@@ -25,14 +25,12 @@ and mock statutes are fictional. No dialogue is attributed to the historical spe
 
 The cabaret's form of address draws on [early Berlin radio](https://www.deutschlandfunk.de/90-jahre-radio-100.html)
 and the [Deutsches Rundfunkarchiv collection](https://hoerspiele.dra.de/kollektionen/weimarer-rundfunk).
-The liberal reader's letter lampoons Article 118 of the
+The Free Press Act and Leserbriefgesetz lampoon Article 118 of the
 [Weimar Constitution](https://www.1000dokumente.de/Dokumente/Die_Weimarer_Reichsverfassung).
-The fascist envelope decree satirises the loss of postal privacy under §1 of
+The Open Envelope Decree and Zensurerlass satirise restrictions on communications under §1 of
 the [Reichstag Fire Decree of 28 February 1933](https://www.1000dokumente.de/Dokumente/Volltext%3AVerordnung_des_Reichspr%C3%A4sidenten_zum_Schutz_von_Volk_und_Staat?setlang=de).
 Period references include the [1932 elections](https://www.bundestag.de/parlament/geschichte/parlamentarismus/weimar/weimar-199620),
-the [Prussian coup](https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/preussenschlag-1932),
-[Kurt Tucholsky's pen names](https://www.dhm.de/lemo/biografie/kurt-tucholsky)
-and [Marlene Dietrich's film career](https://www.dhm.de/lemo/biografie/marlene-dietrich).
+Fritz Lang and [Kurt Tucholsky's pen names](https://www.dhm.de/lemo/biografie/kurt-tucholsky).
 
 For the 1932 newspaper layout, see the period front pages of
 [Volksstimme](https://library.fes.de/magdeburg/pdf/1932/1932-151.pdf) and

@@ -1,57 +1,25 @@
-// Length of each inserted radio segment, including the break, in seconds.
-export const radioLengths = {
-  "en": {
-    "nominate": 23,
-    "vote": 21,
-    "elected": 22,
-    "rejected": 23,
-    "check": 19,
-    "chaos": 21,
-    "session": 24,
-    "choose": 20,
-    "liberal": 24,
-    "fascist": 24,
-    "shuffle": 20,
-    "veto": 22,
-    "accept": 20,
-    "deny": 23,
-    "investigate": 21,
-    "special": 21,
-    "peek": 25,
-    "execute": 24,
-    "blue-win": 21,
-    "out": 21,
-    "red-win": 25,
-    "chancellor": 20,
-    "sound-check": 23,
-    "five-six": 23,
-    "seven-ten": 26
-  },
-  "de": {
-    "nominate": 22,
-    "vote": 23,
-    "elected": 21,
-    "rejected": 21,
-    "check": 20,
-    "chaos": 21,
-    "session": 24,
-    "choose": 21,
-    "liberal": 24,
-    "fascist": 24,
-    "shuffle": 20,
-    "veto": 20,
-    "accept": 19,
-    "deny": 21,
-    "investigate": 20,
-    "special": 20,
-    "peek": 21,
-    "execute": 24,
-    "blue-win": 21,
-    "out": 20,
-    "red-win": 24,
-    "chancellor": 22,
-    "sound-check": 22,
-    "five-six": 22,
-    "seven-ten": 26
-  }
-};
+// Start times and minimum silent beats are measured on the MP3 clock.
+// Both editions use the same recognition windows. Only the opening differs.
+const shut = ["Everybody, eyes shut!", "Alle Augen zu!"];
+const open = ["Everyone, eyes open!", "Alle Augen auf!"];
+export function revealTrack(count, language, edition) {
+  const small = count < 7;
+  const cabaret = edition === 'radio';
+  const lines = small ? [
+    [0, cabaret ? ["Order in the house! Eyes shut!", "Ruhe im Saal! Alle Augen zu!"] : shut, 1.8],
+    [3.85, ["Fascist and Hitler, open your eyes! Find each other!", "Faschist und Hitler, Augen auf! Seht einander an!"], 4.4],
+    [11.65, shut, 1.8],
+    [15, open]
+  ] : [
+    [0, cabaret ? ["Order! Eyes shut! Fists out!", "Ruhe! Augen zu! Faust nach vorn!"] : ["Eyes shut! Hold out a fist!", "Augen zu! Faust nach vorn!"], 1],
+    [3, ["Hitler, eyes shut! Thumb up!", "Hitler, Augen zu! Daumen hoch!"], 0.7],
+    [5.65, ["Other Fascists, eyes open! Find each other and the thumb!", "Faschisten außer Hitler, Augen auf! Sucht einander und den Daumen!"], 2.85],
+    [12.35, ["Eyes shut! Hands down!", "Augen zu! Hände runter!"], 1.25],
+    [15, open]
+  ];
+  return {
+    file: small ? 'five-six' : 'seven-ten',
+    seconds: 16.8,
+    cues: lines.map(([start, text, pause = 0]) => [start, text[language === 'de' ? 1 : 0], pause])
+  };
+}

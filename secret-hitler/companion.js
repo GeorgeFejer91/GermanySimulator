@@ -1,70 +1,7 @@
 import {groups} from './events.js';
 import {voices, validVoice, voicePicker, recordingPath, portrait, sayings} from './voices.js';
-import {broadcasts, resultFirst} from './broadcasts.js';
-import {radioLengths} from './timings.js';
-
-const opening = 'Good evening, players. You should all know your secret roles by now.';
-const closeEyes = 'Everyone, close your eyes.';
-const ending = 'You may all open your eyes now. If anything went wrong, tell the table before the first election.';
-const nominate = 'Let the nominations begin.';
-const soundCheck = 'This is a sound check. Can everyone at the table hear me?';
-
-// Seconds on the recording's own clock. Each file includes the pauses so
-// the table can finish the reveal even when the screen goes to sleep.
-const small = {
-  file: 'five-six', seconds: 43,
-  cues: [
-    [0, opening],
-    [5.5, closeEyes, 4],
-    [12.5, 'The Fascist and Hitler, open your eyes and make eye contact with each other.', 8],
-    [25.5, closeEyes, 3],
-    [31.5, ending],
-    [39.5, nominate]
-  ]
-};
-const large = {
-  file: 'seven-ten', seconds: 63,
-  cues: [
-    [0, opening],
-    [5.5, 'Everyone, close your eyes and hold out one hand in a fist.', 4],
-    [15, 'Only the Fascists, excluding Hitler, may now open their eyes. Find each other.', 3],
-    [24.5, 'Hitler, keep your eyes shut and raise your thumb.', 3],
-    [31.5, 'Fascists, look for the raised thumb. That player is Hitler.', 7],
-    [43.5, 'Everyone, close your eyes and lower your hands.', 4],
-    [51.5, ending],
-    [59.5, nominate]
-  ]
-};
-
-const deOpening = 'Guten Abend. Ihr solltet jetzt alle eure geheimen Rollen kennen.';
-const deCloseEyes = 'Alle schließen die Augen.';
-const deEnding = 'Jetzt dürfen alle die Augen öffnen. Falls etwas schiefgegangen ist, sagt bitte vor der ersten Wahl Bescheid.';
-const deNominate = 'Die Nominierungen können beginnen.';
-const deSoundCheck = 'Das ist ein Tontest. Können mich alle am Tisch gut hören?';
-const deSmall = {
-  file: 'five-six', seconds: 47,
-  cues: [
-    [0, deOpening],
-    [6, deCloseEyes, 4],
-    [13, 'Der Faschist und Hitler öffnen jetzt die Augen und sehen einander an.', 8],
-    [27, deCloseEyes, 3],
-    [33, deEnding],
-    [43, deNominate]
-  ]
-};
-const deLarge = {
-  file: 'seven-ten', seconds: 70,
-  cues: [
-    [0, deOpening],
-    [6, 'Alle schließen die Augen und strecken eine Hand als Faust nach vorne.', 4],
-    [16, 'Nur die Faschisten, außer Hitler, öffnen jetzt die Augen. Seht euch gegenseitig an.', 3],
-    [26, 'Hitler, lass die Augen geschlossen und strecke den Daumen nach oben.', 3],
-    [35, 'Faschisten, achtet auf den erhobenen Daumen. Diese Person ist Hitler.', 7],
-    [48, 'Alle schließen die Augen und nehmen die Hände zurück.', 4],
-    [56, deEnding],
-    [66, deNominate]
-  ]
-};
+import {broadcasts, quickCheck} from './broadcasts.js';
+import {revealTrack} from './timings.js';
 
 const $ = selector => document.querySelector(selector);
 const audio = $('audio');
@@ -104,27 +41,8 @@ const overrides = new Map();
 let language = 'en';
 const t = (en, de) => language === 'de' ? de : en;
 const labelFor = event => t(event.label, event.deLabel);
-const lineFor = event => t(event.line, event.deLine);
-const feature = id => t(...broadcasts[id]);
-const extraTime = id => edition.value === 'radio' ? radioLengths[language][id] : 0;
-
-// Show one sentence at a time on the small radio display. The interlude and
-// the instructions meet at a fixed edit point in each continuous MP3.
-function announcement(id, instruction) {
-  const duration = extraTime(id);
-  if (!duration) return instruction;
-  const start = resultFirst.includes(id) ? audio.duration - duration : 0;
-  const elapsed = audio.currentTime - start;
-  if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= duration) return instruction;
-  const text = feature(id);
-  const sentences = text.split(/(?<=[.!?]) /u);
-  let end = 0;
-  for (const sentence of sentences) {
-    end += sentence.length + 1;
-    if (elapsed * text.length < end * duration) return sentence;
-  }
-  return sentences.at(-1);
-}
+const lineFor = event => edition.value === 'radio' ? t(...broadcasts[event.id]) : t(event.line, event.deLine);
+const soundCheck = () => t(...(edition.value === 'radio' ? broadcasts['sound-check'] : quickCheck));
 
 function savePreferences() {
   const values = {language, edition: edition.value, defaultVoice, overrides: Object.fromEntries(overrides),
@@ -240,12 +158,7 @@ resetVoices.onclick = () => {
 function selectPlayers() {
   const count = Number($('input:checked').value);
   const fascists = Math.floor((count - 3) / 2);
-  track = count < 7 ? t(small, deSmall) : t(large, deLarge);
-  const offset = extraTime(track.file);
-  if (offset) {
-    track = {...track, seconds: track.seconds + offset,
-      cues: [[0, feature(track.file)], ...track.cues.map(([start,...rest]) => [start + offset, ...rest])]};
-  }
+  track = revealTrack(count, language, edition.value);
   const roles = [
     `${count - fascists - 1} ${t('Liberals', 'Liberale')}`,
     fascists === 1 ? t('1 Fascist', '1 Faschist') : `${fascists} ${t('Fascists', 'Faschisten')}`,
@@ -257,19 +170,23 @@ function selectPlayers() {
     return span;
   }));
   $('#script-count').textContent = count + t(' players', ' Spieler');
+  progress.max = track.seconds;
+  clear();
+}
+
+function showScript() {
   $('ol').replaceChildren(...track.cues.map(([, text, pause]) => {
     const li = document.createElement('li');
     li.textContent = text;
     if (pause) {
       const note = document.createElement('small');
-      note.textContent = t(`Pause for ${pause} seconds.`, `${pause} Sekunden Pause.`);
+      const seconds = (pause / Number(speed.value)).toLocaleString(language, {maximumFractionDigits: 1});
+      note.textContent = `Pause · ${seconds} s`;
       li.append(note);
     }
     return li;
   }));
-  progress.max = track.seconds;
-  $('#duration').textContent = time(track.seconds);
-  clear();
+  $('#transcript').showModal();
 }
 
 function update() {
@@ -289,9 +206,12 @@ function update() {
   play.querySelector('path').setAttribute('d', playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M5 3 21 12 5 21Z');
   const seconds = active ? audio.currentTime : finished ? track.seconds : 0;
   progress.value = seconds;
-  $('#elapsed').textContent = time(seconds);
-  const line = active ? announcement(track.file, track.cues.findLast(([start]) => start <= seconds)[1])
-    : mode === 'test' ? announcement('sound-check', t(soundCheck, deSoundCheck)) : finished ? t(nominate, deNominate) : t(intro, deIntro);
+  const rate = Number(speed.value);
+  const duration = time(Math.ceil(track.seconds / rate));
+  $('#duration').textContent = duration;
+  $('#elapsed').textContent = finished ? duration : time(seconds / rate);
+  const line = active ? track.cues.findLast(([start]) => start <= seconds)[1]
+    : mode === 'test' ? soundCheck() : finished ? t('Begin nominations.', 'Jetzt nominieren!') : t(intro, deIntro);
   const revealText = !captions.checked && (active || mode === 'test') ? t('Listen to the narrator.', 'Hört auf die Ansage.') : line;
   if (caption.textContent !== revealText) caption.textContent = revealText;
   if (!$('#board').hidden) {
@@ -301,7 +221,7 @@ function update() {
       button.setAttribute('aria-pressed', String(current));
       button.disabled = !!cue && !current && guard.checked;
     }
-    const message = cue ? (captions.checked ? announcement(cue.id, lineFor(cue)) : labelFor(cue)) : '';
+    const message = cue ? (captions.checked ? lineFor(cue) : labelFor(cue)) : '';
     if ($('.announcement').textContent !== message) $('.announcement').textContent = message;
   }
 }
@@ -376,7 +296,7 @@ audio.onended = () => {
 };
 audio.onpause = audio.onplay = audio.ontimeupdate = update;
 players.onchange = () => { selectPlayers(); savePreferences(); };
-$('#script').onclick = () => $('#transcript').showModal();
+$('#script').onclick = showScript;
 function openSettings() {
   const menu = $('#preferences');
   menu.showModal();
@@ -483,9 +403,10 @@ async function reserveCaptionSpace() {
     }
     return prepared.get(key);
   }
-  const lines = [intro, deIntro, soundCheck, deSoundCheck,
-    ...['five-six', 'seven-ten', 'sound-check'].flatMap(id => broadcasts[id].flatMap(s => s.split(/(?<=[.!?]) /u))),
-    ...small.cues.concat(large.cues, deSmall.cues, deLarge.cues).map(cue => cue[1])];
+  const lines = [intro, deIntro, ...quickCheck, ...broadcasts['sound-check']];
+  for (const count of [5, 7]) for (const lang of ['en', 'de']) for (const style of ['short', 'radio']) {
+    lines.push(...revealTrack(count, lang, style).cues.map(cue => cue[1]));
+  }
   function fitCaption() {
     if (!caption.clientWidth) return;
     const style = getComputedStyle(caption);
@@ -493,6 +414,24 @@ async function reserveCaptionSpace() {
     caption.style.minHeight = Math.ceil(Math.max(...heights)) + 'px';
   }
   new ResizeObserver(fitCaption).observe(caption);
+
+  // Reserve the longest possible broadcast before a tap, including the
+  // announcer's name. Let the panel grow naturally if font metrics differ.
+  const art = $('.art');
+  const messages = events.flatMap(e => [e.line, e.deLine, ...broadcasts[e.id]]);
+  function fitAirSpace() {
+    if (!art.clientWidth) return;
+    function height(selector, texts) {
+      const style = getComputedStyle($(selector));
+      const inset = side => parseFloat(style['padding' + side]) + parseFloat(style['border' + side + 'Width']);
+      const width = Math.max(1, art.clientWidth - inset('Left') - inset('Right') - 2);
+      const lines = texts.map(text => measureLineStats(measure(text, style), width).lineCount);
+      return Math.ceil(Math.max(...lines) * parseFloat(style.lineHeight) + inset('Top') + inset('Bottom'));
+    }
+    const heightNeeded = height('#on-air', Object.values(voices)) + height('.announcement', messages);
+    art.style.setProperty('--air-space', (heightNeeded + 2) + 'px');
+  }
+  new ResizeObserver(fitAirSpace).observe(art);
 
   // Size the event grid as a set. Keep the preferred size when even the
   // minimum would wrap, and allow rows to grow for zoomed or long labels.
@@ -549,6 +488,7 @@ async function reserveCaptionSpace() {
   function fitAll() {
     setLocale(language);
     fitCaption();
+    fitAirSpace();
     fitPads();
     fitLanguages();
     fitChoices();

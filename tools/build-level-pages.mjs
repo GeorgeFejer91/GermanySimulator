@@ -97,13 +97,14 @@ export function buildLevelPages(root, output, include=()=>true) {
     }
   }
   writeFileSync(join(output,'level-links.json'),JSON.stringify(levels,null,2)+'\n');
-  // Old companion workers serve the pre-language HTML, CSS, player and event
-  // list even with a query string. Give those players a direct entry to the
-  // same Settings dialog while their offline installation catches up.
+  // An old worker may serve incompatible caption and timing modules even
+  // with a query string. Keep the direct Settings entry self-contained.
   const radio=join(output,'secret-hitler');
   if (include('secret-hitler') && existsSync(join(radio,'index.html'))) {
     const read=name=>readFileSync(join(radio,name),'utf8');
-    const player=read('companion.js').replace("import {groups} from './events.js';",()=>read('events.js'));
+    const player=read('companion.js').replace(
+      /^import \{[^}]+\} from '\.\/(events|voices|broadcasts|timings)\.js';$/gm,
+      (_,name)=>read(name+'.js'));
     const settings=read('index.html')
       .replace('<link rel="stylesheet" href="companion.css">',()=>'<style>'+read('companion.css')+'</style>')
       .replace('<script type="module" src="companion.js"></script>',()=>'<script type="module">'+player+'</script>');

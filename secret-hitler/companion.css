@@ -133,6 +133,7 @@ nav a, nav button { font: 650 1.05rem "Roboto Condensed", sans-serif }
 .art {
   position: relative;
   display: grid;
+  min-width: 0;
   align-items: end;
   min-height: 460px;
   background: #d7cebb;
@@ -224,13 +225,13 @@ legend {
 .pads button:last-child:nth-child(odd) { grid-column: 1 / -1 }
 .announcement {
   position: relative;
+  overflow-wrap: anywhere;
   margin: 0;
   background: #ede5d0f7;
   border-block: 4px double;
   padding: .5em;
   font: 400 1.65rem/1.1 Grenze, Georgia, serif;
   text-align: center;
-  text-wrap: pretty;
 }
 .announcement:empty { display: none }
 #board { flex: 1 }
@@ -590,14 +591,14 @@ select {
   h1 { font-size: min(12.9vw, calc((100vw - 130px) / 5), 4.5rem) }
   nav a, nav button { font-size: .97rem; gap: .3em }
   #edition-switch { font-size: 1.05rem }
-  .art { min-height: clamp(85px, 45svh - 220px, 192px); align-items: stretch }
+  .art { min-height: max(var(--air-space, 0px), clamp(85px, 45svh - 220px, 192px)); align-items: stretch }
   img { object-position: center 45% }
   section { border: 0; padding: 0 }
   .groups { margin: 10px 0 }
   .groups button { font-size: .95rem }
   :lang(de) .groups button { padding-inline: .23em }
   :lang(de) #policies button { font-size: clamp(1.05rem, 5.2vw, 1.42rem) }
-  .announcement { display: grid; align-content: center; padding: 5px 8px; font-size: 1.32rem; background: #ede5d0e0 }
+  .announcement { display: grid; align-content: center; padding: 5px 8px; font-size: clamp(1.13rem, 5vw, 1.32rem); background: #ede5d0e0 }
   #cues button { min-height: clamp(68px, 21svh - 79px, 110px) }
   #policies button { min-height: clamp(79px, 11svh, 101px); padding: 6px 2px }
   dialog { padding-inline: 1rem }
@@ -633,15 +634,22 @@ select {
   .options button:last-child::before { display: none }
 }
 @media (max-height: 510px) and (orientation: landscape) {
-  .art:has(.announcement:empty), .art img { display: none }
-  .art { min-height: 0 }
-  main { display: block; max-width: 760px }
-  section { padding: 10px 0; border: 0 }
+  body { align-content: start; padding: 0 }
+  main { padding-block: 6px; gap: 8px; min-height: 100svh }
+  .art { min-height: max(var(--air-space, 0px), 88px); align-items: stretch }
+  .announcement { display: grid; align-content: center; font-size: 1.13rem; padding: 4px 6px }
+  section { padding: 0; border: 0 }
   h1 { font-size: 2.5rem }
-  #cues { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-  .pads button, #cues button { flex-direction: row; min-height: 54px }
+  .groups { margin-block: 6px }
+  .pads button, #cues button { flex-direction: row; min-height: 48px; padding-block: 5px }
   #policies button { min-height: 60px }
+  :lang(de) #policies button { font-size: 1.12rem }
+}
+@media (min-width: 640px) and (max-height: 510px) and (orientation: landscape) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(410px, 64%); grid-template-rows: auto 1fr }
+  #cues { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   #cues button:last-child:nth-child(odd) { grid-column: auto }
+  #cues svg { width: 1.25em; height: 1.25em }
 }
 @media print {
   body:has(dialog[open]) > :not(dialog) { display: none }

@@ -3,7 +3,7 @@ import {voices, recordingPath, portrait} from './voices.js';
 
 // Bump on changes to this companion or to its shared fonts and Pretext.
 const prefix = 'gs-secret-hitler-';
-const cacheName = prefix + '5';
+const cacheName = prefix + '6';
 const base = self.registration.scope;
 const clips = ['sound-check', 'five-six', 'seven-ten', ...groups.flatMap(g => g.events.map(e => e.id))];
 const files = [
@@ -23,9 +23,6 @@ const files = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    // This menu-only update keeps every version 4 recording byte for byte.
-    // Avoid another 105 MB download for phones that already have the cast.
-    const previous = await caches.has(prefix + '4') ? await caches.open(prefix + '4') : null;
     // Keep requests bounded on phones and leave the installed version intact on failure.
     const queue = files.values();
     let failed = false;
@@ -33,10 +30,6 @@ self.addEventListener('install', event => {
     async function save(url) {
       // An interrupted download resumes from this version's cache on the next visit.
       if (await cache.match(url)) return;
-      if (previous && url.endsWith('.mp3')) {
-        const recording = await previous.match(url);
-        if (recording) return cache.put(url, recording);
-      }
       for (let attempt = 0; ; attempt++) {
         try {
           await cache.add(new Request(url, {cache: 'reload'}));
